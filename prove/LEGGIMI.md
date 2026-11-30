@@ -431,13 +431,27 @@ genera le chiavi, in un browser vero).
     forma nuova, con una copia presa PRIMA, e una scheda con la versione
     vecchia che lo riscrive senza distruggere niente; le copie nel cloud che
     restano poche e si elencano senza scaricarle; l'app chiusa subito dopo una
-    modifica; «non ancora nel cloud» che si vede, anche riaprendo; la fascia
-    «Aggiornamento dal cloud…» su un dispositivo riaperto dopo settimane; il
-    profilo azzerato ripreso da una copia (anche della versione di prima); il
+    modifica; «non ancora nel cloud» che si legge nella spia dell'account,
+    anche riaprendo; un dispositivo riaperto dopo settimane che arriva ai dati
+    di adesso senza fasce né app sbiadita; il profilo azzerato ripreso da una copia (anche della versione di prima); il
     vecchio indirizzo github.io che accompagna al nuovo senza lasciare
     indietro niente; il Worker che serve `/__/auth/*` per l'accesso da iPhone.
-  Girano ognuna col suo emulatore, su porte sue (97xx, 98xx, 99xx), e ci
-  mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
+  · `silenzio.js` — LA SINCRONIZZAZIONE CHE NON SI FA NOTARE (dicembre 2026,
+    «apro l'app e trovo venti notifiche che mi dicono che sta parlando col
+    cloud»). Tre dispositivi, una rete da telefono (150 ms in più a
+    richiesta), e su ognuno un registratore di tutto quello che compare:
+    messaggini, strisce, avvisi, fogli, coriandoli, XP, suoni, vibrazioni,
+    notifiche. In una sessione normale — accesso, modifiche che vanno e
+    vengono, rete che cade, il cloud che rifiuta per qualche secondo — sul
+    telefono non deve comparire niente; nessuna domanda già risolta altrove
+    (il check-in chiuso sul computer, la notte raccontata), e quella già
+    aperta si chiude da sola quando arriva la risposta; nessuna festa per le
+    cose fatte altrove (la giornata chiusa, il timer finito su un altro
+    dispositivo); il timer avviato o fermato sul computer compare sul
+    telefono aperto in meno di due secondi; e il telefono che si apre passa
+    dai suoi dati a quelli di adesso, timer compreso, in un passo solo.
+  Girano ognuna col suo emulatore, su porte sue (94xx, 97xx, 98xx, 99xx), e
+  ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
   quasi tutte le righe: è così che si sa che guardano le cose giuste.
 - **scorri.js** — SFOGLIARE DI LATO FRA LE SCHERMATE. Di un gesto così la
   parte facile è riconoscerlo; la parte che decide se l'app resta usabile è

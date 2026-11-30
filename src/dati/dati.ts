@@ -1181,7 +1181,7 @@ function creaLM() {
     var s = load();
     /* `ricarica` nel dettaglio: non è una modifica fatta qui, e la nuvola
        non deve trattarla come tale */
-    try { document.dispatchEvent(new CustomEvent('lm:change', { detail: 'ricarica' as unknown as void })); } catch (e) { /* niente */ }
+    try { document.dispatchEvent(new CustomEvent('lm:change', { detail: 'ricarica' as const })); } catch (e) { /* niente */ }
     try { window.dispatchEvent(new CustomEvent('lm:remote')); } catch (e) { /* niente */ }
     return s;
   }
@@ -2504,7 +2504,11 @@ function creaLM() {
   /* `sostituisci` è vero SOLO per le tre cose che vogliono dire «questa storia
      non è mai successa»: annullare, tornare a un punto, ripristinare una copia
      di sicurezza. Tutto il resto — il cloud, un file importato — unisce. */
-  function hydrate(obj: unknown, sostituisci?: boolean, opz?: OpzUnisci) {
+  /* `origine` dice da dove viene quello che si unisce quando non è un gesto
+     fatto qui ('remoto': il cloud; 'altra-finestra': un'altra scheda), e
+     viaggia con `lm:change`: chi festeggia lo guarda, e non festeggia le
+     cose fatte altrove (sync silenziosa) */
+  function hydrate(obj: unknown, sostituisci?: boolean, opz?: OpzUnisci, origine?: 'remoto' | 'altra-finestra') {
     if (!obj || typeof obj !== 'object') return;
     var qui = load();
     var fuso = (sostituisci ? obj : unisci(qui, obj, opz)) as Stato | null;
@@ -2553,7 +2557,7 @@ function creaLM() {
       if (window.LMLog) window.LMLog.errore('dati', 'fusione dal cloud non salvata sul dispositivo: memoria piena (' + testo.length + ' caratteri)');
       if (!salvataggioRotto) { salvataggioRotto = true; document.dispatchEvent(new CustomEvent('lm:errore-salvataggio')); }
     }
-    document.dispatchEvent(new CustomEvent('lm:change'));
+    document.dispatchEvent(new CustomEvent('lm:change', origine ? { detail: origine } : undefined));
   }
 
   function snapshot(): Stato { return load(); }
@@ -3155,7 +3159,9 @@ function creaLM() {
       sonnoRoutine: base.sonno,
       svegliaRoutine: base.sveglia,
       pasti: Array.isArray(g.pasti) ? g.pasti : base.pasti,
-      dalRegistro: !!(s.ritmoGiorno && s.ritmoGiorno[k])
+      /* il segno del check-in proposto (sync silenziosa) non è un registro di
+         sonno o pasti: un giorno che ha solo quello resta sul ritmo di base */
+      dalRegistro: Object.keys(g).some(function (c) { return c !== 'chiestoCheckin'; })
     };
   }
   /* registra sonno/pasti per un singolo giorno (registro). patch può avere
@@ -4432,12 +4438,14 @@ function creaLM() {
     k = k || todayKey();
     if (!s.ritmoGiorno) s.ritmoGiorno = {};
     var g = s.ritmoGiorno[k] || (s.ritmoGiorno[k] = {});
-    if (quale === 'notte') g.chiestoNotte = true; else g.chiestoGiorno = true;
+    if (quale === 'notte') g.chiestoNotte = true;
+    else if (quale === 'checkin') g.chiestoCheckin = true;
+    else g.chiestoGiorno = true;
     save();
   }
   function giaChiesto(k: Giorno, quale: string) {
     var g = load().ritmoGiorno[k || todayKey()] || {};
-    return !!g[quale === 'notte' ? 'chiestoNotte' : 'chiestoGiorno'];
+    return !!g[quale === 'notte' ? 'chiestoNotte' : quale === 'checkin' ? 'chiestoCheckin' : 'chiestoGiorno'];
   }
 
   /* I PASTI DI CUI SI PUÒ ANCORA PARLARE: quelli la cui ora è passata. Alle
@@ -5413,7 +5421,7 @@ function creaLM() {
       return;
     }
     if (window.LMLog) window.LMLog.add('info', 'dati', 'un’altra finestra ha salvato: unisco');
-    hydrate(venuto);
+    hydrate(venuto, false, undefined, 'altra-finestra');
     try { window.dispatchEvent(new CustomEvent('lm:remote')); } catch (e) { /* niente */ }
   });
 

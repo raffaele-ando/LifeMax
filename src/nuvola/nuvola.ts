@@ -271,42 +271,51 @@ function emitUnavailable(): void {
   window.LM_AUTH = { user: null, available: false, syncing: false };
   window.LMCloud = { available: false, signIn: function () {}, signOut: function () {} };
   window.dispatchEvent(new CustomEvent('lm:auth'));
-  nascondiAggiornamento();
+  segnaAllineato('cloud non disponibile');
 }
 
-/* «NON ANCORA NEL CLOUD», SEMPRE A VISTA. Sul computer lo dice la barra di
-   lato; sul telefono la barra non c'è, e un avviso che sparisce dopo tre
-   secondi non basta: chi chiude l'app deve poter vedere che l'ultima cosa
-   non è ancora partita. Una pastiglia piccola, in alto, che non prende i
-   tocchi e se ne va appena il cloud conferma. */
-function pastiglia(state: StatoScrittura): void {
-  const serve = state === 'attesa' && !!(currentUser || leggi(CHI));
-  let p = document.getElementById('lm-non-ancora');
-  if (!serve) { if (p) p.remove(); return; }
-  if (p || !document.body) return;
-  if (!document.getElementById('lm-non-ancora-stile')) {
-    const st = document.createElement('style');
-    st.id = 'lm-non-ancora-stile';
-    st.textContent = '#lm-non-ancora{position:fixed;right:12px;top:max(10px,env(safe-area-inset-top));z-index:9997;pointer-events:none;' +
-      'background:var(--superficie,#fff);color:var(--testo,#222);border:1px solid var(--bordo,#ddd);border-radius:999px;padding:4px 10px;' +
-      'font:600 12px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.12)}@media (min-width:861px){#lm-non-ancora{display:none}}';
-    document.head.appendChild(st);
-  }
-  p = document.createElement('div');
-  p.id = 'lm-non-ancora';
-  p.setAttribute('role', 'status');
-  p.textContent = 'Non ancora nel cloud';
-  document.body.appendChild(p);
-}
-
+/* LA SINCRONIZZAZIONE NON SI FA VEDERE (dicembre 2026, «sync silenziosa»).
+   Prima ogni passaggio del cloud aveva la sua comparsa: la pastiglia «Non
+   ancora nel cloud» in alto sul telefono, il messaggio «Salvato qui, non
+   ancora nel cloud» a ogni rete che va e viene, la fascia «Aggiornamento dal
+   cloud…» con l'app sbiadita sotto, «Dati aggiornati da un altro
+   dispositivo» a ogni cosa arrivata. Contate in una mattina normale erano
+   decine, e dicevano tutte la stessa cosa: «il cloud sta lavorando». Keep,
+   Notion, Note di Apple non dicono niente: salvano, e basta.
+   Adesso lo stato del cloud sta in DUE posti tranquilli, che si guardano
+   quando si vuole: la riga dell'account in Impostazioni (e in fondo alla
+   barra di lato sul computer), e il Registro tecnico col dettaglio. Si
+   interrompe chi usa l'app solo per quello che chiede a LUI di fare
+   qualcosa e non passa da solo (vedi `problema` qui sotto). */
 function emitSync(state: StatoScrittura, error?: string): void {
-  pastiglia(state);
   const prec = window.LM_SYNC;
   if (prec && prec.state === state && (prec.error || '') === (error || '')) return;
   const at = (state === 'saved') ? Date.now() : (prec && prec.at) || 0;
   window.LM_SYNC = { state: state, error: error || '', at: at, inCoda: state === 'attesa' };
   window.dispatchEvent(new CustomEvent('lm:sync', { detail: window.LM_SYNC }));
 }
+
+/* I PROBLEMI CHE CHIEDONO QUALCOSA A TE, e solo quelli. Un rifiuto del
+   cloud che dura (non uno che passa al giro dopo: si aspetta `PAZIENZA_MS`
+   e almeno due tentativi andati male), detto UNA volta per sessione, con
+   la cosa da fare. Le cadute di rete, il cloud lento, l'ascolto che si
+   riattacca non sono problemi tuoi: vanno nel Registro e basta. */
+const PAZIENZA_MS = 2 * 60000;
+let primoRifiuto = 0;
+let rifiuti = 0;
+const problemiDetti = new Set<string>();
+function problema(e: unknown): void {
+  const ora = Date.now();
+  if (!primoRifiuto) primoRifiuto = ora;
+  rifiuti++;
+  if (rifiuti < 2 || ora - primoRifiuto < PAZIENZA_MS) return;
+  const testo = erroreLeggibile(e);
+  if (problemiDetti.has(testo)) return;
+  problemiDetti.add(testo);
+  log('errore', 'il cloud rifiuta da ' + Math.round((ora - primoRifiuto) / 1000) + ' s: lo dico, una volta', codice(e));
+  window.dispatchEvent(new CustomEvent('lm:problema-cloud', { detail: { testo: testo } }));
+}
+function nessunProblema(): void { primoRifiuto = 0; rifiuti = 0; }
 
 /* --- una sola clessidra per tutte le operazioni cloud ---
    Le operazioni si contano: 'saving' si emette solo alla prima, l'esito
@@ -323,9 +332,9 @@ function opInizio(che: string): void {
   opAperte++;
   log('info', 'operazione avviata: ' + che, 'in corso: ' + opAperte);
   if (opAperte > 1) return;
-  /* senza rete non si finge di salvare: si dice subito «non ancora nel
-     cloud»; e così pure all'apertura, se l'ultima volta qualcosa era rimasto
-     indietro, finché il cloud non conferma */
+  /* senza rete non si finge di salvare: lo stato dice subito «non ancora
+     nel cloud»; e così pure all'apertura, se l'ultima volta qualcosa era
+     rimasto indietro, finché il cloud non conferma */
   emitSync(navigator.onLine && !rimastoIndietro ? 'saving' : 'attesa');
   if (tAttesa) return;
   tAttesa = setTimeout(function () {
@@ -361,57 +370,43 @@ function eRete(e: unknown): boolean {
   return /unavailable|offline|network|deadline-exceeded/i.test(codice(e) + ' ' + messaggio(e));
 }
 
-/* --------------------------------------------- «aggiornamento…» all'apertura
-   Un dispositivo riaperto dopo giorni mostrava per un paio di secondi i dati
-   vecchi, che poi cambiavano sotto gli occhi: una cosa fatta ieri sul
-   telefono non c'era, poi c'era; una cancellata c'era, poi spariva. Adesso,
-   se l'ultima volta che questo dispositivo ha parlato col cloud è lontana,
-   finché non arriva l'aggiornamento si vede una fascia che lo dice, e i dati
-   sotto restano sbiaditi. Senza rete, o se il cloud tarda, la fascia lo dice
-   e si toglie: si lavora coi dati di qui, che poi si uniranno. */
-let fasciaTimer: ReturnType<typeof setTimeout> | null = null;
-function mostraAggiornamento(): void {
-  if (document.getElementById('lm-aggiornamento')) return;
-  const stile = document.createElement('style');
-  stile.id = 'lm-aggiornamento-stile';
-  stile.textContent = 'html.lm-aggiornando #app,html.lm-aggiornando main{opacity:.35;transition:opacity .3s}' +
-    '#lm-aggiornamento{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;' +
-    'background:var(--superficie,#fff);color:var(--testo,#222);border:1px solid var(--bordo,#ddd);border-radius:999px;' +
-    'padding:8px 16px;font:600 14px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.15);max-width:calc(100vw - 32px);text-align:center}';
-  document.head.appendChild(stile);
-  const f = document.createElement('div');
-  f.id = 'lm-aggiornamento';
-  f.setAttribute('role', 'status');
-  f.textContent = 'Aggiornamento dal cloud…';
-  (document.body || document.documentElement).appendChild(f);
-  document.documentElement.classList.add('lm-aggiornando');
-  fasciaTimer = setTimeout(function () { nascondiAggiornamento('Il cloud tarda: per ora vedi i dati di questo dispositivo.'); }, 12000);
+/* ---------------------------------------- PRIMA DI CHIEDERE, ALLINEATI
+   Le domande dell'apertura (com'è andata la notte, il check-in, i pasti) si
+   fanno guardando i dati: se i dati sono quelli di ieri sera, si chiede una
+   cosa a cui hai già risposto sull'altro dispositivo. Prima c'era la fascia
+   «Aggiornamento dal cloud…» con l'app sbiadita: si vedeva il problema, ma
+   la domanda arrivava lo stesso. Adesso chi chiede ASPETTA: `LMAllineamento`
+   dice quando i dati di qui sono stati riconciliati col cloud — subito se
+   il dispositivo non è di un account o non c'è rete, se no al primo giro
+   finito (riuscito o no) — e chi chiede ci mette un tetto suo (due secondi,
+   vedi `forseChiedere` in app.ts). Tornando sull'app dopo un po' si
+   riallinea da capo. */
+let allineato = false;
+let attesaAllineamento: (() => void)[] = [];
+function segnaAllineato(perche: string): void {
+  if (allineato) return;
+  allineato = true;
+  log('info', 'dati allineati col cloud: ' + perche);
+  const chi = attesaAllineamento; attesaAllineamento = [];
+  chi.forEach(function (f) { f(); });
 }
-function nascondiAggiornamento(ultima?: string): void {
-  if (fasciaTimer) { clearTimeout(fasciaTimer); fasciaTimer = null; }
-  document.documentElement.classList.remove('lm-aggiornando');
-  const f = document.getElementById('lm-aggiornamento');
-  if (!f) return;
-  if (ultima) { f.textContent = ultima; setTimeout(function () { f.remove(); }, 3500); }
-  else f.remove();
-}
+function disallinea(): void { allineato = false; }
+window.LMAllineamento = function (ms: number): Promise<boolean> {
+  return new Promise(function (ok) {
+    if (allineato) { ok(true); return; }
+    const t = setTimeout(function () { ok(false); }, ms);
+    attesaAllineamento.push(function () { clearTimeout(t); ok(true); });
+  });
+};
 (function () {
   const chi = leggi(CHI);
-  if (!chi) return;
-  const ultima = Number(leggi(ULTIMA)) || 0;
-  /* le modifiche rimaste indietro l'ultima volta: si dice subito */
-  if (leggi(SOSPESO) === chi) {
-    sporco = true; rimastoIndietro = true; emitSync('attesa');
-    if (!document.body) document.addEventListener('DOMContentLoaded', function () { if (window.LM_SYNC) pastiglia(window.LM_SYNC.state); });
-  }
-  if (Date.now() - ultima < 10 * 60 * 1000) return;
-  if (!navigator.onLine) return;
-  const via = function () { if (document.body) mostraAggiornamento(); else document.addEventListener('DOMContentLoaded', mostraAggiornamento); };
-  via();
+  /* le modifiche rimaste indietro l'ultima volta: lo stato lo dice subito */
+  if (chi && leggi(SOSPESO) === chi) { sporco = true; rimastoIndietro = true; emitSync('attesa'); }
+  /* un dispositivo che non è di nessun account non ha niente da allineare;
+     senza rete, niente da aspettare */
+  if (!chi || !navigator.onLine) segnaAllineato(!chi ? 'nessun account su questo dispositivo' : 'senza rete');
 })();
-window.addEventListener('offline', function () {
-  if (document.getElementById('lm-aggiornamento')) nascondiAggiornamento('Senza rete: vedi i dati di questo dispositivo.');
-});
+window.addEventListener('offline', function () { segnaAllineato('senza rete'); });
 
 /* --------------------------------------------------------------- l'avvio
    SE L'SDK NON ARRIVA (verifica del 25 novembre 2026, M6): rete che va e
@@ -434,9 +429,12 @@ window.addEventListener('offline', function () {
        arrivato e non parte, ricaricare non serve: si dice, una volta;
      · al massimo tre volte per sessione, dopo uno, cinque e quindici
        minuti; poi ci si ferma e si dice;
-     · e solo se ricaricare non porta via niente: app a vista, nessun
-       foglio o finestra aperti, nessun campo con dentro qualcosa di
-       scritto. Se no, la striscia con «Ricarica» e decidi tu. */
+     · e solo se ricaricare non porta via niente: nessun foglio o finestra
+       aperti, nessun campo con dentro qualcosa di scritto. Se no, si
+       aspetta (sync silenziosa, dicembre 2026): prima qui compariva una
+       striscia con «Ricarica»; adesso la ricarica si fa da sola appena
+       l'app va in secondo piano e non porta via niente, o al controllo
+       dopo — vedi `ricaricaQuandoNonGuardi`. */
 let avvioInCorso = false;
 let sdkFallito = false;
 let sdkPerRete = false;
@@ -447,10 +445,12 @@ function staiScrivendo(): boolean {
   const a = document.activeElement as HTMLElement | null;
   return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable);
 }
-/* ricaricare adesso porta via qualcosa? */
-function ricaricareSicuro(): boolean {
-  if (document.hidden || staiScrivendo()) return false;
-  const visibile = function (el: Element): boolean { return el.getClientRects().length > 0; };
+/* ricaricare adesso porta via qualcosa? `nascosta`: la pagina è in secondo
+   piano, e la ricarica non la vede nessuno (il fuoco su un campo vuoto, lì,
+   non conta) */
+function ricaricareSicuro(nascosta?: boolean): boolean {
+  if (!nascosta && (document.hidden || staiScrivendo())) return false;
+  const visibile = function (el: Element): boolean { return el.getClientRects().length > 0 || !!nascosta; };
   const sopra = document.querySelectorAll('.sheet-overlay, .overlay, .avviso-ovl, [role="dialog"], [role="alertdialog"], dialog[open]');
   for (let i = 0; i < sopra.length; i++) { const el = sopra[i]; if (el && !(el as HTMLElement).hidden && visibile(el)) return false; }
   const campi = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="time"], input[type="date"], input[type="url"], input[type="email"]');
@@ -465,8 +465,40 @@ function leggiRicariche(): { n: number; ts: number } {
   try { const v = JSON.parse(sessionStorage.getItem(RICARICA_SDK) || 'null'); if (v && typeof v.n === 'number') return v; } catch { /* niente */ }
   return { n: 0, ts: 0 };
 }
+/* LA RICARICA CHE NON SI VEDE (sync silenziosa). Una versione nuova
+   dell'app, l'SDK del cloud tornato raggiungibile: prima lo diceva una
+   striscia con «Ricarica», e toccava a te. Adesso la pagina si ricarica da
+   sola nel momento in cui non la stai guardando — l'app va in secondo
+   piano — se non porta via niente (`ricaricareSicuro`) e se il cloud ha già
+   tutto quello che c'era da mandare. Se non si può, si riprova al prossimo
+   secondo piano; e intanto, comunque, la prossima apertura prende la
+   versione nuova da sé. */
+let ricaricaDovuta: { perche: string; prima?: (() => void) | undefined } | null = null;
+function ricaricaQuandoNonGuardi(perche: string, prima?: () => void): void {
+  if (!ricaricaDovuta) log('info', 'ricarico la pagina appena non la stai guardando', perche);
+  ricaricaDovuta = { perche: perche, prima: prima };
+}
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden || !ricaricaDovuta) return;
+  /* un attimo: nel frattempo parte quello che manca (vedi il secondo piano
+     più sotto, che manda le modifiche) */
+  setTimeout(function () {
+    const r = ricaricaDovuta;
+    if (!r || !document.hidden || (currentUser && sporco) || !ricaricareSicuro(true)) return;
+    log('info', 'ricarico la pagina mentre non la guardi', r.perche);
+    try { if (r.prima) r.prima(); } catch { /* niente */ }
+    location.reload();
+  }, 1500);
+});
+/* la sola striscia rimasta del cloud: l'SDK arriva ma questo browser non lo
+   sa far partire. Non passa da sé, e la cosa da fare (aggiornare il browser)
+   la puoi fare solo tu. Detta una volta al giorno, non a ogni apertura. */
+const FERMO_DETTO = 'lm-cloud-fermo-detto';
 function cloudFermo(testo: string): void {
   if (!document.body) { document.addEventListener('DOMContentLoaded', function () { cloudFermo(testo); }); return; }
+  const oggi = new Date().toDateString();
+  if (leggi(FERMO_DETTO) === oggi) { log('avviso', 'cloud fermo (già detto oggi)', testo); return; }
+  scrivi(FERMO_DETTO, oggi);
   let d = document.getElementById('lm-cloud-fermo');
   if (d) { const s0 = d.querySelector('span'); if (s0) s0.textContent = testo; return; }
   d = document.createElement('div');
@@ -501,12 +533,13 @@ function riprovaSdk(perche: string): void {
   if (Date.now() - r.ts < (ATTESE_SDK[r.n] || 60000)) return;
   void fetch(SDK + 'firebase-app.js', { mode: 'no-cors', cache: 'no-store' }).then(function () {
     if (FSM) return;
+    const conta = function () { try { sessionStorage.setItem(RICARICA_SDK, JSON.stringify({ n: r.n + 1, ts: Date.now() })); } catch { /* niente */ } };
     if (!ricaricareSicuro()) {
-      cloudFermo('Il cloud è di nuovo raggiungibile: ricarica la pagina quando hai finito, per salvare anche lì.');
+      ricaricaQuandoNonGuardi('l’SDK di Firebase adesso arriva (' + perche + '), ma ricaricare adesso porterebbe via qualcosa', conta);
       return;
     }
     log('info', 'l’SDK di Firebase adesso arriva: ricarico la pagina per accendere il cloud (' + perche + ', ' + (r.n + 1) + 'ª volta)');
-    try { sessionStorage.setItem(RICARICA_SDK, JSON.stringify({ n: r.n + 1, ts: Date.now() })); } catch { /* niente */ }
+    conta();
     location.reload();
   }).catch(function () { /* ancora niente: la prossima volta */ });
 }
@@ -653,6 +686,7 @@ async function init(): Promise<void> {
         emitAuth({ syncing: true });
         await misuraOrologio(u.uid);
         await primaSincronizzazione(u.uid);
+        segnaAllineato('prima sincronizzazione finita');
         if (currentUser && currentUser.uid === u.uid) ascolta(u.uid);
         emitAuth({ syncing: false });
       } else {
@@ -663,7 +697,7 @@ async function init(): Promise<void> {
         const proprietario = leggi(CHI);
         if (proprietario && !uscitaVoluta) sessioneFinita(proprietario);
         uscitaVoluta = false;
-        nascondiAggiornamento();
+        segnaAllineato('nessun account connesso');
         log('info', 'nessun account connesso: i dati restano su questo dispositivo');
         emitAuth();
         emitSync('idle');
@@ -697,7 +731,9 @@ async function init(): Promise<void> {
     if (leggi(CHI)) {
       const r = leggiRicariche();
       if (!sdkPerRete) cloudFermo('Il cloud non è partito su questo browser: le tue modifiche restano su questo dispositivo. Prova a ricaricare; se succede ancora, aggiorna il browser.');
-      else if (r.n >= ATTESE_SDK.length) cloudFermo('Il cloud ancora non risponde: le tue modifiche restano su questo dispositivo. Ricarica quando la rete è buona.');
+      /* la rete che non dà l'SDK passa da sé: niente striscia, lo stato
+         lo dice la riga dell'account e il dettaglio sta nel Registro */
+      else if (r.n >= ATTESE_SDK.length) log('errore', 'il cloud ancora non risponde dopo ' + r.n + ' ricariche: le modifiche restano qui, riprovo alla prossima apertura');
     }
     armaRiprovaSdk();
   } finally {
@@ -1201,7 +1237,7 @@ async function giro(uid: string, o: OpzGiro, lasciato?: Lasciato): Promise<void>
       /* il risultato torna anche qui: unito (non sostituito) con quello che
          c'è adesso, perché durante il giro si può aver toccato qualcosa */
       applyingRemote = true;
-      try { window.LM.hydrate(fatto.unito); } finally { applyingRemote = false; }
+      try { window.LM.hydrate(fatto.unito, false, undefined, 'remoto'); } finally { applyingRemote = false; }
       profiloNoto = firmaProfilo().firma;
       /* dal cloud è arrivato qualcosa che qui non c'era? */
       const arrivato = !!primaQui && Object.keys(fatto.pezzi).some(function (n) { const a = primaQui[n], b = fatto.pezzi[n]; return !a || !b || a.h !== b.h; });
@@ -1338,7 +1374,7 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       } while (syncPendente && giri < 6);
       attesaSync = 0;
       rimastoIndietro = false;
-      nascondiAggiornamento();
+      nessunProblema();
       opFine('sincronizzazione', 'saved');
       if (leggi(USCITA) && utenteFb) void completaUscita(utenteFb);
       return true;
@@ -1346,16 +1382,14 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       if (e instanceof VersioneVecchia) {
         /* niente nuovi tentativi: questa versione non deve scrivere. Le
            modifiche restano qui e partono dopo «Ricarica». */
-        log('avviso', 'nel cloud c’è una versione dell’app più nuova di questa: non scrivo, chiedo di ricaricare');
+        log('avviso', 'nel cloud c’è una versione dell’app più nuova di questa: non scrivo, mi aggiorno');
         versioneNuova();
-        nascondiAggiornamento();
         opFine('sincronizzazione', 'error', TESTO_VERSIONE);
         return false;
       }
       const rete = eRete(e);
       log(rete ? 'avviso' : 'errore', 'sincronizzazione non riuscita', codice(e) + ' ' + messaggio(e));
-      if (rete) nascondiAggiornamento('Senza rete: vedi i dati di questo dispositivo.');
-      else nascondiAggiornamento();
+      if (!rete) problema(e);
       opFine('sincronizzazione', rete ? 'attesa' : 'error', rete ? '' : erroreLeggibile(e));
       /* si riprova da sé, con attese che raddoppiano: la rete torna, le
          regole si sistemano, un intoppo passa */
@@ -1364,6 +1398,8 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       return false;
     } finally {
       syncInCorso = null;
+      /* riuscito o no, i dati di qui sono quelli che si potevano avere */
+      segnaAllineato('giro finito');
     }
   })();
   return syncInCorso;
@@ -1597,16 +1633,39 @@ function riprovaSubito(perche: string): void {
   void sincronizza(perche);
 }
 
-/* L'APP CHE SI CHIUDE SUBITO DOPO UNA MODIFICA. Sul telefono «chiudere» è
-   mandare l'app in secondo piano: il browser lo dice (`visibilitychange`,
-   `pagehide`) e per qualche istante la pagina vive ancora. È lì che si
-   manda quello che manca, senza aspettare. Se non fa in tempo, la modifica
-   resta segnata come «non ancora nel cloud» e parte alla prossima apertura. */
-/* C'È UNA VERSIONE NUOVA: una striscia in alto con «Ricarica». Non si
-   ricarica da sola: potresti essere a metà di una frase. */
+/* C'È UNA VERSIONE NUOVA. Due casi, e si trattano diversi.
+   · QUELLA CHE SI PUÒ PRENDERE CON CALMA (il server ha un pacco nuovo,
+     `guardaVersione`): niente striscia. La pagina si ricarica da sola
+     quando non la guardi (vedi `ricaricaQuandoNonGuardi`), e comunque la
+     prossima apertura è già quella nuova. Prima compariva una striscia con
+     «Ricarica» a ogni rilascio: per chi tiene l'app aperta, quasi ogni giorno.
+   · QUELLA OBBLIGATORIA (il cloud dice che questa versione non può più
+     scrivere, `versioneMinima`): se il server ha già la versione nuova e
+     ricaricare adesso non porta via niente, ci si ricarica subito, una volta
+     sola; se no la striscia resta — è l'unico caso in cui il cloud si ferma
+     davvero finché non fai qualcosa. */
 const TESTO_VERSIONE = 'C’è una versione nuova di LifeMax: ricarica la pagina per continuare a salvare nel cloud. Le tue modifiche restano su questo dispositivo.';
-function versioneNuova(perche?: 'pagina'): void {
-  if (!document.body || document.getElementById('lm-versione-nuova')) return;
+const RICARICA_VERSIONE = 'lm-ricarica-per-versione';
+let versioneObbligatoria = false;
+function versioneNuova(): void {
+  if (versioneObbligatoria) return;
+  versioneObbligatoria = true;
+  void paccoSulServer().then(function (nuovo) {
+    let gia = '';
+    try { gia = sessionStorage.getItem(RICARICA_VERSIONE) || ''; } catch { /* niente */ }
+    if (nuovo && gia !== nuovo && ricaricareSicuro()) {
+      try { sessionStorage.setItem(RICARICA_VERSIONE, nuovo); } catch { /* niente */ }
+      log('info', 'versione obbligatoria: il server ce l’ha, ricarico adesso', nuovo);
+      location.reload();
+      return;
+    }
+    if (nuovo) ricaricaQuandoNonGuardi('versione obbligatoria ' + nuovo);
+    strisciaVersione();
+  });
+}
+function strisciaVersione(): void {
+  if (!document.body) { document.addEventListener('DOMContentLoaded', strisciaVersione); return; }
+  if (document.getElementById('lm-versione-nuova')) return;
   const d = document.createElement('div');
   d.id = 'lm-versione-nuova';
   d.setAttribute('role', 'alert');
@@ -1615,7 +1674,7 @@ function versioneNuova(perche?: 'pagina'): void {
     'font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.16);max-width:560px;margin:0 auto';
   const s = document.createElement('span');
   s.style.flex = '1';
-  s.textContent = perche === 'pagina' ? 'È uscita una versione nuova di LifeMax.' : TESTO_VERSIONE;
+  s.textContent = TESTO_VERSIONE;
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = 'Ricarica';
@@ -1624,27 +1683,49 @@ function versioneNuova(perche?: 'pagina'): void {
   d.appendChild(s); d.appendChild(b);
   document.body.appendChild(d);
 }
+/* il pacco che nomina index.html sul server, se è diverso da quello di
+   questa pagina ('' se è lo stesso, o se non si sa) */
+function paccoSulServer(): Promise<string> {
+  const mio = document.querySelector('script[src*="pacco/index-"]') as HTMLScriptElement | null;
+  if (!mio || !navigator.onLine) return Promise.resolve('');
+  const nome = (mio.getAttribute('src') || '').replace(/^.*pacco\//, '');
+  return fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
+    const m = /pacco\/(index-[\w-]+\.js)/.exec(h || '');
+    return m && m[1] && m[1] !== nome ? m[1] : '';
+  }).catch(function () { return ''; });
+}
 /* e per le schede aperte da giorni: ogni tanto (tornando sull'app, al
    massimo ogni dieci minuti) si chiede index.html al server e si guarda se
    nomina lo stesso pacco di questa pagina. Se no, è uscita una versione
-   nuova. */
+   nuova: la si prende quando non guardi. */
 let versioneGuardata = 0;
 function guardaVersione(): void {
-  const mio = document.querySelector('script[src*="pacco/index-"]') as HTMLScriptElement | null;
-  if (!mio || !navigator.onLine || Date.now() - versioneGuardata < 10 * 60000) return;
+  if (!navigator.onLine || Date.now() - versioneGuardata < 10 * 60000) return;
   versioneGuardata = Date.now();
-  const nome = (mio.getAttribute('src') || '').replace(/^.*pacco\//, '');
-  void fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
-    const m = /pacco\/(index-[\w-]+\.js)/.exec(h || '');
-    if (m && m[1] !== nome) { log('info', 'sul server c’è una versione nuova dell’app', m[1]); versioneNuova('pagina'); }
-  }).catch(function () { /* senza rete: si riguarda la prossima volta */ });
+  void paccoSulServer().then(function (nuovo) {
+    if (nuovo) ricaricaQuandoNonGuardi('sul server c’è una versione nuova dell’app: ' + nuovo);
+  });
 }
 setInterval(function () { if (!document.hidden) guardaVersione(); }, 30 * 60000);
 
+/* L'APP CHE SI CHIUDE SUBITO DOPO UNA MODIFICA. Sul telefono «chiudere» è
+   mandare l'app in secondo piano: il browser lo dice (`visibilitychange`,
+   `pagehide`) e per qualche istante la pagina vive ancora. È lì che si
+   manda quello che manca, senza aspettare. Se non fa in tempo, la modifica
+   resta segnata come «non ancora nel cloud» e parte alla prossima apertura.
+   TORNANDO SULL'APP DOPO UN PO' (più di un minuto) i dati si riallineano
+   prima che l'app faccia domande: vedi `LMAllineamento`. */
+let nascostaDa = 0;
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { if (currentUser && sporco) void sincronizza('l’app va in secondo piano'); return; }
+  if (document.hidden) { nascostaDa = Date.now(); if (currentUser && sporco) void sincronizza('l’app va in secondo piano'); return; }
   guardaVersione();
   lasciaSeAppeso(15000, 'sei tornato sull’app');
+  const assente = nascostaDa ? Date.now() - nascostaDa : 0;
+  nascostaDa = 0;
+  /* via da più di un minuto: il canale che ascolta può essere morto senza
+     averlo detto (il telefono in tasca), e quello che è cambiato altrove va
+     preso prima che l'app chieda qualcosa */
+  if (currentUser && navigator.onLine && assente > 60000) { disallinea(); void sincronizza('sei tornato sull’app dopo ' + Math.round(assente / 1000) + ' s'); }
   riprovaSubito('sei tornato sull’app');
   if (currentUser && (sporco || !ascoltoAttivo)) void sincronizza('sei tornato sull’app');
 });

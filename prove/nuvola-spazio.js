@@ -15,9 +15,11 @@
     12  le copie di sicurezza nel cloud restano poche, si sfoltiscono alle
         ultime trenta, e si elencano senza scaricarle;
      7  l'app chiusa subito dopo una modifica: la modifica arriva agli altri;
-        e senza rete si vede «non ancora nel cloud», anche riaprendo;
-    15  un dispositivo riaperto dopo giorni dice «Aggiornamento dal cloud…»
-        invece di mostrare per un attimo i dati vecchi come se fossero buoni;
+        e senza rete la spia dell'account dice «non ancora nel cloud», anche
+        riaprendo (non più una pastiglia sopra l'app: sync silenziosa);
+    15  un dispositivo riaperto dopo giorni arriva ai dati di adesso, senza
+        la fascia «Aggiornamento dal cloud…» e l'app sbiadita di prima (le
+        domande dell'apertura aspettano i dati: prove/silenzio.js);
      -  il profilo azzerato si riprende da una copia nel cloud, anche da una
         copia della versione di prima, e torna su tutti i dispositivi;
      -  il vecchio indirizzo (github.io) accompagna al nuovo senza lasciare
@@ -72,6 +74,16 @@ function genera(giorni) {
   const B = em.banco(E), N = em.nuvola(E);
   await B.avvia();
   const az = (p) => p.evaluate(() => LM.load().azioni.map((a) => a.testo).sort().join(' | '));
+  /* la spia del cloud nella riga dell'account (Profilo → Impostazioni): il
+     testo che dice, e il foglio richiuso */
+  const spia = async (p) => {
+    /* (un dispositivo ancora nel benvenuto non ha il profilo: lo si salta) */
+    await p.evaluate(() => { const s = LM.load(); if (!s.onboarded) { s.onboarded = true; LM.save(); } location.hash = '#/profilo'; }); await p.waitForTimeout(500);
+    await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); }); await p.waitForTimeout(600);
+    const t = await p.evaluate(() => { const c = document.querySelector('.sync-chip-largo'); return c ? c.textContent : ''; });
+    await p.keyboard.press('Escape').catch(() => {}); await p.waitForTimeout(300);
+    return t;
+  };
   const azCloud = async (uid) => { const s = await N.stato(uid); return ((s && s.azioni) || []).map((a) => a.testo).sort().join(' | '); };
   try {
     /* ------------------------------------------------- 5. tanti dati */
@@ -184,8 +196,12 @@ function genera(giorni) {
       const A3 = await B.dispositivo('telefono', { ctx: A.ctx }); await A3.waitForTimeout(3000); await B.calma(A3, 500);
       await A3.ctx.setOffline(true);
       await A3.evaluate(() => LM.aggiungiAzione('senza rete', null)); await A3.waitForTimeout(1500);
-      const s1 = await A3.evaluate(() => ({ stato: window.LM_SYNC && window.LM_SYNC.state, testo: document.body.innerText }));
-      ok('7 senza rete si vede «non ancora nel cloud»', s1.stato === 'attesa' && /non ancora nel cloud/i.test(s1.testo), s1.stato);
+      /* SI VEDE DOVE LO SI CERCA, NON SOPRA L'APP (sync silenziosa): prima
+         era una pastiglia fissa in alto e un messaggino a ogni rete che
+         cade; adesso è la spia della riga dell'account, in Impostazioni */
+      const s1 = await A3.evaluate(() => ({ stato: window.LM_SYNC && window.LM_SYNC.state, sopra: !!document.getElementById('lm-non-ancora') || [...document.querySelectorAll('.toast')].some((t) => /cloud/i.test(t.textContent)) }));
+      const spia1 = await spia(A3);
+      ok('7 senza rete si vede «non ancora nel cloud» (nella spia dell’account, non sopra l’app)', s1.stato === 'attesa' && !s1.sopra && /non ancora nel cloud/i.test(spia1), { s1, spia1 });
       await A3.close();
       /* si riapre l'app: la pagina arriva (dalla cache del browser, o con
          un filo di rete) ma il cloud non si raggiunge ancora */
@@ -193,8 +209,9 @@ function genera(giorni) {
       const via = 'http://127.0.0.1:' + E.P.firestore + '/**';
       await A3.ctx.route(via, (r) => r.abort('internetdisconnected'));
       const A4 = await B.dispositivo('telefono', { ctx: A.ctx }); await A4.waitForTimeout(8000);
-      const s2 = await A4.evaluate(() => ({ stato: window.LM_SYNC && window.LM_SYNC.state, testo: /non ancora nel cloud/i.test(document.body.innerText) }));
-      ok('7 …e riaprendo l’app, col cloud ancora irraggiungibile, lo dice subito', s2.stato === 'attesa' && s2.testo, s2);
+      const s2 = await A4.evaluate(() => ({ stato: window.LM_SYNC && window.LM_SYNC.state, sopra: !!document.getElementById('lm-non-ancora') }));
+      s2.spia = await spia(A4);
+      ok('7 …e riaprendo l’app, col cloud ancora irraggiungibile, lo dice subito (nella spia)', s2.stato === 'attesa' && !s2.sopra && /non ancora nel cloud/i.test(s2.spia), s2);
       await A3.ctx.unroute(via);
       await A4.evaluate(() => window.dispatchEvent(new Event('online'))); await B.calmaTutti([A4, P], 6000);
       ok('7 tornata la rete, parte da sola', (await az(P)).includes('senza rete') && (await A4.evaluate(() => window.LM_SYNC.state)) === 'saved', await az(P));
@@ -217,12 +234,16 @@ function genera(giorni) {
       I2.on('pageerror', (e) => { I2.__err = (I2.__err || []).concat(String(e)); });
       await I2.goto('http://127.0.0.1:' + E.P.sito + '/index.html');
       await I2.waitForFunction(() => window.LM, null, { timeout: 20000 });
-      const subito = await I2.evaluate(() => { const f = document.getElementById('lm-aggiornamento'); return { fascia: f ? f.textContent : '', sbiadito: document.documentElement.classList.contains('lm-aggiornando') }; });
-      ok('15 iPad riaperto dopo venti giorni: si vede subito «Aggiornamento dal cloud…», non i dati vecchi come buoni', /Aggiornamento dal cloud/.test(subito.fascia) && subito.sbiadito, subito);
+      /* PRIMA: la fascia «Aggiornamento dal cloud…» con l'app sbiadita sotto.
+         ADESSO (sync silenziosa): niente fascia; si vedono i dati di qui e
+         poi, in un passo, quelli di adesso — e nessuna domanda parte prima
+         che siano arrivati (vedi prove/silenzio.js) */
+      const subito = await I2.evaluate(() => ({ fascia: !!document.getElementById('lm-aggiornamento'), sbiadito: document.documentElement.classList.contains('lm-aggiornando') }));
+      ok('15 iPad riaperto dopo venti giorni: niente fascia e niente app sbiadita', !subito.fascia && !subito.sbiadito, subito);
       await I2.waitForFunction(() => window.LM_AUTH && window.LM_AUTH.user && !window.LM_AUTH.syncing, null, { timeout: 30000 }).catch(() => {});
       await I2.waitForTimeout(1500);
       const dopo = await I2.evaluate(() => ({ fascia: !!document.getElementById('lm-aggiornamento'), azioni: LM.load().azioni.map((a) => a.testo).join(',') }));
-      ok('15 …e appena arriva l’aggiornamento la fascia se ne va, coi dati giusti', !dopo.fascia && dopo.azioni === 'Cosa di adesso', dopo);
+      ok('15 …e appena arriva l’aggiornamento ci sono i dati giusti', !dopo.fascia && dopo.azioni === 'Cosa di adesso', dopo);
       await T.ctx.close(); await I.ctx.close();
     }
     /* --------------------------------- il profilo azzerato, ripreso dal cloud */

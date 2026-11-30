@@ -324,6 +324,10 @@ export interface RegistroGiorno {
      stessa cosa nello stesso giorno è il modo di farsi spegnere */
   chiestoNotte?: boolean;
   chiestoGiorno?: boolean;
+  /* il check-in veloce già proposto oggi. Stava nella memoria del solo
+     dispositivo (`lm-checkin-chiesto`), e chi l'aveva chiuso sul telefono
+     se lo ritrovava davanti aprendo il computer: adesso viaggia coi dati */
+  chiestoCheckin?: boolean;
 }
 
 /* ------------------------------------------------------------ i promemoria
@@ -416,6 +420,9 @@ export interface Profilo {
      che è esattamente il difetto da cui è nato tutto questo file. Se ne va
      quando `normalizza` lo butterà via, e quello è un altro lavoro. */
   react?: boolean;
+  /* «Non ora» alla domanda sui dati di esempio trovati nell'account: quanti
+     erano. Nei dati, così la domanda non torna su ogni dispositivo */
+  esempioLasciato?: number;
 }
 
 /* ------------------------------------------------------------- il timer */

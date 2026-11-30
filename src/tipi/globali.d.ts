@@ -37,6 +37,10 @@ declare global {
     LM_AUTH?: StatoAuth;
     LM_SYNC?: StatoSync;
     LMCloud?: ApiCloud;
+    /* «i dati di qui sono riconciliati col cloud?»: vero appena lo sono,
+       falso se non succede entro `ms` (vedi `segnaAllineato` in nuvola.ts).
+       Chi apre una domanda all'apertura aspetta questo, non i dati di ieri */
+    LMAllineamento?: (ms: number) => Promise<boolean>;
     /* LA PORTA PER LE PROVE. La apre `main.tsx`, e il perché sta scritto
        là. Dentro a `src/` non la nomina nessuno: `prove/pezzi.js` lo
        controlla, perché una porta per le prove che l'app comincia a usare
@@ -56,6 +60,8 @@ declare global {
 
    Metà non porta niente: sono avvisi che qualcosa è cambiato, e chi ascolta
    va a guardare da sé. Quelli con un carico ce l'hanno scritto qui. */
+export type OrigineCambio = 'remoto' | 'altra-finestra' | 'ricarica';
+
 declare global {
   interface WindowEventMap {
     /* è entrato o uscito qualcuno: `window.LM_AUTH` dice chi */
@@ -76,10 +82,18 @@ declare global {
     'lm:sessione-finita': CustomEvent<void>;
     /* «Esci» senza rete: si è usciti, una modifica parte appena c'è rete */
     'lm:uscita-in-attesa': CustomEvent<void>;
+    /* il cloud rifiuta da un pezzo, e serve che tu faccia qualcosa: detto una
+       volta per sessione (vedi `problema` in nuvola.ts) */
+    'lm:problema-cloud': CustomEvent<{ testo: string }>;
   }
   interface DocumentEventMap {
-    /* i dati sono cambiati: chi disegna ridisegna */
-    'lm:change': CustomEvent<void>;
+    /* i dati sono cambiati: chi disegna ridisegna. Il dettaglio dice da dove
+       sono venuti quando non è un gesto fatto qui: 'remoto' (dal cloud,
+       cioè da un altro dispositivo), 'altra-finestra' (un'altra scheda di
+       questo stesso dispositivo), 'ricarica' (il dispositivo riletto). Chi
+       festeggia guarda solo i cambi senza dettaglio: si festeggia quello
+       che hai appena fatto TU, QUI. */
+    'lm:change': CustomEvent<OrigineCambio | void>;
     /* il pannello che si apre da sotto si è chiuso */
     'lm:sheet-chiuso': CustomEvent<void>;
     /* localStorage ha detto no (spazio finito, o modalità privata) */

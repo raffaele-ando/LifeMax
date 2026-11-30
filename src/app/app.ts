@@ -652,7 +652,8 @@ document.addEventListener('lm:accesso-fallito', function (e) {
    (lo fa la nuvola) e qui lo si spiega, con la strada per rientrare. */
 window.addEventListener('lm:sessione-finita', function () {
   render();
-  toast('La sessione è finita: accedi di nuovo per ritrovare i tuoi dati.', 0, 'cloud');
+  /* una volta sola, e nel posto giusto: c'era anche un messaggino che
+     diceva la stessa cosa sotto l'avviso */
   avviso({
     titolo: 'La sessione è finita',
     testo: 'Google ha chiuso l’accesso su questo dispositivo: succede quando scade, quando viene revocato o quando il browser cancella i suoi dati. Per proteggerli, i tuoi dati qui non si vedono più. Accedi di nuovo per ritrovarli: quello che non era ancora arrivato nel cloud è stato messo da parte e torna appena rientri.',
@@ -1632,7 +1633,15 @@ export function statoSync(): StatoSalvataggio {
   const quando = y.at ? ' · ' + oraDi(y.at) : '';
   /* `breve` è la versione per la barra laterale, dove lo spazio è una
      colonna stretta: se andasse a capo sembrerebbe un errore di layout. */
-  if (y.state === 'saving') return { ico: 'cloud', cls: '', testo: 'Salvataggio…', breve: 'Salvataggio…' };
+  /* IL SALVATAGGIO IN CORSO NON SI ANNUNCIA (sync silenziosa): dura un
+     attimo, e succede a ogni tocco e a ogni cosa che arriva dagli altri
+     dispositivi. La riga lampeggiava «Salvataggio…» e tornava indietro
+     decine di volte in un'ora. Resta com'era finché non c'è un esito
+     diverso; «in corso» lo dice il Registro tecnico. */
+  if (y.state === 'saving') {
+    return y.at ? { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Salvato nel cloud' + quando, breve: 'Salvato' + quando, title: 'Ultimo salvataggio confermato dal server alle ' + oraDi(y.at) + '.' }
+      : { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Tutto salvato', breve: 'Tutto salvato' };
+  }
   /* la scrittura è in coda: i dati sono già sul dispositivo, il cloud
      arriverà. Dirlo chiaramente invece di lasciare un "…" infinito. */
   if (y.state === 'attesa') return { ico: 'cloud', cls: 'sync-attesa', testo: 'Salvato qui, non ancora nel cloud', breve: 'Non ancora nel cloud',
@@ -2537,17 +2546,23 @@ export function apriGuida() {
    di troppo. Lo stato del salvataggio resta CLICCABILE: chi legge
    «Salvataggio…» vuole sapere subito perché, e la spiegazione deve stare
    dietro quella parola. */
+/* LA SPIA TRANQUILLA DEL CLOUD, nella pagina del profilo: il solo posto (con
+   la riga in fondo alla barra di lato del computer) dove si legge come sta
+   il salvataggio. Si aggiorna da sola quando lo stato cambia (vedi `lm:sync`
+   più sotto), senza ridisegnare la pagina e senza comparire sopra niente. */
+function chipAccount(): string {
+  var y = statoSync();
+  return '<button type="button" class="sync-chip sync-chip-largo ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra cosa sta succedendo') + '">' +
+    ICO(y.ico, 13) + ' ' + y.testo + ICO('arrowRight', 13) + '</button>';
+}
 function htmlAccount() {
   var a = window.LM_AUTH || { available: false, user: null };
   if (a.user) {
-    var y = statoSync();
     return '<div class="lista">' +
       '<div class="lista-riga sc-riga"><span class="sc-eti">' + ICO('cloudCheck', 15) + ' Connesso come</span>' +
       '<span class="sc-val">' + esc(a.user.name || a.user.email) + '</span></div>' +
       rigaFa('imp-esci', 'logout', 'Esci dall’account') +
-      '</div>' +
-      '<button type="button" class="sync-chip sync-chip-largo ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra cosa sta succedendo') + '">' +
-      ICO(y.ico, 13) + ' ' + y.testo + ICO('arrowRight', 13) + '</button>';
+      '</div>' + chipAccount();
   }
   if (a.available) {
     return '<button class="btn btn-accedi" id="imp-accedi" style="width:100%;justify-content:center">' + GOOGLE_G(15) + ' Accedi con Google</button>' +
@@ -3069,14 +3084,22 @@ function passoTimer(): void {
      chiuso), lo si prende qui. */
   const scaduto = t.inPausa ? (t.pausaFine || 0) : t.fine;
   if (!mioTimer(t) && Date.now() - scaduto < 120000) return;
+  /* IL TIMER DI UN ALTRO DISPOSITIVO, PRESO IN CARICO: in silenzio. Quello
+     che c'è da scrivere si scrive, ma niente coriandoli, suoni, messaggi o
+     notifiche per una cosa che è finita altrove — magari ore fa, col
+     telefono chiuso: aprendo il computer la mattina dopo partiva la festa
+     del timer di ieri (sync silenziosa) */
+  const qui = mioTimer(t);
   const io = { dispositivo: QUESTO };
   if (t.inPausa) {
     const ora = Date.now();
     LM.aggiornaTimerDati(Object.assign({ inPausa: false, pausaFine: 0, pausaDa: 0, inizio: ora,
       fine: ora + t.durata * 60000, ciclo: (t.ciclo || 1) + 1 }, io));
-    festeggia('leggero');
-    toast('Si riparte. Sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'refresh');
-    avvisoFuori('Pausa finita', 'Si riparte.');
+    if (qui) {
+      festeggia('leggero');
+      toast('Si riparte. Sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'refresh');
+      avvisoFuori('Pausa finita', 'Si riparte.');
+    }
     disegnaConcentrazione(); render();
     return;
   }
@@ -3084,9 +3107,11 @@ function passoTimer(): void {
     chiudiBlocco(t, t.durata);
     const p = pausaDopo(t.ciclo || 1);
     LM.aggiornaTimerDati(Object.assign({ inPausa: true, pausaDa: t.fine, pausaFine: t.fine + p * 60000 }, io));
-    festeggia('leggero');
-    toast('Sessione finita. ' + p + ' minuti di pausa.', 0, 'durata');
-    avvisoFuori('Sessione finita', p + ' minuti di pausa.');
+    if (qui) {
+      festeggia('leggero');
+      toast('Sessione finita. ' + p + ' minuti di pausa.', 0, 'durata');
+      avvisoFuori('Sessione finita', p + ' minuti di pausa.');
+    }
     disegnaConcentrazione(); render();
     return;
   }
@@ -3098,9 +3123,11 @@ function passoTimer(): void {
     const pezzo = tipi.avvio.poi;
     LM.aggiornaTimerDati(Object.assign({ tipo: 'blocco' as NomeTimer, inizio: t.fine, durata: pezzo,
       fine: t.fine + pezzo * 60000, ciclo: (t.ciclo || 1) + 1, daAvvio: true }, io));
-    festeggia('leggero');
-    toast('Avvio completato. Continuo per ' + pezzo + '.', 0, 'play');
-    avvisoFuori('Avvio completato', 'Continuo per ' + pezzo + ' minuti.');
+    if (qui) {
+      festeggia('leggero');
+      toast('Avvio completato. Continuo per ' + pezzo + '.', 0, 'play');
+      avvisoFuori('Avvio completato', 'Continuo per ' + pezzo + ' minuti.');
+    }
     disegnaConcentrazione(); render();
     return;
   }
@@ -3109,9 +3136,11 @@ function passoTimer(): void {
   LM.fermaTimerDati();
   if (battitoTimer2) { clearInterval(battitoTimer2); battitoTimer2 = null; }
   chiudiConcentrazione();
-  festeggia('pieno');
-  dopoFermato(idS, 'Timer finito. ' + t.durata + ' minuti registrati.', 'durata');
-  avvisoFuori('Tempo scaduto', cosa ? cosa.testo : 'Il timer è finito.');
+  if (qui) {
+    festeggia('pieno');
+    dopoFermato(idS, 'Timer finito. ' + t.durata + ' minuti registrati.', 'durata');
+    avvisoFuori('Tempo scaduto', cosa ? cosa.testo : 'Il timer è finito.');
+  } else if (window.LMLog) window.LMLog.add('info', 'timer', 'timer di un altro dispositivo finito da più di due minuti: chiuso da qui, in silenzio', t.durata + ' minuti registrati');
   render();
 }
 function avvisoFuori(titolo: string, testo: string): void {
@@ -6533,25 +6562,70 @@ function forseChiedere() {
        è la stessa giornata che continua, e chiedere «com'è andata la notte»
        a chi non è andato a dormire è la cosa più stupida che l'app possa
        fare. */
-    if (Date.now() - vistoPrima >= 3 * 3600 * 1000) { apriChiestaNotte(); return; }
+    if (Date.now() - vistoPrima >= 3 * 3600 * 1000) { apriChiestaNotte(); domandaAperta = 'notte'; return; }
   }
-  if (q.giorno.on && min >= LM.minutiDaOra(q.giorno.da) && !LM.giaChiesto(t, 'giorno')) { apriChiestaGiornata(); return; }  /* il check-in si fa comunque: appena apri, una volta al giorno, te lo
+  if (q.giorno.on && min >= LM.minutiDaOra(q.giorno.da) && !LM.giaChiesto(t, 'giorno')) { apriChiestaGiornata(); domandaAperta = 'giorno'; return; }  /* il check-in si fa comunque: appena apri, una volta al giorno, te lo
      trovi davanti. Si può chiudere, e per oggi non torna. */
+  /* PROPOSTO UNA VOLTA SOLA, SU TUTTI I DISPOSITIVI. Il segno stava nella
+     memoria di questo dispositivo (`lm-checkin-chiesto`): chiuso sul
+     telefono, il check-in ricompariva aprendo il computer. Adesso sta nei
+     dati del giorno e viaggia col cloud; il segno vecchio vale ancora qui. */
   let chiesto = '';
-  try { chiesto = localStorage.getItem('lm-checkin-chiesto') || ''; } catch (_e) { /* senza memoria si chiede e basta */ }
-  if (d.getHours() >= 5 && chiesto !== t && !s.checkins.some(function (c) { return c.data === t; })) {
-    try { localStorage.setItem('lm-checkin-chiesto', t); } catch (_e) { /* idem */ }
+  try { chiesto = localStorage.getItem('lm-checkin-chiesto') || ''; } catch (_e) { /* senza memoria si guarda solo il segno nei dati */ }
+  if (d.getHours() >= 5 && chiesto !== t && !LM.giaChiesto(t, 'checkin') && !s.checkins.some(function (c) { return c.data === t; })) {
+    LM.segnaChiesto(t, 'checkin');
+    domandaAperta = 'checkin';
     apriCheckinVeloce();
   }
 }
 
+/* LE DOMANDE DELL'APERTURA ASPETTANO I DATI DI ADESSO (sync silenziosa).
+   Prima la domanda partiva novecento millesimi dopo l'apertura, guardando i
+   dati di questo dispositivo — che dopo una notte sono quelli di ieri sera:
+   «Come stai?» sul computer, quando sul telefono avevi risposto un'ora fa.
+   Adesso si aspetta che la nuvola dica «allineato» (`LMAllineamento`):
+   subito se il dispositivo non è di un account o non c'è rete, al primo giro
+   finito se no, e comunque non più di due secondi. E se la risposta arriva
+   dal cloud mentre la domanda è già aperta, la domanda si chiude da sola,
+   senza dire niente (`chiudiDomandaRisposta`). */
+let domandaAperta: '' | 'notte' | 'giorno' | 'checkin' = '';
+const TETTO_ALLINEAMENTO = 2000;
+function chiediQuandoAllineato(): void {
+  const parti = Date.now();
+  (function prova() {
+    const aspetta = window.LMAllineamento;
+    if (aspetta) { void aspetta(Math.max(0, TETTO_ALLINEAMENTO - (Date.now() - parti))).then(forseChiedere); return; }
+    /* la nuvola si carica a parte: finché non c'è, si guarda ogni tanto */
+    if (Date.now() - parti >= TETTO_ALLINEAMENTO) { forseChiedere(); return; }
+    setTimeout(prova, 50);
+  })();
+}
+function chiudiDomandaRisposta(): void {
+  if (!domandaAperta || $sheet.hidden) return;
+  const t = LM.todayKey();
+  const risposta = domandaAperta === 'checkin'
+    ? LM.load().checkins.some(function (c) { return c.data === t; })
+    : LM.giaChiesto(t, domandaAperta);
+  if (!risposta) return;
+  if (window.LMLog) window.LMLog.add('info', 'app', 'domanda «' + domandaAperta + '» già risolta su un altro dispositivo: la chiudo');
+  domandaAperta = '';
+  chiudiSheet();
+}
+document.addEventListener('lm:sheet-chiuso', function () { domandaAperta = ''; });
+
 /* la giornata finita si festeggia: quando l'ultima cosa di oggi passa a
    fatta, e solo in quel momento */
 let fatteVisteOggi = -1;
-document.addEventListener('lm:change', function () {
+document.addEventListener('lm:change', function (e) {
   const oggi = LM.azioniDiOggi();
   const fatte = oggi.filter(function (x) { return x.done; }).length;
-  if (fatteVisteOggi >= 0 && fatte > fatteVisteOggi && oggi.length > 0 && fatte === oggi.length) festa();
+  /* NIENTE FESTA PER LE COSE FATTE ALTROVE. Un cambio arrivato dal cloud (o
+     da un'altra scheda) porta il dettaglio della sua origine: il conto si
+     aggiorna, ma la festa è di chi ha appena chiuso la giornata, sul
+     dispositivo dove l'ha chiusa. Prima i coriandoli partivano anche sul
+     telefono in tasca, all'apertura, per una cosa fatta un'ora prima */
+  const quiOra = !e.detail;
+  if (quiOra && fatteVisteOggi >= 0 && fatte > fatteVisteOggi && oggi.length > 0 && fatte === oggi.length) festa();
   fatteVisteOggi = fatte;
 });
 
@@ -8436,10 +8510,23 @@ function staDigitando() {
    ricostruire i campi (perderebbe ciò che l'utente sta scrivendo): se
    è arrivato un utente carica i suoi dati, altrimenti aggiorna solo il
    pulsante di accesso dell'onboarding. */
+let accountVisto = '-';
 window.addEventListener('lm:auth', function () {
   var inOnboarding = !!perId('onboarding-root').innerHTML;
   /* la nuvola può non esserci affatto: senza SDK non c'è nessun utente */
   const chi = window.LM_AUTH ? window.LM_AUTH.user : null;
+  /* LO STESSO ACCOUNT DI PRIMA: niente da ridisegnare. La nuvola manda
+     questo evento anche quando l'ascolto degli altri dispositivi cade e si
+     riattacca (una galleria, il Wi-Fi che cambia): prima ogni volta si
+     ridisegnava la schermata intera. Si aggiorna solo la riga dell'account. */
+  const firma = (chi ? chi.uid : '') + '|' + (window.LM_AUTH && window.LM_AUTH.available ? 1 : 0);
+  const stesso = firma === accountVisto;
+  accountVisto = firma;
+  if (stesso && !inOnboarding) {
+    const fondo = perId('sidebar-fondo');
+    if (fondo && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
+    return;
+  }
   if (inOnboarding && !chi) { refreshObAccount(); return; }
   if (staDigitando() && !chi) return;
   render();
@@ -8463,6 +8550,8 @@ window.addEventListener('lm:esempio-nell-account', function (e) {
   if (!n) return;
   /* «Lascia stare» vale finché non cambia niente: non lo si richiede a ogni apertura */
   try { if (localStorage.getItem('lm-esempio-lasciato') === String(n)) return; } catch (_e) { /* chiede */ }
+  /* …e vale su tutti i dispositivi: il «Non ora» sta nei dati */
+  if (LM.load().profilo.esempioLasciato === n) return;
   avviso({
     titolo: 'Dati di esempio nell’account',
     testo: 'Trovati ' + n + ' elementi di esempio. Vuoi rimuoverli? I tuoi dati restano.',
@@ -8475,6 +8564,7 @@ window.addEventListener('lm:esempio-nell-account', function (e) {
     toast(tolte ? 'Tolti i dati di esempio.' : 'Niente da togliere.', 0, 'sparkles');
   }, function () {
     try { localStorage.setItem('lm-esempio-lasciato', String(n)); } catch (_e) { /* pazienza */ }
+    const st = LM.load(); st.profilo.esempioLasciato = n; LM.save();
   });
 });
 
@@ -8488,9 +8578,13 @@ window.addEventListener('lm:remote', function () {
      finché non succedeva qualcos'altro. Fino a una ricarica, esattamente
      la cosa che non deve servire. Adesso si tiene da parte e si fa appena
      il campo perde il fuoco. */
+  /* E SENZA DIRLO (sync silenziosa). Qui c'era «Dati aggiornati da un altro
+     dispositivo» a ogni cosa arrivata: in una mattina, decine. Quello che è
+     arrivato si vede, e basta; chi vuole il dettaglio ha il Registro. Una
+     domanda aperta a cui il cloud ha appena portato la risposta si chiude. */
+  chiudiDomandaRisposta();
   if (staDigitando()) { remotoInAttesa = true; return; }
   render();
-  toast('Dati aggiornati da un altro dispositivo.', 0, 'cloudCheck');
 });
 document.addEventListener('focusout', function () {
   if (!remotoInAttesa) return;
@@ -8498,7 +8592,6 @@ document.addEventListener('focusout', function () {
     if (staDigitando() || !remotoInAttesa) return;
     remotoInAttesa = false;
     render();
-    toast('Dati aggiornati da un altro dispositivo.', 0, 'cloudCheck');
   }, 120);
 });
 
@@ -8513,22 +8606,30 @@ document.addEventListener('change', function (e) {
   }
 });
 
-/* stato del salvataggio cloud: aggiorna il footer senza ridisegnare la
-   vista (non disturba ciò che stai facendo) e segnala gli errori una volta */
-var ultimoErroreSync = '';
-window.addEventListener('lm:sync', function (e) {
+/* stato del salvataggio cloud: aggiorna la riga dell'account in fondo alla
+   barra di lato, senza ridisegnare la vista (non disturba ciò che stai
+   facendo). NIENT'ALTRO (sync silenziosa): qui partivano «Salvato qui, non
+   ancora nel cloud» a ogni rete che va e viene e l'errore a ogni giro non
+   riuscito. Lo stato si legge, quando lo si cerca, nella riga dell'account
+   (qui e in Impostazioni) e nel Registro tecnico. */
+window.addEventListener('lm:sync', function () {
   var fondo = perId('sidebar-fondo');
   if (fondo && (window.LM_AUTH || {}).user && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
-  var y = (e && e.detail) || window.LM_SYNC || {};
-  if ((y.state === 'error' || y.state === 'muto') && y.error && y.error !== ultimoErroreSync) {
-    ultimoErroreSync = y.error;
-    toast(y.error, 0, 'cloud');
-  }
-  if (y.state === 'attesa' && ultimoErroreSync !== 'attesa') {
-    ultimoErroreSync = 'attesa';
-    toast('Salvato qui, non ancora nel cloud: parte da solo appena c’è rete.', 0, 'cloud');
-  }
-  if (y.state === 'saved') ultimoErroreSync = '';
+  document.querySelectorAll<HTMLElement>('.sync-chip-largo').forEach(function (vecchio) {
+    const nuovo = document.createElement('div');
+    nuovo.innerHTML = chipAccount();
+    const b = nuovo.firstElementChild as HTMLElement | null;
+    if (!b || b.outerHTML === vecchio.outerHTML) return;
+    b.addEventListener('click', apriDiagnostica);
+    vecchio.replaceWith(b);
+  });
+});
+/* il cloud rifiuta da un pezzo e serve qualcosa da te: una volta, con la
+   strada per vedere il dettaglio (la pazienza e il «una volta» li decide
+   `problema` in nuvola.ts) */
+window.addEventListener('lm:problema-cloud', function (e) {
+  const d = e.detail;
+  if (d && d.testo) toast(d.testo, 0, 'cloud', { eti: 'Dettagli', fai: apriDiagnostica });
 });
 
 /* Esc chiude il pannello se aperto */
@@ -8594,7 +8695,7 @@ document.addEventListener('visibilitychange', function () {
        conto è andato avanti da sé (l'ora di fine è assoluta), ma il battito
        che scrive le cifre a schermo era stato fermato per non consumare */
     if (LM.timerVivo()) { battitoTimerAvvia(); passoTimer(); }
-    setTimeout(forseChiedere, 400);
+    setTimeout(chiediQuandoAllineato, 400);
   }
 });
 avviaBattito();
@@ -8682,5 +8783,5 @@ export function avvia(): void {
   render();
   /* la domanda arriva a schermata già disegnata: un pop-up che compare mentre
      l'app sta ancora entrando si prende l'animazione e sembra un errore */
-  setTimeout(forseChiedere, 900);
+  setTimeout(chiediQuandoAllineato, 900);
 }

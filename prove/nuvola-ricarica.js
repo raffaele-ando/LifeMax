@@ -2,9 +2,11 @@
    novembre 2026, revisione/cloud3/RAPPORTO.md, N3 e N6).
      N3  l'SDK arriva ma non parte (browser vecchio, filtro): mai ricaricare
          da sola, dirlo; un ospite (senza account) non si ricarica mai; con
-         la rete che va e viene, al massimo tre volte, poi si dice
+         la rete che va e viene, al massimo tre volte, poi lo scrive nel
+         Registro (prima una striscia: sync silenziosa)
      N6  non si ricarica se qualcosa andrebbe perso: un campo con dentro del
-         testo, un foglio aperto. Al posto, la striscia con «Ricarica»
+         testo, un foglio aperto. Al posto, aspetta in silenzio il momento
+         buono (prima c'era la striscia con «Ricarica»: sync silenziosa)
    Il tempo passa spostando l'orologio della pagina (`avanti`), e la rete
    «torna» con l'evento `online`.
    node prove/nuvola-ricarica.js     (CHROMIUM=/percorso/di/chrome se serve) */
@@ -38,6 +40,7 @@ const { ok, guai } = em.conto();
       await p.waitForFunction(() => window.LM, null, { timeout: 20000 }).catch(() => {});
     }
   };
+  const registroDice = (p, re) => p.evaluate((src) => { const r = new RegExp(src); return !!window.LMLog && window.LMLog.righe().some((x) => r.test(x.msg)); }, re.source).catch(() => false);
   const striscia = (p) => p.evaluate(() => { const d = document.getElementById('lm-cloud-fermo'); return d ? d.textContent : ''; }).catch(() => '');
   try {
     await N.pulisci();
@@ -69,8 +72,11 @@ const { ok, guai } = em.conto();
       await p.route('https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js', (r) => r.request().resourceType() === 'fetch' ? r.fulfill({ status: 200, body: '' }) : r.fallback());
       await giri(p, 8, 16);
       const detto = await striscia(p);
+      const registro = await registroDice(p, /ancora non risponde/);
       ok('N3 con la rete che va e viene: al massimo tre ricariche, poi basta', p.__carichi <= 3 && p.__carichi >= 1, p.__carichi + ' ricariche');
-      ok('N3 …e alla fine lo dice', /non risponde/.test(detto), detto);
+      /* prima lo diceva una striscia; la rete che non dà l'SDK passa da sé, e
+         adesso (sync silenziosa) lo dice il Registro tecnico */
+      ok('N3 …e alla fine lo scrive nel Registro tecnico, senza strisce sopra l’app', !detto && registro, { detto, registro });
       await p.ctx.close();
     }
     /* N6: qualcosa di scritto, o un foglio aperto: niente ricarica, la striscia */
@@ -84,7 +90,11 @@ const { ok, guai } = em.conto();
       const t1 = await p.evaluate(() => (document.getElementById('prova-campo') || {}).value).catch(() => null);
       const s1 = await striscia(p);
       ok('N6 un campo con del testo non salvato (e il fuoco altrove): la pagina non si ricarica, il testo resta', p.__carichi === 0 && t1 === 'Oggi ho finito il capitolo 3', { carichi: p.__carichi, t1 });
-      ok('N6 …e la striscia dice che il cloud è tornato, con «Ricarica»', /raggiungibile/.test(s1), s1);
+      /* prima: una striscia «il cloud è di nuovo raggiungibile, ricarica». Adesso
+         la ricarica aspetta da sola il momento in cui non porta via niente
+         (o l'app in secondo piano), e lo dice solo il Registro */
+      const r1 = await registroDice(p, /appena non la stai guardando/);
+      ok('N6 …niente striscia: la ricarica aspetta da sola, e il Registro lo dice', !s1 && r1, { s1, r1 });
       /* un foglio aperto (prima lo si apre, poi si toglie il campo: se no
          il controllo di ogni minuto potrebbe ricaricare in mezzo). Il
          foglio è quello dell'app (#sheet-overlay), aperto come lo apre lei */
