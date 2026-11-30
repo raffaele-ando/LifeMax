@@ -88,7 +88,12 @@ export interface DatiDocumento {
      mentre la pagina si chiudeva (vedi `pagehide` in nuvola.ts), per
      dispositivo, in JSON */
   posta?: Record<string, string>;
+  /* LA PARTE VIVA, per la via veloce (nuvola.ts, `applicaVivo`): il timer in
+     JSON e il suo orologio, scritti qui dentro perché arrivino con il
+     documento principale invece che dopo un giro intero */
+  vivo?: Vivo;
 }
+export interface Vivo { timer: string; t: number }
 
 /* una fetta di un pezzo: users/{uid}/pezzi/{nome~impronta~i} */
 export interface DatiFetta { data: string; nome: string; h: string; i: number; n: number; rev: number }
@@ -143,7 +148,7 @@ export interface ModuloFirestore {
   collection(db: Db, ...parti: string[]): Coll;
   getDoc(rif: Rif): Promise<Documento>;
   getDocs(coll: Coll): Promise<Elenco>;
-  setDoc(rif: Rif, dati: object): Promise<void>;
+  setDoc(rif: Rif, dati: object, opzioni?: { merge?: boolean }): Promise<void>;
   deleteDoc(rif: Rif): Promise<void>;
   onSnapshot(rif: Rif, ok: (d: Documento) => void, ko: (e: ErroreFirebase) => void): () => void;
   runTransaction<T>(db: Db, f: (tx: Transazione) => Promise<T>, opz?: { maxAttempts?: number }): Promise<T>;

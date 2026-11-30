@@ -40,7 +40,7 @@
 import type { Stato } from '../tipi/stato';
 import type {
   App, Auth, Db, Provider, Documento, DatiDocumento, ErroreFirebase,
-  ModuloApp, ModuloAuth, ModuloFirestore, UtenteFirebase, Transazione, VocePezzo, OraServer
+  ModuloApp, ModuloAuth, ModuloFirestore, UtenteFirebase, Transazione, VocePezzo, OraServer, Vivo
 } from './sdk';
 import { dividi, ricomponi, affetta, hash } from './pezzi';
 import type { Pezzo } from './pezzi';
@@ -684,8 +684,13 @@ async function init(): Promise<void> {
         rinfrescaGettone();
         log('info', 'accesso riscontrato, avvio la prima sincronizzazione', 'uid ' + u.uid.slice(0, 6) + '…');
         emitAuth({ syncing: true });
-        await misuraOrologio(u.uid);
-        await primaSincronizzazione(u.uid);
+        /* L'APERTURA PIÙ CORTA: l'orologio si misura mentre si leggono i
+           pezzi (due cose che non dipendono l'una dall'altra), e il giro
+           parte quando ci sono tutte e due. Prima erano in fila: due giri di
+           rete in più prima di vedere i dati di adesso. */
+        const orologio = misuraOrologio(u.uid);
+        await primaSincronizzazione(u.uid, orologio);
+        await orologio;
         segnaAllineato('prima sincronizzazione finita');
         if (currentUser && currentUser.uid === u.uid) ascolta(u.uid);
         emitAuth({ syncing: false });
@@ -713,6 +718,7 @@ async function init(): Promise<void> {
       modifiche++;
       if (!currentUser) return;
       if (!sporco) { sporco = true; scrivi(SOSPESO, currentUser.uid); }
+      mandaVivo(currentUser.uid);
       guardaProfilo();
       programmaSync();
     });
@@ -872,8 +878,13 @@ async function misuraOrologio(uid: string): Promise<void> {
 }
 
 /* ------------------------------------------------ la prima sincronizzazione */
-async function primaSincronizzazione(uid: string): Promise<void> {
+async function primaSincronizzazione(uid: string, orologio?: Promise<void>): Promise<void> {
   if (!FSM || !db) return;
+  /* i pezzi si cominciano a leggere subito, insieme alla misura
+     dell'orologio; le operazioni qui sotto che scrivono sul dispositivo
+     aspettano invece l'orologio, come prima: datano quello che scrivono */
+  const pezziLetti = precarica(uid);
+  await orologio;
   /* DI CHI SONO I DATI QUI. Di un altro account: si mettono da parte per
      lui (se aveva modifiche non ancora nel cloud) e il dispositivo si svuota.
      Non si uniscono mai. */
@@ -905,7 +916,7 @@ async function primaSincronizzazione(uid: string): Promise<void> {
   primaFusione = giaUnito ? null : { nuovo: true };
   /* tutti i pezzi in una volta sola, fuori dalla transazione: dentro, ogni
      lettura è un giro di rete */
-  await precarica(uid);
+  await pezziLetti;
   /* UN DISPOSITIVO NUOVO PER QUESTO ACCOUNT: prima di unire, una copia del
      cloud com'è adesso, anche se oggi ce n'è già una (verifica 2, m11). La
      copia del giorno si prende al primo salvataggio della giornata, e non
@@ -1178,7 +1189,8 @@ async function giro(uid: string, o: OpzGiro, lasciato?: Lasciato): Promise<void>
             servito: fs.serverTimestamp(),
             ultimaCopia: (copiaDovuta || vecchio) ? ora : Number((m && m.ultimaCopia) || 0),
             avviso: AVVISO_SCHEMA,
-            versioneMinima: Math.max(Number((m && m.versioneMinima) || 0), VERSIONE_MINIMA)
+            versioneMinima: Math.max(Number((m && m.versioneMinima) || 0), VERSIONE_MINIMA),
+            vivo: vivoDi(unito)
           });
         }
         tenuto.e = { unito: unito, pezzi: pezzi, scritto: serve, copia: copiaDovuta ? remoto : null, vecchi: vecchi,
@@ -1549,6 +1561,73 @@ async function daCopia(id: string, modo: 'riprendi' | 'sostituisci' | 'profilo',
 }
 
 /* ==================================================================
+   LA VIA VELOCE: IL TIMER IN TEMPO REALE
+   ==================================================================
+   Misurato (dicembre 2026, emulatore con 150 ms in più a richiesta): un
+   timer avviato sul computer compariva sul telefono aperto in 1,1–1,3
+   secondi, perché ci arrivava solo dopo un giro
+   intero di qua e uno di là — il computer scrive i pezzi in una
+   transazione, il telefono sente il documento principale, rifà la sua
+   transazione, legge i pezzi cambiati uno per uno, unisce, ridisegna. Con
+   una rete vera e dentro una raffica di modifiche (il giro aspetta che la
+   raffica finisca) anche di più. Adesso, nella stessa misura, 0,2 secondi.
+   Adesso il timer (piccolo, e l'unica cosa che si guarda scorrere) viaggia
+   ANCHE dentro al documento principale, nel campo `vivo`, col suo orologio:
+     · chi lo cambia lo scrive lì subito, da solo, senza transazione e
+       senza aspettare (`mandaVivo`); e ogni giro lo riscrive com'è nello
+       stato unito, così il campo non resta mai indietro;
+     · chi ascolta lo applica appena arriva il documento (`applicaVivo`),
+       prima e indipendentemente dal giro.
+   NIENTE SI PERDE E NIENTE TORNA INDIETRO: il campo si applica solo se il
+   suo orologio è più avanti di quello del timer qui (è la stessa regola
+   della fusione, V4-07), e si applica UNENDO (`LM.hydrate`), non
+   sostituendo. Un `vivo` vecchio — scritto da un giro partito prima, o
+   arrivato in ritardo dopo un buco di rete — ha un orologio più indietro e
+   non tocca niente. Il giro che segue unisce comunque tutto il resto. */
+let vivoMandato = '';
+function vivoDi(st: Stato): Vivo {
+  const o = (st && st.orologi) || {};
+  return { timer: JSON.stringify(st && st.timer ? st.timer : null), t: Number(o['timer']) || 0 };
+}
+function mandaVivo(uid: string): void {
+  if (!FSM || !db || primaFusione || !revNota || !navigator.onLine) return;
+  let v: Vivo;
+  try { v = vivoDi(window.LM.load()); } catch { return; }
+  const firma = v.timer + '|' + v.t;
+  if (firma === vivoMandato || !v.t) return;
+  vivoMandato = firma;
+  const fs = FSM, base = db;
+  fs.setDoc(fs.doc(base, 'users', uid), { vivo: v }, { merge: true }).then(function () {
+    log('info', 'timer mandato per la via veloce');
+  }, function (e) {
+    vivoMandato = '';
+    log('avviso', 'via veloce del timer non riuscita (ci pensa il giro)', messaggio(e));
+  });
+}
+function applicaVivo(v: Vivo | undefined): void {
+  if (!v || typeof v.timer !== 'string' || !currentUser || primaFusione) return;
+  const t = Number(v.t) || 0;
+  if (!t) return;
+  let qui: Stato;
+  try { qui = window.LM.load(); } catch { return; }
+  const tQui = Number((qui.orologi || {})['timer']) || 0;
+  if (t <= tQui) return;
+  let timer: unknown;
+  try { timer = JSON.parse(v.timer); } catch { return; }
+  if (JSON.stringify(qui.timer || null) === JSON.stringify(timer || null)) return;
+  /* lo stato di qui con il timer di là e il suo orologio: unito con quello
+     che c'è, cambia il timer e nient'altro */
+  const venuto = JSON.parse(JSON.stringify(qui)) as Stato;
+  venuto.timer = (timer || null) as Stato['timer'];
+  venuto.orologi = Object.assign({}, venuto.orologi || {}, { timer: t });
+  applyingRemote = true;
+  try { window.LM.hydrate(venuto, false, undefined, 'remoto'); } finally { applyingRemote = false; }
+  vivoMandato = v.timer + '|' + t;
+  log('info', 'timer arrivato da un altro dispositivo per la via veloce', timer ? 'avviato o cambiato' : 'fermato');
+  window.dispatchEvent(new CustomEvent('lm:remote'));
+}
+
+/* ==================================================================
    L'ASCOLTO DEGLI ALTRI DISPOSITIVI, E COSA SUCCEDE QUANDO CADE
    ==================================================================
    `onSnapshot` prende due funzioni: una per i dati, una per gli errori.
@@ -1576,6 +1655,8 @@ function ascolta(uid: string): void {
       const d = snap.data();
       if (!d) return;
       if (Number(d.versioneMinima) > VERSIONE_APP) { versioneNuova(); return; }
+      /* la via veloce prima di tutto il resto: il timer di là si vede adesso */
+      applicaVivo(d.vivo);
       /* la nostra scrittura confermata. (L'ora del server che porta NON si
          usa per correggere l'orologio: arriva quando arriva — dopo un buco
          di rete anche molto dopo — e scambiare quel ritardo per un orologio
