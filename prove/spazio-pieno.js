@@ -23,6 +23,13 @@
                più 600 caratteri) e SENZA il corpo delle richieste; una riga
                enorme non supera il tetto del registro; l'intestazione dice
                quali chiavi pesano di più
+     meno      le cose tolte sull'altro dispositivo (con la loro lapide) non
+               fanno gridare «ci sono meno elementi»; una perdita senza
+               lapide sì; e la fusione arrivata da fuori non diventa una
+               modifica da rimandare su (niente eco)
+     muto      il cloud irraggiungibile con la rete «accesa»: quando torna,
+               la modifica parte entro pochi secondi, senza aspettare che
+               l'app vada in secondo piano e torni
 
    node prove/spazio-pieno.js [parte…]   (CHROMIUM=/percorso/di/chrome se serve) */
 'use strict';
@@ -232,6 +239,78 @@ function specchio(uid, quanti) {
       const riga = (testa.split('\n').find((l) => /chiavi più grosse/.test(l)) || '');
       ok('registro l’intestazione dice quali chiavi pesano di più', /lifemax\.v2 \d+ KB/.test(riga) && /lifemax\.log\.v1/.test(riga), riga);
       await P.ctx.close();
+    }
+    /* ============================================================ meno */
+    if (parte('meno')) {
+      await N.pulisci();
+      const P = await B.dispositivo('pc'), T = await B.dispositivo('telefono', { tipo: 'iphone' });
+      await B.accedi(P, 'ada', 'ada@prova.it'); await B.accedi(T, 'ada', 'ada@prova.it');
+      await T.evaluate(() => { const s = LM.load(); s.onboarded = true; LM.save(); for (let i = 0; i < 10; i++) LM.aggiungiAzione('Cosa ' + i, null); });
+      await B.calmaTutti([T, P], 3000); await B.calmaTutti([T, P], 1500);
+      const n0 = await P.evaluate(() => LM.load().azioni.length);
+      const t0 = await P.evaluate(() => Date.now());
+      /* sul telefono si tolgono e si spuntano cose, una alla volta, come
+         nel registro di quel giorno */
+      for (let i = 0; i < 6; i++) {
+        await T.evaluate((k) => { const a = LM.load().azioni.find((x) => x.testo === 'Cosa ' + k); LM.rimuoviAzione(a.id); }, i);
+        await T.waitForTimeout(700);
+      }
+      await B.calmaTutti([T, P], 3000); await B.calmaTutti([T, P], 2000);
+      await P.waitForTimeout(3000);
+      const n1 = await P.evaluate(() => LM.load().azioni.length);
+      const grida = (await righe(P, /MENO elementi|senza lapide/)).filter((x) => x.t >= t0 && x.liv === 'errore');
+      const spiegate = (await righe(P, /tolt[ae] altrove, (con la sua|ognuna con la sua) lapide/)).filter((x) => x.t >= t0);
+      ok('meno le cose tolte sul telefono arrivano sul PC (' + n0 + ' → ' + n1 + ') senza gridare «meno elementi»', n1 === n0 - 6 && grida.length === 0, { n0, n1, grida });
+      ok('meno …e il registro dice che erano tolte, con la loro lapide (info)', spiegate.length > 0 && spiegate.every((x) => x.liv === 'info'), spiegate);
+      /* una perdita vera, senza lapide, si grida ancora */
+      const vera = await P.evaluate(() => {
+        if (typeof LM.perdite !== 'function') return { manca: true };
+        const prima = JSON.parse(JSON.stringify(LM.load()));
+        prima.valutazioni['2026-11-30'] = { lavoro: 4 };
+        const dopo = JSON.parse(JSON.stringify(prima));
+        dopo.azioni.splice(0, 1);
+        const k = Object.keys(dopo.valutazioni)[0]; if (k) delete dopo.valutazioni[k];
+        const spiegata = JSON.parse(JSON.stringify(dopo));
+        const tolta = prima.azioni[0];
+        spiegata.cancellati.push({ k: 'azioni', chiave: 'i' + tolta.id, ts: Date.now(), vivo: false });
+        if (k) spiegata.orologi['valutazioni/' + k] = Date.now();
+        return { vera: LM.perdite(prima, dopo), spiegata: LM.perdite(prima, spiegata) };
+      });
+      ok('meno una cosa sparita senza lapide (una riga, un voto) è una perdita vera, e si dice; con la lapide e l’orologio no', !vera.manca && vera.vera.ignote === 2 && vera.spiegata.ignote === 0 && vera.spiegata.spiegate === 2, vera);
+      /* e la fusione dal telefono non diventa una modifica del PC da rimandare su */
+      const avviate = (await righe(P, /operazione avviata: sincronizzazione \(modifica\)/)).filter((x) => x.t >= t0);
+      const eco = await P.evaluate(() => ({ sospeso: window.LMCloud.inSospeso(), marca: localStorage.getItem('lm-sospeso') }));
+      ok('meno …e quello che arriva dall’altro dispositivo non torna su come una modifica del PC (nessuna eco)', avviate.length === 0 && eco.sospeso === false && !eco.marca, { avviate, eco });
+      const parole = (await righe(P, /Modifica salvata sul dispositivo|modifiche salvate sul dispositivo/)).filter((x) => x.t >= t0);
+      ok('meno …e il registro non chiama «modifica salvata» quello che è arrivato da fuori', parole.length === 0, parole);
+      await P.ctx.close(); await T.ctx.close();
+    }
+    /* ============================================================= muto */
+    if (parte('muto')) {
+      await N.pulisci();
+      const T = await B.dispositivo('pc');
+      await B.accedi(T, 'eva', 'eva@prova.it');
+      const uid = await B.uidDi(T);
+      await T.evaluate(() => { const s = LM.load(); s.onboarded = true; LM.save(); LM.aggiungiAzione('Prima del silenzio', null); });
+      await B.calma(T, 2500);
+      /* il cloud non risponde più, e la rete resta «accesa»: nessun evento
+         online/offline, come quel giorno. Le richieste partono e non tornano. */
+      const appese = []; let appendi = true;
+      await T.ctx.route(FS, (r) => { if (appendi) appese.push(r); else r.continue(); });
+      await T.evaluate(() => LM.aggiungiAzione('Scritta nel silenzio', null));
+      await T.waitForTimeout(140000);
+      appendi = false;
+      const t0 = Date.now(); let arrivata = -1;
+      while (Date.now() - t0 < 200000) {
+        const st = await N.stato(uid);
+        if (st && (st.azioni || []).some((a) => a.testo === 'Scritta nel silenzio')) { arrivata = Math.round((Date.now() - t0) / 1000); break; }
+        await T.waitForTimeout(1500);
+      }
+      ok('muto tornato il cloud, la modifica arriva entro 30 secondi, senza ricaricare né tornare sull’app (' + arrivata + ' s)', arrivata >= 0 && arrivata <= 30, { arrivata, appese: appese.length, stato: await T.evaluate(() => window.LM_SYNC && window.LM_SYNC.state) });
+      await B.calma(T, 2000);
+      ok('muto …e lo stato del cloud torna «salvato»', await T.evaluate(() => window.LM_SYNC && window.LM_SYNC.state) === 'saved');
+      for (const r of appese) await r.abort().catch(() => {});
+      await T.ctx.close();
     }
   } catch (e) { ok('eccezione', false, String(e && e.stack || e)); }
   await B.chiudi(); srv.close(); await E.spegni();

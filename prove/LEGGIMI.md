@@ -458,8 +458,10 @@ genera le chiavi, in un browser vero).
     (2,5 milioni di caratteri); una memoria già piena rientra da sola alla
     prima apertura senza perdere lo stato, la copia più nuova, quelle senza
     proprietario e la copia da parte; il registro taglia i messaggi e non
-    tiene i corpi delle richieste, e l'intestazione dice quali chiavi pesano
-    di più. Porte 83xx.
+    tiene i corpi delle richieste; le cose tolte altrove non gridano «meno
+    elementi», una perdita vera sì; la fusione arrivata da fuori non torna su
+    come eco; e il cloud muto con la rete «accesa», quando torna, riparte da
+    solo in pochi secondi. Porte 83xx.
   Girano ognuna col suo emulatore, su porte sue (83xx, 94xx, 97xx, 98xx, 99xx), e
   ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
   quasi tutte le righe: è così che si sa che guardano le cose giuste.

@@ -309,7 +309,16 @@ document.addEventListener('lm:errore-salvataggio', function () {
 
 let nCambi = 0;
 let cambiTimer: ReturnType<typeof setTimeout> | undefined;
-document.addEventListener('lm:change', function () {
+document.addEventListener('lm:change', function (e) {
+  /* QUELLO CHE ARRIVA DA FUORI NON È UNA MODIFICA DI QUI. Una fusione dal
+     cloud, da un'altra scheda o una rilettura manda anche lei `lm:change`
+     (col suo `detail`), e qui diventava «Modifica salvata sul dispositivo»
+     un secondo dopo ogni «Ricevuto aggiornamento da un altro dispositivo»:
+     sembrava un'eco che tornava su, e non lo era (la nuvola le riconosce e
+     non le rimanda: vedi `applyingRemote` in nuvola.ts). Lo dice già la
+     riga del cloud. */
+  const d = (e as CustomEvent<unknown>).detail;
+  if (d === 'remoto' || d === 'altra-finestra' || d === 'ricarica') return;
   nCambi++;
   clearTimeout(cambiTimer);
   /* le modifiche arrivano a raffica: le raggruppiamo, altrimenti il

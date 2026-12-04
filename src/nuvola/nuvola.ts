@@ -340,6 +340,7 @@ function opInizio(che: string): void {
   tAttesa = setTimeout(function () {
     log('avviso', 'il cloud non ha ancora confermato dopo ' + (ATTESA_MS / 1000) + 's', 'online: ' + navigator.onLine);
     emitSync('attesa');
+    if (currentUser) inDifficoltaDa('nessuna conferma in ' + (ATTESA_MS / 1000) + ' s');
   }, ATTESA_MS);
   tMuto = setTimeout(function () {
     if (!navigator.onLine) return;
@@ -812,26 +813,41 @@ async function esci(): Promise<EsitoUscita> {
 
 /* la parte rimasta di un'uscita senza rete: manda la copia messa da parte,
    poi chiude la sessione. Niente si mostra sullo schermo. */
-let uscitaInCorso = false;
+/* UN'USCITA ALLA VOLTA, MA CHI ARRIVA DOPO LA ASPETTA. Prima un secondo
+   «Accedi» mentre il primo tentativo era ancora in corso (la transazione
+   che ritenta dopo un buco di rete) tornava SUBITO: l'uscita sembrava
+   ancora a metà, e chi entrava entrava lo stesso — e la modifica di chi era
+   uscito restava sul dispositivo invece che nel suo cloud, anche se il
+   cloud era appena tornato. Adesso chi arriva aspetta quel tentativo, e se
+   non è bastato ne fa uno nuovo. */
+let uscitaInCorso: Promise<void> | null = null;
 let avvisoUscitaAltrui = 0;
 async function completaUscita(u: UtenteFirebase): Promise<void> {
-  if (uscitaInCorso) return;
-  uscitaInCorso = true;
-  try {
-    const copia = window.LM.copiaDaParte(u.uid);
-    if (copia) {
-      await giro(u.uid, { locale: copia, soloCloud: true, email: u.email || '', name: u.displayName || '' });
-      window.LM.scartaDaParte(u.uid);
-      log('info', 'uscita completata: la modifica rimasta indietro è nel cloud');
-    }
-    togli(USCITA);
-    uscitaVoluta = true;
-    if (AUTHM && auth) await AUTHM.signOut(auth);
-  } catch (e) {
-    log('avviso', 'uscita ancora in attesa: il cloud non risponde', messaggio(e));
-  } finally {
-    uscitaInCorso = false;
+  const prima = uscitaInCorso;
+  if (prima) {
+    await prima;
+    /* finita bene, o ne è già partita un'altra: niente da fare qui */
+    const dopo = uscitaInCorso as Promise<void> | null;
+    if (!leggi(USCITA)) return;
+    if (dopo) { await dopo; return; }
   }
+  const questa = (async function () {
+    try {
+      const copia = window.LM.copiaDaParte(u.uid);
+      if (copia) {
+        await giro(u.uid, { locale: copia, soloCloud: true, email: u.email || '', name: u.displayName || '' });
+        window.LM.scartaDaParte(u.uid);
+        log('info', 'uscita completata: la modifica rimasta indietro è nel cloud');
+      }
+      togli(USCITA);
+      uscitaVoluta = true;
+      if (AUTHM && auth) await AUTHM.signOut(auth);
+    } catch (e) {
+      log('avviso', 'uscita ancora in attesa: il cloud non risponde', messaggio(e));
+    }
+  })();
+  uscitaInCorso = questa;
+  try { await questa; } finally { if (uscitaInCorso === questa) uscitaInCorso = null; }
 }
 
 /* «Esci» in UN'ALTRA scheda: anche questa esce. Il dispositivo l'ha già
@@ -1387,6 +1403,7 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       attesaSync = 0;
       rimastoIndietro = false;
       nessunProblema();
+      fuoriDifficolta();
       opFine('sincronizzazione', 'saved');
       if (leggi(USCITA) && utenteFb) void completaUscita(utenteFb);
       return true;
@@ -1401,6 +1418,7 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       }
       const rete = eRete(e);
       log(rete ? 'avviso' : 'errore', 'sincronizzazione non riuscita', codice(e) + ' ' + messaggio(e));
+      if (rete) inDifficoltaDa('giro non riuscito per la rete');
       if (!rete) problema(e);
       opFine('sincronizzazione', rete ? 'attesa' : 'error', rete ? '' : erroreLeggibile(e));
       /* si riprova da sé, con attese che raddoppiano: la rete torna, le
@@ -1415,6 +1433,88 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
     }
   })();
   return syncInCorso;
+}
+
+/* ==================================================================
+   IL CLOUD MUTO CON LA RETE ACCESA (dicembre 2026)
+   ==================================================================
+   Un registro vero: sette minuti di «Could not reach Cloud Firestore
+   backend», «WebChannelConnection … transport errored», «RestConnection RPC
+   'BatchGetDocuments' / 'Commit' failed … unavailable», con `online: true`
+   per tutto il tempo — e nello stesso momento non arrivavano nemmeno la
+   statistica di Cloudflare, uno script dello stesso sito e la foto del
+   profilo da Google. Era la rete: un Wi-Fi che c'è e non porta, o un filtro.
+   Ma quando la rete è tornata il cloud è ripartito solo quando l'app è
+   tornata in primo piano, perché:
+     · il browser non dice niente (`online` non scatta: era già «online»);
+     · il giro partito durante il silenzio resta appeso fino al suo tempo
+       massimo, che a ogni giro scaduto raddoppia fino a quattro minuti
+       (V4-03, `tempoGiro`); il tentativo dopo aspetta fino a un minuto.
+   Adesso, finché il cloud non risponde (nessuna conferma in sei secondi, o
+   un giro non riuscito per la rete), ogni otto secondi si bussa alla porta
+   del cloud con una richiesta vuota (`sonda`: nessun dato, nessun gettone;
+   l'indirizzo è lo stesso dell'SDK). Quando la porta, che prima non
+   rispondeva, risponde di nuovo: il giro partito durante il silenzio si
+   lascia, l'attesa si azzera, e se ne fa uno subito. Se la porta risponde
+   sempre (il silenzio è del server, non della rete) non si fa niente di
+   diverso da prima: si aspetta come sempre, senza martellare.
+   Le altre ipotesi, guardate e scartate: il canale lungo (`auto-detect`) non
+   c'entra, perché falliscono ANCHE le richieste semplici delle transazioni
+   (REST, fetch), che il canale non lo usano; la memoria del browser piena
+   non tocca Firestore (senza cache su disco) né l'accesso (IndexedDB); i
+   diciotto secondi per far partire l'SDK sono i tre moduli presi da
+   gstatic su quella stessa rete. */
+const SONDA_OGNI_MS = 8000;
+let inDifficolta = false;
+let sondaTimer: ReturnType<typeof setInterval> | null = null;
+let sondaInCorso = false;
+let ultimaSondaKo = 0;
+function portaDelCloud(): string {
+  const rest = (window as unknown as { __LM_FIRESTORE_REST?: string }).__LM_FIRESTORE_REST;
+  try { if (rest) return new URL(rest).origin + '/'; } catch { /* quella vera */ }
+  return 'https://firestore.googleapis.com/';
+}
+function inDifficoltaDa(perche: string): void {
+  if (!inDifficolta) log('info', 'il cloud non risponde: busso ogni ' + (SONDA_OGNI_MS / 1000) + ' s, per ripartire appena torna', perche);
+  inDifficolta = true;
+  if (!sondaTimer) sondaTimer = setInterval(sonda, SONDA_OGNI_MS);
+}
+function fuoriDifficolta(): void {
+  inDifficolta = false; ultimaSondaKo = 0;
+  if (sondaTimer) { clearInterval(sondaTimer); sondaTimer = null; }
+}
+function sonda(): void {
+  if (!inDifficolta || !currentUser) { fuoriDifficolta(); return; }
+  if (sondaInCorso || !navigator.onLine || document.hidden) return;
+  sondaInCorso = true;
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+  const opz: RequestInit = { mode: 'no-cors', cache: 'no-store', credentials: 'omit' };
+  if (ctl) opz.signal = ctl.signal;
+  fetch(portaDelCloud(), opz).then(function () {
+    clearTimeout(t); sondaInCorso = false;
+    if (!ultimaSondaKo) return;
+    /* il giro appeso è quello partito prima che la porta tornasse a
+       rispondere: quello dopo è su una connessione nuova, e si lascia stare */
+    const appeso = !!lasciaGiro && giroPartito < ultimaSondaKo;
+    ultimaSondaKo = 0;
+    log('info', 'il cloud risponde di nuovo: riparto subito', appeso ? 'lascio il giro appeso durante il silenzio' : 'senza aspettare il prossimo tentativo');
+    riprendiOra('il cloud risponde di nuovo', appeso);
+  }, function () {
+    clearTimeout(t); sondaInCorso = false;
+    ultimaSondaKo = Date.now();
+  });
+}
+/* si riparte adesso: niente attese, e (se `lascia`) il giro appeso si lascia */
+function riprendiOra(perche: string, lascia: boolean): void {
+  attesaSync = 0; tempoGiro = TEMPO_GIRO_MS;
+  if (lascia && lasciaGiro) lasciaGiro(perche);
+  const via = function (): void {
+    if (riprovaSyncTimer) { clearTimeout(riprovaSyncTimer); riprovaSyncTimer = null; }
+    if (currentUser) void sincronizza(perche);
+  };
+  if (syncInCorso) syncInCorso.then(via, via); else via();
+  riprovaSubito(perche);
 }
 
 function conTempo<T>(p: Promise<T>, ms: number): Promise<T | false> {

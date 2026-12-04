@@ -2634,6 +2634,68 @@ function creaLM() {
       quanti(s.esperimenti) + quanti(s.lezioni);
   }
 
+  /* LE COSE CHE UNA FUSIONE HA TOLTO, E PERCHÉ (dicembre 2026).
+     Una versione di prima confrontava solo i conti — `ricchezza` prima e
+     dopo la fusione — e gridava «dopo la fusione ci sono MENO elementi di
+     prima» ogni volta che sul telefono si toglieva qualcosa: 127 → 126 →
+     125… in un minuto, mentre succedeva esattamente quello che doveva
+     succedere. Un allarme che suona sempre non lo ascolta più nessuno, e il
+     giorno della perdita vera sarebbe passato uguale.
+     Adesso si guarda COSA manca, riga per riga (le stesse cose che conta
+     `ricchezza`), e se ha una ragione scritta nei dati: una lapide
+     (`cancellati`) per le righe, un orologio sulla chiave o su un ramo sopra
+     per i dizionari, o l'ultimo «Azzera tutto» per le righe più vecchie.
+     Quello che manca con la sua ragione è stato tolto altrove; quello che
+     manca senza è una perdita vera. */
+  var ELENCHI_CONTATI = ['azioni', 'checkins', 'inbox', 'esperimenti', 'lezioni'];
+  var MAPPE_CONTATE = ['valutazioni', 'reviewSera', 'reviewSettimana'];
+  interface Impronta { righe: Record<string, Record<string, number>>; chiavi: Record<string, string[]> }
+  function improntaContata(st: unknown): Impronta {
+    var out: Impronta = { righe: {}, chiavi: {} };
+    if (!eMappa(st)) return out;
+    ELENCHI_CONTATI.forEach(function (k) {
+      var l = st[k], m: Record<string, number> = {};
+      if (Array.isArray(l)) l.forEach(function (r: unknown) { m[chiaveRiga(r)] = momentoRiga(r, 0); });
+      out.righe[k] = m;
+    });
+    MAPPE_CONTATE.forEach(function (k) { var v = st[k]; out.chiavi[k] = eMappa(v) ? Object.keys(v) : []; });
+    return out;
+  }
+  function perditeDa(prima: Impronta, dopoG: unknown): { tolte: number; spiegate: number; ignote: number; dove: Record<string, number> } {
+    var esito = { tolte: 0, spiegate: 0, ignote: 0, dove: {} as Record<string, number> };
+    if (!eMappa(dopoG)) return esito;
+    var dopo = dopoG;
+    var lapidi: Record<string, 1> = {};
+    var c = dopo['cancellati'];
+    if (Array.isArray(c)) c.forEach(function (l: unknown) { if (eMappa(l) && !l['vivo']) lapidi[String(l['k']) + '|' + String(l['chiave'])] = 1; });
+    var taglio = Number(dopo['azzerato']) || 0;
+    var oro = (eMappa(dopo['orologi']) ? dopo['orologi'] : {}) as Record<string, number>;
+    var conta = function (k: string, spiegata: boolean) {
+      esito.tolte++;
+      if (spiegata) esito.spiegate++;
+      else { esito.ignote++; esito.dove[k] = (esito.dove[k] || 0) + 1; }
+    };
+    ELENCHI_CONTATI.forEach(function (k) {
+      var restano: Record<string, 1> = {};
+      var l = dopo[k];
+      if (Array.isArray(l)) l.forEach(function (r: unknown) { restano[chiaveRiga(r)] = 1; });
+      var m = prima.righe[k] || {};
+      Object.keys(m).forEach(function (ch) {
+        if (restano[ch]) return;
+        conta(k, !!lapidi[k + '|' + ch] || (taglio > 0 && (m[ch] || 0) < taglio));
+      });
+    });
+    MAPPE_CONTATE.forEach(function (k) {
+      var v = dopo[k], ora = eMappa(v) ? v : {};
+      (prima.chiavi[k] || []).forEach(function (g) {
+        if (Object.prototype.hasOwnProperty.call(ora, g)) return;
+        conta(k, haOrologio(oro, k + '/' + pezzoVia(g)));
+      });
+    });
+    return esito;
+  }
+  function perdite(prima: unknown, dopo: unknown) { return perditeDa(improntaContata(prima), dopo); }
+
   function exportJson() {
     return JSON.stringify({ app: 'LifeMax', versione: 2, esportato: Date.now(), stato: load() }, null, 2);
   }
@@ -2734,6 +2796,8 @@ function creaLM() {
   function hydrate(obj: unknown, sostituisci?: boolean, opz?: OpzUnisci, origine?: 'remoto' | 'altra-finestra') {
     if (!obj || typeof obj !== 'object') return;
     var qui = load();
+    /* quello che c'era, per sapere dopo cosa la fusione ha tolto (vedi `perdite`) */
+    var impronta = sostituisci ? null : improntaContata(qui);
     var fuso = (sostituisci ? obj : unisci(qui, obj, opz)) as Stato | null;
     if (!fuso) return;
     var quando = eMappa(obj) ? obj['updatedAt'] : undefined;
@@ -2776,6 +2840,11 @@ function creaLM() {
     }
     ultimoScritto = testo;
     senzaLapidi--;
+    if (impronta && window.LMLog) {
+      var p = perditeDa(impronta, state);
+      if (p.ignote) window.LMLog.errore('dati', 'dopo la fusione mancano ' + p.ignote + ' elementi senza lapide: una perdita vera, non una cancellazione fatta altrove', JSON.stringify(p.dove));
+      else if (p.tolte) window.LMLog.add('info', 'dati', 'la fusione ha tolto ' + (p.tolte === 1 ? '1 cosa (tolta altrove, con la sua lapide)' : p.tolte + ' cose (tolte altrove, ognuna con la sua lapide)'));
+    }
     if (!scrittoOk) {
       if (window.LMLog) window.LMLog.errore('dati', 'fusione dal cloud non salvata sul dispositivo: memoria piena (' + testo.length + ' caratteri)');
       if (!salvataggioRotto) { salvataggioRotto = true; document.dispatchEvent(new CustomEvent('lm:errore-salvataggio')); }
@@ -5679,7 +5748,7 @@ function creaLM() {
     mettiDaParte: mettiDaParte, haDaParte: haDaParte, riprendiDaParte: riprendiDaParte, copiaDaParte: copiaDaParte, scartaDaParte: scartaDaParte, riprendiProfilo: riprendiProfilo,
     adesso: adesso, osserva: osserva, impostaScarto: impostaScarto, idDispositivo: idDispositivo, ricarica: ricarica, normalizza: normalizza,
     generazione: function () { load(); return generazione || ''; }, cambiateDopo: cambiateDopo,
-    unisci: unisci, recuperi: recuperi, spazio: spazio, COME_UNIRE: COME_UNIRE, statoVuoto: statoVuoto,
+    unisci: unisci, recuperi: recuperi, spazio: spazio, perdite: perdite, COME_UNIRE: COME_UNIRE, statoVuoto: statoVuoto,
     backup: backup, listBackups: listBackups, restoreBackup: restoreBackup,
     copiaPrima: copiaPrima, copiaScaricata: copiaScaricata, motivoFermo: function () { var m = motivoFermo; motivoFermo = ''; return m; },
     copieSenzaProprietario: copieSenzaProprietario, fileCopiaSenzaProprietario: fileCopiaSenzaProprietario, eliminaCopiaSenzaProprietario: eliminaCopiaSenzaProprietario, ricchezza: ricchezza,
