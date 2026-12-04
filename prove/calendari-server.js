@@ -205,6 +205,22 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
       await p.evaluate(() => { const b = document.querySelector('[data-nav="next"]'); if (b) b.click(); });
       await p.waitForTimeout(250);
     }
+    /* un giorno grigio (del mese accanto) toccato: si va al suo mese, e il
+       giorno scelto è quello — a qualsiasi data si giri la prova */
+    {
+      const g = await p.evaluate(() => { const b = document.querySelector('.me-g.fuori'); return b ? b.getAttribute('data-me-g') : null; });
+      if (g) {
+        await p.click('[data-me-g="' + g + '"]'); await p.waitForTimeout(300);
+        const s = await p.evaluate(() => { const b = document.querySelector('.me-g.sel'); return b ? b.getAttribute('data-me-g') : null; });
+        ok('nella vista del mese, un giorno grigio del mese accanto porta lì e resta scelto', s === g, g + ' → ' + s);
+      }
+      for (let i = 0; i < 24; i++) {
+        const c = await p.evaluate((k) => !!document.querySelector('[data-me-g="' + k + '"]'), lontano);
+        if (c) break;
+        await p.evaluate(() => { const b = document.querySelector('[data-nav="next"]'); if (b) b.click(); });
+        await p.waitForTimeout(250);
+      }
+    }
     await p.click('[data-me-g="' + lontano + '"]');
     await p.waitForTimeout(400);
     const riga = await p.evaluate(() => [...document.querySelectorAll('[data-me-az]')].map((x) => ({ id: x.getAttribute('data-me-az'), t: x.textContent })));

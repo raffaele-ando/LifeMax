@@ -5321,6 +5321,13 @@ function montaMese(container: HTMLElement): void {
   container.querySelectorAll<HTMLElement>('[data-me-g]').forEach(function (b) {
     b.addEventListener('click', function () {
       const k = comeGiorno(b.getAttribute('data-me-g') || '');
+      /* UN GIORNO GRIGIO PORTA AL SUO MESE. Le caselle del mese prima e di
+         quello dopo sono toccabili, ma la scelta si rimetteva al primo del
+         mese che si stava guardando (vedi sopra: un giorno scelto fuori dal
+         mese mostrato non vale): toccavi il primo di ottobre guardando
+         settembre e ti trovavi il primo di settembre, senza un perché.
+         Adesso il mese si sposta su quel giorno, e il giorno resta quello. */
+      if (k.slice(0, 7) !== prefisso) schermo.giornataAncora = k;
       if (meseSposta) {
         const id = meseSposta; meseSposta = null;
         if (LM.spostaAzione(id, k)) { toast('Spostata a ' + etichettaGiorno(k).toLowerCase(), 0, 'calendar'); suona('leggero'); }
