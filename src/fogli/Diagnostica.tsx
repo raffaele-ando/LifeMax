@@ -47,6 +47,18 @@ export default function Diagnostica() {
 
   const nProblemi = window.LMLog ? window.LMLog.righe().filter((x) => x.liv !== 'info').length : 0;
   const testoCompleto = () => (window.LMLog ? window.LMLog.testo() : '');
+  /* TUTTI I DISPOSITIVI, IN CIMA (dicembre 2026): la salute di ognuno, i
+     problemi raccolti e la cronologia insieme, letti dal cloud (vedi
+     src/registro/rapporto.ts). Si calcola all'apertura del pannello: il
+     registro qui sotto resta quello dal vivo di questo dispositivo. */
+  const [tutti, setTutti] = useState('Leggo gli eventi di tutti i dispositivi…');
+  useEffect(() => {
+    let vivo = true;
+    if (window.LMLog && window.LMLog.perAssistenza) {
+      void window.LMLog.perAssistenza().then((t) => { if (vivo) setTutti(t.split('\nNDJSON (')[0] || t); }, () => { if (vivo) setTutti('Non riesco a leggere gli eventi.'); });
+    }
+    return () => { vivo = false; };
+  }, []);
 
   /* AGGIORNAMENTO DAL VIVO: si aggiunge una riga in cima, il resto non si
      muove. Guardare il registro mentre agisci è metà della diagnosi.
@@ -74,7 +86,12 @@ export default function Diagnostica() {
   }, []);
 
   const copia = () => {
-    const t = testoCompleto();
+    if (!window.LMLog || !window.LMLog.perAssistenza) return;
+    /* il testo si prepara prima (legge il cloud): su Safari la copia deve
+       partire dal tocco, quindi se ci mette troppo si mostra da copiare */
+    void window.LMLog.perAssistenza().then(copiaTesto, () => copiaTesto(testoCompleto()));
+  };
+  const copiaTesto = (t: string) => {
     const aMano = () => {
       /* niente clipboard (Safari in certi contesti): si mostra il testo già
          selezionato, così «copia» è comunque a un gesto di distanza */
@@ -89,6 +106,16 @@ export default function Diagnostica() {
       void navigator.clipboard.writeText(t).then(() => toast('Registro copiato.', 0, 'copy'), aMano);
     } else aMano();
   };
+  const scarica = () => {
+    if (!window.LMLog || !window.LMLog.completo) return;
+    void window.LMLog.completo().then((t) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([t], { type: 'application/x-ndjson' }));
+      a.download = 'lifemax-registro-' + LM.todayKey() + '.ndjson';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    });
+  };
 
   const cambiaFiltro = (b: HTMLElement, solo: boolean) => {
     schermo.logSoloProblemi = solo;
@@ -102,11 +129,12 @@ export default function Diagnostica() {
   return (<>
     <StatoSalvataggio />
     <div className="diag-barra">
-      <button className="btn btn-mini btn-primario" id="diag-copia" onClick={copia}><Segno nome="copy" /> Copia tutto</button>
+      <button className="btn btn-mini btn-primario" id="diag-copia" onClick={copia}><Segno nome="copy" /> Copia per assistenza</button>
+      <button className="btn btn-mini" id="diag-scarica" onClick={scarica}><Segno nome="download" /> Scarica registro completo</button>
       {navigator.share ? (
         <button className="btn btn-mini" id="diag-condividi" onClick={() => {
-          void navigator.share({ title: 'LifeMax — registro diagnostico', text: testoCompleto() })
-            .catch(() => { /* annullato */ });
+          const parti = window.LMLog && window.LMLog.perAssistenza ? window.LMLog.perAssistenza() : Promise.resolve(testoCompleto());
+          void parti.then((t) => navigator.share({ title: 'LifeMax — registro diagnostico', text: t })).catch(() => { /* annullato */ });
         }}><Segno nome="share" /> Condividi</button>
       ) : null}
       <button className="btn btn-mini" id="diag-riprova" onClick={() => {
@@ -119,7 +147,8 @@ export default function Diagnostica() {
         presa(cons.current).innerHTML = righeLogHtml();
       }}><Segno nome="trash" /> Svuota</button>
     </div>
-    <div className="imp-nota diag-nota">Il registro descrive cosa fa l’app: salvataggi, cloud, rete, errori. Non contiene il testo di quello che scrivi, e l’indirizzo email è abbreviato.</div>
+    <div className="imp-nota diag-nota">Il registro descrive cosa fa l’app su tutti i tuoi dispositivi: salvataggi, cloud, rete, errori, e cosa è cambiato (con i titoli). Gettoni, chiavi e codici di accesso sono coperti. «Copia per assistenza» prende le ultime 48 ore; «Scarica registro completo» quindici giorni.</div>
+    <div className="diag-rapporto" id="diag-rapporto" tabIndex={0} role="log" aria-label="Tutti i dispositivi"><pre>{tutti}</pre></div>
     <div className="segmenti diag-filtro" id="diag-filtro" ref={filtro}>
       <button data-filtro="tutto" className={schermo.logSoloProblemi ? '' : 'attivo'}
         onClick={(e) => cambiaFiltro(e.currentTarget, false)}>Tutto</button>

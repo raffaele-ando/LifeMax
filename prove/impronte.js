@@ -140,7 +140,7 @@ const APERTURE = {
   /* del registro tecnico si guarda tutto tranne le righe che ci scorrono
      dentro: dicono cos'è successo in QUESTO giro, e la testa dice a che punto
      sta il salvataggio adesso. */
-  diagnostica: { titolo: 'Registro tecnico', senza: '#diag-console, .diag-stato', vai: 'profilo', apri: async (p) => {
+  diagnostica: { titolo: 'Registro tecnico', senza: '#diag-console, #diag-rapporto, .diag-stato', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
     await p.waitForTimeout(650);
     /* IL REGISTRO SI SVUOTA UN ATTIMO PRIMA. Le righe si accumulano per tutta

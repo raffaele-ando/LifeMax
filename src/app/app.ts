@@ -6562,9 +6562,9 @@ function forseChiedere() {
        è la stessa giornata che continua, e chiedere «com'è andata la notte»
        a chi non è andato a dormire è la cosa più stupida che l'app possa
        fare. */
-    if (Date.now() - vistoPrima >= 3 * 3600 * 1000) { apriChiestaNotte(); domandaAperta = 'notte'; return; }
+    if (Date.now() - vistoPrima >= 3 * 3600 * 1000) { apriChiestaNotte(); domandaAperta = 'notte'; domandaNelRegistro('notte'); return; }
   }
-  if (q.giorno.on && min >= LM.minutiDaOra(q.giorno.da) && !LM.giaChiesto(t, 'giorno')) { apriChiestaGiornata(); domandaAperta = 'giorno'; return; }  /* il check-in si fa comunque: appena apri, una volta al giorno, te lo
+  if (q.giorno.on && min >= LM.minutiDaOra(q.giorno.da) && !LM.giaChiesto(t, 'giorno')) { apriChiestaGiornata(); domandaAperta = 'giorno'; domandaNelRegistro('giorno'); return; }  /* il check-in si fa comunque: appena apri, una volta al giorno, te lo
      trovi davanti. Si può chiudere, e per oggi non torna. */
   /* PROPOSTO UNA VOLTA SOLA, SU TUTTI I DISPOSITIVI. Il segno stava nella
      memoria di questo dispositivo (`lm-checkin-chiesto`): chiuso sul
@@ -6576,7 +6576,13 @@ function forseChiedere() {
     LM.segnaChiesto(t, 'checkin');
     domandaAperta = 'checkin';
     apriCheckinVeloce();
+    domandaNelRegistro('checkin');
   }
+}
+/* una domanda dell'apertura, nel registro: se arriva una domanda già
+   risolta altrove, si vede quando e con quali dati di qui */
+function domandaNelRegistro(quale: string): void {
+  if (window.LMLog && window.LMLog.evento) window.LMLog.evento('ui.prompt', { domanda: quale, allineato: !!window.LMAllineamento });
 }
 
 /* LE DOMANDE DELL'APERTURA ASPETTANO I DATI DI ADESSO (sync silenziosa).

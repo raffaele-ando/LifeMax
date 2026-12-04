@@ -28,6 +28,7 @@ import { COME_UNIRE, giorno, ora } from '../tipi/stato';
 import type { ImprontaEsempio } from '../tipi/stato';
 import { TESTI_ESEMPIO, PROFILO_ESEMPIO, DIARIO_ESEMPIO } from './esempio';
 import { presa } from '../tipi/presa';
+import type { Cambio as CambioReg } from '../registro/rapporto';
 
 /* ---------------------------------------------------------------- ADESSO
    Queste due forme escono dalla chiusura di `creaLM` e stanno qui perché le
@@ -1697,14 +1698,16 @@ function creaLM() {
       if (riga) registra('dati', riga, true);
       save();
     } finally { staTornandoIndietro = false; }
+    var primaU = leggiOggetto(primaRaw);
+    eventoRegistro('undo', Object.assign({ gesti: cambi.length }, cambiDa(primaU ? differenza(primaU, load() as unknown as Mappa) : [], primaU, load() as unknown as Mappa)), riga || 'annullato');
     return true;
   }
 
   /* lo stato è cambiato: si tiene COSA è cambiato. `prima` è ciò che c'era
      scritto, `dopo` ciò che c'è adesso. */
-  function segnaPunto(prima: Mappa | null, dopo: Stato) {
+  function segnaPunto(prima: Mappa | null, dopo: Stato, gia?: Tocco[] | null) {
     if (!prima) return;
-    var tocchi = differenza(prima, dopo as unknown as Mappa);
+    var tocchi = gia || differenza(prima, dopo as unknown as Mappa);
     if (!tocchi.length) return;   /* niente è cambiato davvero */
     var testo = JSON.stringify({ v: 2, t: tocchi });
     if (testo.length > PUNTO_MAX_CARATTERI) {
@@ -2074,7 +2077,10 @@ function creaLM() {
     try { localStorage.setItem(ISTANTE_KEY, String(Math.min(ultimoIstante, oraCorretta() + ANTICIPO_MAX))); } catch (e) { /* niente */ }
     /* il punto si segna solo se il salvataggio è riuscito: è la differenza
        fra quello che c'era scritto e quello che c'è scritto adesso */
-    if (!staTornandoIndietro && !soloSegno && ok) segnaPunto(primaObj, suo);
+    var tocchiS = (!staTornandoIndietro && ok && primaObj) ? differenza(primaObj, suo as unknown as Mappa) : null;
+    if (tocchiS && tocchiS.length) eventoRegistro('save.local', cambiDa(tocchiS, primaObj, suo as unknown as Mappa));
+    if (!staTornandoIndietro && !soloSegno && ok) segnaPunto(primaObj, suo, tocchiS);
+    if (!ok) eventoRegistro('save.error', { caratteri: JSON.stringify(state).length }, undefined, 'errore');
     /* il budget si guarda ogni tanto anche qui: lo stato cresce da sé */
     if (ok && ++salvataggiDaMisura >= 40) { salvataggiDaMisura = 0; rientra('salvataggi'); }
     document.dispatchEvent(new CustomEvent('lm:change'));
@@ -2478,7 +2484,7 @@ function creaLM() {
      tutto quello che si può */
   function faiSpazio(): void {
     var f = libera();
-    if (window.LMLog) window.LMLog.add('avviso', 'dati', 'memoria del browser piena: fatto posto', 'annulla ' + Math.round(f.punti / 1024) + ' KB, copie ' + Math.round(f.copie / 1024) + ' KB');
+    eventoRegistro('storage.quota', { annullaKB: Math.round(f.punti / 1024), copieKB: Math.round(f.copie / 1024) }, 'memoria del browser piena: fatto posto', 'avviso');
   }
   /* dentro il budget: se si è fuori, si toglie nell'ordine detto sopra */
   function rientra(perche: string): void {
@@ -2621,6 +2627,7 @@ function creaLM() {
        restava vuoto mentre il computer era a posto */
     ripristinaStato(safeParse(testoB));
     registra('dati', 'Ripristinato un backup', true);
+    eventoRegistro('restore', { copia: ts, motivo: b.motivo }, 'ripristinata la copia di sicurezza del ' + new Date(ts).toLocaleString('it-IT'));
     save();
     return true;
   }
@@ -2659,20 +2666,22 @@ function creaLM() {
      manca senza è una perdita vera. */
   var ELENCHI_CONTATI = ['azioni', 'checkins', 'inbox', 'esperimenti', 'lezioni'];
   var MAPPE_CONTATE = ['valutazioni', 'reviewSera', 'reviewSettimana'];
-  interface Impronta { righe: Record<string, Record<string, number>>; chiavi: Record<string, string[]> }
+  interface Impronta { righe: Record<string, Record<string, number>>; chiavi: Record<string, string[]>; titoli: Record<string, string> }
+  interface Persa { k: string; id: string; tit: string; perche: 'lapide' | 'orologio' | 'azzera' | 'inspiegata' }
   function improntaContata(st: unknown): Impronta {
-    var out: Impronta = { righe: {}, chiavi: {} };
+    var out: Impronta = { righe: {}, chiavi: {}, titoli: {} };
     if (!eMappa(st)) return out;
     ELENCHI_CONTATI.forEach(function (k) {
       var l = st[k], m: Record<string, number> = {};
-      if (Array.isArray(l)) l.forEach(function (r: unknown) { m[chiaveRiga(r)] = momentoRiga(r, 0); });
+      if (Array.isArray(l)) l.forEach(function (r: unknown) { var ch = chiaveRiga(r); m[ch] = momentoRiga(r, 0); out.titoli[k + '|' + ch] = titoloDi(r); });
       out.righe[k] = m;
     });
     MAPPE_CONTATE.forEach(function (k) { var v = st[k]; out.chiavi[k] = eMappa(v) ? Object.keys(v) : []; });
     return out;
   }
-  function perditeDa(prima: Impronta, dopoG: unknown): { tolte: number; spiegate: number; ignote: number; dove: Record<string, number> } {
-    var esito = { tolte: 0, spiegate: 0, ignote: 0, dove: {} as Record<string, number> };
+  /* `elenco`: QUALI, con il perché (vedi `Persa`): per il registro */
+  function perditeDa(prima: Impronta, dopoG: unknown): { tolte: number; spiegate: number; ignote: number; dove: Record<string, number>; elenco: Persa[] } {
+    var esito = { tolte: 0, spiegate: 0, ignote: 0, dove: {} as Record<string, number>, elenco: [] as Persa[] };
     if (!eMappa(dopoG)) return esito;
     var dopo = dopoG;
     var lapidi: Record<string, 1> = {};
@@ -2680,10 +2689,11 @@ function creaLM() {
     if (Array.isArray(c)) c.forEach(function (l: unknown) { if (eMappa(l) && !l['vivo']) lapidi[String(l['k']) + '|' + String(l['chiave'])] = 1; });
     var taglio = Number(dopo['azzerato']) || 0;
     var oro = (eMappa(dopo['orologi']) ? dopo['orologi'] : {}) as Record<string, number>;
-    var conta = function (k: string, spiegata: boolean) {
+    var conta = function (k: string, perche: Persa['perche'], ch: string, tit: string) {
       esito.tolte++;
-      if (spiegata) esito.spiegate++;
+      if (perche !== 'inspiegata') esito.spiegate++;
       else { esito.ignote++; esito.dove[k] = (esito.dove[k] || 0) + 1; }
+      if (esito.elenco.length < 60) esito.elenco.push({ k: k, id: ch.charAt(0) === 'i' ? ch.slice(1) : ch, tit: tit, perche: perche });
     };
     ELENCHI_CONTATI.forEach(function (k) {
       var restano: Record<string, 1> = {};
@@ -2692,19 +2702,73 @@ function creaLM() {
       var m = prima.righe[k] || {};
       Object.keys(m).forEach(function (ch) {
         if (restano[ch]) return;
-        conta(k, !!lapidi[k + '|' + ch] || (taglio > 0 && (m[ch] || 0) < taglio));
+        conta(k, lapidi[k + '|' + ch] ? 'lapide' : (taglio > 0 && (m[ch] || 0) < taglio) ? 'azzera' : 'inspiegata', ch, prima.titoli[k + '|' + ch] || '');
       });
     });
     MAPPE_CONTATE.forEach(function (k) {
       var v = dopo[k], ora = eMappa(v) ? v : {};
       (prima.chiavi[k] || []).forEach(function (g) {
         if (Object.prototype.hasOwnProperty.call(ora, g)) return;
-        conta(k, haOrologio(oro, k + '/' + pezzoVia(g)));
+        conta(k, haOrologio(oro, k + '/' + pezzoVia(g)) ? 'orologio' : (taglio > 0 ? 'azzera' : 'inspiegata'), g, g);
       });
     });
     return esito;
   }
   function perdite(prima: unknown, dopo: unknown) { return perditeDa(improntaContata(prima), dopo); }
+
+  /* ---------- COSA È CAMBIATO, per il registro (dicembre 2026) ----------
+     Le fusioni e i salvataggi scrivono nel registro QUALI righe sono nate,
+     tolte o cambiate, con l'id, il titolo e i campi (com'era → com'è,
+     tagliati): è la cosa che serve di più per capire un guasto raccontato a
+     parole («la riunione di martedì è sparita»). Si parte dalla stessa
+     differenza dell'annulla (`differenza`), che c'è già. */
+  function titoloDi(r: unknown): string {
+    if (!eMappa(r)) return '';
+    var t = r['testo'] || r['titolo'] || r['nome'] || r['vittoria'] || r['data'] || '';
+    return String(t).slice(0, 80);
+  }
+  function valoreCorto(v: unknown, manca?: 1): string {
+    if (manca || v === undefined) return '∅';
+    var x = typeof v === 'string' ? v : JSON.stringify(v);
+    return x.length > 80 ? x.slice(0, 80) + '…' : x;
+  }
+  var CAMBI_MAX = 60;
+  function cambiDa(tocchi: Tocco[], prima: Mappa | null, dopo: Mappa | null): { cambi: CambioReg[]; ncambi: number } {
+    var indici: Record<string, Record<string, unknown>> = {};
+    var riga = function (st: Mappa | null, k: string, r: string): unknown {
+      if (!st) return undefined;
+      var ik = (st === prima ? 'p|' : 'd|') + k;
+      var ix = indici[ik];
+      if (!ix) {
+        var nuovo: Record<string, unknown> = {};
+        var l = st[k];
+        if (Array.isArray(l)) l.forEach(function (x: unknown) { nuovo[chiaveRiga(x)] = x; });
+        indici[ik] = ix = nuovo;
+      }
+      return ix[r];
+    };
+    var cambi: CambioReg[] = [];
+    tocchi.forEach(function (t) {
+      if (cambi.length >= CAMBI_MAX) return;
+      var id = t.r === undefined ? undefined : (t.r.charAt(0) === 'i' ? t.r.slice(1) : t.r);
+      if (t.r !== undefined && !t.p.length) {
+        var op: CambioReg['op'] = t.nd ? '-' : t.na ? '+' : '~';
+        var nr: CambioReg = { op: op, k: t.k, tit: titoloDi(t.nd ? t.a : t.d) };
+        if (id !== undefined) nr.id = id;
+        cambi.push(nr);
+        return;
+      }
+      var tit = t.r !== undefined ? titoloDi(riga(dopo, t.k, t.r) || riga(prima, t.k, t.r)) : undefined;
+      var c: CambioReg = { op: '~', k: t.k, campo: t.p.join('.'), da: valoreCorto(t.a, t.na), a: valoreCorto(t.d, t.nd) };
+      if (id !== undefined) c.id = id;
+      if (tit) c.tit = tit;
+      cambi.push(c);
+    });
+    return { cambi: cambi, ncambi: tocchi.length };
+  }
+  function eventoRegistro(tipo: string, campi: Record<string, unknown>, msg?: string, liv?: 'info' | 'avviso' | 'errore'): void {
+    try { if (window.LMLog && window.LMLog.evento) window.LMLog.evento(tipo, campi, msg, liv); } catch (e) { /* niente */ }
+  }
 
   function exportJson() {
     return JSON.stringify({ app: 'LifeMax', versione: 2, esportato: Date.now(), stato: load() }, null, 2);
@@ -2776,7 +2840,8 @@ function creaLM() {
         lista.forEach(function (r: unknown) { if (momentoRiga(r, 0) < taglio) tagliati++; });
       });
     }
-    hydrate(st);
+    hydrate(st, false, undefined, undefined, 'file importato');
+    eventoRegistro('import', { quanti: quanti, tagliati: tagliati });
     registra('dati', tagliati
       ? 'Dati importati da file (' + quanti + ' elementi; ' + tagliati +
         ' righe più vecchie dell\u2019ultimo «Azzera tutto» non sono rientrate)'
@@ -2803,9 +2868,11 @@ function creaLM() {
      fatto qui ('remoto': il cloud; 'altra-finestra': un'altra scheda), e
      viaggia con `lm:change`: chi festeggia lo guarda, e non festeggia le
      cose fatte altrove (sync silenziosa) */
-  function hydrate(obj: unknown, sostituisci?: boolean, opz?: OpzUnisci, origine?: 'remoto' | 'altra-finestra') {
+  function hydrate(obj: unknown, sostituisci?: boolean, opz?: OpzUnisci, origine?: 'remoto' | 'altra-finestra', fonte?: string) {
     if (!obj || typeof obj !== 'object') return;
     var qui = load();
+    /* com'era, per dire nel registro cosa la fusione ha cambiato */
+    var primaOgg = sostituisci ? null : leggiOggetto(ultimoScritto || JSON.stringify(qui));
     /* quello che c'era, per sapere dopo cosa la fusione ha tolto (vedi `perdite`) */
     var impronta = sostituisci ? null : improntaContata(qui);
     var fuso = (sostituisci ? obj : unisci(qui, obj, opz)) as Stato | null;
@@ -2850,10 +2917,16 @@ function creaLM() {
     }
     ultimoScritto = testo;
     senzaLapidi--;
-    if (impronta && window.LMLog) {
+    if (impronta) {
       var p = perditeDa(impronta, state);
-      if (p.ignote) window.LMLog.errore('dati', 'dopo la fusione mancano ' + p.ignote + ' elementi senza lapide: una perdita vera, non una cancellazione fatta altrove', JSON.stringify(p.dove));
-      else if (p.tolte) window.LMLog.add('info', 'dati', 'la fusione ha tolto ' + (p.tolte === 1 ? '1 cosa (tolta altrove, con la sua lapide)' : p.tolte + ' cose (tolte altrove, ognuna con la sua lapide)'));
+      var tocchiF = primaOgg ? differenza(primaOgg, state as unknown as Mappa) : [];
+      if (tocchiF.length || p.tolte) {
+        var campiF: Record<string, unknown> = Object.assign({ origine: origine || 'locale', fonte: fonte || '', tolte: p.tolte, spiegate: p.spiegate, ignote: p.ignote, perse: p.elenco },
+          cambiDa(tocchiF, primaOgg, state as unknown as Mappa));
+        if (p.ignote) eventoRegistro('merge', campiF, 'dopo la fusione mancano ' + p.ignote + ' elementi senza lapide: una perdita vera, non una cancellazione fatta altrove — ' + JSON.stringify(p.dove), 'errore');
+        else if (p.tolte) eventoRegistro('merge', campiF, 'la fusione ha tolto ' + (p.tolte === 1 ? '1 cosa (tolta altrove, con la sua lapide)' : p.tolte + ' cose (tolte altrove, ognuna con la sua lapide)'));
+        else eventoRegistro('merge', campiF);
+      }
     }
     if (!scrittoOk) {
       if (window.LMLog) window.LMLog.errore('dati', 'fusione dal cloud non salvata sul dispositivo: memoria piena (' + testo.length + ' caratteri)');

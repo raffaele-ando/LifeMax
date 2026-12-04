@@ -44,6 +44,7 @@ import type {
 } from './sdk';
 import { dividi, ricomponi, affetta, hash } from './pezzi';
 import type { Pezzo } from './pezzi';
+import type { Evento } from '../registro/rapporto';
 
 /* ⚠️ L'INTERRUTTORE DELL'ACCESSO DA IPHONE — UNA RIGA, E VA TOCCATA SOLO DOPO
    I PASSI SCRITTI IN revisione/cloud/RAPPORTO.md («Accesso su iPhone»).
@@ -172,6 +173,9 @@ export interface ApiCloud {
   /* il gettone di Firebase dell'utente collegato ('' se non c'è): lo usa
      src/calendari/server.ts per farsi riconoscere dalla sentinella */
   gettone?(forza?: boolean): Promise<string>;
+  /* gli eventi del registro di TUTTI i dispositivi, dal cloud (vedi
+     `caricaRegistro`): gli ultimi `giorni` */
+  registro?(giorni: number): Promise<Evento[]>;
 }
 
 export type RispostaEsempio = 'unisci' | 'solo-cloud';
@@ -250,6 +254,10 @@ function rinfrescaGettone(): void {
 
 function log(liv: 'info' | 'avviso' | 'errore', msg: string, dati?: unknown): void {
   if (window.LMLog) window.LMLog.add(liv, 'cloud', msg, dati);
+}
+/* un evento strutturato del registro (vedi src/registro/registro.ts) */
+function ev(tipo: string, campi?: Record<string, unknown>, msg?: string, liv?: 'info' | 'avviso' | 'errore'): void {
+  try { if (window.LMLog && window.LMLog.evento) window.LMLog.evento(tipo, campi, msg, liv); } catch { /* il registro non ferma niente */ }
 }
 function leggi(k: string): string { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
 function scrivi(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* senza memoria */ } }
@@ -476,7 +484,7 @@ function leggiRicariche(): { n: number; ts: number } {
    versione nuova da sé. */
 let ricaricaDovuta: { perche: string; prima?: (() => void) | undefined } | null = null;
 function ricaricaQuandoNonGuardi(perche: string, prima?: () => void): void {
-  if (!ricaricaDovuta) log('info', 'ricarico la pagina appena non la stai guardando', perche);
+  if (!ricaricaDovuta) { log('info', 'ricarico la pagina appena non la stai guardando', perche); ev('sw.update', { motivo: perche }); }
   ricaricaDovuta = { perche: perche, prima: prima };
 }
 document.addEventListener('visibilitychange', function () {
@@ -665,7 +673,8 @@ async function init(): Promise<void> {
         const u = utenteFb;
         if (!u || !u.getIdToken || !currentUser) return '';
         try { return await u.getIdToken(!!forza); } catch { return ''; }
-      }
+      },
+      registro: leggiRegistro
     };
 
     log('info', 'cloud pronto', 'progetto ' + firebaseConfig.projectId);
@@ -684,6 +693,7 @@ async function init(): Promise<void> {
         uscitaVoluta = false; fineSessioneDetta = false;
         rinfrescaGettone();
         log('info', 'accesso riscontrato, avvio la prima sincronizzazione', 'uid ' + u.uid.slice(0, 6) + '…');
+        ev('auth.in', { uid: u.uid });
         emitAuth({ syncing: true });
         /* L'APERTURA PIÙ CORTA: l'orologio si misura mentre si leggono i
            pezzi (due cose che non dipendono l'una dall'altra), e il giro
@@ -705,6 +715,7 @@ async function init(): Promise<void> {
         uscitaVoluta = false;
         segnaAllineato('nessun account connesso');
         log('info', 'nessun account connesso: i dati restano su questo dispositivo');
+        ev('auth.out', { voluta: uscitaVoluta });
         emitAuth();
         emitSync('idle');
       }
@@ -764,6 +775,7 @@ function sessioneFinita(proprietario: string): void {
   if (fineSessioneDetta) return;
   fineSessioneDetta = true;
   log('avviso', 'la sessione è stata chiusa da Firebase: svuoto il dispositivo', 'account ' + proprietario.slice(0, 6) + '…');
+  ev('auth.fine', { uid: proprietario }, undefined, 'avviso');
   /* quello che non era ancora nel cloud resta da parte, per quell'account
      soltanto: torna quando quell'account rientra qui */
   if (leggi(SOSPESO) === proprietario) window.LM.mettiDaParte(proprietario);
@@ -886,6 +898,7 @@ async function misuraOrologio(uid: string): Promise<void> {
       if (t1 - t0 < 3000 && s && s.servito && typeof s.servito.toMillis === 'function') {
         const scarto = s.servito.toMillis() - Math.round((t0 + t1) / 2);
         window.LM.impostaScarto(scarto);
+        ev('clock.offset', { scarto: scarto, andataRitorno: t1 - t0 });
         if (Math.abs(scarto) > 5000) log('avviso', 'l’orologio di questo dispositivo è sfasato di ' + Math.round(scarto / 1000) + ' s: lo correggo nei dati');
       }
       return true;
@@ -995,6 +1008,7 @@ class DaFareFuori extends Error {
 interface EsitoGiro {
   unito: Stato; pezzi: Record<string, Pezzo>; scritto: boolean; copia: Record<string, unknown> | null;
   vecchi: Record<string, VocePezzo>; rev: number; scrittore: string; vecchio: string;
+  revCloud: number; fonte: string; letti: number;
 }
 interface OpzGiro { locale?: Stato; soloCloud?: boolean; motivoCopia?: string; email?: string; name?: string }
 
@@ -1206,11 +1220,14 @@ async function giro(uid: string, o: OpzGiro, lasciato?: Lasciato): Promise<void>
             ultimaCopia: (copiaDovuta || vecchio) ? ora : Number((m && m.ultimaCopia) || 0),
             avviso: AVVISO_SCHEMA,
             versioneMinima: Math.max(Number((m && m.versioneMinima) || 0), VERSIONE_MINIMA),
-            vivo: vivoDi(unito)
+            vivo: vivoDi(unito),
+            /* chi ha scritto per ultimo, per il registro di chi riceve */
+            disp: window.LM.idDispositivo(), de: dispositivoLeggibile()
           });
         }
         tenuto.e = { unito: unito, pezzi: pezzi, scritto: serve, copia: copiaDovuta ? remoto : null, vecchi: vecchi,
-          rev: serve ? nuovaRev : Number((m && m.rev) || 0), scrittore: scrittore, vecchio: vecchio };
+          rev: serve ? nuovaRev : Number((m && m.rev) || 0), scrittore: scrittore, vecchio: vecchio,
+          revCloud: Number((m && m.rev) || 0), fonte: String((m && (m as { de?: string }).de) || ''), letti: Object.keys(vecchi).length };
       });
     } catch (e) {
       if (e instanceof DaFareFuori) {
@@ -1249,6 +1266,8 @@ async function giro(uid: string, o: OpzGiro, lasciato?: Lasciato): Promise<void>
     });
     revNota = fatto.rev;
     if (!o.soloCloud) giroDa = inizio;
+    const riscritti = Object.keys(elenco).filter(function (n) { const v = fatto.vecchi[n], x = elenco[n]; return !v || !x || v.h !== x.h; }).length;
+    ultimoGiro = { rev: fatto.rev, revCloud: fatto.revCloud, scrittore: fatto.scritto ? fatto.scrittore : '', letti: fatto.letti, scritti: fatto.scritto ? riscritti : 0, tot: Object.keys(elenco).length, fonte: fatto.fonte };
     if (fatto.scritto) {
       ricordaScrittura(fatto.scrittore);
       if (fatto.vecchio) orfani = null;
@@ -1265,7 +1284,7 @@ async function giro(uid: string, o: OpzGiro, lasciato?: Lasciato): Promise<void>
       /* il risultato torna anche qui: unito (non sostituito) con quello che
          c'è adesso, perché durante il giro si può aver toccato qualcosa */
       applyingRemote = true;
-      try { window.LM.hydrate(fatto.unito, false, undefined, 'remoto'); } finally { applyingRemote = false; }
+      try { window.LM.hydrate(fatto.unito, false, undefined, 'remoto', fatto.fonte); } finally { applyingRemote = false; }
       profiloNoto = firmaProfilo().firma;
       /* dal cloud è arrivato qualcosa che qui non c'era? */
       const arrivato = !!primaQui && Object.keys(fatto.pezzi).some(function (n) { const a = primaQui[n], b = fatto.pezzi[n]; return !a || !b || a.h !== b.h; });
@@ -1381,6 +1400,8 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
   rinfrescaGettone();
   syncInCorso = (async function () {
     opInizio('sincronizzazione (' + motivo + ')');
+    const t0 = Date.now();
+    ev('sync.start', { motivo: motivo, online: navigator.onLine, visibile: !document.hidden });
     let giri = 0;
     try {
       do {
@@ -1405,6 +1426,8 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       nessunProblema();
       fuoriDifficolta();
       opFine('sincronizzazione', 'saved');
+      ev('sync.end', Object.assign({ esito: 'ok', motivo: motivo, ms: Date.now() - t0, giri: giri, trasporto: 'auto-long-polling' }, ultimoGiro || {}));
+      dopoIlGiro(false);
       if (leggi(USCITA) && utenteFb) void completaUscita(utenteFb);
       return true;
     } catch (e) {
@@ -1418,6 +1441,9 @@ function sincronizza(motivo: string, opz?: OpzGiro): Promise<boolean> {
       }
       const rete = eRete(e);
       log(rete ? 'avviso' : 'errore', 'sincronizzazione non riuscita', codice(e) + ' ' + messaggio(e));
+      ev(e instanceof GiroLasciato ? 'sync.abandon' : 'sync.end', { esito: rete ? 'rete' : 'errore', motivo: motivo, ms: Date.now() - t0, codice: codice(e), nome: (e as Error | null)?.name || '', errore: messaggio(e).slice(0, 300), online: navigator.onLine, visibile: !document.hidden }, undefined, rete ? 'avviso' : 'errore');
+      if (!rete) ev('fs.error', { codice: codice(e), errore: messaggio(e).slice(0, 300) }, undefined, 'errore');
+      dopoIlGiro(true);
       if (rete) inDifficoltaDa('giro non riuscito per la rete');
       if (!rete) problema(e);
       opFine('sincronizzazione', rete ? 'attesa' : 'error', rete ? '' : erroreLeggibile(e));
@@ -1516,6 +1542,172 @@ function riprendiOra(perche: string, lascia: boolean): void {
   if (syncInCorso) syncInCorso.then(via, via); else via();
   riprovaSubito(perche);
 }
+
+/* ==================================================================
+   IL REGISTRO DI TUTTI I DISPOSITIVI, NEL CLOUD (dicembre 2026)
+   ==================================================================
+   Ogni dispositivo mette i suoi eventi (src/registro/registro.ts) in
+   `users/{uid}/registro/{dispositivo}_{giorno}`, un documento per giorno
+   (e se un giorno pesa troppo, `_1`, `_2`…: nessun documento oltre ~480
+   KB). È FUORI da tutto quello che si sincronizza: non è nello stato, non
+   è nei pezzi, non è nelle copie, e non passa mai dal giro — niente
+   transazione, niente `rev`. Si aggiunge con `arrayUnion` (un lotto è una
+   stringa JSON), senza leggere prima.
+   Quando: alla fine di ogni giro, quando l'app va in secondo piano, e ogni
+   tanto. Mai quando il cloud non risponde (`inDifficolta`): lì si aspetta.
+   E se non riesce non succede niente: non è un problema da dire
+   (`problema`), non accende la sonda, non rallenta il giro — riprova la
+   volta dopo da dove era rimasto (`lm-registro-su`).
+   Si tiene quindici giorni: una volta al giorno ogni dispositivo toglie i
+   suoi documenti più vecchi. Le regole di Firestore coprono già
+   `users/{uid}/**` (firestore.rules): solo il proprietario. */
+const REG_SU = 'lm-registro-su';
+const REG_PESI = 'lm-registro-pesi';
+const REG_PULITO = 'lm-registro-pulito';
+const REG_DOC_MAX = 480000;
+let caricamento: Promise<void> | null = null;
+let ultimoGiro: Record<string, unknown> | null = null;
+let fotoAlle = 0;
+function dispositivoLeggibile(): string {
+  try { return window.LMLog && window.LMLog.dispositivo ? window.LMLog.dispositivo().de : ''; } catch { return ''; }
+}
+function giornoDi(t: number): string { return window.LM.dayKey(new Date(t)); }
+function dopoIlGiro(errore: boolean): void {
+  /* la fotografia: a ogni errore, e alla fine dei giri al più ogni cinque minuti */
+  const ora = Date.now();
+  if (errore || ora - fotoAlle > 5 * 60000) {
+    fotoAlle = ora;
+    if (window.LMLog && window.LMLog.fotografia) {
+      void window.LMLog.fotografia().then(function (f) {
+        ev('stato.foto', Object.assign(f, { sospeso: sporco, ascolto: ascoltoAttivo, ultimaSync: Number(leggi(ULTIMA)) || 0, online: navigator.onLine, difficolta: inDifficolta }));
+      });
+    }
+  }
+  if (!errore) setTimeout(function () { caricaRegistro('fine del giro'); }, 1500);
+}
+function caricaRegistro(perche: string): void {
+  const LG = window.LMLog;
+  if (!currentUser || !FSM || !db || primaFusione || inDifficolta || !navigator.onLine || caricamento || !LG || !LG.daCaricare) return;
+  const uid = currentUser.uid, fs = FSM, base = db, io = LG.dispositivo();
+  caricamento = (async function () {
+    let dopo = Number(leggi(REG_SU)) || 0;
+    let pesi: Record<string, number> = {};
+    try { pesi = JSON.parse(leggi(REG_PESI) || '{}') || {}; } catch { pesi = {}; }
+    let quanti = 0;
+    for (let giri = 0; giri < 6; giri++) {
+      const x = await LG.daCaricare(dopo, 90000);
+      if (!x.ev.length) break;
+      const perGiorno: Record<string, Evento[]> = {};
+      x.ev.forEach(function (e) { const g = giornoDi(e.t); (perGiorno[g] = perGiorno[g] || []).push(e); });
+      const scritture: Promise<void>[] = [];
+      Object.keys(perGiorno).forEach(function (g) {
+        const testo = JSON.stringify(perGiorno[g]);
+        let n = 0, id = '';
+        for (; n < 8; n++) { id = io.dev + '_' + g + (n ? '_' + n : ''); if ((pesi[id] || 0) + testo.length < REG_DOC_MAX) break; }
+        if (n >= 8) return;   /* un giorno oltre i 4 MB: il resto resta solo qui */
+        pesi[id] = (pesi[id] || 0) + testo.length + 16;
+        scritture.push(fs.setDoc(fs.doc(base, 'users', uid, 'registro', id),
+          { dev: io.dev, de: io.de, giorno: g, aggiornato: Date.now(), lotti: fs.arrayUnion(testo) }, { merge: true }));
+      });
+      const ok = await conTempo(Promise.all(scritture), 20000);
+      if (ok === false) { ev('registro.upload', { esito: 'non riuscito', motivo: perche }, undefined, 'avviso'); break; }
+      dopo = x.ultimo; quanti += x.ev.length;
+      scrivi(REG_SU, String(dopo));
+    }
+    /* i pesi dei giorni che non si toccano più se ne vanno */
+    const limite = giornoDi(Date.now() - 16 * 86400000);
+    Object.keys(pesi).forEach(function (k) { const g = k.split('_')[1] || ''; if (g < limite) delete pesi[k]; });
+    scrivi(REG_PESI, JSON.stringify(pesi));
+    if (quanti) ev('registro.upload', { esito: 'ok', eventi: quanti, motivo: perche });
+    /* quindici giorni: una volta al giorno, via i documenti più vecchi di questo dispositivo */
+    const oggi = giornoDi(Date.now());
+    if (leggi(REG_PULITO) !== oggi) {
+      scrivi(REG_PULITO, oggi);
+      const b = fs.writeBatch(base);
+      for (let gg = 15; gg <= 21; gg++) for (let n = 0; n < 3; n++) b.delete(fs.doc(base, 'users', uid, 'registro', io.dev + '_' + giornoDi(Date.now() - gg * 86400000) + (n ? '_' + n : '')));
+      await conTempo(b.commit(), 20000);
+    }
+  })().catch(function (e) { ev('registro.upload', { esito: 'errore', errore: messaggio(e).slice(0, 300) }, undefined, 'avviso'); }).finally(function () { caricamento = null; });
+}
+async function leggiRegistro(giorni: number): Promise<Evento[]> {
+  if (!currentUser || !FSM || !db) throw new Error('nessun account');
+  const fs = FSM, base = db;
+  const da = giornoDi(Date.now() - giorni * 86400000);
+  const q = await conTempo(fs.getDocs(fs.query(fs.collection(base, 'users', currentUser.uid, 'registro'), fs.where('giorno', '>=', da))), 15000);
+  if (q === false) throw new Error('il cloud non risponde');
+  const out: Evento[] = [];
+  q.forEach(function (d) {
+    const v = d.data() as unknown as { lotti?: string[] } | undefined;
+    (v && Array.isArray(v.lotti) ? v.lotti : []).forEach(function (t) {
+      try { const arr = JSON.parse(t); if (Array.isArray(arr)) arr.forEach(function (e: Evento) { out.push(e); }); } catch { /* un lotto rovinato non ferma gli altri */ }
+    });
+  });
+  return out;
+}
+setInterval(function () { if (!document.hidden) caricaRegistro('ogni tanto'); }, 10 * 60000);
+
+/* ==================================================================
+   LA SPIA DEL CLOUD (dicembre 2026)
+   ==================================================================
+   La sincronizzazione non si fa vedere (vedi `emitSync`): ma se le
+   modifiche restano qui per più di due minuti, o il cloud non risponde da
+   più di due minuti, un segno piccolo, fermo in un angolo — come la
+   nuvoletta sbarrata di Google Documenti — lo dice a chi guarda. Niente
+   messaggi, niente finestre: toccandolo dice com'è la situazione, e se ne
+   va da solo quando il cloud ha tutto. Le cadute brevi (la metro, un
+   ascensore) restano invisibili come prima. */
+const SPIA_MS = 2 * 60000;
+let sporcoDa = 0, difficoltaDa = 0;
+function testoSpia(ora: number): string {
+  const min = function (t: number) { return Math.max(2, Math.round((ora - t) / 60000)); };
+  const ultima = Number(leggi(ULTIMA)) || 0;
+  const parti: string[] = [];
+  if (difficoltaDa) parti.push('Il cloud non risponde da ' + min(difficoltaDa) + ' minuti.');
+  if (sporcoDa) parti.push('Ci sono modifiche non ancora nel cloud da ' + min(sporcoDa) + ' minuti.');
+  parti.push('Sono al sicuro su questo dispositivo e partono da sole appena il cloud risponde.');
+  if (ultima) parti.push('Ultima sincronizzazione: ' + new Date(ultima).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
+  return parti.join(' ');
+}
+function spia(): void {
+  const ora = Date.now();
+  const dellAccount = !!(currentUser || leggi(CHI));
+  if (sporco && dellAccount) { if (!sporcoDa) sporcoDa = ora; } else sporcoDa = 0;
+  if (inDifficolta && dellAccount) { if (!difficoltaDa) difficoltaDa = ora; } else difficoltaDa = 0;
+  const lunga = (!!sporcoDa && ora - sporcoDa > SPIA_MS) || (!!difficoltaDa && ora - difficoltaDa > SPIA_MS);
+  let el = document.getElementById('lm-spia-cloud');
+  if (!lunga) {
+    if (el) { el.remove(); ev('ui.spia', { mostrata: false }); }
+    return;
+  }
+  const t = testoSpia(ora);
+  if (el) { el.setAttribute('aria-label', t); const x = el.querySelector('span'); if (x) x.textContent = t; return; }
+  if (!document.body) return;
+  const bottone = document.createElement('button');
+  bottone.type = 'button';
+  el = bottone;
+  el.id = 'lm-spia-cloud';
+  el.setAttribute('aria-label', t);
+  el.setAttribute('aria-expanded', 'false');
+  el.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:9990;display:flex;align-items:center;gap:6px;' +
+    'min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:1px solid var(--bordo);background:var(--superficie-1);color:var(--testo-2);' +
+    'opacity:.9;cursor:pointer;font:500 12px/1.3 system-ui,sans-serif;max-width:min(320px,calc(100vw - 16px))';
+  el.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg><span hidden></span>';
+  const sp = el.querySelector('span');
+  if (sp) sp.textContent = t;
+  el.addEventListener('click', function () {
+    const s = this.querySelector('span'); if (!s) return;
+    s.hidden = !s.hidden;
+    this.setAttribute('aria-expanded', String(!s.hidden));
+    (this as HTMLElement).style.height = s.hidden ? '28px' : 'auto';
+    (this as HTMLElement).style.padding = s.hidden ? '0 6px' : '6px 10px';
+    (this as HTMLElement).style.textAlign = 'left';
+  });
+  document.body.appendChild(el);
+  ev('ui.spia', { mostrata: true, sospesoMs: sporcoDa ? ora - sporcoDa : 0, difficoltaMs: difficoltaDa ? ora - difficoltaDa : 0 }, undefined, 'avviso');
+}
+setInterval(spia, 5000);
+window.addEventListener('lm:sync', function () { setTimeout(spia, 0); });
 
 function conTempo<T>(p: Promise<T>, ms: number): Promise<T | false> {
   return new Promise(function (ok) {
@@ -1770,12 +1962,14 @@ function ascolta(uid: string): void {
         orfani = null;
       } else {
         log('info', 'il cloud è cambiato da un altro dispositivo: sincronizzo', 'rev ' + d.rev);
+        ev('listen.snapshot', { rev: Number(d.rev) || 0, revCloud: revNota, fonte: String((d as { de?: string }).de || ''), dallaCache: !!(snap.metadata && snap.metadata.fromCache) });
       }
       void sincronizza('dal cloud');
     }, function (err) {
       ascoltoAttivo = false;
       unsubDoc = null;
       cadute++;
+      ev('listen.error', { codice: (err && err.code) || '', errore: ((err && err.message) || '').slice(0, 300), cadute: cadute }, undefined, 'errore');
       log('errore', 'l’ascolto degli altri dispositivi si è interrotto (' + cadute + 'ª volta)',
         (err && err.code ? err.code + ' · ' : '') + ((err && err.message) || ''));
       emitAuth();
@@ -1898,7 +2092,13 @@ setInterval(function () { if (!document.hidden) guardaVersione(); }, 30 * 60000)
    prima che l'app faccia domande: vedi `LMAllineamento`. */
 let nascostaDa = 0;
 document.addEventListener('visibilitychange', function () {
-  if (document.hidden) { nascostaDa = Date.now(); if (currentUser && sporco) void sincronizza('l’app va in secondo piano'); return; }
+  if (document.hidden) {
+    nascostaDa = Date.now();
+    if (currentUser && sporco) void sincronizza('l’app va in secondo piano');
+    /* il registro sale anche lui, dopo che l'IndexedDB ha preso quello che aveva in memoria */
+    setTimeout(function () { caricaRegistro('l’app va in secondo piano'); }, 300);
+    return;
+  }
   guardaVersione();
   lasciaSeAppeso(15000, 'sei tornato sull’app');
   const assente = nascostaDa ? Date.now() - nascostaDa : 0;

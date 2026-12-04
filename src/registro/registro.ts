@@ -21,6 +21,10 @@
    lo serializza e lo tronca subito. Sembra un dettaglio e invece è la
    ragione per cui un registro da cinquecento righe non tiene in vita
    mezza app in memoria. */
+import { rapporto, ndjson, unisciEventi } from './rapporto';
+import type { Evento } from './rapporto';
+export type { Evento, Cambio } from './rapporto';
+
 export type Livello = 'info' | 'avviso' | 'errore';
 
 export interface Riga {
@@ -37,6 +41,88 @@ const MAX_SALVATE = 150;    /* righe che sopravvivono a un ricaricamento */
 const TETTO_BYTE = 24000;   /* tetto duro: il registro non deve mai rubare spazio ai dati */
 const CHIAVE = 'lifemax.log.v1';
 const T0 = Date.now();
+
+/* ==================================================================
+   GLI EVENTI, DA OGNI DISPOSITIVO (dicembre 2026)
+   ==================================================================
+   Il registro di prima era una cronologia di frasi, di un dispositivo
+   solo, tenuta in localStorage: incollato in una chat diceva cosa era
+   successo QUI, e niente di quello che era successo sul telefono — dove
+   spesso era nato il guasto. Adesso ogni cosa è un EVENTO: un record con
+   l'ora, il dispositivo (lo stesso id dei dati e un nome che si legge), la
+   sessione, la versione, un codice di tipo e i numeri che servono; le
+   fusioni e i salvataggi dicono COSA è cambiato (vedi `cambiDa` in
+   dati.ts). Gli eventi stanno in un IndexedDB a giro (`MAX_EVENTI`, qualche
+   MB, mai in localStorage), salgono nel cloud dell'utente a lotti (vedi
+   `caricaRegistro` in nuvola.ts) e da lì li legge qualunque dispositivo:
+   «Copia per assistenza» mette insieme tutti (src/registro/rapporto.ts).
+   È l'app personale di chi la usa: i titoli e i valori ci stanno, perché
+   senza non si capisce niente. Si coprono soltanto i SEGRETI (`segreti`):
+   gettoni, chiavi, codici di accesso, biscotti. E i corpi delle richieste
+   di Firestore restano fuori comunque (vedi `taglia`). */
+function idDispositivo(): string {
+  /* lo stesso di dati.ts (`idDispositivo`): il registro parte prima */
+  try {
+    let v = localStorage.getItem('lm-dispositivo');
+    if (!v) { v = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lm-dispositivo', v); }
+    return v;
+  } catch { return 'd-senza-memoria'; }
+}
+function etichetta(): string {
+  const ua = navigator.userAgent || '';
+  const so = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) || (/Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1) ? 'iPad' :
+    /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android' : 'Tablet Android') : /Windows/.test(ua) ? 'PC' : /Macintosh|Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Dispositivo';
+  const br = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Firefox\//.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+  const sis = /Windows/.test(ua) ? ' Windows' : /Macintosh/.test(ua) && so === 'Mac' ? ' macOS' : '';
+  const nav = navigator as Navigator & { standalone?: boolean };
+  let app = false;
+  try { app = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || nav.standalone === true; } catch { app = false; }
+  return so + ' ' + br + sis + (app ? ' app' : '');
+}
+const DEV = idDispositivo();
+const DE = etichetta();
+const SES = 's' + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 5);
+let seq = 0;
+/* LA VERSIONE: il nome del pacco (porta l'impronta del contenuto, quindi
+   È la versione) e la data in cui la pagina è stata pubblicata */
+let versioneNota = '';
+function versione(): string {
+  if (versioneNota) return versioneNota;
+  const s = document.querySelector('script[src*="pacco/index-"]') as HTMLScriptElement | null;
+  const nome = s ? (s.getAttribute('src') || '').replace(/^.*pacco\//, '').replace(/\.js$/, '') : '';
+  let data = '';
+  try { const d = new Date(document.lastModified); if (!isNaN(d.getTime())) data = d.toISOString().slice(0, 16).replace('T', ' '); } catch { data = ''; }
+  if (nome) versioneNota = nome + (data ? ' (' + data + ')' : '');
+  return nome ? versioneNota : 'sviluppo';
+}
+
+/* I SEGRETI. Il resto resta com'è. */
+const SEGRETI: [RegExp, string][] = [
+  [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}/gi, '$1 [segreto]'],
+  [/\beyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{4,}/g, '[gettone]'],
+  [/\bya29\.[A-Za-z0-9._-]{8,}/g, '[gettone]'],
+  [/\b1\/\/0[A-Za-z0-9_-]{16,}/g, '[gettone]'],
+  [/\bEw[A-Za-z0-9+/]{30,}={0,2}/g, '[gettone]'],
+  [/\bAIza[0-9A-Za-z_-]{20,}/g, '[chiave]'],
+  [/([?&#](?:code|state|access_token|id_token|refresh_token|client_secret|code_verifier|key|token|oobCode|apiKey)=)[^&\s"'#]+/gi, '$1[segreto]'],
+  [/("(?:access_token|refresh_token|id_token|idToken|refreshToken|accessToken|client_secret|apiKey|api_key|password|gettone|token)"\s*:\s*")[^"]{6,}"/g, '$1[segreto]"'],
+  [/\b(authorization|cookie|set-cookie|x-goog-api-key)(\s*[:=]\s*)[^\n"]{4,}/gi, '$1$2[segreto]']
+];
+function segreti(s: string): string {
+  let v = s;
+  for (const [re, con] of SEGRETI) v = v.replace(re, con);
+  return v;
+}
+/* ogni stringa dentro un evento: senza segreti e non enorme */
+function pulisciCampi(v: unknown, prof: number): unknown {
+  if (typeof v === 'string') { const x = segreti(v); return x.length > 400 ? x.slice(0, 400) + '…' : x; }
+  if (v === null || typeof v !== 'object') return v;
+  if (prof > 4) return '[…]';
+  if (Array.isArray(v)) return v.slice(0, 80).map(function (x) { return pulisciCampi(x, prof + 1); });
+  const o: Record<string, unknown> = {};
+  Object.keys(v as Record<string, unknown>).slice(0, 60).forEach(function (k) { o[k] = pulisciCampi((v as Record<string, unknown>)[k], prof + 1); });
+  return o;
+}
 
 let righe: Riga[] = [];
 let salvaTimer: ReturnType<typeof setTimeout> | null = null;
@@ -72,7 +158,7 @@ function pulisci(d: unknown): string {
 const MSG_MAX = 600;
 const CORPO = /\b((?:sending )?request):?\s*[\[{"][\s\S]*$/i;
 function taglia(m: string): string {
-  let s = m.replace(CORPO, '$1: [corpo omesso]');
+  let s = segreti(m.replace(CORPO, '$1: [corpo omesso]'));
   if (s.length > MSG_MAX) s = s.slice(0, MSG_MAX) + '…';
   return s;
 }
@@ -108,13 +194,247 @@ function salvaDopo(): void {
   }, 600);
 }
 
-function aggiungi(livello: Livello, canale: string, msg: unknown, dati?: unknown): Riga {
+function aggiungi(livello: Livello, canale: string, msg: unknown, dati?: unknown, ev?: { tipo: string; campi?: Record<string, unknown> }): Riga {
   const r = riga(livello, canale, msg, dati);
+  daRiga(r, ev);
   righe.push(r);
   if (righe.length > MAX) righe.splice(0, righe.length - MAX);
   salvaDopo();
   try { window.dispatchEvent(new CustomEvent('lm:log', { detail: r })); } catch { /* ignora */ }
   return r;
+}
+
+
+/* ------------------------------------------------ l'IndexedDB a giro */
+const MAX_EVENTI = 12000;
+const GIORNI_TENUTI = 15;
+interface EventoSalvato extends Evento { k?: number }
+let dbP: Promise<IDBDatabase | null> | null = null;
+function db(): Promise<IDBDatabase | null> {
+  if (dbP) return dbP;
+  dbP = new Promise(function (ok) {
+    try {
+      if (typeof indexedDB === 'undefined') { ok(null); return; }
+      const q = indexedDB.open('lifemax-registro', 1);
+      q.onupgradeneeded = function () { const d = q.result; if (!d.objectStoreNames.contains('ev')) d.createObjectStore('ev', { keyPath: 'k', autoIncrement: true }); };
+      q.onsuccess = function () { ok(q.result); };
+      q.onerror = function () { ok(null); };
+      q.onblocked = function () { ok(null); };
+    } catch { ok(null); }
+  });
+  return dbP;
+}
+let coda: Evento[] = [];
+let codaTimer: ReturnType<typeof setTimeout> | null = null;
+let scritti = 0;
+let scrittura: Promise<void> = Promise.resolve();
+function scriviCoda(): Promise<void> {
+  if (codaTimer) { clearTimeout(codaTimer); codaTimer = null; }
+  const lotto = coda; coda = [];
+  if (!lotto.length) return scrittura;
+  scrittura = scrittura.then(function () {
+    return db().then(function (d) {
+      if (!d) return;
+      return new Promise<void>(function (ok) {
+        try {
+          const tx = d.transaction('ev', 'readwrite');
+          const st = tx.objectStore('ev');
+          lotto.forEach(function (e) { st.add(e); });
+          tx.oncomplete = function () { ok(); };
+          tx.onerror = function () { ok(); };
+          tx.onabort = function () { ok(); };
+        } catch { ok(); }
+      }).then(function () {
+        scritti += lotto.length;
+        if (scritti > 300) { scritti = 0; return pota(d); }
+        return undefined;
+      });
+    });
+  });
+  return scrittura;
+}
+/* il giro: oltre `MAX_EVENTI`, oltre `MAX_BYTE`, o più vecchi di quindici
+   giorni, via dal più vecchio. Si conta dal più nuovo all'indietro, e dove
+   si sfora tutto quello che sta prima se ne va in un colpo. */
+const MAX_BYTE = 6000000;
+function pota(d: IDBDatabase): Promise<void> {
+  return new Promise(function (ok) {
+    try {
+      const tx = d.transaction('ev', 'readwrite'), st = tx.objectStore('ev');
+      const limite = Date.now() - GIORNI_TENUTI * 86400000;
+      let n = 0, peso = 0;
+      const c = st.openCursor(null, 'prev');
+      c.onsuccess = function () {
+        const cur = c.result; if (!cur) return;
+        const e = cur.value as Evento;
+        n++; peso += JSON.stringify(e).length;
+        if (n > MAX_EVENTI || peso > MAX_BYTE || (e && (e.t2 || e.t) < limite)) { st.delete(IDBKeyRange.upperBound(cur.key)); return; }
+        cur.continue();
+      };
+      tx.oncomplete = function () { ok(); }; tx.onerror = function () { ok(); }; tx.onabort = function () { ok(); };
+    } catch { ok(); }
+  });
+}
+function leggiDb(da: IDBKeyRange | null, filtro: (e: EventoSalvato) => boolean, max: number): Promise<EventoSalvato[]> {
+  return scriviCoda().then(function () { return db(); }).then(function (d) {
+    if (!d) return [];
+    return new Promise<EventoSalvato[]>(function (ok) {
+      const out: EventoSalvato[] = []; let peso = 0;
+      try {
+        const c = d.transaction('ev', 'readonly').objectStore('ev').openCursor(da);
+        c.onsuccess = function () {
+          const cur = c.result;
+          if (!cur) { ok(out); return; }
+          const e = cur.value as EventoSalvato;
+          if (filtro(e)) { out.push(e); peso += JSON.stringify(e).length; if (peso > max) { ok(out); return; } }
+          cur.continue();
+        };
+        c.onerror = function () { ok(out); };
+      } catch { ok(out); }
+    });
+  });
+}
+
+/* IL RUMORE DEL TRASPORTO SI CONTA, NON SI RIPETE. Sette minuti di cloud
+   irraggiungibile erano centinaia di righe uguali («transport errored»,
+   «failed with error … unavailable»): adesso la stessa frase (tolti numeri
+   e indirizzi) entro due minuti dalla precedente fa crescere il conto `n` e
+   l'ora `t2` dello stesso evento, che si scrive quando la raffica finisce. */
+const aperti = new Map<string, { e: Evento; timer: ReturnType<typeof setTimeout> }>();
+function chiaveRumore(e: Evento): string { return e.tipo + '|' + String(e.msg || '').replace(/0x[0-9a-f]+|\[[^\]]*\]|https?:\/\/\S+|\d+/gi, '#').slice(0, 200); }
+function chiudiAperto(k: string): void {
+  const a = aperti.get(k); if (!a) return;
+  clearTimeout(a.timer); aperti.delete(k);
+  metti(a.e);
+}
+function metti(e: Evento): void {
+  coda.push(e);
+  if (!codaTimer) codaTimer = setTimeout(function () { void scriviCoda(); }, 800);
+}
+const RUMORE = /^(fs\.warn|net\.|cloud\.rumore)/;
+
+/* UN EVENTO. `campi`: i numeri e i codici del tipo (vedi rapporto.ts);
+   `msg`: la frase, facoltativa. Torna l'evento, già pulito. */
+function evento(tipo: string, campi?: Record<string, unknown>, msg?: string, liv?: Livello): Evento {
+  const e: Evento = Object.assign({}, (pulisciCampi(campi || {}, 0) as Record<string, unknown>), {
+    id: ++seq, t: Date.now(), dev: DEV, de: DE, ses: SES, b: versione(), tipo: tipo, liv: liv || 'info'
+  }) as Evento;
+  if (campi && typeof campi['t'] === 'number') e.t = campi['t'] as number;   /* le prove datano eventi nel passato */
+  if (msg) e.msg = taglia(msg);
+  if (RUMORE.test(tipo)) {
+    const k = chiaveRumore(e);
+    const a = aperti.get(k);
+    if (a && e.t - (a.e.t2 || a.e.t) < 120000) {
+      a.e.n = (a.e.n || 1) + 1; a.e.t2 = e.t;
+      clearTimeout(a.timer);
+      a.timer = setTimeout(function () { chiudiAperto(k); }, 120000);
+      return a.e;
+    }
+    if (a) chiudiAperto(k);
+    aperti.set(k, { e: e, timer: setTimeout(function () { chiudiAperto(k); }, 120000) });
+    return e;
+  }
+  metti(e);
+  return e;
+}
+/* una riga di prima (le frasi di `aggiungi`) diventa anche un evento */
+function daRiga(r: Riga, ev?: { tipo: string; campi?: Record<string, unknown> }): void {
+  let tipo = ev ? ev.tipo : 'log.' + r.can;
+  if (!ev) {
+    if (r.can === 'console') tipo = /firebase|firestore|webchannel/i.test(r.msg) ? 'fs.warn' : 'console';
+    else if (r.can === 'js' || r.can === 'promessa') tipo = 'js.error';
+    else if (r.can === 'risorsa') tipo = 'net.risorsa';
+    else if (r.can === 'locale') tipo = 'save.error';
+    else if (r.can === 'rete') tipo = 'net.' + (/assente/.test(r.msg) ? 'offline' : 'online');
+  }
+  const campi: Record<string, unknown> = Object.assign({}, (ev && ev.campi) || {});
+  if (r.dati) campi['dati'] = r.dati;
+  try { evento(tipo, campi, r.msg, r.liv); } catch { /* il registro non fa cadere nessuno */ }
+}
+/* tutto quello che è ancora in memoria va sul disco (la pagina si nasconde) */
+function chiudiTutto(): Promise<void> {
+  Array.from(aperti.keys()).forEach(chiudiAperto);
+  return scriviCoda();
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) void chiudiTutto(); });
+window.addEventListener('pagehide', function () { void chiudiTutto(); });
+
+/* gli eventi di questo dispositivo dal momento `da` */
+function eventiLocali(da: number): Promise<Evento[]> {
+  return chiudiTutto().then(function () { return leggiDb(null, function (e) { return (e.t2 || e.t) >= da; }, 40e6); }).then(function (arr) {
+    return arr.map(function (e) { const c = Object.assign({}, e); delete c.k; return c as Evento; });
+  });
+}
+/* quelli dopo il numero `dopo` (la chiave dell'IndexedDB), fino a `max`
+   caratteri: per caricarli nel cloud a lotti */
+function daCaricare(dopo: number, max: number): Promise<{ ev: Evento[]; ultimo: number }> {
+  let range: IDBKeyRange | null = null;
+  try { range = dopo > 0 ? IDBKeyRange.lowerBound(dopo, true) : null; } catch { range = null; }
+  return leggiDb(range, function () { return true; }, max).then(function (arr) {
+    let ultimo = dopo;
+    const ev = arr.map(function (e) { if ((e.k || 0) > ultimo) ultimo = e.k || 0; const c = Object.assign({}, e); delete c.k; return c as Evento; });
+    return { ev: ev, ultimo: ultimo };
+  });
+}
+
+/* LA FOTOGRAFIA: quanti elementi per raccolta, chi pesa quanto nella
+   memoria, l'IndexedDB, i calendari. La scatta la nuvola alla fine di ogni
+   giro e a ogni errore, con quello che sa lei (in sospeso, l'ascolto). */
+function fotografia(): Promise<Record<string, unknown>> {
+  const f: Record<string, unknown> = {};
+  try {
+    const s = window.LM && window.LM.load() as unknown as Record<string, unknown>;
+    if (s) {
+      const conti: Record<string, number> = {};
+      Object.keys(s).forEach(function (k) {
+        const v = s[k];
+        if (Array.isArray(v)) conti[k] = v.length;
+        else if (v && typeof v === 'object' && k !== 'profilo' && k !== 'orologi') conti[k] = Object.keys(v).length;
+      });
+      conti['orologi'] = Object.keys((s['orologi'] as Record<string, unknown>) || {}).length;
+      f['conti'] = conti;
+      const cal = (s['profilo'] as { calendari?: Record<string, unknown> } | undefined)?.calendari;
+      if (cal) {
+        const c: Record<string, unknown> = {};
+        (['google', 'microsoft'] as const).forEach(function (p) {
+          const a = cal[p] as { collegato?: boolean; calendari?: Record<string, { on?: boolean }> } | undefined;
+          if (a) c[p] = { collegato: !!a.collegato, accesi: Object.keys(a.calendari || {}).filter(function (k) { return a.calendari && a.calendari[k] && a.calendari[k].on; }).length };
+        });
+        if (cal['esito']) c['esito'] = cal['esito'];
+        f['calendari'] = c;
+      }
+    }
+    if (window.LM && window.LM.spazio) {
+      const sp = window.LM.spazio();
+      f['spazio'] = Math.round(sp.mio / 1024) + ' KB: ' + sp.chiavi.slice(0, 6).map(function (x) { return x.k.replace(/^(lifemax\.(?:annulla\.p|recupero|daparte|lab3))\..*$/, '$1.*') + ' ' + Math.round(x.n / 1024) + 'K'; }).join(', ');
+    }
+    f['pacco'] = versione();
+  } catch { /* quello che c'è */ }
+  const st = navigator.storage as (StorageManager | undefined);
+  if (!st || !st.estimate) return Promise.resolve(f);
+  return st.estimate().then(function (x) {
+    f['idb'] = Math.round((x.usage || 0) / 1024) + ' KB usati di ' + Math.round((x.quota || 0) / 1048576) + ' MB';
+    return f;
+  }, function () { return f; });
+}
+
+/* ---------------------------------------- quello che si copia e si scarica */
+function tutti(giorni: number): Promise<{ ev: Evento[]; nota: string }> {
+  const da = Date.now() - giorni * 86400000;
+  const cloud = window.LMCloud && window.LMCloud.registro ? window.LMCloud.registro(giorni).then(function (x) { return x; }, function () { return null; }) : Promise.resolve(null);
+  return Promise.all([eventiLocali(da), cloud]).then(function (r) {
+    const loro = r[1];
+    const nota = loro === null ? 'gli altri dispositivi non si leggono (cloud non raggiungibile o nessun account)' : '';
+    return { ev: unisciEventi([r[0], (loro || []).filter(function (e) { return (e.t2 || e.t) >= da; })]), nota: nota };
+  });
+}
+function perAssistenza(): Promise<string> {
+  return tutti(2).then(function (x) {
+    return rapporto(x.ev, { ora: Date.now(), qui: { dev: DEV, de: DE, b: versione() }, ore: 48, nota: x.nota, ambiente: ambiente() });
+  });
+}
+function completo(): Promise<string> {
+  return tutti(14).then(function (x) { return ndjson(x.ev); });
 }
 
 /* Se il salvataggio dei DATI non entra più, il registro si fa da parte
@@ -342,10 +662,26 @@ window.addEventListener('load', function () {
   } catch { aggiungi('info', 'app', 'Pagina caricata'); }
 });
 
-aggiungi('info', 'app', 'Registro avviato');
+/* l'inizio di una sessione: nella cronologia di tutti, il separatore */
+aggiungi('info', 'app', 'Registro avviato', undefined, { tipo: 'app.avvio', campi: {
+  url: location.pathname + location.hash, online: navigator.onLine, visibile: !document.hidden,
+  schermo: window.innerWidth + '×' + window.innerHeight, lingua: navigator.language || '', ua: navigator.userAgent } });
 
 export const LMLog = {
   add: aggiungi,
+  /* l'evento strutturato; con `msg` è anche una riga del registro di qui */
+  evento: function (tipo: string, campi?: Record<string, unknown>, msg?: string, liv?: Livello) {
+    if (msg) return aggiungi(liv || 'info', tipo.split('.')[0] || 'app', msg, undefined, { tipo: tipo, campi: campi || {} });
+    evento(tipo, campi, undefined, liv);
+    return null;
+  },
+  dispositivo: function () { return { dev: DEV, de: DE, ses: SES, b: versione() }; },
+  fotografia: fotografia,
+  daCaricare: daCaricare,
+  eventiLocali: eventiLocali,
+  perAssistenza: perAssistenza,
+  completo: completo,
+  segreti: segreti,
   info: function (c: string, m: unknown, d?: unknown) { return aggiungi('info', c, m, d); },
   avviso: function (c: string, m: unknown, d?: unknown) { return aggiungi('avviso', c, m, d); },
   errore: function (c: string, m: unknown, d?: unknown) { return aggiungi('errore', c, m, d); },

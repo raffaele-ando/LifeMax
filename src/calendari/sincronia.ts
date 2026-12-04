@@ -626,6 +626,9 @@ async function unGiro(perche: string): Promise<void> {
     const c = s.profilo.calendari || (s.profilo.calendari = {});
     sfoltisci(c);
     if (parlato) c.esito = { ts: Date.now(), ok: !intoppi.length && !conto.rifiutate, testo: racconta(conto, intoppi) };
+    /* il giro dei calendari, nel registro: com'è andato e cosa ha trovato */
+    if (window.LMLog && window.LMLog.evento) window.LMLog.evento(intoppi.length || conto.rifiutate ? 'cal.error' : 'cal.run',
+      { conto: conto, intoppi: intoppi.slice(0, 10) }, undefined, intoppi.length || conto.rifiutate ? 'avviso' : 'info');
     LM.save();
   } finally { applicando = false; }
   ultimaFirma = firma();

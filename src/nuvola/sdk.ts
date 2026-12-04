@@ -151,6 +151,11 @@ export interface ModuloFirestore {
   setDoc(rif: Rif, dati: object, opzioni?: { merge?: boolean }): Promise<void>;
   deleteDoc(rif: Rif): Promise<void>;
   onSnapshot(rif: Rif, ok: (d: Documento) => void, ko: (e: ErroreFirebase) => void): () => void;
+  /* il registro degli eventi (users/{uid}/registro): i giorni dopo una
+     data, e i lotti aggiunti senza leggere quello che c'è */
+  query(c: Coll, ...vincoli: unknown[]): Coll;
+  where(campo: string, op: '>=' | '==' | '<=', valore: unknown): unknown;
+  arrayUnion(...v: unknown[]): unknown;
   runTransaction<T>(db: Db, f: (tx: Transazione) => Promise<T>, opz?: { maxAttempts?: number }): Promise<T>;
   writeBatch(db: Db): Lotto;
   serverTimestamp(): SegnapostoOra;

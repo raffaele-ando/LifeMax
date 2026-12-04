@@ -462,7 +462,18 @@ genera le chiavi, in un browser vero).
     elementi», una perdita vera sì; la fusione arrivata da fuori non torna su
     come eco; e il cloud muto con la rete «accesa», quando torna, riparte da
     solo in pochi secondi. Porte 83xx.
-  Girano ognuna col suo emulatore, su porte sue (83xx, 94xx, 97xx, 98xx, 99xx), e
+  · `registro.js` — IL REGISTRO DI TUTTI I DISPOSITIVI IN UNA COPIA SOLA
+    (dicembre 2026: chi incolla il registro in una chat deve far capire
+    tutto, su ogni dispositivo, senza che gli si chieda niente). Tre
+    dispositivi i cui eventi, saliti nel cloud, diventano su uno qualunque
+    una cronologia sola con il nome, la versione e la salute di ognuno; i
+    salvataggi e le fusioni che dicono cosa è cambiato (com'era → com'è, e
+    da quale dispositivo); la cosa tolta altrove «sparita (lapide)» e quella
+    sparita senza ragione gridata; 48 ore di uso intenso sotto i 150 KB;
+    gettoni, chiavi e codici di accesso coperti, i titoli no; e la spia del
+    cloud che compare dopo due minuti di cloud muto (non prima) e se ne va
+    da sola. Porte 84xx.
+  Girano ognuna col suo emulatore, su porte sue (83xx, 84xx, 94xx, 97xx, 98xx, 99xx), e
   ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
   quasi tutte le righe: è così che si sa che guardano le cose giuste.
 - **scorri.js** — SFOGLIARE DI LATO FRA LE SCHERMATE. Di un gesto così la

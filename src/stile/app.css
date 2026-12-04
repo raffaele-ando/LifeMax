@@ -2513,6 +2513,15 @@ button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: 
   padding: 4px;
 }
 .diag-console:focus-visible { outline: 2px solid var(--accento); outline-offset: -2px; }
+/* tutti i dispositivi insieme (src/registro/rapporto.ts), sopra il registro dal vivo */
+.diag-rapporto {
+  max-height: min(40vh, 340px); overflow: auto; overscroll-behavior: contain;
+  margin: 0 0 12px; padding: 8px 10px; border-radius: var(--r-1);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+.diag-rapporto pre { margin: 0; font: inherit; white-space: inherit; word-break: inherit; }
 /* Righe che scorrono come una console vera: ora, canale e messaggio sullo
    stesso filo. Le colonne rigide sprecavano metà dello schermo del telefono
    e mandavano a capo anche l'orario. */
