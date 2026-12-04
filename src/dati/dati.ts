@@ -107,7 +107,9 @@ function creaLM() {
 
   /* un punto a cui tornare: la finestra di tempo che copre, e la copia dello
      stato di prima messa da parte sotto la sua chiave */
-  interface PuntoRitorno { id: string; da: number; fino: number }
+  /* `n`: quanti caratteri pesa il punto sul disco (per il tetto di tutti i
+     punti insieme, senza rileggerli); i punti scritti prima non ce l'hanno */
+  interface PuntoRitorno { id: string; da: number; fino: number; n?: number }
 
   /* una copia di sicurezza locale: quando, perché, e lo stato per intero */
   /* `chi`: di chi sono i dati della copia — l'uid dell'account collegato
@@ -1155,7 +1157,11 @@ function creaLM() {
         ultimoScritto = raw;
       } catch (e) {
         state = null;
-        try { localStorage.setItem(RECUPERO_PRE + Date.now(), raw); } catch (e2) { /* pieno */ }
+        /* compresso (vedi `comprimi`): pesa un decimo, e se non entra si fa
+           posto prima (vedi `faiSpazio`) — è l'unica copia di quel testo */
+        var chiaveR = RECUPERO_PRE + Date.now(), testoR = JSON.stringify({ recuperoCompresso: 1, z: comprimi(raw) });
+        try { localStorage.setItem(chiaveR, testoR); }
+        catch (e2) { faiSpazio(); try { localStorage.setItem(chiaveR, testoR); } catch (e4) { /* pieno: resta solo il registro */ } }
         if (window.LMLog) window.LMLog.errore('dati', 'salvataggio illeggibile: messo da parte in ' + RECUPERO_PRE + '*, ' + raw.length + ' caratteri');
         try { document.dispatchEvent(new CustomEvent('lm:dati-illeggibili')); } catch (e3) { /* niente */ }
       }
@@ -1185,6 +1191,13 @@ function creaLM() {
     try { window.dispatchEvent(new CustomEvent('lm:remote')); } catch (e) { /* niente */ }
     return s;
   }
+  /* il testo messo da parte, compresso o no (quelli di prima di dicembre
+     2026 sono il testo così com'è: un testo che si leggeva come JSON non
+     sarebbe finito qui, quindi l'involucro non si confonde con un testo vero) */
+  function testoRecupero(v: string | null): string | null {
+    if (!v || v.indexOf('{"recuperoCompresso":1,') !== 0) return v;
+    try { var o = JSON.parse(v); return typeof o.z === 'string' ? decomprimi(o.z) : v; } catch (e) { return v; }
+  }
   /* i pezzi messi da parte, per poterli mostrare e riprovare a leggerli */
   function recuperi(): { chiave: string; ts: number; testo: string | null }[] {
     var out: { chiave: string; ts: number; testo: string | null }[] = [];
@@ -1192,7 +1205,7 @@ function creaLM() {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (k && k.indexOf(RECUPERO_PRE) === 0) {
-          out.push({ chiave: k, ts: +k.slice(RECUPERO_PRE.length) || 0, testo: localStorage.getItem(k) });
+          out.push({ chiave: k, ts: +k.slice(RECUPERO_PRE.length) || 0, testo: testoRecupero(localStorage.getItem(k)) });
         }
       }
     } catch (e) { /* niente */ }
@@ -1380,6 +1393,13 @@ function creaLM() {
   /* un gesto che cambia più di così (togliere l'esempio, rimandare un mese
      di cose) non diventa un punto: per quelli c'è la copia di sicurezza */
   var PUNTO_MAX_CARATTERI = 200000;
+  /* E TUTTI INSIEME, NON PIÙ DI COSÌ (dicembre 2026). Il tetto c'era per
+     punto e non per tutti: dodici gesti grossi di fila — il calendario che
+     rinomina centinaia di eventi, «rimanda a domani» — facevano 2,4 milioni
+     di caratteri, quasi metà della memoria del browser, per poter annullare
+     dodici cose. Adesso i punti insieme stanno sotto questo tetto, e oltre se
+     ne vanno i più vecchi (il più nuovo resta sempre). */
+  var TETTO_PUNTI = 300000;
   var staTornandoIndietro = false;
   var ultimoPuntoFino = 0;
 
@@ -1391,6 +1411,28 @@ function creaLM() {
   }
   function buttaPunto(id: string) {
     try { localStorage.removeItem(PUNTO_PRE + id); } catch (e) { /* niente */ }
+  }
+  function pesoPunto(p: PuntoRitorno | undefined): number {
+    if (!p) return 0;
+    if (typeof p.n === 'number') return p.n + PUNTO_PRE.length + p.id.length;
+    var v: string | null = null;
+    try { v = localStorage.getItem(PUNTO_PRE + p.id); } catch (e) { v = null; }
+    p.n = v ? v.length : 0;
+    return p.n + PUNTO_PRE.length + p.id.length;
+  }
+  /* via i più vecchi finché tutti insieme stanno sotto `tetto` (il più nuovo
+     resta, se `tieni`); torna quanti caratteri ha liberato */
+  function potaPunti(arr: PuntoRitorno[], tetto: number, tieni: number): number {
+    var tot = 0, via = 0;
+    arr.forEach(function (p) { tot += pesoPunto(p); });
+    while (tot > tetto && arr.length > tieni) {
+      var v = arr.pop();
+      if (!v) break;
+      var n = pesoPunto(v);
+      buttaPunto(v.id); tot -= n; via += n;
+    }
+    if (!arr.length) ultimoPuntoFino = 0;
+    return via;
   }
   function scordaPunti() {
     leggiIndice().forEach(function (p) { buttaPunto(p.id); });
@@ -1406,6 +1448,7 @@ function creaLM() {
       var arr = leggiIndice();
       var vecchi = arr.some(function (p) { var v = p ? localStorage.getItem(PUNTO_PRE + p.id) : null; return !v || v.slice(0, 7) !== '{"v":2,'; });
       if (vecchi) scordaPunti();
+      else if (arr.length) { potaPunti(arr, TETTO_PUNTI, 1); scriviIndice(arr); }
     } catch (e) { /* senza memoria non ci sono punti */ }
   })();
 
@@ -1676,9 +1719,10 @@ function creaLM() {
        secondi indietro: senza questo limite il primo punto aveva `da: 0` e si
        prendeva TUTTO il passato — ogni riga del diario, anche di mesi prima,
        sembrava annullabile e annullarla riportava a ieri. */
-    arr.unshift({ id: id, da: Math.max(ultimoPuntoFino, ora - 5000), fino: ora });
+    arr.unshift({ id: id, da: Math.max(ultimoPuntoFino, ora - 5000), fino: ora, n: testo.length });
     ultimoPuntoFino = ora;
     while (arr.length > PUNTI_MAX) { var vecchio = arr.pop(); if (vecchio) buttaPunto(vecchio.id); }
+    potaPunti(arr, TETTO_PUNTI, 1);
     scriviIndice(arr);
   }
 
@@ -2021,8 +2065,11 @@ function creaLM() {
     /* il punto si segna solo se il salvataggio è riuscito: è la differenza
        fra quello che c'era scritto e quello che c'è scritto adesso */
     if (!staTornandoIndietro && ok) segnaPunto(primaObj, suo);
+    /* il budget si guarda ogni tanto anche qui: lo stato cresce da sé */
+    if (ok && ++salvataggiDaMisura >= 40) { salvataggiDaMisura = 0; rientra('salvataggi'); }
     document.dispatchEvent(new CustomEvent('lm:change'));
   }
+  var salvataggiDaMisura = 0;
   function senzaOrologio(raw: string | null) {
     return raw ? raw.replace(/"updatedAt":\s*\d+,?/, '') : raw;
   }
@@ -2231,7 +2278,10 @@ function creaLM() {
          `backup` lo dice (torna `false`), e chi stava per sostituire i dati
          si FERMA: `copiaPrima` (qui sotto) e, nell'interfaccia, la proposta
          di scaricare un file prima di continuare. */
-  var TETTO_COPIE = 1700000;
+  /* (era 1 700 000, un terzo della memoria: con il budget di tutto LifeMax
+     a metà della memoria — vedi `BUDGET_SPAZIO` — le copie ne hanno poco più
+     di un terzo, e con mesi di dati compressi sono ancora una ventina) */
+  var TETTO_COPIE = 900000;
   var COPIE_MAX = 25;
   function bitsPer(n: number): number { var b = 1; while ((1 << b) <= n) b++; return b; }
   function comprimi(testo: string): string {
@@ -2307,12 +2357,183 @@ function creaLM() {
   function togliPiuVecchia(arr: CopiaSalvata[], tieni: number): boolean {
     for (var i = arr.length - 1; i >= tieni; i--) {
       var b = arr[i];
-      if (b && b.chi === SENZA_PROPRIETARIO) continue;
+      /* (né una di cui non si sa ancora di chi è: le guarda prima
+         `sistemaCopieSenzaProprietario`, e può essere l'unica copia di un ospite) */
+      if (b && (b.chi === SENZA_PROPRIETARIO || typeof b.chi !== 'string')) continue;
       arr.splice(i, 1);
       return true;
     }
     return false;
   }
+  /* ==================================================================
+     IL BUDGET DI TUTTO LIFEMAX NELLA MEMORIA DEL BROWSER (dicembre 2026)
+     ==================================================================
+     Un registro tecnico vero: «localStorage: 5015 KB in totale, 5013 KB di
+     LifeMax», con un mese scarso di dati. La memoria del sito era PIENA —
+     Chrome dà circa 5,2 milioni di caratteri per sito — anche dopo V4-02,
+     perché ogni cosa aveva il suo tetto e nessuno guardava la somma: lo
+     stato, le copie (fino a 1,7 milioni), dodici punti dell'annulla da
+     duecentomila caratteri l'uno, le copie da parte e i salvataggi
+     illeggibili interi, lo specchio del calendario, e un registro che
+     teneva dentro i corpi delle richieste di Firestore (vedi
+     src/registro/registro.ts). A memoria piena non si scrive più nemmeno il
+     segno «modifiche non ancora nel cloud» (`lm-sospeso`): due righe di
+     testo, e senza di loro la prossima apertura non sa che c'era qualcosa
+     da mandare.
+     Adesso LifeMax ha UN budget, metà della memoria, e il resto è margine
+     per lo stato che cresce. Quando la somma lo supera, si toglie in
+     quest'ordine, dal meno prezioso:
+       1. i punti dell'annulla, dal più vecchio (hanno anche un tetto loro,
+          `TETTO_PUNTI`);
+       2. le copie di sicurezza, dalla più vecchia — MAI la più nuova di
+          ognuno, MAI una senza proprietario, mai una di cui non si sa ancora
+          di chi è (hanno anche un tetto loro, `TETTO_COPIE`).
+     Non si tocca MAI: lo stato, i segni della sincronizzazione (`lm-*`), le
+     copie da parte e i salvataggi illeggibili (che possono essere l'unica
+     copia di qualcosa: si COMPRIMONO, e basta), lo specchio del calendario
+     (lo tiene il suo modulo). Il registro ha il suo tetto fisso (24 000
+     caratteri, l'uno per cento del budget): toglierlo non servirebbe a
+     niente, e proprio quando la memoria è piena è quello che serve per
+     capire perché.
+     Tutto si misura in caratteri di chiave + valore, come la quota del
+     browser. Una memoria già piena — com'era quella del registro — rientra
+     da sola alla prima apertura (`sistemaSpazio`). */
+  var BUDGET_SPAZIO = 2500000;
+  function nostra(k: string): boolean { return k.indexOf('lifemax') === 0 || k.indexOf('lm-') === 0; }
+  function misuraSpazio(): { mio: number; tot: number; chiavi: { k: string; n: number }[] } {
+    var mio = 0, tot = 0, chiavi: { k: string; n: number }[] = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        var n = k.length + (localStorage.getItem(k) || '').length;
+        tot += n;
+        if (nostra(k)) { mio += n; chiavi.push({ k: k, n: n }); }
+      }
+    } catch (e) { /* senza memoria non c'è niente da misurare */ }
+    chiavi.sort(function (a, b) { return b.n - a.n; });
+    return { mio: mio, tot: tot, chiavi: chiavi };
+  }
+  /* le copie che si possono togliere per fare spazio, dalla più vecchia: non
+     la più nuova di ognuno, non quelle senza proprietario o non ancora
+     guardate */
+  function togliCopiaPerSpazio(arr: CopiaSalvata[]): number {
+    var piuNuova: Record<string, number> = {};
+    arr.forEach(function (b, i) { if (b && typeof b.chi === 'string' && piuNuova[b.chi] === undefined) piuNuova[b.chi] = i; });
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var b = arr[i];
+      if (!b || typeof b.chi !== 'string' || b.chi === SENZA_PROPRIETARIO || piuNuova[b.chi] === i) continue;
+      arr.splice(i, 1);
+      return pesoCopia(b);
+    }
+    return 0;
+  }
+  /* libera almeno `quanto` caratteri (o tutto quello che si può, se non si
+     dice), nell'ordine del budget. Torna quanto ha liberato. */
+  function libera(quanto?: number): { punti: number; copie: number } {
+    var serve = quanto === undefined ? Infinity : quanto;
+    var fatto = { punti: 0, copie: 0 };
+    var arr = leggiIndice();
+    if (arr.length) {
+      fatto.punti = potaPunti(arr, quanto === undefined ? 0 : Math.max(0, pesiPunti(arr) - serve), 0);
+      scriviIndice(arr);
+      serve -= fatto.punti;
+    }
+    if (serve > 0) serve -= comprimiCopie();
+    if (serve > 0) {
+      var bk = leggiBackups(), via = 0, n: number;
+      while (serve - via > 0 && (n = togliCopiaPerSpazio(bk)) > 0) via += n;
+      if (via) { scriviBackups(bk); fatto.copie = via; }
+    }
+    return fatto;
+  }
+  /* le copie scritte intere dalle versioni di prima di V4-02: compresse al
+     loro posto, prima di toglierne una. Torna quanti caratteri ha liberato. */
+  function comprimiCopie(): number {
+    var rawB: string | null = null;
+    try { rawB = localStorage.getItem(BACKUP_KEY); } catch (e) { rawB = null; }
+    if (!rawB || rawB.indexOf('"data":') < 0) return 0;
+    var arr = leggiBackups(), quante = 0;
+    arr.forEach(function (b) {
+      if (!b || typeof b.data !== 'string') return;
+      if (typeof b.r !== 'number') b.r = ricchezza(safeParse(b.data));
+      b.z = comprimi(b.data); delete b.data; quante++;
+    });
+    if (!quante || !scriviBackups(arr)) return 0;
+    var dopo = 0;
+    try { dopo = (localStorage.getItem(BACKUP_KEY) || '').length; } catch (e) { dopo = rawB.length; }
+    return Math.max(0, rawB.length - dopo);
+  }
+  function pesiPunti(arr: PuntoRitorno[]): number { var t = 0; arr.forEach(function (p) { t += pesoPunto(p); }); return t; }
+  /* una scrittura che conta non è entrata: si fa posto come per il budget,
+     tutto quello che si può */
+  function faiSpazio(): void {
+    var f = libera();
+    if (window.LMLog) window.LMLog.add('avviso', 'dati', 'memoria del browser piena: fatto posto', 'annulla ' + Math.round(f.punti / 1024) + ' KB, copie ' + Math.round(f.copie / 1024) + ' KB');
+  }
+  /* dentro il budget: se si è fuori, si toglie nell'ordine detto sopra */
+  function rientra(perche: string): void {
+    var m = misuraSpazio();
+    if (m.mio <= BUDGET_SPAZIO) return;
+    var f = libera(m.mio - BUDGET_SPAZIO);
+    var dopo = misuraSpazio().mio;
+    if (window.LMLog) {
+      window.LMLog.add(dopo > BUDGET_SPAZIO ? 'avviso' : 'info', 'dati', 'memoria del browser oltre il budget di LifeMax (' + perche + '): ' +
+        Math.round(m.mio / 1024) + ' KB → ' + Math.round(dopo / 1024) + ' KB',
+        'tolti: annulla ' + Math.round(f.punti / 1024) + ' KB, copie più vecchie ' + Math.round(f.copie / 1024) + ' KB' +
+        (dopo > BUDGET_SPAZIO ? '; resta fuori: lo stato e quello che non si toglie mai' : ''));
+    }
+  }
+  /* ALLA PRIMA APERTURA (e a ogni apertura, ma di solito non c'è niente da
+     fare): quello che le versioni di prima scrivevano intero si comprime, i
+     tetti si applicano, e poi il budget. Mai niente si butta per comprimerlo:
+     si riscrive compresso al suo posto (e il posto che occupa si libera). */
+  function sistemaSpazio(): void {
+    var prima = misuraSpazio();
+    var compresse = 0;
+    try {
+      /* le copie di sicurezza di prima di V4-02, intere: si comprimono se
+         pesano più del loro tetto o se si è fuori budget (se no restano come
+         sono: si leggono lo stesso, e la prossima copia le mette in fila) */
+      var rawB = localStorage.getItem(BACKUP_KEY) || '';
+      if ((rawB.length > TETTO_COPIE || prima.mio > BUDGET_SPAZIO) && comprimiCopie() > 0) compresse++;
+      /* il tetto delle copie, come in `backup` */
+      var bk = leggiBackups(), peso = 0, tolte = 0;
+      bk.forEach(function (b) { peso += pesoCopia(b); });
+      while (peso > TETTO_COPIE && bk.length > 3 && togliPiuVecchia(bk, 3)) { tolte++; peso = 0; bk.forEach(function (b) { peso += pesoCopia(b); }); }
+      if (tolte) scriviBackups(bk);
+      /* le copie da parte e i salvataggi illeggibili, interi */
+      var chiavi: string[] = [];
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i) || ''; if (k.indexOf(DA_PARTE_PRE) === 0 || k.indexOf(RECUPERO_PRE) === 0) chiavi.push(k); }
+      chiavi.forEach(function (k) {
+        var v = localStorage.getItem(k);
+        if (!v) return;
+        var nuovo = '';
+        if (k.indexOf(RECUPERO_PRE) === 0) {
+          if (v.indexOf('{"recuperoCompresso":1,') === 0) return;
+          nuovo = JSON.stringify({ recuperoCompresso: 1, z: comprimi(v) });
+        } else {
+          var o: unknown; try { o = JSON.parse(v); } catch (e) { return; }
+          if (!eMappa(o) || typeof o['z'] === 'string' || !eMappa(o['stato'])) return;
+          nuovo = JSON.stringify({ ts: o['ts'], z: comprimi(JSON.stringify(o['stato'])) });
+        }
+        /* la compressa si rilegge prima di prendere il posto dell'intera */
+        var rilettura = k.indexOf(RECUPERO_PRE) === 0 ? testoRecupero(nuovo) : JSON.stringify(statoDaParte(nuovo));
+        var atteso = k.indexOf(RECUPERO_PRE) === 0 ? v : JSON.stringify(statoDaParte(v));
+        if (rilettura !== atteso) return;
+        try { localStorage.setItem(k, nuovo); compresse++; } catch (e) { /* resta intera */ }
+      });
+    } catch (e) { /* si riprova alla prossima apertura */ }
+    rientra('apertura');
+    var dopo = misuraSpazio();
+    if ((compresse || dopo.mio < prima.mio - 1024) && window.LMLog) {
+      window.LMLog.add('info', 'dati', 'memoria del browser sistemata all’apertura: ' + Math.round(prima.mio / 1024) + ' KB → ' + Math.round(dopo.mio / 1024) + ' KB', compresse + ' copie compresse');
+    }
+  }
+  function spazio() {
+    var m = misuraSpazio();
+    return { budget: BUDGET_SPAZIO, mio: m.mio, tot: m.tot, chiavi: m.chiavi.slice(0, 12) };
+  }
+
   /* PERCHÉ L'ULTIMA OPERAZIONE CHE SOSTITUISCE I DATI SI È FERMATA */
   var motivoFermo = '';
   /* l'ultima volta che si è scaricato un file con tutti i dati, apposta per
@@ -2339,12 +2560,14 @@ function creaLM() {
       if (arr.length === prima) break;
       peso = 0; arr.forEach(function (b) { peso += pesoCopia(b); });
     }
-    if (scriviBackups(arr)) return true;
-    /* NON C'È POSTO: si fa spazio, nell'ordine — le copie più vecchie, una
-       alla volta, poi i punti dell'annulla — e si riprova ogni volta */
-    while (togliPiuVecchia(arr, 1)) { if (scriviBackups(arr)) return true; }
+    if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; }
+    /* NON C'È POSTO: si fa spazio, nell'ordine — i punti dell'annulla, poi
+       le copie più vecchie, una alla volta — e si riprova ogni volta (prima
+       erano al contrario: ma le copie valgono più dell'annulla, vedi
+       `BUDGET_SPAZIO`) */
     scordaPunti();
-    if (scriviBackups(arr)) return true;
+    if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; }
+    while (togliPiuVecchia(arr, 1)) { if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; } }
     motivoFermo = 'spazio';
     if (window.LMLog) window.LMLog.errore('dati', 'copia di sicurezza «' + (motivo || '') + '» non scritta: la memoria del browser è piena (' + raw.length + ' caratteri di stato)');
     try { document.dispatchEvent(new CustomEvent('lm:copia-non-scritta', { detail: motivo || '' })); } catch (e) { /* niente */ }
@@ -5283,12 +5506,33 @@ function creaLM() {
      unisce e se ne va: quello che non era ancora arrivato nel cloud ci
      arriva. Se entra un altro account, la copia non la tocca. */
   var DA_PARTE_PRE = 'lifemax.daparte.';
+  /* COMPRESSA (dicembre 2026): è una copia intera dello stato, e restava
+     così com'era finché quell'account non rientrava — anche per mesi. Adesso
+     pesa un decimo; e se non entra si fa posto prima (i punti dell'annulla,
+     le copie più vecchie: vedi `faiSpazio`), perché questa può essere
+     l'UNICA copia di quello che non è arrivato nel cloud. Le copie da parte
+     scritte prima (`stato`, non compresse) si leggono come sempre, e
+     all'apertura si comprimono (vedi `sistemaSpazio`). */
   function mettiDaParte(uid: string): boolean {
     if (!uid) return false;
-    try {
-      localStorage.setItem(DA_PARTE_PRE + uid, JSON.stringify({ ts: Date.now(), stato: snapshotPerCloud() }));
-      return true;
-    } catch (e) { return false; }
+    var testo: string;
+    try { testo = JSON.stringify({ ts: Date.now(), z: comprimi(JSON.stringify(snapshotPerCloud())) }); } catch (e) { return false; }
+    try { localStorage.setItem(DA_PARTE_PRE + uid, testo); }
+    catch (e) {
+      faiSpazio();
+      try { localStorage.setItem(DA_PARTE_PRE + uid, testo); } catch (e2) { return false; }
+    }
+    rientra('copia da parte');
+    return true;
+  }
+  /* lo stato dentro una copia da parte, compressa o no */
+  function statoDaParte(raw: string | null): unknown {
+    if (!raw) return null;
+    var obj: unknown;
+    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
+    if (!eMappa(obj)) return null;
+    if (typeof obj['z'] === 'string') { try { return JSON.parse(decomprimi(obj['z'])); } catch (e) { return null; } }
+    return obj['stato'];
   }
   function haDaParte(uid: string): boolean {
     try { return !!localStorage.getItem(DA_PARTE_PRE + uid); } catch (e) { return false; }
@@ -5298,10 +5542,7 @@ function creaLM() {
   function copiaDaParte(uid: string): Stato | null {
     var raw: string | null = null;
     try { raw = localStorage.getItem(DA_PARTE_PRE + uid); } catch (e) { raw = null; }
-    if (!raw) return null;
-    var obj: unknown;
-    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
-    var st = eMappa(obj) ? obj['stato'] : null;
+    var st = statoDaParte(raw);
     return eMappa(st) ? normalizza(st) : null;
   }
   function scartaDaParte(uid: string): void {
@@ -5311,12 +5552,11 @@ function creaLM() {
     var raw: string | null = null;
     try { raw = localStorage.getItem(DA_PARTE_PRE + uid); } catch (e) { raw = null; }
     if (!raw) return false;
-    var obj: unknown;
-    try { obj = JSON.parse(raw); } catch (e) { obj = null; }
-    var st = eMappa(obj) ? obj['stato'] : null;
-    if (eMappa(st)) hydrate(st);
+    var st = statoDaParte(raw);
+    if (!eMappa(st)) return false;   /* illeggibile: resta dov'è, non si butta */
+    hydrate(st);
     try { localStorage.removeItem(DA_PARTE_PRE + uid); } catch (e) { /* resta: si riunirà la prossima volta, senza danni */ }
-    return eMappa(st);
+    return true;
   }
 
   /* QUELLO CHE È CAMBIATO DOPO UN CERTO ISTANTE, come uno stato piccolo.
@@ -5425,6 +5665,9 @@ function creaLM() {
     try { window.dispatchEvent(new CustomEvent('lm:remote')); } catch (e) { /* niente */ }
   });
 
+  /* la memoria del browser dentro il budget, prima di tutto il resto */
+  sistemaSpazio();
+
   /* ---------- API pubblica ---------- */
 
   return {
@@ -5436,7 +5679,7 @@ function creaLM() {
     mettiDaParte: mettiDaParte, haDaParte: haDaParte, riprendiDaParte: riprendiDaParte, copiaDaParte: copiaDaParte, scartaDaParte: scartaDaParte, riprendiProfilo: riprendiProfilo,
     adesso: adesso, osserva: osserva, impostaScarto: impostaScarto, idDispositivo: idDispositivo, ricarica: ricarica, normalizza: normalizza,
     generazione: function () { load(); return generazione || ''; }, cambiateDopo: cambiateDopo,
-    unisci: unisci, recuperi: recuperi, COME_UNIRE: COME_UNIRE, statoVuoto: statoVuoto,
+    unisci: unisci, recuperi: recuperi, spazio: spazio, COME_UNIRE: COME_UNIRE, statoVuoto: statoVuoto,
     backup: backup, listBackups: listBackups, restoreBackup: restoreBackup,
     copiaPrima: copiaPrima, copiaScaricata: copiaScaricata, motivoFermo: function () { var m = motivoFermo; motivoFermo = ''; return m; },
     copieSenzaProprietario: copieSenzaProprietario, fileCopiaSenzaProprietario: fileCopiaSenzaProprietario, eliminaCopiaSenzaProprietario: eliminaCopiaSenzaProprietario, ricchezza: ricchezza,

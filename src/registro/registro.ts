@@ -45,7 +45,7 @@ let soloMemoria = false;    /* se lo spazio è agli sgoccioli si smette di scriv
 /* i dati allegati devono essere sempre serializzabili e mai enormi */
 function pulisci(d: unknown): string {
   if (d === undefined || d === null) return '';
-  if (typeof d === 'string') return d.length > 600 ? d.slice(0, 600) + '…' : d;
+  if (typeof d === 'string') return taglia(d);
   if (typeof d === 'number' || typeof d === 'boolean') return String(d);
   try {
     const s = JSON.stringify(d, function (_k, v) {
@@ -56,10 +56,31 @@ function pulisci(d: unknown): string {
   } catch { return '[non serializzabile]'; }
 }
 
+/* IL MESSAGGIO HA UN TETTO, E I CORPI DELLE RICHIESTE NON ENTRANO
+   (dicembre 2026, un registro vero). Il messaggio passava intero: solo i
+   `dati` avevano il loro taglio. E il messaggio, per le righe prese dalla
+   console, è quello che l'SDK di Firestore scrive quando una richiesta non
+   riesce — «RPC 'Commit' failed with error: {"code":"unavailable"} url: …
+   request: {…}», dove `{…}` è il CORPO della richiesta: lo stato intero
+   che si stava scrivendo, 190 KB di attività, calendario, diario e
+   indirizzi. Finiva nel registro, sul disco, e nel testo che si copia per
+   chiedere aiuto.
+   Adesso ogni messaggio perde quello che viene dopo «request:» (la parte
+   utile — quale chiamata, quale codice — sta prima) e si taglia a 600
+   caratteri come i dati. Vale anche per le righe lette dal disco, scritte
+   dalle versioni di prima: alla prima apertura il corpo se ne va anche da lì. */
+const MSG_MAX = 600;
+const CORPO = /\b((?:sending )?request):?\s*[\[{"][\s\S]*$/i;
+function taglia(m: string): string {
+  let s = m.replace(CORPO, '$1: [corpo omesso]');
+  if (s.length > MSG_MAX) s = s.slice(0, MSG_MAX) + '…';
+  return s;
+}
+
 function riga(livello: Livello, canale: string, msg: unknown, dati?: unknown): Riga {
   return {
     t: Date.now(), ms: Date.now() - T0, liv: livello, can: canale,
-    msg: String(msg == null ? '' : msg), dati: pulisci(dati)
+    msg: taglia(String(msg == null ? '' : msg)), dati: pulisci(dati)
   };
 }
 
@@ -71,11 +92,17 @@ function salvaDopo(): void {
     try {
       let n = MAX_SALVATE, testoDaSalvare = JSON.stringify(righe.slice(-n));
       /* sotto il tetto a forza di dimezzare: meglio un registro corto che un
-         salvataggio dei dati che non entra più */
-      while (testoDaSalvare.length > TETTO_BYTE && n > 20) {
+         salvataggio dei dati che non entra più.
+         FINO IN FONDO, NON FINO A VENTI. Il giro si fermava a venti righe e
+         scriveva quelle, comunque grandi: una riga sola da 190 KB (vedi
+         `taglia`) passava sopra al tetto, e con qualche cloud muto il
+         registro arrivava a pesare quanto i dati. Adesso si dimezza fino a
+         una riga, e se nemmeno quella sta sotto il tetto non si scrive. */
+      while (testoDaSalvare.length > TETTO_BYTE && n > 1) {
         n = Math.floor(n / 2);
         testoDaSalvare = JSON.stringify(righe.slice(-n));
       }
+      if (testoDaSalvare.length > TETTO_BYTE) { localStorage.removeItem(CHIAVE); return; }
       localStorage.setItem(CHIAVE, testoDaSalvare);
     } catch { soloMemoria = true; }
   }, 600);
@@ -106,7 +133,13 @@ function cedilPosto(): void {
 try {
   const vecchie: unknown = JSON.parse(localStorage.getItem(CHIAVE) || '[]');
   if (Array.isArray(vecchie)) {
-    righe = (vecchie as Riga[]).slice(-MAX_SALVATE);
+    righe = (vecchie as Riga[]).slice(-MAX_SALVATE).filter(function (r) { return !!r && typeof r === 'object'; }).map(function (r) {
+      /* le righe delle versioni di prima passano dallo stesso taglio */
+      return { t: Number(r.t) || 0, ms: Number(r.ms) || 0, liv: r.liv, can: String(r.can || ''),
+        msg: taglia(String(r.msg == null ? '' : r.msg)), dati: pulisci(r.dati) };
+    });
+    /* e se c'era qualcosa da togliere, il disco si riscrive subito */
+    salvaDopo();
     if (righe.length) righe.push(riga('info', 'sessione', '— nuova sessione: righe sopra da una sessione precedente —'));
   }
 } catch { righe = []; }
@@ -147,12 +180,27 @@ function ambiente(): string {
   add('cookie/storage abilitati', String(navigator.cookieEnabled));
   try {
     let tot = 0, mio = 0;
+    /* CHI PESA QUANTO (dicembre 2026). Il registro diceva «5013 KB di
+       LifeMax» e basta: la memoria era piena, e non si sapeva di cosa. Adesso
+       le chiavi più grosse, raggruppate dove il nome cambia ogni volta (i
+       punti dell'annulla, le copie da parte — il cui nome porta l'account, e
+       qui non deve stare). Caratteri / 1024, come il totale. */
+    const per: Record<string, { n: number; quante: number }> = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i) || '', v = localStorage.getItem(k) || '';
       tot += k.length + v.length;
-      if (k.indexOf('lifemax') === 0) mio += k.length + v.length;
+      if (k.indexOf('lifemax') !== 0 && k.indexOf('lm-') !== 0) continue;
+      mio += k.length + v.length;
+      const g = k.indexOf('lm-') === 0 ? 'lm-*' : k.replace(/^(lifemax\.(?:annulla\.p|recupero|daparte|lab3))\..*$/, '$1.*');
+      const x = per[g] || (per[g] = { n: 0, quante: 0 });
+      x.n += k.length + v.length; x.quante++;
     }
-    add('localStorage', Math.round(tot / 1024) + ' KB in totale, ' + Math.round(mio / 1024) + ' KB di LifeMax');
+    add('localStorage', Math.round(tot / 1024) + ' KB in totale, ' + Math.round(mio / 1024) + ' KB di LifeMax' +
+      (window.LM && window.LM.spazio ? ' (budget ' + Math.round(window.LM.spazio().budget / 1024) + ' KB)' : ''));
+    add('localStorage, le chiavi più grosse', Object.keys(per).sort(function (a, b) { return (per[b]?.n || 0) - (per[a]?.n || 0); }).slice(0, 8).map(function (g) {
+      const x = per[g]; if (!x) return '';
+      return g + ' ' + Math.round(x.n / 1024) + ' KB' + (x.quante > 1 ? ' (' + x.quante + ')' : '');
+    }).join(' · '));
   } catch (e) { add('localStorage', 'non accessibile (' + (e instanceof Error ? e.message : '') + ')'); }
   try {
     const s = window.LM && window.LM.load();
@@ -212,15 +260,24 @@ window.addEventListener('unhandledrejection', function (e) {
 });
 
 /* Anche i console.warn/error passano dal registro: molti moduli
-   (Firebase compreso) parlano solo attraverso la console. */
+   (Firebase compreso) parlano solo attraverso la console.
+   QUELLO CHE VIENE DOPO «request:» NON SI GUARDA NEMMENO: l'SDK di Firestore
+   passa il corpo della richiesta come argomento a sé, subito dopo la parola
+   «request:», e qui diventava una stringa da 190 KB (vedi `taglia`). Gli
+   altri oggetti si scrivono come i `dati`: stringhe corte, testo corto. */
 (['warn', 'error'] as const).forEach(function (m) {
   const orig = console[m];
   console[m] = function (...argomenti: unknown[]) {
     try {
+      let corpo = false;
       const parti = argomenti.map(function (x) {
-        if (typeof x === 'string') return x;
+        if (corpo) { corpo = false; return '[corpo omesso]'; }
+        if (typeof x === 'string') {
+          if (/\brequest:?\s*$/i.test(x)) corpo = true;
+          return x.length > MSG_MAX ? x.slice(0, MSG_MAX) : x;
+        }
         if (x instanceof Error) return x.message;
-        try { return JSON.stringify(x); } catch { return String(x); }
+        return pulisci(x);
       });
       aggiungi(m === 'error' ? 'errore' : 'avviso', 'console', parti.join(' '));
     } catch { /* mai far fallire una console.log */ }

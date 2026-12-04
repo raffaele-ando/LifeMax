@@ -450,7 +450,17 @@ genera le chiavi, in un browser vero).
     dispositivo); il timer avviato o fermato sul computer compare sul
     telefono aperto in meno di due secondi; e il telefono che si apre passa
     dai suoi dati a quelli di adesso, timer compreso, in un passo solo.
-  Girano ognuna col suo emulatore, su porte sue (94xx, 97xx, 98xx, 99xx), e
+  · `spazio-pieno.js` — LA MEMORIA DEL BROWSER PIENA E IL REGISTRO CHE
+    PARLAVA TROPPO (dicembre 2026, un registro tecnico vero: «5013 KB di
+    LifeMax», e dentro il corpo di una richiesta di Firestore). Una vita
+    normale — mesi di dati, un calendario con tanti eventi, copie, punti
+    dell'annulla, una copia da parte — resta dentro il budget di LifeMax
+    (2,5 milioni di caratteri); una memoria già piena rientra da sola alla
+    prima apertura senza perdere lo stato, la copia più nuova, quelle senza
+    proprietario e la copia da parte; il registro taglia i messaggi e non
+    tiene i corpi delle richieste, e l'intestazione dice quali chiavi pesano
+    di più. Porte 83xx.
+  Girano ognuna col suo emulatore, su porte sue (83xx, 94xx, 97xx, 98xx, 99xx), e
   ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
   quasi tutte le righe: è così che si sa che guardano le cose giuste.
 - **scorri.js** — SFOGLIARE DI LATO FRA LE SCHERMATE. Di un gesto così la
