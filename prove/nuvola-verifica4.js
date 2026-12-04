@@ -111,6 +111,12 @@ window.google = { accounts: { oauth2: {
       await B.calmaTutti([P, T], 3000); await P.waitForTimeout(1500); await B.calma(P, 1000);
       const ricevute = await testi(P);
       ok('V4-01 (preparazione) il PC ha ricevuto le due cose del telefono', ricevute.includes('Chiamare il medico (dal telefono)') && ricevute.includes('Relazione finale (dal telefono)'), ricevute);
+      /* LA SERA, A QUALSIASI ORA: l'app segna da sé «la domanda sul giorno è
+         già stata fatta» (il pop-up della sera chiuso). Prima diventava un
+         punto dell'annulla, e la prova falliva solo di sera: qui il segno si
+         fa sempre, e non deve contare come una cosa fatta dopo */
+      await P.evaluate(() => LM.segnaChiesto(LM.todayKey(), 'giorno'));
+      await P.waitForTimeout(300);
       await alDiario(P);
       const riga = await annullaRiga(P, 'Rimossa da oggi');
       ok('V4-01 sul PC «Rimossa da oggi» è l’ultima cosa fatta lì: si annulla senza chiedere', !!riga && riga.dopo === 0 && !riga.avviso, riga);

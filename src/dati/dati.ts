@@ -1401,6 +1401,16 @@ function creaLM() {
      ne vanno i più vecchi (il più nuovo resta sempre). */
   var TETTO_PUNTI = 300000;
   var staTornandoIndietro = false;
+  /* UN SEGNO DELL'APP NON È UN GESTO (dicembre 2026). «La domanda sul giorno
+     è già stata fatta» (`segnaChiesto`) si scrive da sé — quando si chiude il
+     pop-up della sera, anche solo cambiando pagina — e diventava un punto
+     dell'annulla come una cosa fatta da te. Di sera, quindi, la tua ultima
+     cosa vera («Rimossa da oggi…») non era più l'ultima: l'annulla dal
+     Diario chiedeva «dopo hai fatto altro, annullo anche quello?» per un
+     segno che non avevi fatto tu, e annullare «anche quello» faceva tornare
+     la domanda. Questi salvataggi non lasciano punti: il gesto dopo parte da
+     lì, e il segno non si annulla. */
+  var soloSegno = false;
   var ultimoPuntoFino = 0;
 
   function leggiIndice(): PuntoRitorno[] {
@@ -2064,7 +2074,7 @@ function creaLM() {
     try { localStorage.setItem(ISTANTE_KEY, String(Math.min(ultimoIstante, oraCorretta() + ANTICIPO_MAX))); } catch (e) { /* niente */ }
     /* il punto si segna solo se il salvataggio è riuscito: è la differenza
        fra quello che c'era scritto e quello che c'è scritto adesso */
-    if (!staTornandoIndietro && ok) segnaPunto(primaObj, suo);
+    if (!staTornandoIndietro && !soloSegno && ok) segnaPunto(primaObj, suo);
     /* il budget si guarda ogni tanto anche qui: lo stato cresce da sé */
     if (ok && ++salvataggiDaMisura >= 40) { salvataggiDaMisura = 0; rientra('salvataggi'); }
     document.dispatchEvent(new CustomEvent('lm:change'));
@@ -4733,7 +4743,8 @@ function creaLM() {
     if (quale === 'notte') g.chiestoNotte = true;
     else if (quale === 'checkin') g.chiestoCheckin = true;
     else g.chiestoGiorno = true;
-    save();
+    soloSegno = true;
+    try { save(); } finally { soloSegno = false; }
   }
   function giaChiesto(k: Giorno, quale: string) {
     var g = load().ritmoGiorno[k || todayKey()] || {};
