@@ -98,15 +98,23 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const prima = await leggi(q);
   ok('nell’account ci sono sei attività, tre sere e nove giorni inventati', prima.azioni.length === 10 && Object.keys(prima.reviewSera).length === 4 && Object.keys(prima.minuti).length === 11, [prima.azioni.length, Object.keys(prima.reviewSera), Object.keys(prima.minuti).length]);
   const d = await q.evaluate(() => LM.descriviEsempio());
-  ok('li trova tutti e nove, e sa quando sono stati caricati', JSON.stringify(d.giorni) === JSON.stringify(GIORNI) && d.attivita === 6 && d.sere === 3 && d.caricato.join() === '2026-11-11', d);
+  ok('li trova tutti e nove, e sa quando sono stati caricati', JSON.stringify(d.gruppi.map((g) => g.chiave)) === JSON.stringify(GIORNI) && d.caricato.join() === '2026-11-11', d);
   await q.evaluate(() => { location.hash = '#/profilo'; }); await q.waitForTimeout(500);
   await q.getByText('Impostazioni', { exact: true }).first().click(); await q.waitForTimeout(700);
   await q.evaluate(() => document.querySelector('#imp-togli-esempio').click()); await q.waitForTimeout(600);
-  const detto = await q.evaluate(() => { const a = document.querySelector('.avviso-ovl'); return a ? a.innerText.replace(/\s+/g, ' ') : ''; });
-  ok('lo dice prima di togliere, coi giorni', /9 giorni d’esempio, dal 19 set all’8 nov: 6 attività, 3 sere, voti e ore inventate\. Li avevi caricati l’11 nov\./.test(detto), detto);
-  if (FOTO) await q.screenshot({ path: path.join(FOTO, 'esempio.png') });
+  const vede = await q.evaluate(() => [...document.querySelectorAll('.es-gruppo')].map((x) => [x.dataset.esempio, x.innerText.replace(/\s+/g, ' ')]));
+  const di = Object.fromEntries(vede);
+  ok('si vedono tutti i giorni che se ne vanno, uno per uno', JSON.stringify(vede.map((x) => x[0])) === JSON.stringify(GIORNI), vede.map((x) => x[0]));
+  ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) fatta/.test(di['2026-10-25']) && /Studio \/ Università \d+ min · voto \d/.test(di['2026-10-25']) && /Sera, ostacolo Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
+  ok('le cose tue non compaiono', !/nonni|Vinted|gestionale/.test(JSON.stringify(vede)));
+  ok('dice quando erano stati caricati', /caricati l’11 nov/.test(await q.innerText('#es-nota')));
+  ok('e niente esce di lato', await q.evaluate(() => [...document.querySelectorAll('.es-gruppo *')].every((x) => x.getBoundingClientRect().right <= 391)));
+  if (FOTO) { await q.screenshot({ path: path.join(FOTO, 'esempio.png') }); await q.evaluate(() => document.querySelector('[data-esempio="2026-10-26"]').scrollIntoView({ block: 'center' })); await q.waitForTimeout(300); }
+  await q.click('[data-esempio="2026-10-25"] .interr'); if (FOTO) { await q.waitForTimeout(400); await q.screenshot({ path: path.join(FOTO, 'esempio2.png') }); }
+  ok('un giorno spento resta, e il tasto lo sa', /Rimuovi 8 giorni/.test(await q.innerText('#es-rimuovi')) && /resta/.test(await q.innerText('[data-esempio="2026-10-25"]')), await q.innerText('#es-rimuovi'));
+  await q.click('[data-esempio="2026-10-25"] .interr');
   ok('finché non dici di sì non tocca niente', uguali(await leggi(q), prima));
-  await q.click('.avviso-ovl .avv-si'); await q.waitForTimeout(500);
+  await q.click('#es-rimuovi'); await q.waitForTimeout(500);
   const dopo = await leggi(q);
 
   console.log('\n3. LE COSE VERE RESTANO');
@@ -120,6 +128,12 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const nomeB = await q.evaluate(() => { const x = LM.listBackups().find((y) => y.motivo === 'prima-di-togliere-i-dati-di-esempio'); return x ? LM.restoreBackup(x.ts) : null; });
   const tornato = await leggi(q);
   ok('riporta tutto com’era', nomeB && uguali(tornato.minuti, prima.minuti) && uguali(tornato.reviewSera, prima.reviewSera) && tornato.azioni.length === prima.azioni.length, [nomeB, tornato.azioni.length]);
+
+  await metti(q, com);
+  await q.evaluate(() => LM.togliEsempio(['2026-10-25', '2026-10-26']));
+  const scelti = await leggi(q);
+  ok('quello che hai scelto di tenere resta intero, il resto se ne va', GIORNI.filter((g) => scelti.minuti[g]).join() === '2026-10-25,2026-10-26' && uguali(scelti.reviewSera['2026-10-26'], prima.reviewSera['2026-10-26']) && scelti.azioni.filter((a) => a.id.length > 16).length === 1, Object.keys(scelti.minuti));
+  ok('e non te lo richiede a ogni accesso', await q.evaluate(() => LM.load().profilo.esempioLasciato === LM.contaEsempio()));
 
   console.log('\n5. TOCCATI A MANO, E SENZA RIGHE');
   await metti(q, account((s) => {

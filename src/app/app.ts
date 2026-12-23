@@ -2354,14 +2354,7 @@ export function wireAspettoDati(root: HTMLElement): void {
     toast(v === '-' ? 'Area predefinita: nessuna' : v ? 'Area predefinita: ' + areaById(v).nome : 'Area predefinita: automatica', 0, 'aree');
   });
   var te = root.querySelector<HTMLElement>('#imp-togli-esempio');
-  if (te) te.addEventListener('click', function () {
-    avviso({ titolo: 'Togliere i dati di esempio?', testo: cheEsempio() + ' Quello che hai scritto tu resta. Prima faccio un backup.', azione: 'Rimuovi' }, function togli() {
-      const tolte = LM.togliEsempio();
-      if (tolte < 0) { senzaSpazio('togliere l’esempio', togli); return; }
-      chiudiSheet(); render();
-      toast('Tolti ' + tolte + ' dati di esempio', 0, 'sparkles');
-    });
-  });
+  if (te) te.addEventListener('click', apriEsempio);
   var z = root.querySelector<HTMLElement>('#imp-azzera'); if (z) z.addEventListener('click', azzeraTutto);
   var e = root.querySelector<HTMLElement>('#imp-esporta'); if (e) e.addEventListener('click', esportaDati);
   var b2 = root.querySelector<HTMLElement>('#imp-backup'); if (b2) b2.addEventListener('click', apriBackups);
@@ -2452,6 +2445,9 @@ export function senzaSpazio(cosa: string, rifai: () => void): void {
     rifai();
   });
 }
+
+/* che cosa si toglie si vede prima, giorno per giorno (fogli/Esempio.tsx) */
+export function apriEsempio() { apriFoglio('Dati di esempio', 'esempio', {}); }
 
 export function apriBackups() {
   apriFoglio('Backup e ripristino', 'backup', {});
@@ -8558,22 +8554,6 @@ window.addEventListener('lm:auth', function () {
    subito non aveva nessun modo di rimediare.
    L'app non può sapere da sé se quell'esempio è ancora esempio o se ci hai
    lavorato sopra per un mese. Quindi non decide: chiede. */
-/* CHE COSA SE NE VA, detto prima di togliere: i giorni, non solo un numero.
-   «9 giorni, dal 19 set all'8 nov: 6 attività, 3 sere, voti e ore. Caricati
-   l'11 nov.» Chi legge deve poter dire «sì, quelli non sono miei». */
-function cheEsempio(): string {
-  const d = LM.descriviEsempio(), g = d.giorni;
-  const il = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'l’' : 'il ') + LM.fmtShort(k); };
-  const al = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'all’' : 'al ') + LM.fmtShort(k); };
-  const dal = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'dall’' : 'dal ') + LM.fmtShort(k); };
-  const primo = g[0], ultimo = g[g.length - 1];
-  if (!primo || !ultimo) return 'Tolgo ' + d.n + (d.n === 1 ? ' cosa' : ' cose') + ' d’esempio.';
-  const dentro = [d.attivita ? d.attivita + ' attività' : '', d.sere ? d.sere + (d.sere === 1 ? ' sera' : ' sere') : '', 'voti e ore inventate'].filter(Boolean);
-  const quando = d.caricato[0];
-  return 'Tolgo ' + (g.length === 1 ? 'un giorno d’esempio, ' + il(primo) : g.length + ' giorni d’esempio, ' + dal(primo) + ' ' + al(ultimo)) + ': ' + dentro.join(', ') + '.' +
-    (quando ? ' Li avevi caricati ' + il(quando) + '.' : '');
-}
-
 /* NELL'ACCOUNT C'È L'ESEMPIO: è entrato prima che l'app sapesse tenerlo
    fuori. Lo si dice una volta, all'accesso, e lo si toglie con un tocco. */
 window.addEventListener('lm:esempio-nell-account', function (e) {
@@ -8585,14 +8565,10 @@ window.addEventListener('lm:esempio-nell-account', function (e) {
   if (LM.load().profilo.esempioLasciato === n) return;
   avviso({
     titolo: 'Dati di esempio nell’account',
-    testo: cheEsempio() + ' I tuoi dati restano.',
-    azione: 'Rimuovi',
+    testo: 'Ci sono dati finti in mezzo ai tuoi. Guarda quali, prima di toglierli.',
+    azione: 'Guarda',
     annulla: 'Non ora'
-  }, function togli() {
-    var tolte = LM.togliEsempio();
-    if (tolte < 0) { senzaSpazio('togliere l’esempio', togli); return; }
-    render();
-    toast(tolte ? 'Tolti i dati di esempio.' : 'Niente da togliere.', 0, 'sparkles');
+  }, function () { apriEsempio();
   }, function () {
     try { localStorage.setItem('lm-esempio-lasciato', String(n)); } catch (_e) { /* pazienza */ }
     const st = LM.load(); st.profilo.esempioLasciato = n; LM.save();

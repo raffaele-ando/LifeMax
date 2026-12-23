@@ -601,7 +601,7 @@ export function onSnapshot(ref, suDati, suErrore) {
       for (let i = 0; i < 30; i++) {
         await new Promise((r2) => setTimeout(r2, 100));
         const t = document.querySelector('.avviso-ovl #avv-tit');
-        if (t && /dati di esempio/i.test(t.textContent)) { chiesto = true; document.querySelector('.avviso-ovl .avv-si, .avviso-ovl .btn-primary, .avviso-ovl [data-avv-si]') ? document.querySelector('.avviso-ovl .avv-si, .avviso-ovl .btn-primary, .avviso-ovl [data-avv-si]').click() : null; break; }
+        if (t && /dati di esempio/i.test(t.textContent)) { chiesto = true; document.querySelector('.avviso-ovl .avv-si').click(); await new Promise((r2) => setTimeout(r2, 500)); document.querySelector('#es-rimuovi').click(); break; }
       }
       await new Promise((r2) => setTimeout(r2, 800));
       /* e poi un altro dispositivo rimanda la copia sporca */

@@ -4926,6 +4926,15 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .gr-agg { color: var(--accento-testo); font-weight: 600; gap: 8px; }
 .gr-pericolo { display: block; width: 100%; margin-top: 24px; min-height: 52px; border: 0; background: var(--superficie-2); border-radius: calc(18px * var(--sq)); color: var(--inchiostro-1); font-size: 15px; font-weight: 600; }
 .gr-salva { width: 100%; margin-top: 24px; }
+/* i dati di esempio, giorno per giorno (fogli/Esempio.tsx) */
+.es-gruppo { margin-top: 12px; }
+.es-righe { list-style: none; margin: 0; padding: 0 16px 12px; font-size: 14px; }
+.es-righe li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.es-righe li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.es-righe li > .gr-muto { flex: none; max-width: 60%; text-align: right; font-variant-numeric: tabular-nums; }
+.es-righe .es-lungo { display: block; }
+.es-righe .es-lungo > .gr-muto { display: block; max-width: none; text-align: left; }
+.es-resta .es-righe { opacity: .5; }
 .gr-dettagli { margin-top: 24px; }
 .gr-dettagli > summary { list-style: none; cursor: pointer; }
 .gr-dettagli > summary::-webkit-details-marker { display: none; }

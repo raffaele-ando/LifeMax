@@ -5107,6 +5107,10 @@ function creaLM() {
     };
   }
 
+  /* quello che si mostra prima di togliere */
+  interface RigaEsempio { testo: string; valore: string; lungo?: boolean }
+  interface GruppoEsempio { chiave: string; giorno: Giorno | null; titolo: string; righe: RigaEsempio[] }
+  interface RigheEsempio { n: number; caricato: Giorno[]; gruppi: GruppoEsempio[] }
   /* I GIORNI INVENTATI, da soli: dato il giorno in cui si carica l'esempio
      sono sempre gli stessi. Li usa `seedDemo` per scriverli e `trovaEsempio`
      per riconoscerli, così non possono andare per conto loro. L'ORDINE DELLE
@@ -5373,7 +5377,8 @@ function creaLM() {
      l'esempio ha scritto e nessuno ha più toccato; con `cerca` anche quello
      finito fra i dati veri prima che ci fosse l'impronta, ma solo dove c'è
      la prova (`trovaEsempio`). Torna quante cose ha tolto. */
-  function togliEsempioDa(st: Stato, cerca?: boolean): number {
+  /* `tieni`: i giorni e le righe che chi guarda ha detto di lasciare */
+  function togliEsempioDa(st: Stato, cerca?: boolean, tieni: Record<string, 1> = {}): number {
     var tolte = 0;
     var grezzo = st as unknown as Record<string, unknown>;
     var imp = st.esempio || null;
@@ -5385,7 +5390,7 @@ function creaLM() {
       var ids: Record<string, 1> = {};
       ((imp && imp.ids[k]) || []).forEach(function (i) { ids[i] = 1; });
       var resta = l.filter(function (r: unknown) {
-        var via = !!ids[idDi(r)] || (!!cerca && posizioneEsempio(r) !== null);
+        var via = !tieni[chiaveEsempio(r)] && (!!ids[idDi(r)] || (!!cerca && posizioneEsempio(r) !== null));
         if (via) tolte++;
         return !via;
       });
@@ -5397,13 +5402,13 @@ function creaLM() {
         var m = grezzo[k], f = giorniImp[k] || {};
         if (!eMappa(m)) return;
         Object.keys(f).forEach(function (g) {
-          if (g in (m as Record<string, unknown>) && firma((m as Record<string, unknown>)[g]) === f[g]) {
+          if (!tieni[(k === 'reviewSettimana' ? 'settimana:' : '') + g] && g in (m as Record<string, unknown>) && firma((m as Record<string, unknown>)[g]) === f[g]) {
             delete (m as Record<string, unknown>)[g]; tolte++;
           }
         });
       });
     }
-    if (trovato) tolte += togliDiarioEsempio(st, trovato);
+    if (trovato) tolte += togliDiarioEsempio(st, trovato, tieni);
     /* i punti si ricavano dai conti: un giorno d'esempio tolto da
        `xpPerGiorno` se ne va anche da lì, se no tornerebbe al primo calcolo */
     if (eMappa(st.xpConti)) {
@@ -5500,7 +5505,7 @@ function creaLM() {
      un check-in vero restano; i punti di un giorno se ne vanno solo se in
      quel giorno non è rimasto niente di tuo. Ogni cosa tolta lascia la sua
      lapide, così un altro dispositivo non la rimette. */
-  function togliDiarioEsempio(st: Stato, trovati: Esempio[]): number {
+  function togliDiarioEsempio(st: Stato, trovati: Esempio[], tieni: Record<string, 1>): number {
     var tolte = 0, ora = Date.now();
     var lapidi = st.cancellati || (st.cancellati = []);
     var mappe = st as unknown as Record<string, Record<string, unknown>>;
@@ -5518,6 +5523,7 @@ function creaLM() {
     }
     trovati.forEach(function (e) {
       e.giorni.forEach(function (g) {
+        if (tieni[g.k]) return;
         var k = g.k, sera = (st.reviewSera || {})[k], mattina = (st.pianoMattina || {})[k];
         var prova = giornoUguale(st, g) || seraUguale(sera, g);
         if (g.mattina && mattina && uguale(mattina.intenzione, DIARIO_ESEMPIO.intenzione)) { via('pianoMattina', k); prova = true; }
@@ -5541,31 +5547,71 @@ function creaLM() {
         via('xpPerGiorno', k);
       });
       e.settimane.forEach(function (w) {
-        var v = (st.reviewSettimana || {})[w.k];
+        var v = tieni['settimana:' + w.k] ? undefined : (st.reviewSettimana || {})[w.k];
         if (v && uguale(v.vittorie, w.vittorie) && uguale(v.blocchi, w.blocchi) && uguale(v.imparato, DIARIO_ESEMPIO.imparato) && uguale(v.prossima, DIARIO_ESEMPIO.prossima)) via('reviewSettimana', w.k);
       });
     });
     return tolte;
   }
-  /* che cosa si toglierebbe: `n` cose in tutto, e in quali giorni. Lo si dice
-     PRIMA di togliere, perché si possa controllare. */
-  function contaEsempio(): number { return descriviEsempio().n; }
-  function descriviEsempio(): { n: number; giorni: Giorno[]; attivita: number; sere: number; caricato: Giorno[] } {
+  /* CHE COSA SI TOGLIEREBBE, riga per riga: si guarda PRIMA, e quello che
+     non è d'esempio si può tenere. Non è un secondo elenco fatto a parte: è
+     la differenza fra adesso e dopo, quindi non può dire una cosa e farne
+     un'altra. */
+  function contaEsempio(): number { return togliEsempioDa(JSON.parse(JSON.stringify(load())) as Stato, true); }
+  function descriviEsempio(): RigheEsempio {
     var st = load(), copia = JSON.parse(JSON.stringify(st)) as Stato;
     var caricato = trovaEsempio(copia).map(function (e) { return presa(e.giorni[GIORNI_ESEMPIO - 1]).k; });
-    var n = togliEsempioDa(copia, true), giorni: Record<string, 1> = {}, attivita = st.azioni.length - copia.azioni.length;
-    var restano: Record<string, 1> = {}; copia.azioni.forEach(function (a) { restano[a.id] = 1; });
-    st.azioni.forEach(function (a) { if (!restano[a.id] && a.data) giorni[a.data] = 1; });
+    var n = togliEsempioDa(copia, true), per: Record<string, GruppoEsempio> = {};
+    function in_(chiave: string, g: Giorno | null, titolo: string): RigaEsempio[] {
+      return (per[chiave] || (per[chiave] = { chiave: chiave, giorno: g, titolo: titolo, righe: [] })).righe;
+    }
     var prima = st as unknown as Record<string, Record<string, unknown>>, dopo = copia as unknown as Record<string, Record<string, unknown>>;
-    ['valutazioni', 'minuti', 'reviewSera', 'pianoMattina'].forEach(function (c) { Object.keys(prima[c] || {}).forEach(function (g) { if (!(g in (dopo[c] || {}))) giorni[g] = 1; }); });
-    var sere = Object.keys(st.reviewSera || {}).length - Object.keys(copia.reviewSera || {}).length;
-    return { n: n, giorni: Object.keys(giorni).sort().map(function (g) { return giorno(g); }), attivita: attivita, sere: sere, caricato: caricato };
+    function tolti(campo: string, f: (g: string, v: Record<string, unknown>) => void) {
+      Object.keys(prima[campo] || {}).forEach(function (g) { if (!(g in (dopo[campo] || {}))) f(g, (prima[campo] || {})[g] as Record<string, unknown>); });
+    }
+    ELENCHI_ESEMPIO.forEach(function (campo) {
+      var resta: Record<string, 1> = {};
+      ((copia as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) { resta[idDi(r)] = 1; });
+      ((st as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) {
+        if (resta[idDi(r)]) return;
+        var x = r as { testo?: string; nome?: string; data?: Giorno; done?: boolean; ts?: number; energia?: number; focus?: number; umore?: number };
+        var righe = in_(chiaveEsempio(r), x.data || null, x.data ? '' : NOMI_ESEMPIO[campo] || '');
+        if (campo === 'checkins') righe.push({ testo: 'Check-in', valore: 'energia ' + x.energia + ', concentrazione ' + x.focus + ', umore ' + x.umore });
+        else righe.push({ testo: x.testo || x.nome || '', valore: campo === 'azioni' ? (x.done ? 'fatta' : 'non fatta') : '' });
+      });
+    });
+    var aree: Record<string, Record<string, string[]>> = {};
+    function area(g: string, id: string) { var d = aree[g] || (aree[g] = {}); return d[id] || (d[id] = []); }
+    tolti('minuti', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push(v[a] + ' min'); }); });
+    tolti('valutazioni', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push('voto ' + v[a]); }); });
+    Object.keys(aree).forEach(function (g) {
+      Object.keys(aree[g] || {}).forEach(function (id) {
+        var a = st.aree.find(function (y) { return y.id === id; });
+        in_(g, giorno(g), '').push({ testo: a ? a.nome : id, valore: ((aree[g] || {})[id] || []).join(' · ') });
+      });
+    });
+    tolti('pianoMattina', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Mattina', valore: String(v['intenzione'] || ''), lungo: true }); });
+    tolti('reviewSera', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Sera, è andata bene', valore: String(v['vittoria'] || ''), lungo: true }, { testo: 'Sera, ostacolo', valore: String(v['blocco'] || ''), lungo: true }); });
+    tolti('reviewSettimana', function (g, v) {
+      in_('settimana:' + g, giorno(g), 'Settimana del ' + fmtShort(giorno(g))).push({ testo: 'Vittorie', valore: String(v['vittorie'] || ''), lungo: true }, { testo: 'Ostacoli', valore: String(v['blocchi'] || ''), lungo: true }, { testo: 'Ho imparato', valore: String(v['imparato'] || ''), lungo: true });
+    });
+    var gruppi = Object.keys(per).map(function (k) { return per[k] as GruppoEsempio; }).sort(function (a, b) {
+      return (a.giorno ? 0 : 1) - (b.giorno ? 0 : 1) || (a.giorno || a.titolo).localeCompare(b.giorno || b.titolo) || a.chiave.localeCompare(b.chiave);
+    });
+    return { n: n, caricato: caricato, gruppi: gruppi };
   }
+  /* con che nome si tiene una cosa: il suo giorno, o se non ce l'ha il suo id */
+  function chiaveEsempio(r: unknown): string { return String((r as { data?: string }).data || idDi(r)); }
+  const NOMI_ESEMPIO: Record<string, string> = { azioni: 'Attività', inbox: 'Note', backlog: 'Da fare', abitudini: 'Abitudini', checkins: 'Check-in', esperimenti: 'Esperimenti', lezioni: 'Scoperte' };
   /* il tasto «Togli i dati di esempio» */
-  function togliEsempio(): number {
+  function togliEsempio(tieni?: string[]): number {
     /* -1: fermata, non c'è spazio per la copia (vedi `copiaPrima`) */
     if (!copiaPrima('prima-di-togliere-i-dati-di-esempio')) return -1;
-    var n = togliEsempioDa(load(), true);
+    var lascia: Record<string, 1> = {};
+    (tieni || []).forEach(function (k) { lascia[k] = 1; });
+    var n = togliEsempioDa(load(), true, lascia);
+    /* quello che hai scelto di tenere non te lo si richiede a ogni accesso */
+    if (tieni && tieni.length) load().profilo.esempioLasciato = contaEsempio();
     registra('dati', 'Tolti i dati di esempio (' + n + ')', true);
     save();
     return n;
