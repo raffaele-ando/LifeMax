@@ -1,72 +1,106 @@
-/* LE ILLUSTRAZIONI DEI VUOTI — quattro disegni, e nient'altro.
+/* LE ILLUSTRAZIONI DEI VUOTI — una famiglia sola, nata dal sole e dai foglietti.
 
-   Compaiono dove non c'è ancora niente: la coda vuota, la prima volta che
-   apri gli esperimenti, la giornata senza niente dentro. Una schermata vuota
-   che dice solo «Nessuna attività» sembra l'app che non funziona; un disegno
-   dice che quel posto esiste e sta aspettando.
+   Compaiono dove una sezione intera non ha ancora niente: dicono che quel
+   posto esiste e sta aspettando. Un vuoto piccolo dentro a una scheda
+   («Libero») resta una riga di testo: lì un disegno sarebbe rumore.
 
-   Sono qui fuori perché sono la cosa più facile da spostare che ci fosse
-   dentro `app.ts`: prendono zero argomenti, non guardano i dati, non sanno
-   che schermata è aperta, e restituiscono una stringa. Misurato: da queste
-   cinquanta righe non usciva un solo nome verso il resto del file.
+   LA LINGUA È QUELLA DEI PRIMI DUE, il sole di «Oggi» e i foglietti delle
+   attività:
+   · niente contorni spessi: le forme si staccano per strati di carta, col
+     filo da 1 solo sul foglio davanti;
+   · UNA cosa sola è colorata, piena, con la luce da in alto a destra: d'oro
+     se parla del giorno e di quello che hai raccolto, blu se è da fare;
+   · o poggia su una mensola dritta, o sta sui foglietti (storti o tondi): due
+     scene, non dieci. Le onde di carta che c'erano sotto non piacevano;
+   · niente si muove da solo: entrano e si fermano (WCAG 2.2.2).
+   Una prima serie coi contorni grigi da 3 è stata scartata: sembravano icone
+   ingrandite.
 
-   Restano stringhe e non pezzi React per la stessa ragione dei segni: le
-   chiede anche chi costruisce HTML a mano, e un disegno solo in due lingue
-   sarebbero due disegni. `illoInbox` la importa anche «Attività», da
-   `app.ts`, che la ri-esporta.
+   I colori vengono da token.css (`--illo-*`). Restano stringhe perché le
+   chiede anche chi costruisce HTML a mano; nessuna guarda i dati. */
 
-   I COLORI sono quelli di Kubo, presi da token.css (`--illo-*`): il sole è
-   d'oro — le sue scintille — e gli altri disegni hanno il suo blu con il
-   bianco dei suoi occhi. Prima prendevano `--brand-a/b/c`, i tre nomi che
-   erano rimasti del gradiente viola-ciano e che alla fine valevano tutti e
-   tre l'indaco: il sole di «Oggi» vuota era un disco indaco. */
+let conta = 0;
+/* ogni disegno ha il SUO gradiente: due sulla stessa pagina con lo stesso id
+   si rubano il colore, e se il primo è nascosto il secondo resta trasparente */
+function scena(tinta: 'caldo' | 'blu', disegna: (pieno: string) => string): string {
+  const id = 'il' + (++conta);
+  return '<svg class="illo" viewBox="0 0 200 120" aria-hidden="true">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' +
+    (tinta === 'caldo'
+      ? '<stop offset="0" style="stop-color:var(--illo-caldo-1)"/><stop offset=".6" style="stop-color:var(--illo-caldo-2)"/><stop offset="1" style="stop-color:var(--illo-caldo-3)"/>'
+      : '<stop offset="0" style="stop-color:var(--illo-blu-1)"/><stop offset="1" style="stop-color:var(--illo-blu-3)"/>') +
+    '</linearGradient></defs>' + disegna('url(#' + id + ')') + '</svg>';
+}
+/* la mensola: una striscia di carta dritta, su cui poggia l'oggetto */
+const MENSOLA = '<rect x="40" y="98" width="120" height="8" rx="4" fill="var(--superficie-3)"/>';
+const FOGLI = '<rect x="48" y="26" width="104" height="60" rx="12" fill="var(--superficie-3)" transform="rotate(-7 100 56)"/>' +
+  '<rect x="48" y="30" width="104" height="60" rx="12" fill="var(--superficie-2)" transform="rotate(4 100 60)"/>' +
+  '<rect x="46" y="38" width="108" height="62" rx="12" fill="var(--superficie-1)" stroke="var(--bordo-forte)"/>';
+const riga = (x: number, y: number, w: number) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="6" rx="3" fill="var(--superficie-3)"/>';
 
-
+/* la giornata ancora da scegliere: il sole che sorge */
 export function illoSole(): string {
-  return '<svg class="illo" viewBox="0 0 200 120" aria-hidden="true">' +
-    '<defs><linearGradient id="ilA" x1="0" y1="1" x2="1" y2="0">' +
-    '<stop offset="0" style="stop-color:var(--illo-caldo-1)"/><stop offset=".6" style="stop-color:var(--illo-caldo-2)"/><stop offset="1" style="stop-color:var(--illo-caldo-3)"/></linearGradient></defs>' +
-    '<g stroke="url(#ilA)" stroke-width="3" stroke-linecap="round" opacity=".7">' +
-    '<path d="M100 18v-8M62 32l-6-6M138 32l6-6M42 62h-9M158 62h9"/></g>' +
-    '<circle cx="100" cy="74" r="32" fill="url(#ilA)"/>' +
-    '<path d="M0 92 Q 52 74 104 92 T 200 90 V120 H0 Z" fill="var(--superficie-3)"/>' +
-    '<path d="M0 104 Q 60 90 120 104 T 200 102 V120 H0 Z" fill="var(--superficie-2)"/>' +
-    '</svg>';
+  return scena('caldo', (c) => '<g stroke="' + c + '" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M100 42v-10M65 55l-7-8M135 55l7-8M48 84l-10-3M152 84l10-3"/></g>' +
+    '<path d="M61 94a39 39 0 0 1 78 0z" fill="' + c + '"/>' + MENSOLA);
 }
-
+/* la giornata finita: lo stesso sole, più basso e con la luce attorno */
+export function illoTramonto(): string {
+  return scena('caldo', (c) => '<path d="M44 94a56 56 0 0 1 112 0z" fill="' + c + '" opacity=".14"/><path d="M57 94a43 43 0 0 1 86 0z" fill="' + c + '" opacity=".22"/>' +
+    '<path d="M70 94a30 30 0 0 1 60 0z" fill="' + c + '"/>' + MENSOLA);
+}
+/* le riflessioni di fine giornata: la luna, su un foglietto tondo */
+export function illoLuna(): string {
+  return scena('caldo', (c) => '<circle cx="92" cy="58" r="46" fill="var(--superficie-3)"/><circle cx="107" cy="62" r="46" fill="var(--superficie-2)"/>' +
+    '<circle cx="100" cy="62" r="45" fill="var(--superficie-1)" stroke="var(--bordo-forte)"/>' +
+    '<path d="M104 36a28 28 0 1 0 22 41A24 24 0 0 1 104 36z" fill="' + c + '"/>' +
+    '<g fill="' + c + '"><circle cx="124" cy="44" r="2.6"/><circle cx="131" cy="58" r="1.8"/></g>');
+}
+/* l'andamento: i giorni che crescono, l'ultimo prende luce */
+export function illoBarre(): string {
+  return scena('caldo', (c) => '<rect x="54" y="68" width="18" height="26" rx="6" fill="var(--superficie-3)"/><rect x="79" y="54" width="18" height="40" rx="6" fill="var(--superficie-3)"/>' +
+    '<rect x="104" y="38" width="18" height="56" rx="6" fill="var(--superficie-3)"/><rect x="129" y="18" width="18" height="76" rx="6" fill="' + c + '"/>' + MENSOLA);
+}
+/* le attività: i foglietti, col primo già spuntato */
 export function illoInbox(): string {
-  return '<svg class="illo" viewBox="0 0 200 120" aria-hidden="true">' +
-    '<defs><linearGradient id="ilB" x1="0" y1="1" x2="1" y2="0">' +
-    '<stop offset="0" style="stop-color:var(--illo-blu-1)"/><stop offset="1" style="stop-color:var(--illo-blu-3)"/></linearGradient></defs>' +
-    '<rect x="48" y="26" width="104" height="60" rx="12" fill="var(--superficie-3)" transform="rotate(-7 100 56)"/>' +
-    '<rect x="48" y="30" width="104" height="60" rx="12" fill="var(--superficie-2)" transform="rotate(4 100 60)"/>' +
-    '<rect x="46" y="38" width="108" height="62" rx="12" fill="var(--superficie-1)" stroke="var(--bordo-forte)"/>' +
-    '<circle cx="100" cy="69" r="17" fill="url(#ilB)"/>' +
-    '<path d="M92.5 69.5l5 5 10.5-11" fill="none" stroke="var(--illo-luce)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>';
+  return scena('blu', (c) => FOGLI + '<circle cx="100" cy="69" r="17" fill="' + c + '"/>' +
+    '<path d="M92.5 69.5l5 5 10.5-11" fill="none" stroke="var(--illo-luce)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>');
 }
-
+/* le abitudini: la settimana, un giorno dopo l'altro */
+export function illoSettimana(): string {
+  return scena('blu', (c) => FOGLI + [64, 82, 100].map((x) => '<circle cx="' + x + '" cy="69" r="6" fill="' + c + '"/>').join('') +
+    '<circle cx="122" cy="69" r="11" fill="' + c + '"/><path d="M117.2 69.3l3.2 3.2 6.6-7" fill="none" stroke="var(--illo-luce)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle cx="143" cy="69" r="5" fill="var(--superficie-3)"/>');
+}
+/* il diario: la pagina con le righe e il segno di oggi */
+export function illoDiario(): string {
+  return scena('caldo', (c) => FOGLI + '<circle cx="66" cy="56" r="6" fill="' + c + '"/>' + riga(80, 53, 56) +
+    '<circle cx="66" cy="69" r="4" fill="var(--superficie-3)"/>' + riga(80, 66, 40) + '<circle cx="66" cy="82" r="4" fill="var(--superficie-3)"/>' + riga(80, 79, 48));
+}
+/* la ricerca che non trova: la lente sui foglietti */
+export function illoLente(): string {
+  return scena('blu', (c) => FOGLI + riga(60, 54, 44) + riga(60, 68, 30) + riga(60, 82, 38) +
+    '<path d="M136 86l14 15" stroke="' + c + '" stroke-width="10" stroke-linecap="round"/>' +
+    '<circle cx="122" cy="70" r="22" fill="var(--superficie-1)"/><circle cx="122" cy="70" r="22" fill="' + c + '" opacity=".16"/>' +
+    '<circle cx="122" cy="70" r="22" fill="none" stroke="' + c + '" stroke-width="7"/>');
+}
+/* le sessioni: il tempo passato, che riempie il cerchio */
+export function illoTimer(): string {
+  return scena('blu', (c) => '<circle cx="92" cy="58" r="46" fill="var(--superficie-3)"/><circle cx="107" cy="62" r="46" fill="var(--superficie-2)"/>' +
+    '<circle cx="100" cy="62" r="45" fill="var(--superficie-1)" stroke="var(--bordo-forte)"/>' +
+    '<path d="M100 62V29a33 33 0 1 1-31.4 43.2z" fill="' + c + '"/><circle cx="100" cy="62" r="7" fill="var(--illo-luce)"/>');
+}
+/* le scoperte e gli esperimenti: l'ampolla, di vetro e non di filo */
 export function illoFlask(): string {
-  return '<svg class="illo" viewBox="0 0 200 120" aria-hidden="true">' +
-    '<defs><linearGradient id="ilC" x1="0" y1="1" x2="1" y2="0">' +
-    '<stop offset="0" style="stop-color:var(--illo-blu-2)"/><stop offset="1" style="stop-color:var(--illo-blu-3)"/></linearGradient></defs>' +
-    '<path d="M88 22h24M92 22v26l-24 42a8 8 0 0 0 7 12h50a8 8 0 0 0 7-12l-24-42V22" fill="none" stroke="var(--inchiostro-muto)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M80.5 74h39l12.5 22a4 4 0 0 1-3.5 6H71.5a4 4 0 0 1-3.5-6z" fill="url(#ilC)" opacity=".9"/>' +
-    '<circle cx="92" cy="88" r="3.4" fill="var(--illo-luce)" opacity=".85"><animate attributeName="cy" values="92;80;92" dur="3.2s" repeatCount="indefinite"/></circle>' +
-    '<circle cx="108" cy="92" r="2.6" fill="var(--illo-luce)" opacity=".7"><animate attributeName="cy" values="96;84;96" dur="2.6s" repeatCount="indefinite"/></circle>' +
-    '</svg>';
+  return scena('blu', (c) => '<g transform="translate(14 3) scale(.86)"><path d="M89 14h22v32l25 46a10 10 0 0 1-9 14H73a10 10 0 0 1-9-14l25-46z" fill="var(--superficie-1)" stroke="var(--bordo-forte)"/>' +
+    '<path d="M78 72q11-7 22 0t22 0l11 21a6 6 0 0 1-5 9H72a6 6 0 0 1-5-9z" fill="' + c + '"/>' +
+    '<rect x="83" y="9" width="34" height="9" rx="4.5" fill="var(--superficie-3)" stroke="var(--bordo-forte)"/>' +
+    '<g fill="var(--illo-luce)"><circle cx="90" cy="89" r="4.5" opacity=".9"/><circle cx="108" cy="84" r="3" opacity=".7"/></g><circle cx="103" cy="58" r="3" fill="' + c + '" opacity=".5"/></g>' + MENSOLA);
 }
 
-export function illoOrbita(): string {
-  return '<svg class="ob-illo" viewBox="0 0 300 300" aria-hidden="true">' +
-    '<defs><linearGradient id="ilD" x1="0" y1="1" x2="1" y2="0">' +
-    '<stop offset="0" style="stop-color:var(--illo-blu-1)"/><stop offset=".55" style="stop-color:var(--illo-blu-2)"/><stop offset="1" style="stop-color:var(--illo-blu-3)"/></linearGradient></defs>' +
-    '<circle cx="150" cy="150" r="74" fill="none" stroke="var(--bordo-forte)" stroke-dasharray="3 8"/>' +
-    '<circle cx="150" cy="150" r="120" fill="none" stroke="var(--bordo)" stroke-dasharray="3 8"/>' +
-    '<g class="orbita"><circle cx="150" cy="76" r="11" fill="url(#ilD)"/></g>' +
-    '<g class="orbita orbita-2"><circle cx="270" cy="150" r="7" fill="var(--illo-caldo-2)"/><circle cx="150" cy="270" r="5" fill="var(--illo-blu-3)" opacity=".8"/></g>' +
-    '<rect x="126" y="126" width="48" height="48" rx="14" fill="url(#ilD)"/>' +
-    '<path d="M137 158l7.5-7.5 5.5 5.5 12-12.5" fill="none" stroke="var(--illo-luce)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M153.5 143h8.5v8.5" fill="none" stroke="var(--illo-luce)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>';
+/* IL VUOTO, scritto una volta sola: disegno, che cos'è, che cosa farci e al
+   massimo un tasto. Dire lo stato, insegnare qualcosa, dare la strada
+   (Nielsen Norman Group). `frase` e `tasto` sono HTML già pulito. */
+export function vuoto(illo: string, titolo: string, frase?: string, tasto?: string): string {
+  return '<div class="vuoto">' + illo + '<b>' + titolo + '</b>' + (frase ? '<p>' + frase + '</p>' : '') +
+    (tasto ? '<div class="vuoto-azione">' + tasto + '</div>' : '') + '</div>';
 }

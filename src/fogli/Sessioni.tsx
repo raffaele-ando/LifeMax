@@ -9,6 +9,8 @@ import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
 import { areaById, areeAttive, etichettaGiorno, fmtOre } from '../app/app';
 import { Segno } from '../pezzi/pezzi';
+import { html } from '../pezzi/grezzo';
+import { illoTimer, vuoto } from '../app/illustrazioni';
 
 const PEZZO = 14;
 
@@ -50,7 +52,7 @@ export default function Sessioni() {
   const giorni: Giorno[] = LM.giorniConTempo();
   return (
     <div className="sc">
-      {giorni.length ? null : <div className="vuoto">Nessuna sessione.</div>}
+      {giorni.length ? null : <div {...html(vuoto(illoTimer(), 'Ancora nessuna sessione.', 'Fai partire un timer da Oggi: i minuti finiscono qui.'))} />}
       {giorni.slice(0, quanti).map((g) => {
         const lista = LM.sessioniDi(g), prima = LM.minutiDiPrima(g);
         const tot = Object.values(LM.minutiDi(g)).reduce((n, x) => n + x, 0) + lista.reduce((n, x) => n + (x.areaId ? 0 : x.minuti || 0), 0);

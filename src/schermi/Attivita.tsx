@@ -21,9 +21,10 @@ import {
   areeAttive, aggiornaNav, animaIngresso, toast, conAnnulla, apriFoglio,
   apriScheda, apriDettaglioAbitudine, feedbackSpunta,
   opzioniNuovaAbitudine, toccaGiornoNuovo, riepilogoGiorni, leggiGiorni, wireRigaAggiunta,
-  illoInbox, render, areaById, areaNuova
+  render, areaById, areaNuova
 } from '../app/app';
 import { html } from '../pezzi/grezzo';
+import { illoInbox, illoSettimana, illoLente, vuoto } from '../app/illustrazioni';
 import { progetto, proposte, rispondi } from '../ponte/ponte';
 
 /* ---------------------------------------------------------------- LE LINGUETTE
@@ -192,7 +193,8 @@ function listaHtml(st: Stato, query: string): string {
     return '<div class="lista-eti">' + ris.length + (ris.length === 1 ? ' risultato' : ' risultati') + '</div>' +
       (ris.length
         ? '<div class="lista">' + ris.map((b) => attRigaHtml(b, {})).join('') + '</div>'
-        : '<p class="lista-nota">Nessuna corrispondenza per «' + esc(query.trim()) + '».</p>');
+        : vuoto(illoLente(), 'Nessun risultato.', 'Niente che contenga «' + esc(query.trim()) + '».',
+          '<button class="btn" data-viaricerca>Cancella ricerca</button>'));
   }
   const g = LM.backlogPerImportanza({ areaId: areaFiltro() || 'tutte', tetto: 3 });
   type Voce = typeof g.ora[number];
@@ -337,6 +339,12 @@ function DaFare({ st }: { st: Stato }) {
     if (t.closest('[data-completate]')) { schermo.att.completateAperte = !schermo.att.completateAperte; ridisegna((n) => n + 1); return; }
     const riapri = t.closest('[data-riapri]');
     if (riapri) { LM.ripristinaArchivio(riapri.getAttribute('data-riapri') || ''); toast('Riaperta.', 0, 'lista'); aggiornaNav(); return; }
+    if (t.closest('[data-viaricerca]')) {
+      schermo.att.query = ''; setQ('');
+      const campo = document.getElementById('att-q');
+      if (campo) campo.focus();
+      return;
+    }
     const apri = t.closest('[data-bkapri]');
     if (apri) {
       const it = LM.load().backlog.find((x) => x.id === apri.getAttribute('data-bkapri'));
@@ -369,9 +377,8 @@ function DaFare({ st }: { st: Stato }) {
     return (<>
       <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
       <DalSecondBrain />
-      <div className="vuoto"
-        {...html(illoInbox() + '<b>Nessuna attività.</b><br>Aggiungine una qui sopra' +
-          (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.'))} />
+      <div {...html(vuoto(illoInbox(), 'Nessuna attività.', 'Aggiungine una qui sopra' +
+        (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.')))} />
       <div onClick={tocca} {...html(completateHtml())} />
     </>);
   }
@@ -513,8 +520,7 @@ function Abitudini({ st }: { st: Stato }) {
     ) : null}
     {oggi.length ? <div className="ab-oggi" {...html(ordinate.map((h) => cartaOggi(h, tk)).join(''))} /> : (st.abitudini.length
       ? <div className="vuoto">Nessuna abitudine oggi.</div>
-      : <div className="vuoto"
-          {...html(illoInbox() + '<b>Nessuna abitudine.</b>')} />)}
+      : <div {...html(vuoto(illoSettimana(), 'Nessuna abitudine.', 'Scrivine una piccola: torna da sola nei giorni che scegli.'))} />)}
     <div className="ab-nuova">
       <Aggiunta id="agg-ab" segnaposto="Nuova abitudine…" opzioni={opzioni} />
     </div>

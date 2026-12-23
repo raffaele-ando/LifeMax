@@ -45,8 +45,7 @@ import { countUp, burst, flyXp, pioggiaCoriandoli, coloriFesta } from './moto';
 import { abilitaTrascina } from './trascina';
 import { fmtMin, fmtOre, etichettaGiorno, oraDi } from './tempo';
 import { avviaScorrimento } from './scorri';
-import { illoSole, illoInbox, illoFlask } from './illustrazioni';
-export { illoInbox } from './illustrazioni';
+import { illoSole, illoTramonto, illoSettimana, illoFlask, illoDiario, illoBarre, illoLente, vuoto } from './illustrazioni';
 export { fmtOre, etichettaGiorno } from './tempo';
 import type { OpzFesta } from './moto';
 export type { OpzFesta };
@@ -3771,10 +3770,7 @@ export function vistaFocus(): Scena {
 
   if (!prossima) {
     var finita = oggi.length > 0;
-    scena.dentro += '<div class="vuoto">' + illoSole() +
-      (oggi.length ? '<b>Per oggi hai finito tutto.</b>'
-                   : '<b>Cosa fai oggi?</b>') +
-      '</div>' +
+    scena.dentro += (oggi.length ? vuoto(illoTramonto(), 'Per oggi hai finito tutto.') : vuoto(illoSole(), 'Cosa fai oggi?')) +
       /* UN pieno, ed è il passo che il testo qui sopra consiglia: a giornata
          finita la review della sera, a giornata vuota scegliere le azioni.
          Sotto, una via di scorta smorzata, e il campo per scriverla e
@@ -5827,8 +5823,9 @@ function sezRiepilogo(c: HTMLElement): void {
        per rispondere a «cosa non funziona per me» — la stessa domanda di
        Scoperte e degli Esperimenti.
        ============================================================ */
-    '<div class="card" style="--i:2"><h2>' + ICO('aree', 15) + ' Per area</h2>' +
-    '' +
+    /* senza un giorno chiuso la scheda in cima l'ha già detto: qui sarebbe la
+       stessa frase una seconda volta */
+    '<div class="card" style="--i:2"' + (bil.aree.length || LM.mancate(90).length ? '' : ' hidden') + '><h2>' + ICO('aree', 15) + ' Per area</h2>' +
     (bil.aree.length
       ? '<div class="bil-aree">' + bil.aree.map(function (a) {
           var ar = areaById(a.areaId);
@@ -5980,7 +5977,7 @@ function sezDiario(c: HTMLElement): void {
     (primo && diarioDa !== primo.data ? '<button class="btn btn-mini" id="diario-primo">Primo giorno</button>' : '') +
     (inizio > 0 || diarioDa ? '<button class="btn btn-mini" id="diario-oggi">Oggi</button>' : '') + '</div></div>';
   if (!giorni.length) {
-    html += diarioCerca ? '<div class="vuoto"><b>Nessun risultato.</b></div>' : '<div class="vuoto">' + ICO('quaderno', 26) + '<br><b>Ancora niente.</b></div>';
+    html += diarioCerca ? vuoto(illoLente(), 'Nessun risultato.', 'Niente nel diario che contenga «' + esc(diarioCerca) + '».') : vuoto(illoDiario(), 'Ancora niente.', 'Qui resta quello che fai, giorno per giorno.');
   } else {
     if (inizio > 0) html += '<button class="lista-altre" id="diario-dopo">Giorni più recenti</button>';
     giorni.forEach(function (g) {
@@ -6116,11 +6113,9 @@ export function eroePlancia() {
        manca perché ci sia un conto. */
     classi = 'card som som-vuota';
     html +=
-      '<div class="som-eti">Come sta andando</div>' +
-      '<div class="som-vuoto"><b>Ancora presto per un conto.</b>' +
-      (quante ? '<br>Intanto hai fatto ' + quante + (quante === 1 ? ' cosa' : ' cose') + '. Il conto della riuscita comincia dal primo giorno chiuso.'
-              : '<br>Metti qualcosa in un giorno: da domani questo posto comincia a dirti come va.') +
-      '</div>';
+      vuoto(illoBarre(), 'Ancora presto per un conto.',
+      (quante ? 'Intanto hai fatto ' + quante + (quante === 1 ? ' cosa' : ' cose') + '. Il conto della riuscita comincia dal primo giorno chiuso.'
+              : 'Metti qualcosa in un giorno: da domani questo posto comincia a dirti come va.'));
   } else {
     classi = 'card som';
     const sett = LM.heatmapConsistenza(1);
@@ -7135,7 +7130,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
         oggi.map(function (h) { return rigaAbitudine(h, true); }).join('') + '</div>'
       : (s.abitudini.length
         ? nienteQui('Per oggi non è prevista nessuna abitudine.')
-        : nienteQui(illoInbox() + '<b>Nessuna abitudine.</b>'))) +
+        : vuoto(illoSettimana(), 'Nessuna abitudine.', 'Scrivine una piccola: torna da sola nei giorni che scegli.'))) +
     (altre.length
       ? '<div class="lista-eti">Le altre</div><div class="lista">' +
         altre.map(function (h) { return rigaAbitudine(h, false); }).join('') + '</div>'
@@ -7774,7 +7769,7 @@ function bloccoLezioniHtml() {
     /* a registro vuoto restava solo il campo, su una pagina bianca: non si
        capiva cosa scriverci (gli altri elenchi vuoti lo dicono) */
     (!si.length && !no.length
-      ? nienteQui(illoFlask() + '<b>Ancora nessuna scoperta.</b><br>Scrivi qui sopra una cosa che hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più».')
+      ? vuoto(illoFlask(), 'Ancora nessuna scoperta.', 'Scrivi qui sopra una cosa che hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più».')
       : '') +
     '</div>';
 }
@@ -7887,8 +7882,8 @@ export function disegnaScoperte() {
   if (!s.esperimenti.length) {
     /* uno stato vuoto porta con sé la sua via d'uscita: il pulsante sta
        qui dentro, dove si sta guardando, non solo in cima alla pagina */
-    lista.innerHTML = '<div class="card vuoto">' + illoFlask() + '<b>Non hai ancora nessun esperimento.</b><br>Qualche idea per iniziare: verificare se fare sport al mattino migliora la concentrazione, se tenere il telefono in un’altra stanza aumenta i minuti di studio, o se andare a letto prima ti dà più energia.' +
-      '<div class="vuoto-azione"><button class="btn btn-primario" id="btn-primo-exp">' + ICO('plus', 15) + ' Crea il primo esperimento</button></div></div>';
+    lista.innerHTML = vuoto(illoFlask(), 'Ancora nessun esperimento.', 'Per esempio: se fai sport al mattino, ti concentri meglio?',
+      '<button class="btn btn-primario" id="btn-primo-exp">' + ICO('plus', 15) + ' Crea il primo esperimento</button>');
     var primo = document.getElementById('btn-primo-exp');
     if (primo) primo.addEventListener('click', function () { mostraFormExp(); });
   }

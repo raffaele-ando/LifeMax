@@ -19,11 +19,13 @@ const B = '#sheet-corpo > *';
 /* la spunta è una sola: cerchio da 24, bersaglio da 44, a sinistra del nome;
    e i nomi di uno stesso elenco cominciano tutti alla stessa altezza */
 const SPUNTE = `(()=>{const l=[...document.querySelectorAll('.lista-azione.spunta,.ab-spunta,.spunta-tonda')].filter(e=>e.offsetParent);if(!l.length)return 'nessuna spunta';for(const e of l){const c=getComputedStyle(e,'::before');if(e.offsetWidth!==44||parseFloat(c.width)!==24)return 'spunta da '+c.width+' in '+e.offsetWidth;const r=e.parentElement.getBoundingClientRect();if(e.getBoundingClientRect().left-r.left>24)return 'la spunta non è a sinistra';}const x=[...document.querySelectorAll('.att-riga .lista-corpo')].map(e=>Math.round(e.getBoundingClientRect().left));return x.length&&Math.max(...x)-Math.min(...x)>1?'i nomi partono da '+[...new Set(x)].join(' e '):'';})()`;
+/* un vuoto: un disegno, un titolo, al massimo un tasto pieno, e il disegno si ferma da solo */
+const VUOTO = `(()=>{const v=[...(document.querySelector('#sheet-overlay:not([hidden])')||document).querySelectorAll('.vuoto')].filter(e=>e.offsetParent);if(v.length!==1)return v.length+' vuoti';const e=v[0];if(!e.querySelector('svg.illo'))return 'manca il disegno';if(e.querySelectorAll('b').length!==1)return 'il titolo non è uno';if(e.querySelectorAll('.btn-primario').length>1)return 'più di un tasto pieno';const m=e.querySelector('svg.illo');if(m.querySelector('animate')||getComputedStyle(m).animationIterationCount==='infinite')return 'il disegno non si ferma';return '';})()`;
 module.exports = [
   // ------------------------------------------------ le schermate
   { n: 'oggi', guarda: SPUNTE, h: 'oggi', prova: '.focus-scena', scorri: 1 },
   { n: 'oggi-ritardo', h: 'oggi', ora: '2026-08-18T21:40:00', prova: '.focus-scena' },
-  { n: 'oggi-finita', h: 'oggi', prima: FINITA, prova: '.vuoto' },
+  { n: 'oggi-finita', guarda: VUOTO, h: 'oggi', prima: FINITA, prova: '.vuoto' },
   { n: 'oggi-vuota', guarda: `(()=>{const a=document.querySelector('.casa-rito b'),b=document.querySelector('.focus-azioni-riga .btn-primario');return a&&b&&a.textContent.trim()===b.textContent.trim()?'«'+a.textContent+'» due volte':'';})()`, h: 'oggi', prima: VUOTA, prova: '.vuoto' },
   { n: 'oggi-piena', h: 'oggi', prima: PIENA, prova: '.focus-scena', scorri: 1 },
   { n: 'oggi-banda-esempio', h: 'oggi', banda: 1, prova: '#banda-x' },
@@ -42,10 +44,10 @@ module.exports = [
   { n: 'attivita-abitudini-fatte', h: 'inbox', prima: FINITA, passi: [tab(2)], prova: '.ab-carta.fatta' },
   { n: 'attivita-abitudini', guarda: SPUNTE, h: 'inbox', passi: [tab(2)], prova: '#att-tabs', scorri: 1 },
   { n: 'attivita-piena', h: 'inbox', prima: PIENA, passi: [tab(1)], prova: '#att-tabs', scorri: 1 },
-  { n: 'attivita-ricerca', h: 'inbox', prima: PIENA, passi: [tab(1),  scrivi('#att-q', 'cosa che non esiste')], prova: '#att-tabs' },
-  { n: 'attivita-sistemare-vuota', h: 'inbox', prima: VUOTA, passi: [tab(0)], prova: '#att-tabs' },
-  { n: 'attivita-dafare-vuota', h: 'inbox', prima: VUOTA, passi: [tab(1)], prova: '#att-tabs' },
-  { n: 'attivita-abitudini-vuota', h: 'inbox', prima: VUOTA, passi: [tab(1)], prova: '#agg-ab' },
+  { n: 'attivita-ricerca', guarda: VUOTO, h: 'inbox', prima: PIENA, passi: [tab(1),  scrivi('#att-q', 'cosa che non esiste')], prova: '#att-tabs' },
+  { n: 'attivita-sistemare-vuota', guarda: VUOTO, h: 'inbox', prima: VUOTA, passi: [tab(0)], prova: '#att-tabs' },
+  { n: 'attivita-dafare-vuota', guarda: VUOTO, h: 'inbox', prima: VUOTA, passi: [tab(1)], prova: '#att-tabs' },
+  { n: 'attivita-abitudini-vuota', guarda: VUOTO, h: 'inbox', prima: VUOTA, passi: [tab(1)], prova: '#agg-ab' },
   { n: 'attivita-scrivi', h: 'inbox', passi: [tab(1), scrivi('#agg-bk .agg-testo', 'Comprare il pane')], prova: '#agg-bk' },
   { n: 'attivita-scrivi-abitudine', h: 'inbox', passi: [tab(2), scrivi('#agg-ab .agg-testo', 'Meditare')], prova: '#agg-ab' },
   { n: 'rituali', h: 'rituali', prova: '.rit-riga', scorri: 1 },
@@ -57,9 +59,9 @@ module.exports = [
   { n: 'andamento', guarda: `(()=>{const h=document.querySelector('.lm-heatmap'),c=h.closest('.card'),g=getComputedStyle(c),u=c.clientWidth-parseFloat(g.paddingLeft)-parseFloat(g.paddingRight),l=[...h.children].reduce((m,x)=>Math.max(m,x.getBoundingClientRect().right),0)-h.getBoundingClientRect().left;return l<u*.95?'la costanza riempie '+Math.round(l/u*100)+'% della scheda':'';})()`, h: 'plancia', prova: '#sez-corpo', scorri: 1 },
   { n: 'andamento-aree', h: 'plancia', passi: [id('riep-aree')], prova: '#vista .card, #sheet-corpo > *', scorri: 1 },
   { n: 'andamento-grafici', h: 'plancia', passi: [id('riep-grafici')], prova: '#vista .card, #sheet-corpo > *', scorri: 1 },
-  { n: 'andamento-vuoto', h: 'plancia', prima: VUOTA, prova: '#vista > *', scorri: 1 },
+  { n: 'andamento-vuoto', guarda: VUOTO, h: 'plancia', prima: VUOTA, prova: '#vista > *', scorri: 1 },
   { n: 'scoperte', h: 'esperimenti', prova: '#vista > *', scorri: 1 },
-  { n: 'scoperte-vuote', h: 'esperimenti', prima: VUOTA, prova: '#vista > *' },
+  { n: 'scoperte-vuote', guarda: VUOTO, h: 'esperimenti', prima: VUOTA, prova: '#vista > *' },
   { n: 'scoperte-esperimenti', h: 'esperimenti', passi: [clic('#sez-scoperte [data-scop="esperimenti"]')], prova: '.exp-card, #lista-exp', scorri: 1 },
   { n: 'profilo', h: 'profilo', prova: '#imp-tutte', scorri: 1 },
   { n: 'profilo-con-account', h: 'profilo', conto: 1, prova: '#imp-tutte' },
@@ -95,6 +97,9 @@ module.exports = [
   { n: 'p-abitudine', h: 'inbox', passi: [tab(2), clic('[data-abdett]')], prova: '.abd-testa', scorri: 1 },
   { n: 'p-lezione', h: 'esperimenti', passi: [clic('[data-lezapri]')], prova: B },
   { n: 'p-sessioni', h: 'plancia', prima: `(()=>{const s=LM.load(),g=n=>LM.addDays(LM.todayKey(),-n),r=(n,t,a,m,q)=>Object.assign({id:'ses-'+n,giorno:g(n),areaId:a,azioneId:null,testo:t,tipo:'blocco',inizio:Date.now()-n*864e5-36e5,minuti:m,creata:1,aggiornata:1},q);s.sessioni=[r(0,'Ripasso flashcard','studio',25),r(1,'Confrontare piani telefonici con tutte le offerte','finanze',50),r(2,'Leggere','salute',0,{tipo:'libero',daConfermare:true})];for(let i=3;i<20;i++)s.sessioni.push(r(i,'Studio','studio',25));s.minuti={[g(1)]:{studio:47}};LM.save();})()`, passi: [id('riep-tempo')], prova: '.ses-riga', scorri: 1 },
+  { n: 'p-review-vuoto', guarda: VUOTO, h: 'plancia', prima: VUOTA, passi: [id('riep-review')], prova: B },
+  { n: 'p-sessioni-vuoto', guarda: VUOTO, h: 'plancia', prima: VUOTA, passi: [id('riep-tempo')], prova: B },
+  { n: 'esperimenti-vuoto', guarda: VUOTO, h: 'esperimenti', prima: VUOTA, passi: ["[...document.querySelectorAll('.segmenti button,[role=tab]')].find(b=>/Esperimenti/.test(b.textContent)).click()"], prova: '#lista-exp' },
   { n: 'p-review', guarda: `(()=>{const m=document.getElementById('sheet-maniglia');if(getComputedStyle(m).display==='none')return '';return m.offsetHeight<44?'la maniglia è alta '+m.offsetHeight+'px':'';})()`, h: 'plancia', passi: [id('riep-review')], prova: B },
   // ------------------------------------------------ quello che passa
   { n: 'cattura', h: 'oggi', passi: [clic('[data-catt], .tab-catt, #side-cattura')], prova: '#input-cattura' },

@@ -1412,8 +1412,6 @@ kbd {
 /* il totale sta in fondo e sottovoce: nei giorni brutti «qualcosa l'ho fatto»
    e' vero e vale, ma non e' la notizia — sale comunque, come salivano i punti */
 .som-tutto { font-size: var(--f-nota); color: var(--inchiostro-muto); }
-.som-vuoto { font-size: var(--f-voce); line-height: var(--i-testo); color: var(--inchiostro-2); }
-.som-vuoto b { color: var(--inchiostro-1); }
 
 /* DOVE TI RIESCE E DOVE NO: una riga per area, dalla peggiore.
    La barra e' larga quanto la percentuale e del colore dell'area: si legge
@@ -1879,9 +1877,12 @@ body.in-concentrazione { overflow: hidden; }
 /* ---------- stati vuoti & illustrazioni ---------- */
 
 .vuoto { text-align: center; color: var(--inchiostro-2); padding: var(--s6) var(--s4); font-size: var(--f-voce); }
-.vuoto .illo { margin: 0 auto var(--s4); width: 132px; display: block; animation: fluttua 5s ease-in-out infinite; }
-@keyframes fluttua { 50% { transform: translateY(-7px); } }
-.vuoto b { color: var(--inchiostro-1); }
+.vuoto .illo { margin: 0 auto var(--s4); width: 160px; display: block; animation: illo-entra var(--d-entra) var(--ease-out) backwards; }
+/* entra e si ferma: ondeggiava per sempre, e quello che si muove da solo per
+   più di cinque secondi si deve poter fermare (WCAG 2.2.2) */
+@keyframes illo-entra { from { transform: translateY(8px); opacity: 0; } }
+.vuoto b { display: block; color: var(--inchiostro-1); line-height: var(--i-titolo); }
+.vuoto p { margin: var(--s1) auto 0; max-width: 40ch; font-size: var(--f-testo); line-height: var(--i-testo); text-wrap: balance; }
 
 /* ---------- onboarding ---------- */
 
@@ -1914,11 +1915,6 @@ body.in-concentrazione { overflow: hidden; }
 .ob-punto { display: flex; gap: var(--s3); align-items: flex-start; font-size: var(--f-voce); color: var(--inchiostro-2); }
 .ob-punto .ico { color: var(--accento); flex: none; margin-top: var(--s0); }
 .ob-punto b { color: var(--inchiostro-1); }
-.ob-illo { position: absolute; right: -50px; bottom: -60px; width: 300px; opacity: .9; pointer-events: none; }
-@media (max-width: 940px) { .ob-illo { display: none; } }
-.orbita { transform-origin: 150px 150px; animation: ruota 30s linear infinite; }
-.orbita-2 { animation-duration: 48s; animation-direction: reverse; }
-@keyframes ruota { to { transform: rotate(360deg); } }
 
 .ob-step { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(24px, 5vw, 72px); }
 .passi-punti { display: flex; gap: var(--s2); margin-bottom: var(--s5); }

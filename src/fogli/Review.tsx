@@ -10,6 +10,8 @@
    roba. */
 import { Segno } from '../pezzi/pezzi';
 import { LM } from '../dati/dati';
+import { html } from '../pezzi/grezzo';
+import { illoLuna, vuoto } from '../app/illustrazioni';
 
 export default function Review() {
   const righe = LM.tutteLeReview();
@@ -30,7 +32,7 @@ export default function Review() {
           ))}
         </div>
       ) : (
-        <div className="vuoto"><b>Ancora nessuna riflessione.</b><br />Le trovi qui quando chiudi una giornata.</div>
+        <div {...html(vuoto(illoLuna(), 'Ancora nessuna riflessione.', 'Le trovi qui quando chiudi una giornata.'))} />
       )}
     </div>
   );

@@ -152,6 +152,22 @@ modo, cioè che niente galleggiava. Una scheda sta *sulla* pagina: la separa un
 filo. L'ombra resta dov'è un'informazione — questa cosa sta sopra a quella, e
 sotto ci torni.
 
+## Le illustrazioni
+
+Una famiglia sola (`src/app/illustrazioni.ts`), nata dal sole di «Oggi» e dai
+foglietti delle attività. Compaiono dove **una sezione intera** è vuota; un
+vuoto piccolo dentro a una scheda resta una riga di testo.
+
+- Niente contorni spessi: le forme si staccano per strati di carta. Una serie
+  coi contorni grigi da 3 è stata disegnata e bocciata da chi usa l'app:
+  sembravano icone ingrandite.
+- Due scene: una mensola dritta, o i foglietti (storti, o tondi per timer e
+  luna). Le onde di carta sotto agli oggetti sono state tolte: non piacevano.
+- **Una cosa sola colorata**, piena, con la luce da in alto a destra: d'oro se
+  parla del giorno, blu se è da fare.
+- Entrano e si fermano (WCAG 2.2.2).
+- Sotto: che cos'è, che cosa farci, al massimo un tasto. Lo scrive `vuoto()`.
+
 ## Il colore
 
 **Una fonte sola: `src/stile/token.css`.** Fuori da lì non si scrive un
