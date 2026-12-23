@@ -1146,6 +1146,127 @@ function creaLM() {
      sempre. Adesso il testo che non si legge viene messo da parte in un
      contenitore suo, che nessuno tocca più, e l'app lo dice. */
   var RECUPERO_PRE = 'lifemax.recupero.';
+  /* ==================================================================
+     IL DIARIO NON PERDE MAI UNA RIGA (23 dicembre 2026)
+     ==================================================================
+     «Non devo perdere mai niente, tutto deve essere salvato». Il registro
+     teneva ottocento righe e buttava le più vecchie, e con la memoria piena
+     le tagliava a quattrocento: era l'unico dato dell'utente con un tetto.
+     Il tetto c'era perché la memoria del browser è piccola. Adesso le righe
+     vecchie si COMPRIMONO in un archivio a parte (`lifemax.diario.*`), e non
+     se ne toglie nessuna:
+       · in memoria `registro` ha sempre tutte le righe, quindi backup, file,
+         cloud e fusione le hanno tutte;
+       · solo il testo dello stato sul dispositivo porta le più nuove; le
+         altre le rimette `completaDiario` alla lettura;
+       · un blocco si scrive, si rilegge e si confronta PRIMA di togliere le
+         sue righe dal testo dello stato: se non torna uguale, restano lì;
+       · ogni blocco porta la generazione del dispositivo: uscendo da un
+         account il suo diario se ne va con lui (vedi `pulito`). */
+  var DIARIO_PRE = 'lifemax.diario.';
+  var DIARIO_VIVE = 800, DIARIO_RESTANO = 400, DIARIO_BLOCCHI = 10;
+  var archiviate: Record<string, 1> = {};
+  var blocchi: Record<string, number> = {};     /* chiave del blocco → quante righe */
+  function chiaviDiario(): string[] {
+    var out: string[] = [];
+    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(DIARIO_PRE) === 0) out.push(k); } } catch (e) { /* senza memoria */ }
+    return out.sort();
+  }
+  function leggiBlocco(k: string): VoceRegistro[] | null {
+    try {
+      var b = JSON.parse(localStorage.getItem(k) || 'null');
+      if (!b || (b.g || '') !== leggiGenerazione()) return null;
+      var righe = JSON.parse(decomprimi(b.z));
+      return Array.isArray(righe) ? righe as VoceRegistro[] : null;
+    } catch (e) {
+      if (window.LMLog) window.LMLog.errore('dati', 'un blocco del diario non si legge: lasciato dov’è', k);
+      return null;
+    }
+  }
+  function scriviBlocco(righe: VoceRegistro[]): string | null {
+    var k = DIARIO_PRE + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), testo = JSON.stringify(righe);
+    try {
+      localStorage.setItem(k, JSON.stringify({ v: 1, g: leggiGenerazione(), n: righe.length, z: comprimi(testo) }));
+      if (JSON.stringify(leggiBlocco(k)) === testo) return k;
+    } catch (e) { /* non c'è posto: le righe restano nello stato */ }
+    try { localStorage.removeItem(k); } catch (e) { /* niente */ }
+    return null;
+  }
+  function segnaBlocco(k: string, righe: VoceRegistro[]): void {
+    blocchi[k] = righe.length;
+    righe.forEach(function (r) { archiviate[chiaveRiga(r)] = 1; });
+  }
+  /* rimette nello stato le righe dell'archivio che non ha */
+  function completaDiario(s: Stato): Stato {
+    var ks = chiaviDiario();
+    if (!ks.length) return s;
+    var ci: Record<string, 1> = {}, nuove: VoceRegistro[] = [];
+    s.registro.forEach(function (r) { ci[chiaveRiga(r)] = 1; });
+    (s.cancellati || []).forEach(function (x) { if (x.k === 'registro' && !x.vivo) ci[x.chiave] = 1; });
+    ks.forEach(function (k) {
+      var righe = leggiBlocco(k);
+      if (!righe) return;
+      segnaBlocco(k, righe);
+      righe.forEach(function (r) { var c = chiaveRiga(r); if (!ci[c]) { ci[c] = 1; nuove.push(r); } });
+    });
+    if (nuove.length) s.registro = nuove.concat(s.registro).sort(function (a, b) { return a.ts - b.ts; });
+    return s;
+  }
+  function buttaDiario(): void {
+    chiaviDiario().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } });
+    archiviate = {}; blocchi = {};
+  }
+  /* il testo dello stato da scrivere sul dispositivo. `tutte`: non c'è posto,
+     e allora si comprime tutto il diario invece di tagliarlo. */
+  function testoStato(tutte?: boolean): string {
+    var s = load();
+    /* un blocco sparito da sotto (memoria svuotata): le sue righe tornano nello stato */
+    try { if (Object.keys(blocchi).some(function (k) { return localStorage.getItem(k) === null; })) { archiviate = {}; blocchi = {}; } } catch (e) { /* niente */ }
+    var libere = s.registro.filter(function (r) { return !archiviate[chiaveRiga(r)]; });
+    if (libere.length > (tutte ? 0 : DIARIO_VIVE)) {
+      var n = tutte ? libere.length : libere.length - DIARIO_RESTANO;
+      var vecchie = libere.slice().sort(function (a, b) { return a.ts - b.ts; }).slice(0, n);
+      var k = scriviBlocco(vecchie);
+      if (k) { segnaBlocco(k, vecchie); libere = libere.filter(function (r) { return !archiviate[chiaveRiga(r)]; }); unisciBlocchi(); }
+    }
+    return JSON.stringify(libere.length === s.registro.length ? s : Object.assign({}, s, { registro: libere }));
+  }
+  /* tanti blocchi piccoli si comprimono male: ogni dieci se ne fa uno */
+  function unisciBlocchi(): void {
+    var piccoli = Object.keys(blocchi).filter(function (k) { return (blocchi[k] || 0) < DIARIO_RESTANO * DIARIO_BLOCCHI; });
+    if (piccoli.length < DIARIO_BLOCCHI) return;
+    var viste: Record<string, 1> = {}, righe: VoceRegistro[] = [], letti: string[] = [];
+    piccoli.forEach(function (k) {
+      var l = leggiBlocco(k);
+      if (!l) return;
+      letti.push(k);
+      l.forEach(function (r) { var c = chiaveRiga(r); if (!viste[c]) { viste[c] = 1; righe.push(r); } });
+    });
+    var nuovo = letti.length > 1 ? scriviBlocco(righe) : null;
+    if (!nuovo) return;
+    segnaBlocco(nuovo, righe);
+    letti.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } delete blocchi[k]; });
+  }
+  /* le righe che il tetto di prima aveva già tolto: le copie di sicurezza ne
+     hanno ancora. Si aggiungono soltanto. Torna quante. */
+  function recuperaDiario(altre?: unknown[]): number {
+    var s = load(), ci: Record<string, 1> = {}, n = 0;
+    s.registro.forEach(function (r) { ci[chiaveRiga(r)] = 1; });
+    (s.cancellati || []).forEach(function (x) { if (x.k === 'registro' && !x.vivo) ci[x.chiave] = 1; });
+    var guarda = function (st: unknown) {
+      if (!eMappa(st) || !Array.isArray(st['registro'])) return;
+      (st['registro'] as VoceRegistro[]).forEach(function (r) {
+        if (!eMappa(r) || !r['ts']) return;
+        var c = chiaveRiga(r);
+        if (!ci[c]) { ci[c] = 1; s.registro.push(r); n++; }
+      });
+    };
+    mie().forEach(function (b) { guarda(leggiOggetto(datiCopia(b))); });
+    (altre || []).forEach(guarda);
+    if (n) { s.registro.sort(function (a, b) { return a.ts - b.ts; }); save(); }
+    return n;
+  }
+
   function load(): Stato {
     if (state) return state;
     var raw = null;
@@ -1176,7 +1297,7 @@ function creaLM() {
        mondo), qui si sarebbe tenuto lo stato non normalizzato senza che
        niente si lamentasse. */
     var partenza: unknown = (!state || typeof state !== 'object') ? statoVuoto() : state;
-    state = normalizza(partenza);
+    state = completaDiario(normalizza(partenza));
     osserva(state.updatedAt);
     return state;
   }
@@ -1688,7 +1809,7 @@ function creaLM() {
     }
     var primaRaw: string | null = ultimoScritto;
     if (!primaRaw) { try { primaRaw = localStorage.getItem(STORAGE_KEY); } catch (e) { primaRaw = null; } }
-    state = normalizza(W);
+    state = completaDiario(normalizza(W));
     staTornandoIndietro = true;
     try {
       /* quello che torna vince sulla sua lapide, quello che se ne va ne
@@ -2026,42 +2147,30 @@ function creaLM() {
     suo.updatedAt = adesso();
     var ok = true;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, testoStato());
     } catch (e) {
       ok = false;
       /* SPAZIO FINITO. Prima di toccare i dati veri si butta quello che si può
          rifare: i punti a cui tornare (una copia intera dello stato ciascuno,
          sono la cosa più voluminosa che ci sia) e le copie di sicurezza più
-         vecchie. Il registro è il diario dell'utente, e sfoltirlo in silenzio
-         è la cosa che qui non si vuole fare. */
-      try { scordaPunti(); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); ok = true; }
+         vecchie. Il diario si comprime tutto, e non se ne toglie una riga. */
+      try { scordaPunti(); localStorage.setItem(STORAGE_KEY, testoStato(true)); ok = true; }
       catch (e2) { /* ancora niente */ }
       if (!ok) {
         /* le copie più vecchie, una alla volta (mai quelle senza proprietario:
            per qualcuno possono essere l'unica copia) */
         try {
-          var bk = leggiBackups(), testoSt = JSON.stringify(state);
+          var bk = leggiBackups();
           while (!ok && togliPiuVecchia(bk, 3)) {
             if (!scriviBackups(bk)) continue;
-            try { localStorage.setItem(STORAGE_KEY, testoSt); ok = true; } catch (e3) { /* ancora niente */ }
+            try { localStorage.setItem(STORAGE_KEY, testoStato(true)); ok = true; } catch (e3) { /* ancora niente */ }
           }
         } catch (e3) { /* ancora niente */ }
       }
-      if (!ok) {
-        /* ultima spiaggia: si sfoltisce il registro, ma lo si DICE — sia
-           nell'app (l'evento qui sotto) sia nel registro stesso, così resta
-           scritto che c'è un pezzo di storia che non c'è più */
-        try {
-          if (Array.isArray(suo.registro) && suo.registro.length > 400) {
-            var quanti = suo.registro.length - 400;
-            suo.registro = suo.registro.slice(-400);
-            suo.registro.push({ ts: Date.now(), cat: 'dati', imp: true,
-              testo: 'Spazio esaurito: tolte ' + quanti + ' righe vecchie dal diario per poter salvare.' });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            ok = true;
-          }
-        } catch (e4) { /* niente da fare: i dati restano in memoria */ }
-      }
+      /* qui c'era l'ultima spiaggia: tagliare il diario a quattrocento righe.
+         Non si taglia più niente: il diario è già tutto compresso
+         (`testoStato(true)`), e se non basta lo si dice e i dati restano in
+         memoria e nel cloud. */
     }
     if (!ok && !salvataggioRotto) {
       salvataggioRotto = true;
@@ -2120,6 +2229,7 @@ function creaLM() {
     nuovo.profilo.skin = prima.profilo.skin;
     nuovo.profilo.modo = prima.profilo.modo;
     state = nuovo;
+    buttaDiario();
     registra('dati', perAccount ? 'Dati azzerati, anche nell’account' : 'Dati azzerati su questo dispositivo', true);
     if (perAccount) { save(); return true; }
     /* DA SOLI, SOLO QUI: niente lapidi e niente orologi, che un giorno
@@ -2559,6 +2669,8 @@ function creaLM() {
     var raw;
     try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
     if (!raw) { try { raw = JSON.stringify(load()); } catch (e) { return false; } }
+    /* la copia è intera: anche le righe del diario che stanno nell'archivio */
+    else if (chiaviDiario().length) { var o = leggiOggetto(raw); if (o && Array.isArray(o['registro'])) raw = JSON.stringify(completaDiario(o as unknown as Stato)); }
     sistemaCopieSenzaProprietario();
     var arr = leggiBackups();
     var chi = perChi !== undefined ? perChi : proprietario();
@@ -2890,12 +3002,20 @@ function creaLM() {
       Object.keys(qui.orologi).forEach(function (k) { var t = qui.orologi[k] || 0; if (t > (o[k] || 0)) o[k] = t; });
       fuso.orologi = o;
     }
+    /* e il diario non torna indietro: racconta quello che è successo, anche
+       dopo la copia (e che poi la si è ripresa) */
+    if (sostituisci && Array.isArray(fuso.registro)) {
+      var giaR: Record<string, 1> = {};
+      fuso.registro.forEach(function (r) { giaR[chiaveRiga(r)] = 1; });
+      var diQui = qui.registro.filter(function (r) { return !giaR[chiaveRiga(r)]; });
+      if (diQui.length) fuso.registro = fuso.registro.concat(diQui).sort(function (a, b) { return a.ts - b.ts; });
+    }
     /* le ore viste arrivare da fuori: da qui in poi non si scrive niente di più vecchio */
     osserva(fuso.updatedAt);
     if (eMappa(fuso.orologi)) { var mx = 0; Object.keys(fuso.orologi).forEach(function (k) { var t = fuso && fuso.orologi[k] || 0; if (t > mx) mx = t; }); osserva(mx); }
     senzaLapidi++;
-    state = normalizza(fuso);
-    var testo = JSON.stringify(state);
+    state = completaDiario(normalizza(fuso));
+    var testo = testoStato();
     /* LA FUSIONE CHE NON SI SCRIVE (verifica 4, ipotesi di V4-02). Qui
        l'errore di spazio si ignorava: lo stato unito restava solo in
        memoria, e `ultimoScritto` restava quello di prima della fusione —
@@ -2909,6 +3029,7 @@ function creaLM() {
     try { localStorage.setItem(STORAGE_KEY, testo); scrittoOk = true; } catch (e) { scrittoOk = false; }
     if (!scrittoOk) {
       scordaPunti();
+      testo = testoStato(true);
       try { localStorage.setItem(STORAGE_KEY, testo); scrittoOk = true; } catch (e) { scrittoOk = false; }
       var bkH = leggiBackups();
       while (!scrittoOk && togliPiuVecchia(bkH, 3)) {
@@ -2994,7 +3115,7 @@ function creaLM() {
   /* Registro: storia di TUTTO ciò che si fa (impostazioni, scritte, selezioni,
      eliminazioni…). `imp` = importante (mostrato di default nel Diario; il
      resto si vede col flag "mostra tutto"). Non salva da solo: lo fa il
-     chiamante col suo save(). Cap per non gonfiare lo stato/il cloud. */
+     chiamante col suo save(). */
   /* `disfa` è come si torna indietro da questa riga: {t: tipo, k: chiave} per
      annullaRecord. La portano le righe che raccontano un cambiamento di cui
      esiste un inverso preciso ma che nel diario non hanno una riga loro — la
@@ -3006,14 +3127,7 @@ function creaLM() {
     var e: VoceRegistro = { ts: Date.now(), cat: cat, testo: testo, imp: !!imp };
     if (disfa) e.disfa = disfa;
     s.registro.push(e);
-    if (s.registro.length > 800) {
-      /* prima vanno via le righe minori, dalla più vecchia: quelle importanti
-         (quello che hai fatto) restano fino a duemila. Un taglio secco a
-         ottocento buttava via mesi di diario per far posto ai tocchi. */
-      var via = s.registro.length - 800;
-      s.registro = s.registro.filter(function (x) { if (via > 0 && !x.imp) { via--; return false; } return true; });
-      if (s.registro.length > 2000) s.registro = s.registro.slice(-2000);
-    }
+    /* nessun tetto: le righe vecchie si comprimono, non si buttano (vedi `completaDiario`) */
   }
 
   /* La priorità del giorno (MIT) è UNA sola: "se fai solo quella, la giornata
@@ -5493,7 +5607,7 @@ function creaLM() {
     oggiRitmo.chiestoNotte = true;
     oggiRitmo.chiestoGiorno = true;
 
-    s.registro = []; // la demo parte con un diario-registro pulito
+    s.registro = []; buttaDiario(); // la demo parte con un diario-registro pulito
     s.esempio = improntaEsempio(s);
     save();
     return true;
@@ -5729,6 +5843,7 @@ function creaLM() {
     nuovo.profilo.modo = prima.profilo.modo;
     nuovo.azzerato = 0;
     state = nuovo;
+    buttaDiario();
     /* le altre finestre aperte devono saperlo: quello che hanno in mano non
        è più di questo dispositivo (vedi GEN_KEY) */
     nuovaGenerazione();
@@ -5910,6 +6025,8 @@ function creaLM() {
       }
       return;
     }
+    /* un'altra finestra ha archiviato delle righe: sono al sicuro anche per questa */
+    if (ev.key && ev.key.indexOf(DIARIO_PRE) === 0) { if (ev.newValue) { var bl = leggiBlocco(ev.key); if (bl) segnaBlocco(ev.key, bl); } return; }
     if (ev.key !== STORAGE_KEY || !ev.newValue) return;
     if (generazione !== null && leggiGenerazione() !== generazione) { ricarica(); return; }
     if (ev.newValue === ultimoScritto) return;
@@ -5988,7 +6105,7 @@ function creaLM() {
     tutteLeReview: tutteLeReview, quanteReview: quanteReview,
     bilancio: bilancio, quanteFatte: quanteFatte, motiviMancate: motiviMancate,
     serieRiuscita: serieRiuscita,
-    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
+    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, recuperaDiario: recuperaDiario, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
     salvaReviewSera: salvaReviewSera, salvaReviewSettimana: salvaReviewSettimana,
     azioniDiOggi: azioniDiOggi, azioneAdesso: azioneAdesso,
     vociDiAdesso: vociDiAdesso,

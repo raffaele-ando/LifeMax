@@ -5954,7 +5954,20 @@ function sezDiario(c: HTMLElement): void {
       html += '<div style="text-align:center" class="mt"><button class="btn" id="diario-altro">' + ICO('chevronGiu', 15) + ' Mostra altri giorni</button></div>';
     }
   }
+  /* le righe che il vecchio tetto aveva tolto: le copie ne hanno ancora */
+  html += '<button class="btn mt" id="diario-cerca">' + ICO('archivio', 15) + ' Cerca righe perse nei backup</button>';
   c.innerHTML = html;
+  const cerca = document.getElementById('diario-cerca') as HTMLButtonElement | null;
+  if (cerca) cerca.addEventListener('click', function () {
+    cerca.disabled = true; cerca.textContent = 'Cerco nelle copie…';
+    const nube = window.LMCloud;
+    const dalCloud = nube && nube.available && nube.statiDelleCopie ? nube.statiDelleCopie() : Promise.resolve([]);
+    void dalCloud.catch(function () { return []; }).then(function (st) {
+      const n = LM.recuperaDiario(st);
+      toast(n ? n + (n === 1 ? ' riga ritrovata.' : ' righe ritrovate.') : 'Nelle copie non ce ne sono altre.', 0, 'archivio');
+      disegnaSezione();
+    });
+  });
   var b = document.getElementById('diario-altro');
   if (b) b.addEventListener('click', function () { diarioGiorni += 30; disegnaSezione(); });
   presa(document.getElementById('diario-filtro')).querySelectorAll<HTMLElement>('[data-tutto]').forEach(function (bt) {

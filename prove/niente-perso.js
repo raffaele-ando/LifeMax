@@ -95,9 +95,33 @@ const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  
   ok('ma non le vede chi entra con un altro account', boz === 3 && !(await p.evaluate(() => [...document.querySelectorAll('input,textarea')].some((x) => /^Testo di /.test(x.value)))), String(boz));
   await p.evaluate(() => localStorage.removeItem('lm-account-unito'));
 
-  console.log('\nIL DIARIO LUNGO');
-  const d = await p.evaluate(() => { const s = LM.load(); s.registro = []; for (let i = 0; i < 900; i++) LM.registra('x', 'fatto ' + i, true); for (let i = 0; i < 900; i++) LM.registra('x', 'tocco ' + i, false); const r = LM.load().registro; return { imp: r.filter((x) => x.imp).length, tot: r.length }; });
-  ok('novecento righe importanti restano, i tocchi no', d.imp === 900 && d.tot <= 901, JSON.stringify(d));
+  /* «Non devo perdere mai niente»: il diario non ha un tetto. Le righe vecchie
+     si comprimono a parte, e si ritrovano tutte da ogni strada. */
+  console.log('\nIL DIARIO NON HA UN TETTO');
+  const N = 6000;
+  const quante = () => p.evaluate(() => { const v = {}; LM.load().registro.forEach((x) => { if (x.cat === 'prova') v[x.testo] = 1; }); return Object.keys(v).length; });
+  const riempi = (n, da) => p.evaluate(([m, d]) => { for (let i = d; i < d + m; i++) { LM.registra('prova', 'riga numero ' + i + ' del diario, con un testo di lunghezza normale', i % 3 === 0); if (i % 100 === 99) LM.save(); } LM.save(); }, [n, da || 0]);
+  await p.evaluate(() => { LM.reset(); LM.load().onboarded = true; LM.save(); });
+  await riempi(N);
+  ok(N + ' righe scritte: ci sono tutte', await quante() === N, String(await quante()));
+  const peso = await p.evaluate(() => { let a = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('lifemax.diario.')) a += localStorage.getItem(k).length; } return { stato: localStorage.getItem('lifemax.v2').length, archivio: a, intero: JSON.stringify(LM.load()).length }; });
+  ok('sul dispositivo occupano molto meno (' + Math.round(peso.intero / 1024) + ' KB → ' + Math.round((peso.stato + peso.archivio) / 1024) + ' KB)', peso.stato + peso.archivio < peso.intero / 2, JSON.stringify(peso));
+  await apri(); ok('chiudi e riapri: tutte', await quante() === N, String(await quante()));
+  const ord = await p.evaluate(() => { const r = LM.load().registro; return r.every((x, i) => !i || r[i - 1].ts <= x.ts); }); ok('  e in ordine di tempo', ord);
+  ok('nel file esportato: tutte', await p.evaluate(() => { const t = JSON.parse(LM.exportJson()); return new Set((t.stato || t).registro.filter((x) => x.cat === 'prova').map((x) => x.testo)).size; }) === N);
+  await p.evaluate(() => LM.backup('prova')); await riempi(50, N);
+  ok('backup e ripristino: nessuna in meno', await p.evaluate(() => { LM.restoreBackup(LM.listBackups()[0].ts); return 1; }) && await quante() >= N, String(await quante()));
+  await apri(); ok('  e riaprendo ci sono anche quelle scritte dopo la copia', await quante() === N + 50, String(await quante()));
+  { const q = await c.newPage(); await q.goto('http://localhost:' + srv.address().port + '/index.html'); await q.waitForFunction(() => window.LM); await q.waitForTimeout(400);
+    await q.evaluate(() => { for (let i = 0; i < 900; i++) LM.registra('prova', 'seconda finestra ' + i, false); LM.save(); }); await p.waitForTimeout(500);
+    await p.evaluate(() => { for (let i = 0; i < 900; i++) LM.registra('prova', 'prima finestra ' + i, false); LM.save(); }); await q.close(); await apri();
+    ok('due finestre che scrivono insieme: tutte e due intere', await quante() === N + 50 + 1800, String(await quante())); }
+  { const r = await p.evaluate(() => { const s = LM.load(); for (let i = 0; i < 700; i++) LM.registra('prova', 'memoria piena ' + i, true); LM.save(); let n = 2e5; const vero = Storage.prototype.setItem; let k = 0; while (n > 40) { try { vero.call(localStorage, 'zavorra' + (k++), 'x'.repeat(n)); } catch { n = Math.floor(n / 2); } } LM.registra('prova', 'scritta a memoria piena', true); LM.save(); const o = JSON.parse(localStorage.getItem('lifemax.v2')); for (let i = 0; i < k; i++) localStorage.removeItem('zavorra' + i); LM.save(); return { inMemoria: s.registro.some((x) => x.testo === 'scritta a memoria piena'), viva: !!o }; });
+    await apri(); const n = await quante(); ok('memoria piena: non si taglia niente', n === N + 50 + 1800 + 701 && r.inMemoria, n + ' ' + JSON.stringify(r)); }
+  { const r = await p.evaluate(() => { localStorage.removeItem('lifemax.backups.v1'); LM.backup('prova'); const s = LM.load(); const via = s.registro.filter((x) => x.cat === 'prova').slice(0, 500); s.registro = s.registro.filter((x) => !via.includes(x)); const n = LM.recuperaDiario(); return [via.length, n, LM.recuperaDiario()]; });
+    ok('le righe che mancano si riprendono dai backup, una volta sola', r[0] === 500 && r[1] === 500 && r[2] === 0, r.join()); }
+  { const r = await p.evaluate(() => { LM.lasciaAccount('uno'); let k = 0; for (let i = 0; i < localStorage.length; i++) if (localStorage.key(i).startsWith('lifemax.diario.')) k++; return k; }).catch((e) => String(e)); await apri();
+    ok('uscendo dall’account il suo diario non resta sul dispositivo', r === 0 && await quante() === 0, r + ' ' + await quante()); }
   ok('nessun errore in pagina', !err.length, err.slice(0, 2).join(' · '));
   await b.close(); srv.close(); console.log(guai ? '\n>>> ' + guai + ' PROBLEMI' : '\n>>> TUTTO A POSTO'); process.exit(guai ? 1 : 0);
 })();
