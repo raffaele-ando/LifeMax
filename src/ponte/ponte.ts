@@ -2,7 +2,8 @@
    IL PONTE COL SECOND BRAIN, NEI DUE SENSI.
 
    LifeMax è dove si agisce, il second brain dove si ricorda. Di qua vanno le
-   attività (aperte e fatte); di là arrivano le cose che hai chiesto all'AI,
+   attività (aperte e fatte) e l'archivio di tutto quello che hai fatto e
+   scritto, perché di là l'AI lo analizzi (src/ponte/archivio.ts); di là arrivano le cose che hai chiesto all'AI,
    i progetti, e qualche proposta.
 
    SI DICE LA SITUAZIONE INTERA, NON «È SUCCESSO QUESTO». Un messaggio perso
@@ -20,23 +21,29 @@
    LE PROPOSTE non entrano mai da sole: stanno in un elenco a parte, fuori
    dai dati, finché non dici sì.
 
-   COSA NON ESCE: umore, energia, concentrazione, note, diario, abitudini, e
-   mai i dati di esempio.
+   COSA NON ESCE: impostazioni, registro, permessi dei calendari, e mai i dati
+   di esempio.
 
    CHI NON È COLLEGATO non vede e non manda niente.
    ============================================================ */
 import { LM } from '../dati/dati';
+import { blocchi, impronta, inPari } from './archivio';
+import type { Blocco } from './archivio';
 import { giorno, ora } from '../tipi/stato';
 import type { Azione, Attivita, Accolta, Giorno, Ora, Stato } from '../tipi/stato';
 
 export interface Progetto { slug: string; titolo: string; stato: string; passo: string; punto: string }
 interface Chiesta { id: string; testo: string; giorno: string | null; ora: string | null; progetto: string | null }
 export interface Proposta { id: string; testo: string; progetto: string | null }
-interface Risposta { versione: number; progetti: Progetto[]; chieste: Chiesta[]; proposte: Proposta[] }
+/* `archiviati`: i blocchi dell'archivio che di là sono salvi. Un second brain
+   che non sa cosa sono non lo manda, e si riproverà */
+interface Risposta { versione: number; progetti: Progetto[]; chieste: Chiesta[]; proposte: Proposta[]; archiviati?: string[] }
 interface Situazione {
   versione: 1; da: Giorno;
   aperte: { id: string; testo: string; area: string; progetto: string | null; giorno: Giorno | null; ora: Ora | null; scadenza: Giorno | null }[];
   fatte: { id: string; testo: string; area: string; progetto: string | null; giorno: Giorno }[];
+  /* i blocchi cambiati, e i nomi di tutti: uno che manca dall'elenco non c'è più */
+  archivio?: { tutti: string[]; blocchi: Blocco[] };
 }
 
 const GIORNI = 60;              /* quanto indietro si raccontano le cose fatte */
@@ -44,11 +51,12 @@ const OGNI_MS = 30000;          /* con l'app davanti */
 const DOPO_MS = 3000;           /* dopo una modifica */
 const CHIAVE = 'lifemax.ponte'; /* la copia di qui: progetti, proposte, a che punto si è */
 const DOVE = 'lifemax.ponte.dove';
+const MAX_INVIO = 700000;       /* la prima volta è tutta la storia: a pezzi */
 
 /* ------------------------------------------------------- quello che si sa qui */
 /* `per` è l'account a cui il server ha detto che può collegarlo */
-interface Qui { uid: string; per: string; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; errore: string; ricollega: boolean }
-const VUOTO: Qui = { uid: '', per: '', ultimo: 0, inviata: '', progetti: [], proposte: [], errore: '', ricollega: false };
+interface Qui { uid: string; per: string; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; archiviati: Record<string, string>; errore: string; ricollega: boolean }
+const VUOTO: Qui = { uid: '', per: '', ultimo: 0, inviata: '', progetti: [], proposte: [], archiviati: {}, errore: '', ricollega: false };
 let qui: Qui = (function () {
   try { return Object.assign({}, VUOTO, JSON.parse(localStorage.getItem(CHIAVE) || '{}') as Partial<Qui>); } catch { return Object.assign({}, VUOTO); }
 })();
@@ -211,17 +219,34 @@ export function scambia(): Promise<void> {
 async function unGiro(): Promise<void> {
   const uid = utente();
   if (!collegato() || !uid || !vera(LM.load())) return;
-  if (qui.uid !== uid) ricorda({ uid: uid, inviata: '', progetti: [], proposte: [], ultimo: 0, errore: '', ricollega: false });
+  if (qui.uid !== uid) ricorda({ uid: uid, inviata: '', progetti: [], proposte: [], archiviati: {}, ultimo: 0, errore: '', ricollega: false });
   const oggi = LM.todayKey();
   const sit = situazione(LM.load(), oggi), testo = JSON.stringify(sit);
+  /* l'archivio: solo i blocchi cambiati dall'ultima volta, e solo se questo
+     dispositivo è in pari col cloud */
+  const tutti = inPari() ? blocchi(LM.load()) : [], impronte: Record<string, string> = {};
+  let peso = 0, resto = false;
+  const daMandare = tutti.filter(function (b) {
+    impronte[b.blocco] = impronta(b);
+    if (qui.archiviati[b.blocco] === impronte[b.blocco]) return false;
+    const p = JSON.stringify(b).length;
+    if (peso && peso + p > MAX_INVIO) { resto = true; return false; }
+    peso += p; return true;
+  });
+  const tolti = tutti.length > 0 && Object.keys(qui.archiviati).some(function (b) { return !(b in impronte); });
+  if (daMandare.length || tolti) sit.archivio = { tutti: tutti.map(function (b) { return b.blocco; }), blocchi: daMandare };
   try {
-    const r = await chiama<Risposta>('ponte', { situazione: testo === qui.inviata ? null : sit });
+    const r = await chiama<Risposta>('ponte', { situazione: testo === qui.inviata && !sit.archivio ? null : sit });
     if (r.versione !== 1) throw new ErrorePonte('versione', 'Il second brain è più nuovo di questa app: ricaricala.');
     if (utente() !== uid || !collegato()) return;
     applicando = true;
     const n = accogli(r.chieste, oggi);
     applicando = false;
-    ricorda({ inviata: testo, progetti: r.progetti, proposte: r.proposte, ultimo: Date.now(), errore: '', ricollega: false });
+    const salvi: Record<string, string> = {};
+    Object.keys(qui.archiviati).forEach(function (b) { if (!tutti.length || b in impronte) salvi[b] = qui.archiviati[b] as string; });
+    if (sit.archivio) (r.archiviati || []).forEach(function (b) { if (impronte[b]) salvi[b] = impronte[b] as string; });
+    if (resto && r.archiviati && r.archiviati.length) ancora = true;
+    ricorda({ archiviati: salvi, inviata: testo, progetti: r.progetti, proposte: r.proposte, ultimo: Date.now(), errore: '', ricollega: false });
     if (n) ancora = true; /* le righe nuove si raccontano subito di là */
   } catch (e) {
     applicando = false;
@@ -243,7 +268,7 @@ export async function collega(): Promise<void> {
 export async function scollega(): Promise<void> {
   const s = LM.load();
   if (s.profilo.ponte) { s.profilo.ponte.collegato = false; LM.save(); }
-  ricorda({ progetti: [], proposte: [], inviata: '', ultimo: 0, errore: '', ricollega: false });
+  ricorda({ progetti: [], proposte: [], archiviati: {}, inviata: '', ultimo: 0, errore: '', ricollega: false });
   try { await chiama('scollega', {}); } catch { /* di qua è già spento */ }
 }
 const ESITI: Record<string, string> = {
