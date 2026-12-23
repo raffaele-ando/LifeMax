@@ -6001,3 +6001,21 @@ body.in-concentrazione #lm-spia-cloud { display: none; }
 .ses-rimetti { grid-column: 2 / -1; margin-right: var(--s2); }
 .ses-riga .gr-via { width: 44px; height: 44px; }
 .sc > div + div > .ses-titolo { margin-top: var(--s5); }
+
+/* --- il diario dal primo giorno: filtro, ricerca, e i salti nel tempo --- */
+.diario-testa { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
+.diario-cerca { flex: 1 1 200px; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--campo-bordo); border-radius: var(--r-2); background: var(--superficie-1); color: var(--inchiostro-2); }
+.diario-cerca:focus-within { border-color: var(--accento); }
+.diario-cerca input[type="search"] { flex: 1 1 0; width: 100%; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; box-shadow: none; font-size: var(--f-nome); }
+.diario-salti { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.diario-salti input[type="date"] { flex: 0 1 auto; width: auto; min-width: 0; min-height: 44px; font-size: var(--f-nome); }
+.diario-rimetti { flex: none; padding: 0 var(--s2); color: var(--accento-testo); }
+@media (max-width: 480px) { .diario-testa { gap: var(--s2); } #diario-filtro { width: 100%; } #diario-filtro button { flex: 1; justify-content: center; } }
+.diario-fine { text-align: center; margin-top: var(--s4); }
+
+/* sfogliare il tempo: freccia, periodo, freccia */
+.tempo-nav { display: flex; align-items: center; justify-content: center; gap: var(--s2); margin-bottom: var(--s2); font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2); }
+.tempo-nav span { min-width: 12em; text-align: center; }
+.tempo-nav .icona-btn:first-child .ico { transform: rotate(90deg); }
+.tempo-nav .icona-btn:last-child .ico { transform: rotate(-90deg); }
+.tempo-nav .icona-btn:disabled { visibility: hidden; }

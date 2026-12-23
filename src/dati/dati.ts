@@ -72,7 +72,13 @@ export interface CosaAdesso {
    e restano opzionali per questo, non per pigrizia. */
 export interface VoceDiario {
   ts: number;
-  tipo: 'registro' | 'azione' | 'checkin' | 'mattina' | 'sera' | 'settimana' | 'cattura';
+  tipo: 'registro' | 'azione' | 'checkin' | 'mattina' | 'sera' | 'settimana' | 'cattura' | 'cosa';
+  /* le voci `cosa`: abitudini, timer, voti, sonno, scoperte, archivio… */
+  ico?: string;
+  titolo?: string;
+  sec?: string;
+  /* la voce d'archivio dietro alla riga: si può rimettere al suo posto */
+  arc?: string;
   chiave?: string;
   cat?: string;
   imp?: boolean;
@@ -1300,12 +1306,12 @@ function creaLM() {
   function firmaDato(v: unknown): string { return firma(inFila(senzaAggiornata(v))).toString(36); }
   function senzaTs(v: unknown): unknown { if (!eMappa(v)) return v; var o = Object.assign({}, v); delete o['ts']; return o; }
   var senzaArchivio = 0;
-  function archivia(primaRaw: string | Mappa | null, s: Stato, comune?: VoceArchivio['perche']): number {
+  function archivia(primaRaw: string | Mappa | null, s: Stato, comune?: VoceArchivio['perche'], quando?: number): number {
     var detti = motivi; motivi = {};
     if (senzaArchivio) return 0;
     var prima = leggiOggetto(primaRaw);
     if (!prima) return 0;
-    var dopo = s as unknown as Record<string, unknown>, era = prima, ora = adesso(), n = 0;
+    var dopo = s as unknown as Record<string, unknown>, era = prima, ora = quando || Date.now(), n = 0;
     /* i dati di esempio non sono storia di nessuno */
     var es = eMappa(era['esempio']) ? (era['esempio'] as unknown as ImprontaEsempio) : null;
     var ci: Record<string, 1> = {};
@@ -1333,6 +1339,11 @@ function creaLM() {
         var nuova = q;
         Object.keys(r).forEach(function (cc) {
           if (SENZA_STORIA[cc] || vuotoDato(r[cc]) || stessoValore(perConfronto(cc, r[cc]), perConfronto(cc, nuova[cc]))) return;
+          /* un passo in più non è un passo riscritto: conta quello che manca */
+          if (cc === 'steps' && Array.isArray(r[cc])) {
+            var ce = perConfronto(cc, nuova[cc]);
+            if ((perConfronto(cc, r[cc]) as unknown[]).every(function (t) { return Array.isArray(ce) && ce.indexOf(t) >= 0; })) return;
+          }
           metti({ da: k, riga: c, campo: cc, perche: 'riscritta', dato: r[cc] });
         });
       });
@@ -1400,6 +1411,12 @@ function creaLM() {
     return true;
   }
   /* il nome di un'area, anche se non c'è più */
+  /* i progetti finiti, dal più recente */
+  function completate(): VoceArchivio[] {
+    var s = load(), vivi: Record<string, 1> = {};
+    s.backlog.forEach(function (b) { vivi['i' + b.id] = 1; });
+    return s.archivio.filter(function (v) { return v.da === 'backlog' && v.perche === 'completata' && !v.campo && !vivi[v.riga]; }).sort(function (a, b) { return b.ts - a.ts; });
+  }
   function areaDiAllora(id: string): Area | null {
     var s = load(), a = s.aree.find(function (x) { return x.id === id; });
     if (a) return a;
@@ -5021,14 +5038,14 @@ function creaLM() {
     });
   }
 
-  function serieCheckin(campo: 'energia' | 'focus' | 'umore', giorni: number) {
+  function serieCheckin(campo: 'energia' | 'focus' | 'umore', giorni: number, fine?: Giorno) {
     var s = load();
     var perGiorno: Record<string, number[]> = {};
     s.checkins.forEach(function (c) {
       var lista = perGiorno[c.data] || (perGiorno[c.data] = []);
       lista.push(c[campo]);
     });
-    return lastNDays(giorni).map(function (k) {
+    return giorniFino(giorni, fine).map(function (k) {
       var arr = perGiorno[k];
       var media = arr ? arr.reduce(function (x, y) { return x + y; }, 0) / arr.length : null;
       return { data: k, valore: media === null ? null : Math.round(media * 10) / 10 };
@@ -5036,18 +5053,29 @@ function creaLM() {
   }
 
 
-  function heatmapConsistenza(settimane: number) {
+  /* `n` giorni che finiscono in `fine` (di solito oggi): i grafici si sfogliano
+     all'indietro, fino al primo giorno */
+  function giorniFino(n: number, fine?: Giorno): Giorno[] {
+    var ultimo = fine || todayKey(), out: Giorno[] = [];
+    for (var i = n - 1; i >= 0; i--) out.push(addDays(ultimo, -i));
+    return out;
+  }
+  function primoGiorno(): Giorno {
+    var d = diario(0, true), u = d[d.length - 1];
+    return u ? u.data : todayKey();
+  }
+  function heatmapConsistenza(settimane: number, fine?: Giorno) {
     /* celle = XP del giorno, ultime N settimane concluse a oggi */
     var s = load();
     var giorni = settimane * 7;
-    return lastNDays(giorni).map(function (k) {
+    return giorniFino(giorni, fine).map(function (k) {
       return { data: k, valore: s.xpPerGiorno[k] || 0 };
     });
   }
 
-  function minutiSettimanaPerArea() {
+  function minutiSettimanaPerArea(quanti?: number, fine?: Giorno) {
     var s = load();
-    var giorni = lastNDays(7);
+    var giorni = giorniFino(quanti || 7, fine);
     return s.aree.filter(function (a) { return s.areeAttive.indexOf(a.id) >= 0; }).map(function (a) {
       var tot = 0;
       giorni.forEach(function (k) { tot += minutiDi(k)[a.id] || 0; });
@@ -5067,7 +5095,7 @@ function creaLM() {
      per giorno e ordinati dal più recente. Nessun log separato da tenere
      allineato: la storia è sempre coerente con lo stato reale. */
 
-  function diario(giorniMax: number, tutto?: boolean) {
+  function diario(giorniMax: number, tutto?: boolean, cerca?: string) {
     var s = load();
     var perGiorno: Record<string, VoceDiario[]> = {};
     function agg(k: Giorno, ev: VoceDiario) { (perGiorno[k] = perGiorno[k] || []).push(ev); }
@@ -5112,23 +5140,135 @@ function creaLM() {
       agg(dayKey(new Date(el.creata)), { ts: el.creata, tipo: 'cattura', chiave: el.id, testo: el.testo });
     });
 
-    var giorni = Object.keys(perGiorno).sort().reverse();
-    if (giorniMax) giorni = giorni.slice(0, giorniMax);
-    return giorni.map(function (k) {
-      var eventi = perGiorno[k] || [];
-      return { data: giorno(k), eventi: eventi.sort(function (a, b) { return b.ts - a.ts; }) };
+    /* TUTTO IL RESTO DELLA GIORNATA. Il diario raccontava le spunte, i
+       check-in e le riflessioni: abitudini, timer, voti, sonno e cose non
+       riuscite c'erano ma non si vedevano da nessuna parte, dopo qualche
+       giorno. E quello che non è più negli elenchi sta in archivio: compare
+       nel suo giorno, e si può rimettere. */
+    var alle = function (k: Giorno, ora: string | null | undefined, ripiego: number) {
+      var m = /^(\d\d):(\d\d)$/.exec(ora || '');
+      return parseKey(k).getTime() + (m ? (Number(m[1]) * 60 + Number(m[2])) * 60000 : ripiego * 3600000);
+    };
+    var nomeArea = function (id: string | null | undefined) { var a = id ? areaDiAllora(id) : null; return a ? a.nome : ''; };
+    var dove = function (k: string) { return /^\d{4}-\d\d-\d\d$/.test(k); };
+    var cosa = function (k: string, ts: number, ico: string, titolo: string, testo: string, piu?: Partial<VoceDiario>) {
+      if (dove(k)) agg(giorno(k), Object.assign({ ts: ts, tipo: 'cosa', ico: ico, titolo: titolo, testo: testo, imp: true } as VoceDiario, piu || {}));
+    };
+    /* le abitudini di ogni giorno, anche quelle eliminate: in una riga */
+    var fatteIl: Record<string, string[]> = {}, saltateIl: Record<string, string[]> = {};
+    var vive: Record<string, 1> = {};
+    var contaAb = function (h: Abitudine) {
+      Object.keys(h.fatti || {}).forEach(function (k) { if (h.fatti[k]) (fatteIl[k] = fatteIl[k] || []).push(h.testo); });
+      Object.keys(h.salti || {}).forEach(function (k) { if (h.salti[k]) (saltateIl[k] = saltateIl[k] || []).push(h.testo); });
+    };
+    s.abitudini.forEach(function (h) { vive['i' + h.id] = 1; contaAb(h); });
+    s.archivio.forEach(function (v) { if (v.da === 'abitudini' && !v.campo && !vive[v.riga]) { vive[v.riga] = 1; contaAb(v.dato as Abitudine); } });
+    Object.keys(fatteIl).forEach(function (k) { cosa(k, alle(giorno(k), null, 20), 'refresh', 'Abitudini', (fatteIl[k] || []).join(', ')); });
+    if (tutto) Object.keys(saltateIl).forEach(function (k) { cosa(k, alle(giorno(k), null, 20) - 1, 'salta', 'Saltate', (saltateIl[k] || []).join(', '), { imp: false }); });
+    /* il timer */
+    (s.sessioni || []).forEach(function (x) {
+      cosa(x.giorno, x.inizio, 'durata', 'Timer', x.testo || 'Concentrazione', { sec: x.daConfermare ? 'minuti da confermare' : x.minuti + ' min', areaId: x.areaId || '' });
     });
+    Object.keys(s.minuti).forEach(function (k) {
+      var m = s.minuti[k] || {}, l = Object.keys(m).filter(function (a) { return (m[a] || 0) > 0; });
+      if (l.length) cosa(k, alle(giorno(k), null, 19), 'durata', 'Timer', l.map(function (a) { return nomeArea(a) + ' ' + Math.round(m[a] || 0) + ' min'; }).join(', '));
+    });
+    /* com'è andata, area per area */
+    Object.keys(s.valutazioni).forEach(function (k) {
+      var m = s.valutazioni[k] || {}, l = Object.keys(m).filter(function (a) { return !!m[a]; });
+      if (l.length) cosa(k, alle(giorno(k), null, 21) + 1, 'aree', 'Voti', l.map(function (a) { return nomeArea(a) + ' ' + m[a]; }).join(', '));
+    });
+    /* sonno e pasti: solo quello che hai scritto tu */
+    Object.keys(s.ritmoGiorno).forEach(function (k) {
+      var q = s.ritmoGiorno[k];
+      if (!q) return;
+      var sonno = (q.sonno ? 'a letto ' + q.sonno : '') + (q.sonno && q.sveglia ? ', ' : '') + (q.sveglia ? 'sveglia ' + q.sveglia : '');
+      if (sonno) cosa(k, alle(giorno(k), q.sveglia, 7), 'moon', 'Sonno', sonno);
+      var pasti = (q.pasti || []).filter(function (p) { return p.fatto === true; }).map(function (p) { return p.nome; });
+      if (pasti.length) cosa(k, alle(giorno(k), null, 20) - 2, 'utensils', 'Pasti', pasti.join(', '));
+    });
+    /* le cose non riuscite, e quelle rimaste aperte in un giorno passato */
+    var oggiK = todayKey();
+    s.azioni.forEach(function (a) {
+      if (a.done) return;
+      if (a.mancata) {
+        var mc = a.mancata, q = QUANTO_FATTO.find(function (x) { return x.id === mc.quanto; }), pq = PERCHE_MANCATA.find(function (x) { return x.id === mc.perche; });
+        cosa(a.data, mc.ts && dayKey(new Date(mc.ts)) === a.data ? mc.ts : alle(a.data, a.ora, 20), 'annulla', q ? q.eti : 'Non riuscita', a.testo, { sec: [pq ? pq.eti.toLowerCase() : '', mc.nota || ''].filter(Boolean).join(': '), areaId: a.areaId });
+      } else if (tutto && a.data < oggiK) cosa(a.data, alle(a.data, a.ora, 20), 'lista', 'Rimasta aperta', a.testo, { imp: false, areaId: a.areaId });
+    });
+    s.lezioni.forEach(function (l) { if (l.creata) cosa(dayKey(new Date(l.creata)), l.creata, l.verso === 'si' ? 'funziona' : 'nonFunziona', 'Scoperta', l.testo); });
+    s.esperimenti.forEach(function (e) { if (e.inizioBaseline) cosa(e.inizioBaseline, alle(giorno(e.inizioBaseline), null, 9), 'flask', 'Esperimento, inizio', e.nome); });
+    /* l'archivio */
+    var PERCHE_ARC: Record<string, string> = { eliminata: 'Eliminata', completata: 'Progetto finito', smistata: 'Smistata', scartata: 'Scartata', 'in-oggi': 'Portata in agenda', abitudine: 'Diventata un’abitudine',
+      calendario: 'Tolta dal calendario', annullata: 'Annullata', sostituita: 'Sostituita da una copia', altrove: 'Tolta da un altro dispositivo', copia: 'Ritrovata in un backup' };
+    var CAMPI_ARC: Record<string, string> = { testo: 'Si chiamava', nome: 'Si chiamava', data: 'Era il', scadenza: 'Scadeva il', areaId: 'Era in', steps: 'I passi erano', minuti: 'Erano', mancata: 'Non riuscita', ora: 'Era alle', visione: 'La visione era' };
+    var DA_ARC: Record<string, string> = { reviewSera: 'Fine giornata', pianoMattina: 'Piano del giorno', reviewSettimana: 'Bilancio della settimana', valutazioni: 'Voti', ritmoGiorno: 'Sonno e pasti', minuti: 'Timer', checkins: 'Check-in' };
+    var raccontate: Record<string, 1> = {};
+    var inParole = function (d: unknown, campo?: string): string {
+      if (campo === 'areaId') return nomeArea(String(d));
+      if (campo === 'data' || campo === 'scadenza') return fmtShort(giorno(String(d)));
+      if (campo === 'minuti') return d + ' min';
+      if (Array.isArray(d)) return d.map(function (x) { return eMappa(x) ? String(x['testo'] || x['nome'] || '') : String(x); }).filter(Boolean).join(', ');
+      if (!eMappa(d)) return String(d);
+      if (d['energia'] !== undefined) return 'energia ' + d['energia'] + ', concentrazione ' + d['focus'] + ', umore ' + d['umore'];
+      var t = ['vittoria', 'blocco', 'intenzione', 'vittorie', 'blocchi', 'imparato', 'prossima', 'nota'].map(function (c) { return d[c]; }).filter(Boolean).join(' · ');
+      return t || titoloDi(d) || Object.keys(d).map(function (a) { return (nomeArea(a) || a) + ' ' + (typeof d[a] === 'object' ? '' : d[a]); }).join(', ');
+    };
+    var titoloRiga = function (v: VoceArchivio): string {
+      var l = (s as unknown as Record<string, unknown>)[v.da], qui = Array.isArray(l) ? l.find(function (x: unknown) { return chiaveRiga(x) === v.riga; }) : null;
+      if (qui) return titoloDi(qui);
+      var ar = s.archivio.find(function (x) { return x.da === v.da && x.riga === v.riga && !x.campo; });
+      return ar ? titoloDi(ar.dato) : '';
+    };
+    s.archivio.forEach(function (v) {
+      var fine = v.perche === 'completata';
+      if (!tutto && !fine) return;
+      var k = dayKey(new Date(v.ts)), d = v.dato;
+      if (!v.campo) {
+        var passi = eMappa(d) && Array.isArray(d['steps']) && d['steps'].length ? (d['steps'] as unknown[]).length + ' passi' : '';
+        var giorniAb = v.da === 'abitudini' && eMappa(d) && eMappa(d['fatti']) ? Object.keys(d['fatti']).length : 0;
+        cosa(k, v.ts, fine ? 'check' : 'archivio', (DA_ARC[v.da] ? DA_ARC[v.da] + ', ' : '') + (DA_ARC[v.da] ? (PERCHE_ARC[v.perche] || '').toLowerCase() : PERCHE_ARC[v.perche] || 'Tolta'),
+          inParole(d), { imp: fine, arc: v.id, sec: passi || (giorniAb ? 'fatta ' + giorniAb + (giorniAb === 1 ? ' giorno' : ' giorni') : '') });
+        raccontate[k + '|' + titoloDi(d)] = 1;
+      } else {
+        var chi = DA_ARC[v.da] || titoloRiga(v);
+        cosa(k, v.ts, 'archivio', chi || 'Riscritta', (CAMPI_ARC[v.campo] || (v.campo === '*' ? 'Prima diceva' : 'Prima era')).toLowerCase() + ': ' + inParole(d, v.campo), { imp: false, arc: v.id });
+      }
+    });
+    /* la riga di registro che dice la stessa cosa di una voce d'archivio, o di
+       una sessione, non si ripete */
+    Object.keys(perGiorno).forEach(function (k) {
+      perGiorno[k] = (perGiorno[k] || []).filter(function (e) {
+        if (e.tipo !== 'registro' || !e.testo) return true;
+        if (e.cat === 'focus' && /^Timer: \d+ min/.test(e.testo)) return !(s.sessioni || []).some(function (x) { return x.giorno === k; });
+        var m = /^(?:Eliminata|Rimossa|Tolta|Scartata|Smistata|Portata in Oggi|Pianificata|Progetto completato)[^«]*«(.*?)»/.exec(e.testo);
+        return !(m && raccontate[k + '|' + m[1]]);
+      });
+    });
+
+    var giorni = Object.keys(perGiorno).filter(function (k) { return (perGiorno[k] || []).length; }).sort().reverse();
+    var cercato = (cerca || '').trim().toLowerCase();
+    var out = giorni.map(function (k) {
+      var eventi = perGiorno[k] || [];
+      if (cercato) eventi = eventi.filter(function (e) { return [e.testo, e.titolo, e.sec, e.intenzione, e.vittoria, e.blocco, e.vittorie, e.blocchi, e.imparato, e.prossima].join(' ').toLowerCase().indexOf(cercato) >= 0; });
+      return { data: giorno(k), eventi: eventi.sort(function (a, b) { return b.ts - a.ts; }) };
+    }).filter(function (g) { return g.eventi.length; });
+    return giorniMax ? out.slice(0, giorniMax) : out;
+  }
+  /* quello che le copie hanno e qui non c'è più entra in archivio: progetti
+     finiti, abitudini eliminate con i loro giorni, riflessioni riscritte. Non
+     rimette niente negli elenchi. Torna quante voci. */
+  function recuperaArchivio(altre?: unknown[]): number {
+    var s = load(), n = 0, copie: Mappa[] = [];
+    mie().forEach(function (b) { var o = leggiOggetto(datiCopia(b)); if (o) copie.push(o); });
+    (altre || []).forEach(function (o) { if (eMappa(o)) copie.push(o); });
+    copie.sort(function (a, b) { return (Number(a['updatedAt']) || 0) - (Number(b['updatedAt']) || 0); });
+    copie.forEach(function (o) { n += archivia(safeParse(JSON.stringify(o)) as unknown as Mappa, s, 'copia', Number(o['updatedAt']) || 0); });
+    tagliaArchivio(s);
+    if (n) { s.archivio.sort(perOra); save(); }
+    return n;
   }
 
-  function giorniConAttivita() {
-    var s = load();
-    var set: Record<string, 1> = {};
-    s.azioni.forEach(function (a) { if (a.done) set[a.doneAt ? dayKey(new Date(a.doneAt)) : a.data] = 1; });
-    s.checkins.forEach(function (c) { set[c.data] = 1; });
-    Object.keys(s.reviewSera).forEach(function (k) { set[k] = 1; });
-    Object.keys(s.pianoMattina).forEach(function (k) { set[k] = 1; });
-    return Object.keys(set).length;
-  }
 
   /* ---------- il resoconto della giornata: notte, pasti, e quello che hai
        fatto senza scriverlo ----------
@@ -6282,15 +6422,15 @@ function creaLM() {
     tutteLeReview: tutteLeReview, quanteReview: quanteReview,
     bilancio: bilancio, quanteFatte: quanteFatte, motiviMancate: motiviMancate,
     serieRiuscita: serieRiuscita,
-    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, recuperaDiario: recuperaDiario, motivoArchivio: perche2, ripristinaArchivio: ripristinaArchivio, areaDiAllora: areaDiAllora, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
+    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, recuperaDiario: recuperaDiario, motivoArchivio: perche2, ripristinaArchivio: ripristinaArchivio, areaDiAllora: areaDiAllora, completate: completate, recuperaArchivio: recuperaArchivio, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
     salvaReviewSera: salvaReviewSera, salvaReviewSettimana: salvaReviewSettimana,
     azioniDiOggi: azioniDiOggi, azioneAdesso: azioneAdesso,
     vociDiAdesso: vociDiAdesso,
     giornoAttivo: giornoAttivo, streak: streak,
     serieValutazioni: serieValutazioni, serieMinuti: serieMinuti, serieCheckin: serieCheckin,
-    heatmapConsistenza: heatmapConsistenza,
+    heatmapConsistenza: heatmapConsistenza, primoGiorno: primoGiorno,
     minutiSettimanaPerArea: minutiSettimanaPerArea, mediaValutazioneArea: mediaValutazioneArea,
-    diario: diario, giorniConAttivita: giorniConAttivita, registra: registra,
+    diario: diario, registra: registra,
     creaEsperimento: creaEsperimento, risultatiEsperimento: risultatiEsperimento,
     creaLegameEsperimento: creaLegameEsperimento,
     PRECISIONE: PRECISIONE, segnaVisto: segnaVisto,

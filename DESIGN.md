@@ -72,6 +72,14 @@ foglio e si ferma su quello che è fuori.
 - Chi esce dalla scala porta il motivo nella regola: `/* misura: … */`.
   Griglie orarie, grafici e miniature sono esenti: lì la misura è il dato.
 
+## Il passato si può sempre aprire
+
+LifeMax è anche un diario. Una finestra («14 giorni», «8 righe») è una scelta
+di partenza, mai un muro: accanto c'è la strada per il resto (`sfogliaTempo`,
+«Mostra tutte», «Primo giorno»). Quello che non è più negli elenchi sta nel
+Diario, nel suo giorno, smorzato, con «Rimetti» accanto: è storia, non una
+cosa da fare, e non deve pesare come una.
+
 ## La scala dei pesi
 
     --peso-testo:    400    il testo

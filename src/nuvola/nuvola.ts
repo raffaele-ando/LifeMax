@@ -1755,7 +1755,13 @@ async function potaCopie(uid: string): Promise<void> {
     q.forEach(function (d) { const v = d.data() || {}; tutte.push({ id: d.id, salvato: Number(v.salvato) || 0, n: Number(v.n) || 0, delGiorno: v.motivo === 'copia-del-giorno' }); });
     tutte.sort(function (a, b) { return b.salvato - a.salvato; });
     const via = tutte.filter(function (c) { return c.delGiorno; }).slice(COPIE_DA_TENERE)
-      .concat(tutte.filter(function (c) { return !c.delGiorno; }).slice(COPIE_PRIMA_DI));
+      .concat(tutte.filter(function (c) { return !c.delGiorno; }).slice(COPIE_PRIMA_DI))
+      /* UNA AL MESE RESTA PER SEMPRE: la più recente di ogni mese. Le altre
+         sono doppioni, questa è la strada per tornare a due anni fa */
+      .filter(function (c) {
+        const mese = new Date(c.salvato).toISOString().slice(0, 7);
+        return !c.salvato || tutte.some(function (x) { return x !== c && x.salvato > c.salvato && new Date(x.salvato).toISOString().slice(0, 7) === mese; });
+      });
     if (!via.length) return;
     const b = fs.writeBatch(base);
     via.forEach(function (c) {

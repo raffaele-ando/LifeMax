@@ -286,6 +286,7 @@ export interface StatoAttivita {
   query: string;
   tutteAperte: boolean;
   parcheggioAperto: boolean;
+  completateAperte: boolean;
 }
 
 /* IL MODULO DEL NUOVO ESPERIMENTO mentre è aperto, con quello che c'è
@@ -326,7 +327,7 @@ export interface StatoSchermo {
 }
 
 export const schermo: StatoSchermo = {
-  att: { tab: null, area: 'tutte', query: '', tutteAperte: false, parcheggioAperto: false },
+  att: { tab: null, area: 'tutte', query: '', tutteAperte: false, parcheggioAperto: false, completateAperte: false },
   giornataAncora: LM.todayKey(),
   giornataOrizzonte: 'giorno',
   sezPlancia: 'riepilogo',
@@ -4919,7 +4920,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
     ? (sommario || 'Spunta quello che fai; per cambiare gli orari apri La giornata.')
     : (isFuturo ? 'Giorno futuro: le spunte si mettono quando ci arrivi.'
        : d.isToday ? ''
-       : 'Giorno passato: le spunte si mettono ancora, se qualcosa era rimasto fuori.');
+       : 'Giorno passato: le spunte si mettono ancora. <button class="sp-link" data-nel-diario="' + d.k + '">Tutto quello che è successo</button>');
   /* nel pop-up il titolo è già nell'intestazione del pannello: ripeterlo
      "La giornata / La giornata" era solo rumore */
   var head = (opts.header === false || (!compact && !sottoHead)) ? '' :
@@ -5510,6 +5511,12 @@ function shiftKey(k: Giorno, orizz: Orizzonte, n: number): Giorno {
   return comeGiorno(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2));
 }
 function wireOrizzNav(container: HTMLElement, orizz: Orizzonte): void {
+  container.querySelectorAll<HTMLElement>('[data-nel-diario]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      diarioDa = b.getAttribute('data-nel-diario') || ''; diarioCerca = ''; diarioTutto = true; diarioGiorni = 21;
+      schermo.sezPlancia = 'diario'; location.hash = '#/plancia'; window.scrollTo(0, 0);
+    });
+  });
   container.querySelectorAll<HTMLElement>('[data-nav]').forEach(function (b) {
     b.addEventListener('click', function () {
       const a = b.getAttribute('data-nav');
@@ -5721,6 +5728,10 @@ function eventoDiarioHtml(ev: VoceDiario): string {
     ico = '<span class="diario-ico' + (ev.imp ? '' : ' minore') + '">' + ICO(icoCat[ev.cat || ''] || 'lista', 13) + '</span>';
     testo = '<span class="diario-log">' + esc(ev.testo) + '</span>';
     cls = ev.imp ? '' : ' minore';
+  } else if (ev.tipo === 'cosa') {
+    ico = '<span class="diario-ico' + (ev.imp ? '' : ' minore') + '">' + ICO(ev.ico || 'lista', ev.imp ? 15 : 13) + '</span>';
+    testo = esc(ev.titolo) + ' · ' + (ev.imp ? '<b>' + esc(ev.testo) + '</b>' : esc(ev.testo)) + (ev.sec ? ' · <span class="diario-sec">' + esc(ev.sec) + '</span>' : '');
+    cls = ev.imp ? '' : ' minore';
   } else { /* cattura */
     ico = '<span class="diario-ico">' + ICO('inbox', 15) + '</span>';
     testo = 'Annotato · <b>' + esc(ev.testo) + '</b>';
@@ -5728,10 +5739,10 @@ function eventoDiarioHtml(ev: VoceDiario): string {
   /* per le azioni si può riassegnare l'area anche a distanza di giorni */
   /* il diario racconta, non si modifica da qui: l'area si legge e basta
      (era un menu a tendina in ogni riga, letto come «Priorità: <area>») */
-  if (ev.tipo === 'azione' && ev.id && ev.areaId) {
+  if ((ev.tipo === 'azione' && ev.id && ev.areaId) || (ev.tipo === 'cosa' && ev.areaId)) {
     /* il segno e il nome insieme, su una riga sola: prima il segno stava dopo
        il titolo e il nome in fondo, e andando a capo restava «· Lavoro» */
-    testo += ' <span class="diario-area">' + segnoArea(areaById(ev.areaId), 13) + ' ' + esc(areaById(ev.areaId).nome) + '</span>';
+    testo += ' <span class="diario-area">' + segnoArea(areaById(ev.areaId), 13) + ' ' + esc((LM.areaDiAllora(ev.areaId) || areaById(ev.areaId)).nome) + '</span>';
   }
   /* Qui si annulla. Il diario è la lista di quello che hai fatto, quindi è
      il posto dove disfarlo: prima si poteva solo nei sette secondi del
@@ -5749,7 +5760,8 @@ function eventoDiarioHtml(ev: VoceDiario): string {
      due lo porta lo decide padroniAnnulla, sopra. */
   const punto = LM.puntoDiRitorno(ev.ts);
   let annulla = '';
-  const mostra = punto ? (!annullaPadroni || annullaPadroni.has(ev)) : !!ev.chiave;
+  if (ev.arc) annulla = '<button class="btn btn-mini btn-ghost diario-rimetti" data-rimetti="' + esc(ev.arc) + '">Rimetti</button>';
+  const mostra = ev.arc ? false : punto ? (!annullaPadroni || annullaPadroni.has(ev)) : !!ev.chiave;
   if (mostra) {
     annulla = '<button class="diario-annulla" data-annulla="' + ev.ts + '"' +
       (ev.chiave ? ' data-tipo="' + (ev.tipoDisfa || ev.tipo) + '" data-chiave="' + esc(String(ev.chiave)) + '"' : '') +
@@ -5792,7 +5804,7 @@ function sezRiepilogo(c: HTMLElement): void {
   c.innerHTML = '<div class="griglia">' +
     /* le azioni di oggi stanno in Oggi: qui si guarda indietro */
     '<div class="card" style="--i:1"><h2>' + ICO('trendUp', 15) + ' Costanza</h2>' +
-    '' +
+    '<div class="tempo-nav" id="costanza-nav"></div>' +
     '<div id="heatmap"></div></div>' +
     /* LE REVIEW DI PRIMA, in Panoramica. Si scrivono in Rituali, ma
        rileggerle è un'altra cosa dallo scriverle: è guardare indietro, e
@@ -5828,13 +5840,13 @@ function sezRiepilogo(c: HTMLElement): void {
         }).join('') + '</div>'
       : nota('Ancora nessun giorno chiuso da contare.')) +
     (function () {
-      const perse = LM.mancate(90), motivi = LM.motiviMancate(90);
+      const perse = LM.mancate(0), motivi = LM.motiviMancate(0);
       if (!perse.length) return '';
       const primo = motivi[0], secondo = motivi[1];
       return '<div class="lista-eti mt">Non completata <span>' + perse.length + '</span></div>' +
         (primo ? '<p class="lista-nota bil-motivo">Più spesso: <b>' + esc(primo.eti.toLowerCase()) + '</b>' +
           (secondo ? ', poi ' + esc(secondo.eti.toLowerCase()) : '') + '.</p>' : '') +
-        '<div class="lista">' + perse.slice(0, 8).map(function (a) {
+        '<div class="lista">' + perse.slice(0, mancateTutte ? perse.length : 8).map(function (a) {
           const ar = areaById(a.areaId);
           /* `mancate()` torna solo cose che ce l'hanno: è il suo filtro */
           const g = LM.QUANTO_FATTO.find(function (x) { return x.id === (a.mancata ? a.mancata.quanto : ''); });
@@ -5843,7 +5855,7 @@ function sezRiepilogo(c: HTMLElement): void {
             '<span class="lista-corpo"><span class="lista-tit">' + segnoArea(ar, 13, 'tit-area') + esc(a.testo) + '</span>' +
             '<span class="lista-sub">' + esc(g ? g.eti.toLowerCase() : 'non riuscita') + '</span></span></div>';
         }).join('') + '</div>' +
-        (perse.length > 8 ? '<p class="lista-nota">e altre ' + (perse.length - 8) + '.</p>' : '');
+        (perse.length > 8 ? '<button class="lista-altre" id="mancate-tutte">' + (mancateTutte ? 'Mostra solo le ultime' : 'Mostra tutte (' + perse.length + ')') + '</button>' : '');
     })() +
     '</div>' +
     '</div>';
@@ -5867,13 +5879,31 @@ function sezRiepilogo(c: HTMLElement): void {
   /* mezzo anno dove ci sta, tre mesi sul telefono; e settimane intere, da
      lunedì, così le colonne sono sempre quelle */
   const sett = dove.clientWidth >= 520 ? 26 : 12;
-  const finOggi = (sett - 1) * 7 + (new Date().getDay() + 6) % 7 + 1;
-  LMCharts.heatmap(dove, LM.heatmapConsistenza(sett).slice(-finOggi));
+  const oggiSett = (new Date().getDay() + 6) % 7 + 1, primoG = LM.primoGiorno();
+  (function costanza(indietro: number): void {
+    /* di qui oggi, di là periodi interi: si sfoglia fino al primo giorno */
+    const fine = indietro ? LM.addDays(LM.todayKey(), -oggiSett - (indietro - 1) * sett * 7) : LM.todayKey();
+    const giorni = LM.heatmapConsistenza(sett, fine).slice(indietro ? 0 : -((sett - 1) * 7 + oggiSett));
+    LMCharts.heatmap(dove, giorni);
+    const da = giorni[0] ? giorni[0].data : fine;
+    sfogliaTempo(perId('costanza-nav'), da, fine, da > primoG, indietro > 0, function (v) { costanza(indietro + v); });
+  })(0);
 
+  const bMan = document.getElementById('mancate-tutte');
+  if (bMan) bMan.addEventListener('click', function () { mancateTutte = !mancateTutte; disegnaSezione(); });
   const bTempo = document.getElementById('riep-tempo');
   if (bTempo) bTempo.addEventListener('click', apriSessioni);
   const bRev = document.getElementById('riep-review');
   if (bRev) bRev.addEventListener('click', apriArchivioReview);
+}
+
+/* le frecce per tornare indietro nel tempo, uguali per ogni grafico */
+function sfogliaTempo(c: HTMLElement, da: Giorno, a: Giorno, prima: boolean, dopo: boolean, vai: (verso: 1 | -1) => void): void {
+  const mese = function (k: string) { return new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString('it-IT', { month: 'short' }); };
+  c.innerHTML = '<button class="icona-btn" data-t="1" aria-label="Periodo precedente"' + (prima ? '' : ' disabled') + '>' + ICO('chevronGiu', 15) + '</button>' +
+    '<span>' + mese(da) + (da.slice(0, 4) !== a.slice(0, 4) ? ' ' + da.slice(0, 4) : '') + (da.slice(0, 7) !== a.slice(0, 7) ? ' – ' + mese(a) : '') + ' ' + a.slice(0, 4) + '</span>' +
+    '<button class="icona-btn" data-t="-1" aria-label="Periodo successivo"' + (dopo ? '' : ' disabled') + '>' + ICO('chevronGiu', 15) + '</button>';
+  c.querySelectorAll<HTMLElement>('[data-t]').forEach(function (b) { b.addEventListener('click', function () { vai(b.getAttribute('data-t') === '1' ? 1 : -1); }); });
 }
 
 /* --- Aree: griglia delle aree di vita --- */
@@ -5896,80 +5926,114 @@ function sezAree(c: HTMLElement): void {
   });
 }
 
+let mancateTutte = false;
 /* --- Andamento: check-in nel tempo + minuti per area --- */
+let trendIndietro = 0;
 function sezAndamento(c: HTMLElement): void {
   c.innerHTML = '<div class="card" style="--i:0"><div class="card-testa"><h2>' + ICO('polso', 15) + ' Energia, concentrazione e umore</h2>' +
     '<div class="segmenti mini-seg" id="seg-periodo">' +
-    '<button data-g="14" class="' + (periodoTrend === 14 ? 'attivo' : '') + '">14 giorni</button>' +
-    '<button data-g="30" class="' + (periodoTrend === 30 ? 'attivo' : '') + '">30 giorni</button></div></div>' +
+    [[14, '14 giorni'], [30, '30 giorni'], [90, '3 mesi'], [365, 'Anno']].map(function (x) {
+      return '<button data-g="' + x[0] + '" class="' + (periodoTrend === x[0] ? 'attivo' : '') + '">' + x[1] + '</button>';
+    }).join('') + '</div></div>' +
+    '<div class="tempo-nav" id="trend-nav"></div>' +
     '<div id="trend-checkin"></div></div>' +
     '<div class="card mt" style="--i:1"><h2>' + ICO('tempospeso', 15) + ' Come hai speso il tempo</h2>' +
     '<div id="hbar-minuti"></div></div>';
 
+  const fineT = LM.addDays(LM.todayKey(), -trendIndietro * periodoTrend), daT = LM.addDays(fineT, 1 - periodoTrend);
+  sfogliaTempo(perId('trend-nav'), daT, fineT, daT > LM.primoGiorno(), trendIndietro > 0, function (v) { trendIndietro += v; disegnaSezione(); });
   /* i colori delle tre linee sono i dati del sistema (token.css, `--dato-*`):
      oro, blu e inchiostro, che si distinguono anche per luminosità. Prima
      erano scritti qui per tema, e Focus era il blu dell'area Studio */
   LMCharts.trend(perId('trend-checkin'), [
-    { nome: 'Energia', colore: 'var(--dato-1)', punti: LM.serieCheckin('energia', periodoTrend) },
-    { nome: 'Concentrazione', colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', periodoTrend) },
-    { nome: 'Umore',   colore: 'var(--dato-3)', punti: LM.serieCheckin('umore', periodoTrend) }
+    { nome: 'Energia', colore: 'var(--dato-1)', punti: LM.serieCheckin('energia', periodoTrend, fineT) },
+    { nome: 'Concentrazione', colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', periodoTrend, fineT) },
+    { nome: 'Umore',   colore: 'var(--dato-3)', punti: LM.serieCheckin('umore', periodoTrend, fineT) }
   ], { min: 1, max: 5, label: 'Andamento di energia, concentrazione e umore' });
 
   LMCharts.hbar(perId('hbar-minuti'),
-    LM.minutiSettimanaPerArea().sort(function (a, b) { return b.minuti - a.minuti; })
+    LM.minutiSettimanaPerArea(periodoTrend, fineT).sort(function (a, b) { return b.minuti - a.minuti; })
       .map(function (r) { return { label: r.area.nome, icona: ICO(r.area.icona, 15), value: r.minuti, colore: LM.coloreArea(r.area) }; }),
     { unita: 'min' });
 
   perId('seg-periodo').querySelectorAll<HTMLElement>('[data-g]').forEach(function (b) {
-    b.addEventListener('click', function () { periodoTrend = +(b.getAttribute('data-g') || 14); disegnaSezione(); });
+    b.addEventListener('click', function () { periodoTrend = +(b.getAttribute('data-g') || 14); trendIndietro = 0; disegnaSezione(); });
   });
 }
 
 /* --- Diario: cronologia di ciò che hai fatto e scritto --- */
+/* da che giorno si guarda ('' = da oggi) e che cosa si cerca */
+let diarioDa = '', diarioCerca = '';
 function sezDiario(c: HTMLElement): void {
-  var giorni = LM.diario(diarioGiorni, diarioTutto);
+  const tutti = LM.diario(0, diarioTutto, diarioCerca);
+  /* la data scelta può essere un giorno vuoto: si parte dal primo prima di lei */
+  let inizio = diarioDa ? tutti.findIndex(function (g) { return g.data <= diarioDa; }) : 0;
+  if (inizio < 0) inizio = Math.max(0, tutti.length - 1);
+  const giorni = tutti.slice(inizio, inizio + diarioGiorni), primo = tutti[tutti.length - 1];
   annullaPadroni = padroniAnnulla(giorni);
-  var filtro = '<div class="segmenti mini-seg" id="diario-filtro">' +
+  let html = '<div class="card diario"><div class="card-testa diario-testa">' +
+    '<div class="segmenti mini-seg" id="diario-filtro">' +
     '<button data-tutto="0" class="' + (!diarioTutto ? 'attivo' : '') + '">Cose importanti</button>' +
-    '<button data-tutto="1" class="' + (diarioTutto ? 'attivo' : '') + '">Tutto</button></div>';
-  let html: string;
+    '<button data-tutto="1" class="' + (diarioTutto ? 'attivo' : '') + '">Tutto</button></div>' +
+    '<label class="diario-cerca">' + ICO('lente', 15) + '<input type="search" id="diario-q" placeholder="Cerca nel diario" aria-label="Cerca nel diario" value="' + esc(diarioCerca) + '"></label>' +
+    '<div class="diario-salti"><input type="date" id="diario-vai" aria-label="Vai al giorno" max="' + LM.todayKey() + '"' + (primo && !diarioCerca ? ' min="' + primo.data + '"' : '') + ' value="' + esc(diarioDa) + '">' +
+    (primo && diarioDa !== primo.data ? '<button class="btn btn-mini" id="diario-primo">Primo giorno</button>' : '') +
+    (inizio > 0 || diarioDa ? '<button class="btn btn-mini" id="diario-oggi">Oggi</button>' : '') + '</div></div>';
   if (!giorni.length) {
-    html = '<div class="card diario"><div class="card-testa">' + filtro + '</div>' +
-      '<div class="vuoto">' + ICO('quaderno', 26) + '<br><b>Ancora niente.</b></div></div>';
+    html += diarioCerca ? '<div class="vuoto"><b>Nessun risultato.</b></div>' : '<div class="vuoto">' + ICO('quaderno', 26) + '<br><b>Ancora niente.</b></div>';
   } else {
-    /* la riga sotto il filtro dice SOLO quello che il filtro non dice da
-       sé: cosa resta fuori. Prima ci stava anche «la storia di tutto ciò
-       che fai — azioni, note, scelte, impostazioni», che è la definizione
-       della parola «diario» scritta sotto la parola «Diario». */
-    html = '<div class="card diario"><div class="card-testa">' + filtro +
-      (diarioTutto ? '' : '') + '</div>';
+    if (inizio > 0) html += '<button class="lista-altre" id="diario-dopo">Giorni più recenti</button>';
     giorni.forEach(function (g) {
       html += '<div class="diario-giorno">' +
-        '<div class="diario-data">' + etichettaGiorno(g.data) + '</div>' +
+        '<div class="diario-data">' + etichettaGiorno(g.data) + (g.data.slice(0, 4) !== LM.todayKey().slice(0, 4) ? ' ' + g.data.slice(0, 4) : '') + '</div>' +
         '<div class="diario-eventi">' + g.eventi.map(eventoDiarioHtml).join('') + '</div></div>';
     });
-    html += '</div>';
-    var totGiorni = LM.giorniConAttivita();
-    if (totGiorni > giorni.length) {
-      html += '<div style="text-align:center" class="mt"><button class="btn" id="diario-altro">' + ICO('chevronGiu', 15) + ' Mostra altri giorni</button></div>';
-    }
+    const restano = tutti.length - inizio - giorni.length;
+    html += restano > 0
+      ? '<button class="lista-altre" id="diario-altro">Mostra altri giorni (' + restano + ')</button>'
+      : '<p class="lista-nota diario-fine">' + (diarioCerca ? 'Fine dei risultati.' : 'Qui comincia il tuo diario.') + '</p>';
   }
-  /* le righe che il vecchio tetto aveva tolto: le copie ne hanno ancora */
-  html += '<button class="btn mt" id="diario-cerca">' + ICO('archivio', 15) + ' Cerca righe perse nei backup</button>';
+  html += '</div><button class="btn mt" id="diario-cerca">' + ICO('archivio', 15) + ' Recupera dai backup</button>';
   c.innerHTML = html;
+  const lega = function (id: string, fai: () => void): void { const x = document.getElementById(id); if (x) x.addEventListener('click', fai); };
+  const vai = function (k: string): void { diarioDa = k; diarioGiorni = 21; disegnaSezione(); window.scrollTo({ top: 0 }); };
+  const campoQ = document.getElementById('diario-q') as HTMLInputElement | null;
+  let attesa: ReturnType<typeof setTimeout> | null = null;
+  if (campoQ) campoQ.addEventListener('input', function () {
+    if (attesa) clearTimeout(attesa);
+    attesa = setTimeout(function () {
+      diarioCerca = campoQ.value; diarioDa = ''; diarioGiorni = 21; disegnaSezione();
+      const n = document.getElementById('diario-q') as HTMLInputElement | null;
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    }, 250);
+  });
+  const campoV = document.getElementById('diario-vai') as HTMLInputElement | null;
+  if (campoV) campoV.addEventListener('change', function () { vai(campoV.value); });
+  lega('diario-primo', function () { if (primo) vai(primo.data); });
+  lega('diario-oggi', function () { vai(''); });
+  lega('diario-dopo', function () { const k = tutti[Math.max(0, inizio - 21)]; vai(k && inizio > 21 ? k.data : ''); });
+  lega('diario-altro', function () { diarioGiorni += 30; disegnaSezione(); });
+  c.querySelectorAll<HTMLElement>('[data-rimetti]').forEach(function (x) {
+    x.addEventListener('click', function () {
+      const fatto = LM.ripristinaArchivio(x.getAttribute('data-rimetti') || '');
+      render(); toast(fatto ? 'Rimessa al suo posto.' : 'C’è già.', 0, fatto ? 'check' : 'aiuto');
+    });
+  });
+  /* quello che i vecchi tagli e le eliminazioni avevano portato via: le copie
+     ne hanno ancora. Si aggiunge soltanto. */
   const cerca = document.getElementById('diario-cerca') as HTMLButtonElement | null;
   if (cerca) cerca.addEventListener('click', function () {
     cerca.disabled = true; cerca.textContent = 'Cerco nelle copie…';
     const nube = window.LMCloud;
     const dalCloud = nube && nube.available && nube.statiDelleCopie ? nube.statiDelleCopie() : Promise.resolve([]);
     void dalCloud.catch(function () { return []; }).then(function (st) {
-      const n = LM.recuperaDiario(st);
-      toast(n ? n + (n === 1 ? ' riga ritrovata.' : ' righe ritrovate.') : 'Nelle copie non ce ne sono altre.', 0, 'archivio');
+      const n = LM.recuperaDiario(st) + LM.recuperaArchivio(st), ses = LM.sessioniNelleCopie(st).length;
+      if (n) diarioTutto = true;
       disegnaSezione();
+      toast(n || ses ? [n ? n + (n === 1 ? ' cosa ritrovata' : ' cose ritrovate') : '', ses ? ses + (ses === 1 ? ' sessione del timer' : ' sessioni del timer') : ''].filter(Boolean).join(' e ') + '.' : 'Nelle copie non c’è altro.', 0, 'archivio',
+        ses ? { eti: 'Vedi', fai: function () { apriSessioni(); } } : undefined);
     });
   });
-  var b = document.getElementById('diario-altro');
-  if (b) b.addEventListener('click', function () { diarioGiorni += 30; disegnaSezione(); });
   presa(document.getElementById('diario-filtro')).querySelectorAll<HTMLElement>('[data-tutto]').forEach(function (bt) {
     bt.addEventListener('click', function () { diarioTutto = bt.getAttribute('data-tutto') === '1'; disegnaSezione(); });
   });

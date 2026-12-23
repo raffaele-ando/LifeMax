@@ -12,8 +12,8 @@ import { Riga, Segno, Testa } from '../pezzi/pezzi';
 import { LM } from '../dati/dati';
 import { ICO } from '../segni/segni';
 import { presa } from '../tipi/presa';
-import type { Stato, Nota, Abitudine } from '../tipi/stato';
-import { esc } from '../pezzi/stringhe';
+import type { Stato, Nota, Abitudine, Attivita } from '../tipi/stato';
+import { esc, riga } from '../pezzi/stringhe';
 import { ora as comeOra } from '../tipi/stato';
 import {
   schermo, MURO,
@@ -169,6 +169,22 @@ function Smista({ st }: { st: Stato }) {
 /* L'ELENCO. Le tre file per importanza, le non riuscite che escono dalle
    file, il gruppo «Inattive» che si apre — e le righe le fa `attRigaHtml`,
    la stessa funzione che le fa in ogni altro posto dell'app. */
+/* I PROGETTI FINITI NON SPARISCONO: stanno in fondo, in un gruppo chiuso, con i
+   passi che avevano. «Riapri» li rimette fra le cose da fare. */
+function completateHtml(): string {
+  const l = LM.completate();
+  if (!l.length) return '';
+  const aperto = schermo.att.completateAperte;
+  return '<button class="lista-eti lista-eti-btn" data-completate="1" aria-expanded="' + aperto + '">Completate <span>' + l.length + '</span>' +
+    '<span class="lista-chev' + (aperto ? ' aperta' : '') + '">' + ICO('chevronGiu', 15) + '</span></button>' +
+    '<div class="lista"' + (aperto ? '' : ' hidden') + '>' + (aperto ? l.map((v) => {
+      const b = v.dato as Attivita, n = (b.steps || []).length;
+      return riga({ mestiere: 'ferma', titolo: b.testo,
+        sotto: new Date(v.ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) + (n ? ' · ' + n + (n === 1 ? ' passo' : ' passi') : ''),
+        coda: '<button class="btn btn-mini btn-ghost" data-riapri="' + esc(v.id) + '">Riapri</button>' }, (nome, dim) => (nome ? ICO(nome, dim || 15) : ''));
+    }).join('') : '') + '</div>';
+}
+
 function listaHtml(st: Stato, query: string): string {
   const q = (query || '').trim().toLowerCase();
   if (q) {
@@ -186,7 +202,7 @@ function listaHtml(st: Stato, query: string): string {
   const parch = g.parcheggio.filter(senzaEsito);
   const perse = g.ora.concat(g.poi, g.parcheggio).filter((x) => passaFiltro(x.b) && x.b.mancata);
   if (!ora.length && !poi.length && !parch.length && !perse.length) {
-    return '<p class="lista-nota">Niente in «' + esc(nomeFiltro()) + '».</p>';
+    return '<p class="lista-nota">Niente in «' + esc(nomeFiltro()) + '».</p>' + completateHtml();
   }
 
   function gruppo(titolo: string, voci: Voce[], cls: string, opts?: { taglia?: boolean }): string {
@@ -212,7 +228,7 @@ function listaHtml(st: Stato, query: string): string {
         '<span class="lista-chev' + (apertoParcheggio ? ' aperta' : '') + '">' + ICO('chevronGiu', 15) + '</span></button>' +
         '<div class="lista lista-parcheggio"' + (apertoParcheggio ? '' : ' hidden') + '>' +
         parch.map((x) => attRigaHtml(x.b, { motivo: x.i.motivo })).join('') + '</div>'
-      : '');
+      : '') + completateHtml();
 }
 
 /* LA RIGA PER AGGIUNGERE. Qui e non in `app.ts` perché `rigaAggiunta()`
@@ -285,16 +301,6 @@ function DaFare({ st }: { st: Stato }) {
     if (corpo) wireAggiunta(corpo);
   });
 
-  if (!totale) {
-    return (<>
-      <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
-      <DalSecondBrain />
-      <div className="vuoto"
-        {...html(illoInbox() + '<b>Nessuna attività.</b><br>Aggiungine una qui sopra' +
-          (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.'))} />
-    </>);
-  }
-
   const cerca = totale >= 10 || !!q;
 
   /* un tocco sulla lista: si guarda da quale `data-` viene e si fa quello.
@@ -328,6 +334,9 @@ function DaFare({ st }: { st: Stato }) {
       aggiornaNav();
       return;
     }
+    if (t.closest('[data-completate]')) { schermo.att.completateAperte = !schermo.att.completateAperte; ridisegna((n) => n + 1); return; }
+    const riapri = t.closest('[data-riapri]');
+    if (riapri) { LM.ripristinaArchivio(riapri.getAttribute('data-riapri') || ''); toast('Riaperta.', 0, 'lista'); aggiornaNav(); return; }
     const apri = t.closest('[data-bkapri]');
     if (apri) {
       const it = LM.load().backlog.find((x) => x.id === apri.getAttribute('data-bkapri'));
@@ -355,6 +364,17 @@ function DaFare({ st }: { st: Stato }) {
       ridisegna((n) => n + 1);
     }
   };
+
+  if (!totale) {
+    return (<>
+      <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
+      <DalSecondBrain />
+      <div className="vuoto"
+        {...html(illoInbox() + '<b>Nessuna attività.</b><br>Aggiungine una qui sopra' +
+          (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.'))} />
+      <div onClick={tocca} {...html(completateHtml())} />
+    </>);
+  }
 
   return (<>
       <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
