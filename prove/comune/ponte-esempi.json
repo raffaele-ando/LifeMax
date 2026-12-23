@@ -1,0 +1,22 @@
+{
+  "situazione": {
+    "versione": 1, "da": "2026-10-24",
+    "aperte": [
+      { "id": "a1", "testo": "Mandare il post a Gabriele", "area": "Associazioni", "progetto": "social_prova", "giorno": "2026-12-26", "ora": "10:00", "scadenza": null },
+      { "id": "b1", "testo": "Rifare il portfolio", "area": "Lavoro", "progetto": null, "giorno": null, "ora": null, "scadenza": "2027-01-10" }
+    ],
+    "fatte": [
+      { "id": "a0", "testo": "Scegliere le foto", "area": "Associazioni", "progetto": "social_prova", "giorno": "2026-12-22" },
+      { "id": "a2", "testo": "Correre [[male]] <b>5 km</b>", "area": "Salute & Sport", "progetto": null, "giorno": "2026-12-22" }
+    ]
+  },
+  "per_lifemax": {
+    "versione": 1,
+    "progetti": [{ "slug": "social_prova", "titolo": "Social di prova", "stato": "attivo", "passo": "Preparare i post di gennaio", "punto": "Manca il post del direttivo." }],
+    "chieste": [
+      { "id": "post-gabriele", "testo": "Mandare il post a Gabriele", "giorno": "2026-12-26", "ora": "10:00", "progetto": "social_prova" },
+      { "id": "portfolio", "testo": "Rifare il portfolio", "giorno": null, "ora": null, "progetto": null }
+    ],
+    "proposte": [{ "id": "passo:social_prova:1k2j", "testo": "Preparare i post di gennaio", "progetto": "social_prova" }]
+  }
+}

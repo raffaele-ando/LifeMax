@@ -22,7 +22,9 @@
      POST /api/calendari/<p>/calendari        l'elenco dei calendari
      POST /api/calendari/<p>/evento           un evento solo, letto adesso
      POST /api/calendari/<p>/scollega         ritira il permesso e cancella tutto
-   <p> è `google` o `microsoft`.
+     POST /api/calendari/project/ponte         lo scambio col second brain
+   <p> è `google` o `microsoft`; `project` (il second brain, con Project ID)
+   usa le stesse porte per collegarsi e scollegarsi.
 
    CHI CHIEDE. Ogni POST porta nel corpo il «gettone» di Firebase dell'utente
    (`gettone`), controllato da identita.mjs. Nel corpo e non in
@@ -36,7 +38,7 @@
    ============================================================ */
 import { Sentinella } from './sentinella.mjs';
 import { verificaGettone } from './identita.mjs';
-import { config, attivo, PROVENIENZE } from './config.mjs';
+import { config, attivo, COLLEGABILI } from './config.mjs';
 
 export { Sentinella };
 
@@ -96,7 +98,7 @@ async function api(req, env) {
   if (!/^\/api\/calendari(\/|$)/.test(u.pathname)) return json(cfg, req, { errore: 'non c’è' }, 404);
 
   const servizio = {};
-  PROVENIENZE.forEach(function (p) { servizio[p] = attivo(cfg, env, p); });
+  COLLEGABILI.forEach(function (p) { servizio[p] = attivo(cfg, env, p); });
 
   if (via[0] === 'stato' && req.method === 'GET') return json(cfg, req, { servizio: servizio });
 
@@ -106,7 +108,7 @@ async function api(req, env) {
      minuti, e non l'ha già usato. */
   if (via.length === 2 && via[1] === 'ritorno' && req.method === 'GET') {
     const p = via[0];
-    if (PROVENIENZE.indexOf(p) < 0 || !env.SENTINELLA) return pagina(cfg, 'Questo collegamento non è valido.');
+    if (COLLEGABILI.indexOf(p) < 0 || !env.SENTINELLA) return pagina(cfg, 'Questo collegamento non è valido.');
     const stato = u.searchParams.get('state') || '';
     const h = stato.split('.')[0] || '';
     let id;
@@ -127,7 +129,7 @@ async function api(req, env) {
      biscotto del legame e manda avanti (vedi `vai` in sentinella.mjs) */
   if (via.length === 2 && via[1] === 'vai' && req.method === 'GET') {
     const p = via[0];
-    if (PROVENIENZE.indexOf(p) < 0 || !env.SENTINELLA) return pagina(cfg, 'Questo collegamento non è valido.');
+    if (COLLEGABILI.indexOf(p) < 0 || !env.SENTINELLA) return pagina(cfg, 'Questo collegamento non è valido.');
     const stato = u.searchParams.get('s') || '';
     let id;
     try { id = env.SENTINELLA.idFromString(stato.split('.')[0] || ''); } catch { return pagina(cfg, 'Questo collegamento non è valido o è scaduto.'); }
@@ -152,13 +154,16 @@ async function api(req, env) {
   const id = env.SENTINELLA.idFromName(uid);
   let az = '';
   if (via.length === 1 && (via[0] === 'cambi' || via[0] === 'scrivi')) az = via[0];
-  else if (via.length === 2 && PROVENIENZE.indexOf(via[0]) >= 0 && ['inizia', 'conferma', 'calendari', 'evento', 'scollega'].indexOf(via[1]) >= 0) {
+  else if (via.length === 2 && COLLEGABILI.indexOf(via[0]) >= 0 && ['inizia', 'conferma', 'calendari', 'evento', 'scollega'].indexOf(via[1]) >= 0) {
     az = via[1]; corpo.p = via[0];
     /* il biscotto della conferma lo legge solo il Worker: chi chiama non
        può metterlo nel corpo al posto suo */
     if (az === 'conferma') corpo.biscotto = biscotto(req, 'ok_' + via[0]);
     if (az !== 'scollega' && !servizio[via[0]]) return json(cfg, req, { errore: 'non-configurato', servizio: servizio }, 409);
   }
+  /* il ponte col second brain: vale solo per lui */
+  if (via.length === 2 && via[0] === 'project' && via[1] === 'ponte' && servizio.project) az = 'ponte';
+  if (via[0] === 'project' && (az === 'calendari' || az === 'evento')) az = '';
   if (!az) return json(cfg, req, { errore: 'non c’è' }, 404);
   const r = await alDO(env, id, az, uid, corpo);
   if (r.j && typeof r.j === 'object') r.j.servizio = servizio;

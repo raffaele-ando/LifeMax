@@ -17,6 +17,7 @@ import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Segno } from '../pezzi/pezzi';
 import { usaCambioNativo } from '../pezzi/nativo';
+import { progetti, progetto } from '../ponte/ponte';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo as UnPasso } from '../tipi/stato';
@@ -214,6 +215,17 @@ export default function Scheda({ id }: { id: string }) {
         <RigaSc eti="Area">
           <span className="sc-val" ref={areaBox} {...html(selectAree('sc-area', b.areaId, 'Area', 'sc-inline'))} />
         </RigaSc>
+        {progetti().length || b.progetto ? (
+          <RigaSc eti="Progetto">
+            <span className="sc-val"><select className="sc-inline" id="sc-progetto" aria-label="Progetto del second brain" value={b.progetto || ''}
+              onChange={(e) => { LM.cambiaProgettoBacklog(b.id, e.target.value || null); ridisegna(); }}>
+              <option value="">nessuno</option>
+              {progetti().map((p) => <option key={p.slug} value={p.slug}>{p.titolo}</option>)}
+              {b.progetto && !progetto(b.progetto) ? <option value={b.progetto}>{b.progetto}</option> : null}
+            </select></span>
+          </RigaSc>
+        ) : null}
+        {progetto(b.progetto)?.punto ? <p className="lista-nota sb-punto">{progetto(b.progetto)?.punto}</p> : null}
         {/* senza scadenza la riga dice «nessuna» e il campo compare al tocco:
             un «mm/gg/aaaa» vuoto in una riga di valori è l'unica cosa che si
             legge, e non dice niente */}

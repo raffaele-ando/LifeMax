@@ -22,6 +22,10 @@
     "bindings": [{ "name": "SENTINELLA", "class_name": "Sentinella" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sentinella"] }],
+  // IL PONTE COL SECOND BRAIN: un altro Worker dello stesso account, chiamato
+  // da dentro. Funziona solo con i segreti PROJECT_ID_CLIENT e
+  // PROJECT_ID_SEGRETO; senza, l'app non lo mostra nemmeno.
+  "services": [{ "binding": "SECOND_BRAIN", "service": "second-brain-dashboard", "entrypoint": "Ponte" }],
   // ogni sentinella si sveglia da sé ogni dieci minuti; questo, una volta
   // all'ora, controlla che nessuna sveglia sia andata persa
   "triggers": { "crons": ["17 * * * *"] }

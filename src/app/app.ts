@@ -36,6 +36,7 @@
    schermi — è quello che rende possibile il resto.
    ============================================================ */
 import { LM } from '../dati/dati';
+import { disponibile as ponteDisponibile, collegato as ponteCollegato } from '../ponte/ponte';
 import type { VoceAdesso, CosaAdesso, VoceDiario, GiornoDiDiario } from '../dati/dati';
 import { ICO, GOOGLE_G, LOGO } from '../segni/segni';
 import { LMCharts } from '../grafici/grafici';
@@ -1881,6 +1882,7 @@ export function htmlImpostazioni(pezzo?: 'profilo'): string {
           .map(function (x) { return x[1]; });
         return nomi.length ? nomi.join(', ') : 'nessuno';
       })()) +
+      (ponteDisponibile() ? rigaPorta('imp-second-brain', 'lightbulb', 'Second brain', ponteCollegato() ? 'collegato' : 'da collegare') : '') +
       '</div>' +
       '<div class="lista mt-s">' +
       rigaPorta('imp-diario', 'quaderno', 'Diario') +
@@ -2368,6 +2370,7 @@ export function wireAspettoDati(root: HTMLElement): void {
   var asp = root.querySelector<HTMLElement>('#imp-aspetto'); if (asp) asp.addEventListener('click', apriAspetto);
   var itm = root.querySelector<HTMLElement>('#imp-timer'); if (itm) itm.addEventListener('click', function () { apriFoglio('Timer', 'imp-timer', {}); });
   var imu = root.querySelector<HTMLElement>('#imp-musica'); if (imu) imu.addEventListener('click', function () { apriFoglio('Musica', 'musica', {}); });
+  var isb = root.querySelector<HTMLElement>('#imp-second-brain'); if (isb) isb.addEventListener('click', function () { apriFoglio('Second brain', 'second-brain', {}); });
   var ica = root.querySelector<HTMLElement>('#imp-calendari'); if (ica) ica.addEventListener('click', function () { apriFoglio('Calendari collegati', 'calendari', {}); });
   var gu = root.querySelector<HTMLElement>('#imp-guida'); if (gu) gu.addEventListener('click', apriGuida);
   var sc = root.querySelector<HTMLElement>('#imp-scienza');

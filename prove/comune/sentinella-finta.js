@@ -142,7 +142,26 @@ function comeGoogle(e) {
   return x;
 }
 
-function installaFetch(G, M) {
+/* Project ID finto: dà permessi da cinque minuti e cambia la chiave di
+   rinnovo ogni volta, come quello vero. Riusarne una vecchia li revoca tutti. */
+function projectFinto() { return { codici: new Map(), rinnovi: new Map(), vivi: new Set(), scambi: [], revocati: 0, n: 0 }; }
+function projectRisponde(P, u, testa, corpoTesto) {
+  const f = Object.fromEntries(new URLSearchParams(corpoTesto));
+  P.scambi.push(Object.assign({ via: u.pathname }, f));
+  if ((testa || {}).Authorization !== 'Basic ' + Buffer.from('app-finta:segreto-project-finto').toString('base64')) return risposta(401, { error: 'invalid_client' });
+  if (u.pathname.endsWith('/revoke')) { P.rinnovi.clear(); P.vivi.clear(); P.revocati++; return risposta(200, {}); }
+  if (f.resource !== 'https://brain.theproject.world') return risposta(400, { error: 'invalid_target' });
+  if (f.grant_type === 'authorization_code') {
+    const c = P.codici.get(f.code); P.codici.delete(f.code);
+    if (!c || crypto.createHash('sha256').update(f.code_verifier || '').digest('base64url') !== c.sfida) return risposta(400, { error: 'invalid_grant' });
+  } else if (P.rinnovi.get(f.refresh_token) !== true) { P.rinnovi.clear(); P.vivi.clear(); return risposta(400, { error: 'invalid_grant' }); }
+  else P.rinnovi.set(f.refresh_token, false);
+  const at = 'pat-' + (++P.n), rt = 'prt-' + P.n;
+  P.vivi.add(at); P.rinnovi.set(rt, true);
+  return risposta(200, { access_token: at, refresh_token: rt, expires_in: 300, token_type: 'Bearer' });
+}
+
+function installaFetch(G, M, P) {
   const vero = globalThis.fetch;
   globalThis.fetch = async function (url, opz) {
     const u = new URL(typeof url === 'string' ? url : url.url);
@@ -152,6 +171,7 @@ function installaFetch(G, M) {
     const auth = ((opz.headers || {}).Authorization || '').replace('Bearer ', '');
     if (u.href === CHIAVI) return risposta(200, { keys: [jwk] }, { 'Cache-Control': 'public, max-age=3600' });
 
+    if (u.host === 'id.theproject.world') return projectRisponde(P, u, opz.headers, corpoTesto);
     /* ---------------- Google: il permesso */
     if (u.host === 'oauth2.googleapis.com') {
       const f = Object.fromEntries(new URLSearchParams(corpoTesto));
@@ -267,13 +287,14 @@ function installaFetch(G, M) {
 
 /* la pagina di Google o di Microsoft, in un colpo: «sì», e il codice torna
    al Worker. Restituisce l'indirizzo del ritorno, come farebbe il 302. */
-function consenso(G, M, url, opz) {
+function consenso(G, M, P, url, opz) {
   opz = opz || {};
   const u = new URL(url);
   const q = Object.fromEntries(u.searchParams);
   const codice = 'codice-' + crypto.randomBytes(6).toString('hex');
   const scope = opz.scope || q.scope;
   if (u.host === 'accounts.google.com') G.codici.set(codice, { sfida: q.code_challenge, scope: scope });
+  else if (u.host === 'id.theproject.world') P.codici.set(codice, { sfida: q.code_challenge });
   else M.codici.set(codice, { sfida: q.code_challenge });
   const r = new URL(q.redirect_uri);
   if (opz.nega) r.searchParams.set('error', 'access_denied');
@@ -285,8 +306,8 @@ function consenso(G, M, url, opz) {
 /* IL MONDO INTERO: il Worker caricato, l'env, i finti */
 async function mondo(opz) {
   opz = opz || {};
-  const G = googleFinto(), M = microsoftFinto();
-  installaFetch(G, M);
+  const G = googleFinto(), M = microsoftFinto(), P = projectFinto();
+  installaFetch(G, M, P);
   const radice = path.join(__dirname, '..', '..');
   const mod = await import(path.join(radice, 'sentinella', 'worker.mjs'));
   const envRef = { env: null };
@@ -308,7 +329,7 @@ async function mondo(opz) {
   }, opz.env || {});
   Object.keys(env).forEach((k) => { if (env[k] === undefined) delete env[k]; });
   envRef.env = env;
-  return { G, M, env, ns, worker: mod.default, mod, gettone, estranea, consenso: (url, o) => consenso(G, M, url, o) };
+  return { G, M, P, env, ns, worker: mod.default, mod, gettone, estranea, consenso: (url, o) => consenso(G, M, P, url, o) };
 }
 
 module.exports = { mondo, gettone, PROGETTO };

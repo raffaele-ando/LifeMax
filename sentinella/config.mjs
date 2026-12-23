@@ -34,7 +34,11 @@ export function config(env) {
     origini: lista(e.ORIGINI, ORIGINI),
     ritorni: lista(e.RITORNI, RITORNI),
     google: { id: e.GOOGLE_CLIENT_ID || GOOGLE_ID, segreto: e.GOOGLE_CLIENT_SECRET || '' },
-    microsoft: { id: e.MICROSOFT_CLIENT_ID || MICROSOFT_ID, segreto: e.MICROSOFT_CLIENT_SECRET || '' }
+    microsoft: { id: e.MICROSOFT_CLIENT_ID || MICROSOFT_ID, segreto: e.MICROSOFT_CLIENT_SECRET || '' },
+    /* il second brain: si entra con Project ID, e il permesso vale solo per
+       quell'indirizzo (`risorsa`) */
+    project: { id: e.PROJECT_ID_CLIENT || '', segreto: e.PROJECT_ID_SEGRETO || '',
+      base: (e.PROJECT_ID_URL || 'https://id.theproject.world').replace(/\/$/, ''), risorsa: e.SECOND_BRAIN_URL || 'https://brain.theproject.world' }
   };
 }
 
@@ -42,9 +46,13 @@ export function config(env) {
    (il Durable Object), la chiave per cifrarli, e il segreto di quel
    fornitore */
 export function attivo(cfg, env, p) {
+  if (p === 'project' && !(env && env.SECOND_BRAIN)) return false;
   return !!(env && env.SENTINELLA) && chiaveValida(cfg.chiave) && !!cfg[p] && !!cfg[p].id && !!cfg[p].segreto;
 }
 
 export function redirect(cfg, p) { return cfg.base + '/api/calendari/' + p + '/ritorno'; }
 
 export const PROVENIENZE = ['google', 'microsoft'];
+/* tutto quello che si collega con questo percorso: i calendari, e il second
+   brain — che calendario non è, e quindi non entra in PROVENIENZE */
+export const COLLEGABILI = PROVENIENZE.concat('project');

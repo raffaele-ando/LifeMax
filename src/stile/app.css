@@ -5802,3 +5802,11 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 .bv:has(.bv-festa) { background: var(--stanza-gioia); }
 .bv:has(.bv-festa) .bv-barra { background: var(--stanza-gioia); }
 .bv:has(.bv-festa) .bv-piede { background: linear-gradient(to top, var(--stanza-gioia) 75%, transparent); }
+
+/* le proposte del second brain, in «Da fare» */
+.sb-riga { gap: 8px; min-height: 56px; padding: 8px 12px; }
+.sb-testo { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.sb-testo small { display: block; color: var(--testo-2, inherit); opacity: .75; }
+.sb-riga .btn { flex: none; }
+@media (max-width: 420px) { .sb-riga { flex-wrap: wrap; } .sb-testo { flex-basis: 100%; } .sb-riga .btn { flex: 1; } }
+.lista .sb-punto { margin: 0; padding: 0 12px 12px; }

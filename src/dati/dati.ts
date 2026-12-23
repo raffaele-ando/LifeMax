@@ -3119,7 +3119,7 @@ function creaLM() {
     }
     var b = null;
     if (!eraPasso) {
-      b = { id: uid(), testo: a.testo, areaId: a.areaId, creata: Date.now(), scadenza: null, steps: [] };
+      b = Object.assign({ id: uid(), testo: a.testo, areaId: a.areaId, creata: Date.now(), scadenza: null, steps: [] }, a.progetto ? { progetto: a.progetto } : {});
       s.backlog.unshift(b);
     }
     registra('azione', eraPasso
@@ -3589,6 +3589,11 @@ function creaLM() {
     var ar = s.aree.find(function (x) { return x.id === areaId; });
     registra('backlog', 'Cambiata area di «' + b.testo + '» → ' + (ar ? ar.nome : areaId), false); save();
   }
+  function cambiaProgettoBacklog(id: string, progetto: string | null) {
+    var s = load();
+    var b = s.backlog.find(function (x) { return x.id === id; });
+    if (!b) return; b.progetto = progetto; save();
+  }
   function rimuoviBacklog(id: string) {
     var s = load();
     var i = s.backlog.findIndex(function (x) { return x.id === id; });
@@ -3605,7 +3610,8 @@ function creaLM() {
     if (i < 0) return null;
     var k = giorno || todayKey();
     var b = presa(s.backlog.splice(i, 1)[0]);
-    var a = aggiungiAzione(b.testo, b.areaId, { data: k, mit: serveMit(k), interna: true });
+    var a: Azione = aggiungiAzione(b.testo, b.areaId, { data: k, mit: serveMit(k), interna: true });
+    if (b.progetto) a.progetto = b.progetto;
     registra('azione', k === todayKey()
       ? 'Portata in Oggi: «' + b.testo + '»'
       : 'Pianificata per il ' + fmtShort(k) + ': «' + b.testo + '»', true);
@@ -5855,7 +5861,7 @@ function creaLM() {
     impostaChiedi: impostaChiedi, chiediQuando: chiediQuando, CHIEDI_DEFAULT: CHIEDI_DEFAULT,
     promemoria: promemoria, impostaPromemoria: impostaPromemoria, PROMEMORIA_DEFAULT: PROMEMORIA_DEFAULT,
     ritmoDi: ritmoDi, setRitmoGiorno: setRitmoGiorno, azzeraRitmoGiorno: azzeraRitmoGiorno, minutiSonno: minutiSonno,
-    aggiungiBacklog: aggiungiBacklog, modificaBacklog: modificaBacklog, cambiaAreaBacklog: cambiaAreaBacklog,
+    aggiungiBacklog: aggiungiBacklog, modificaBacklog: modificaBacklog, cambiaAreaBacklog: cambiaAreaBacklog, cambiaProgettoBacklog: cambiaProgettoBacklog,
     rimuoviBacklog: rimuoviBacklog, backlogInOggi: backlogInOggi, backlogPerArea: backlogPerArea,
     aggiungiPasso: aggiungiPasso, rimuoviPasso: rimuoviPasso, togglePasso: togglePasso,
     distribuisciPassi: distribuisciPassi, backlogInAbitudine: backlogInAbitudine, pianificaPasso: pianificaPasso,

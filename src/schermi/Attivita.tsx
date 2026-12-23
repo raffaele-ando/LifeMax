@@ -24,6 +24,7 @@ import {
   illoInbox, render, areaById, areaNuova
 } from '../app/app';
 import { html } from '../pezzi/grezzo';
+import { progetto, proposte, rispondi } from '../ponte/ponte';
 
 /* ---------------------------------------------------------------- LE LINGUETTE
    La prima esiste solo finché c'è una coda da svuotare: una destinazione
@@ -241,6 +242,35 @@ function Aggiunta({ id, segnaposto, opzioni }: { id: string; segnaposto: string;
    riga e non una che le somiglia.
    I comandi sono di React: niente `wireLista`, un ascoltatore solo sul
    contenitore che guarda da quale `data-` arriva il tocco. */
+/* LE PROPOSTE DEL SECOND BRAIN. Stanno sopra l'elenco e fuori dai dati:
+   diventano attività solo con un sì. Al massimo tre: è un invito, non una
+   seconda coda da svuotare. */
+function DalSecondBrain() {
+  const [, ridisegna] = useState(0);
+  useEffect(() => {
+    const via = () => ridisegna((n) => n + 1);
+    window.addEventListener('lm:ponte', via);
+    return () => window.removeEventListener('lm:ponte', via);
+  }, []);
+  const voci = proposte().slice(0, 3);
+  if (!voci.length) return null;
+  return (<div id="dal-second-brain">
+    <div className="lista-eti"><Segno nome="lightbulb" dim={11} />Dal second brain</div>
+    <div className="lista">
+      {voci.map((p) => {
+        const pr = progetto(p.progetto);
+        return (
+          <div className="lista-riga sb-riga" key={p.id}>
+            <span className="sb-testo">{p.testo}{pr ? <small>{pr.titolo}</small> : null}</span>
+            <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Non ora</button>
+            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
+          </div>
+        );
+      })}
+    </div>
+  </div>);
+}
+
 function DaFare({ st }: { st: Stato }) {
   const [q, setQ] = useState(() => schermo.att.query);
   const [, ridisegna] = useState(0);
@@ -259,6 +289,7 @@ function DaFare({ st }: { st: Stato }) {
   if (!totale) {
     return (<>
       <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
+      <DalSecondBrain />
       <div className="vuoto" style={{ padding: '22px 8px 6px' }}
         {...html(illoInbox() + '<b>Nessuna attività.</b><br>Aggiungine una qui sopra' +
           (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.'))} />
@@ -328,6 +359,7 @@ function DaFare({ st }: { st: Stato }) {
 
   return (<>
       <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
+      <DalSecondBrain />
       <div className="att-barra">
         {cerca ? (
           <label className="att-cerca">

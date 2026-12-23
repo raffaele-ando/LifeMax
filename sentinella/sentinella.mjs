@@ -109,6 +109,7 @@ export class Sentinella {
       if (az === 'evento') return json(await this.evento(corpo));
       if (az === 'scrivi') return json(await this.scrivi(corpo));
       if (az === 'scollega') return json(await this.scollega(corpo));
+      if (az === 'ponte') return json(await this.ponte(corpo));
       return json({ errore: 'non so fare ' + az }, 404);
     } catch (e) {
       /* il messaggio dice il tipo, mai un permesso: i token non finiscono nei log */
@@ -120,7 +121,8 @@ export class Sentinella {
   async alarm() {
     this.schema();
     this.q('DELETE FROM pendenti WHERE scade < ?', Date.now());
-    const conti = this.q('SELECT p, stato FROM conti');
+    /* il second brain non ha un calendario da guardare */
+    const conti = this.q("SELECT p, stato FROM conti WHERE p != 'project'");
     if (!conti.length) return;
     const cambiati = [];
     for (const c of conti) {
@@ -137,7 +139,7 @@ export class Sentinella {
        permesso ritirato o scaduto. Con un «Ricollega» il conto torna «ok» e
        la sveglia si rimette (vedi `conferma`); una modifica in coda ne
        rimette una da sé (vedi `scrivi`). */
-    const vivi = this.uno("SELECT COUNT(*) AS n FROM conti WHERE stato IN ('ok', 'illeggibile')");
+    const vivi = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
     const inCoda = this.uno('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
     if ((!vivi || !vivi.n) && (!inCoda || !inCoda.n)) return;
     await this.state.storage.setAlarm(Date.now() + GIRO_MS + Math.floor(Math.random() * 60000));
@@ -150,7 +152,7 @@ export class Sentinella {
   dopoNovita(_cambiati) { /* per ora niente */ }
 
   async sveglia() {
-    const n = this.uno("SELECT COUNT(*) AS n FROM conti WHERE stato IN ('ok', 'illeggibile')");
+    const n = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
     if (!n || !n.n) return;
     const s = await this.state.storage.getAlarm();
     if (s === null || s === undefined) await this.state.storage.setAlarm(Date.now() + 1000);
@@ -606,6 +608,21 @@ export class Sentinella {
     }
   }
 
+  /* ================================================================ IL PONTE
+     LifeMax e il second brain si dicono la situazione intera, ogni volta.
+     Qui non resta niente: si aggiunge il permesso e si passa avanti, da
+     Worker a Worker, senza uscire su internet. */
+  async ponte(o) {
+    const corpo = { situazione: o.situazione || null };
+    const r = await this.con('project', async (at) => {
+      const x = await this.env.SECOND_BRAIN.scambia(at, corpo);
+      if (x && x.errore === 'token') throw new Errore('token', 'permesso rifiutato');
+      return x;
+    });
+    if (!r || r.errore) throw new Errore(r && r.errore === 'non-tuo' ? 'permesso' : r && r.errore === 'rete' ? 'rete' : 'altro', 'il second brain ha risposto ' + (r && r.errore));
+    return r;
+  }
+
   /* ============================================================ SCOLLEGARE
      Si ritira il permesso presso Google (Microsoft non ha un modo per uno
      solo: lo si dimentica) e si cancella TUTTO quello che riguarda quel
@@ -624,7 +641,7 @@ export class Sentinella {
     this.q('DELETE FROM ev WHERE p = ?', p);
     this.q('DELETE FROM coda WHERE p = ?', p);
     this.q('DELETE FROM attese WHERE p = ?', p);
-    if (!this.uno('SELECT p FROM conti')) {
+    if (!this.uno("SELECT p FROM conti WHERE p != 'project'")) {
       await this.state.storage.deleteAlarm();
       try { await this.elenco('togli'); } catch { /* niente */ }
     }

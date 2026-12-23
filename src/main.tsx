@@ -39,6 +39,7 @@ import './grafici/grafici';
 import './app/registro-schermi';
 import { avvia, apriFoglio, conAnnulla } from './app/app';
 import { avviaCalendari, CALENDARI } from './calendari/sincronia';
+import { avviaPonte } from './ponte/ponte';
 
 /* la nuvola è un `import()` e non un `import`: quello che c'è dentro fa una
    richiesta di rete, e il resto dell'app non la deve aspettare. Prima era
@@ -80,3 +81,4 @@ avvia();
    attimo. Il pannello si riapre da sé tornando dalla pagina di Microsoft,
    che è l'unico punto dove l'app esce e rientra. */
 avviaCalendari(function () { apriFoglio('Calendari collegati', 'calendari', {}); });
+avviaPonte(function () { apriFoglio('Second brain', 'second-brain', {}); });

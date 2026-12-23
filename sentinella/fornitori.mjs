@@ -310,7 +310,50 @@ export const microsoft = {
   }
 };
 
-export const FORNITORI = { google: google, microsoft: microsoft };
+/* ========================================================== PROJECT ID
+   Non è un calendario: è il permesso di parlare col second brain (vedi
+   `ponte` in sentinella.mjs). Sta qui perché il collegamento — andata,
+   ritorno, conferma, rinnovi, chiavi cifrate — è lo stesso identico
+   percorso, già provato, dei calendari. */
+const PID = '/api/accesso/oauth2/';
+export const project = {
+  nome: 'Project ID',
+  autorizza: function (cfg, stato, sfida, redirect) {
+    return cfg.base + PID + 'authorize?' + new URLSearchParams({
+      client_id: cfg.id, redirect_uri: redirect, response_type: 'code', resource: cfg.risorsa,
+      scope: 'openid email offline_access brain:progetti.leggi brain:attivita.leggi brain:fatti.scrivi',
+      state: stato, code_challenge: sfida, code_challenge_method: 'S256'
+    }).toString();
+  },
+  _token: async function (cfg, campi) {
+    let r;
+    try {
+      r = await fetch(cfg.base + PID + 'token', { method: 'POST', body: new URLSearchParams(Object.assign({ resource: cfg.risorsa }, campi)).toString(),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + btoa(cfg.id + ':' + cfg.segreto) } });
+    } catch { throw new Errore('rete', 'Project ID non risponde'); }
+    let j = {};
+    try { j = await r.json(); } catch { j = {}; }
+    if (r.ok && j.access_token) return { at: j.access_token, scade: Date.now() + (Number(j.expires_in) || 300) * 1000, rt: j.refresh_token || '' };
+    if (r.status >= 500 || r.status === 429) throw new Errore('rete', 'Project ID non risponde');
+    throw new Errore('revocato', 'permesso ritirato');
+  },
+  scambia: async function (cfg, codice, verificatore, redirect) {
+    const t = await project._token(cfg, { grant_type: 'authorization_code', code: codice, redirect_uri: redirect, code_verifier: verificatore });
+    if (!t.rt) throw new Errore('token', 'Project ID non ha dato il permesso di rinnovo');
+    return t;
+  },
+  rinnova: function (cfg, rt) { return project._token(cfg, { grant_type: 'refresh_token', refresh_token: rt }); },
+  revoca: async function (cfg, rt) {
+    try {
+      await fetch(cfg.base + PID + 'revoke', { method: 'POST', body: new URLSearchParams({ token: rt, token_type_hint: 'refresh_token' }).toString(),
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Authorization: 'Basic ' + btoa(cfg.id + ':' + cfg.segreto) } });
+    } catch { /* qui si cancella comunque */ }
+  },
+  email: async function () { return ''; },
+  calendari: async function () { return []; }
+};
+
+export const FORNITORI = { google: google, microsoft: microsoft, project: project };
 
 /* LA SCRITTURA È GIÀ LÌ? Serve a non scrivere due volte la stessa cosa:
    se l'evento ha già il titolo e gli orari che si volevano mettere, non

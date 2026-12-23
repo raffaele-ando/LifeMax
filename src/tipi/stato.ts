@@ -98,6 +98,8 @@ export interface Azione {
      nei dati, e diventano un'attività vera appena li tocchi. Non si salva
      mai una riga con questo segno. */
   fantasma?: boolean;
+  /* il progetto del second brain a cui serve (il nome del suo file) */
+  progetto?: string | null;
 }
 
 /* ------------------------------------------------------------ i calendari */
@@ -200,6 +202,8 @@ export interface Attivita {
   pin?: boolean;
   done?: boolean;
   mancata?: Mancata;
+  /* il progetto del second brain a cui serve (il nome del suo file) */
+  progetto?: string | null;
 }
 
 /* i giorni della settimana come li scrive `Date.getDay()`: 0 è domenica */
@@ -384,6 +388,14 @@ export type Nav = 'tre' | 'tutte';
    il pollice, e cambia colore con lo stato. */
 export type Forma = 'scheda' | 'spina' | 'poi';
 
+/* `f`: com'era la richiesta quando è stata accolta; `l`: com'era la riga qui
+   in quel momento. Servono a sapere chi ha cambiato cosa. */
+export interface Accolta { f: string; l?: string; no?: boolean }
+export interface Ponte {
+  collegato: boolean;
+  accolte?: Record<string, Accolta>;
+}
+
 export interface Profilo {
   /* l'area con cui nasce una cosa nuova, ovunque la si crei */
   areaNuova?: string;
@@ -411,6 +423,9 @@ export interface Profilo {
      che si fonde campo per campo: la scelta si ritrova su ogni dispositivo.
      I permessi (i token) invece NO — stanno solo in questo browser. */
   calendari?: Calendari;
+  /* IL SECOND BRAIN: se è collegato, e che cosa si è già deciso delle cose
+     arrivate da lì (vedi src/ponte/ponte.ts) */
+  ponte?: Ponte;
   /* L'INTERRUTTORE DELLE SCHERMATE NUOVE, e non lo legge più nessuno.
      Serviva mentre le schermate passavano una per una al motore nuovo; adesso
      ce n'è uno solo, e il campo resta dichiarato per una ragione sola: c'è
