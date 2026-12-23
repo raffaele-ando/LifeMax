@@ -163,6 +163,8 @@ export interface ApiCloud {
   signOut(): void | Promise<void | EsitoUscita>;
   backups?(): Promise<CopiaNelCloud[]>;
   backupsVecchi?(): Promise<CopiaNelCloud[]>;
+  /* gli stati interi delle copie, uno per uno: solo a richiesta (le sessioni perse) */
+  statiDelleCopie?(): Promise<Record<string, unknown>[]>;
   riprendiBackup?(id: string, vecchia?: boolean): Promise<boolean>;
   sostituisciConBackup?(id: string, vecchia?: boolean): Promise<boolean>;
   riprendiProfilo?(id: string, vecchia?: boolean): Promise<boolean>;
@@ -664,6 +666,7 @@ async function init(): Promise<void> {
       signOut: esci,
       backups: elencaCopie,
       backupsVecchi: elencaCopieVecchie,
+      statiDelleCopie: statiDelleCopie,
       riprendiBackup: function (id: string, vecchia?: boolean) { return daCopia(id, 'riprendi', !!vecchia); },
       sostituisciConBackup: function (id: string, vecchia?: boolean) { return daCopia(id, 'sostituisci', !!vecchia); },
       riprendiProfilo: function (id: string, vecchia?: boolean) { return daCopia(id, 'profilo', !!vecchia); },
@@ -1802,6 +1805,18 @@ async function elencaCopieVecchie(): Promise<CopiaNelCloud[]> {
     log('errore', 'non riesco a leggere le copie vecchie nel cloud', messaggio(e));
     return [];
   }
+}
+
+/* si leggono e basta: niente si unisce e niente si scrive */
+async function statiDelleCopie(): Promise<Record<string, unknown>[]> {
+  if (!currentUser) return [];
+  const uid = currentUser.uid, out: Record<string, unknown>[] = [];
+  const righe = (await elencaCopie()).concat(await elencaCopieVecchie());
+  for (const c of righe) {
+    try { const s = await leggiCopia(uid, String(c.id), !!c.vecchia); if (s) out.push(s); }
+    catch (e) { log('errore', 'una copia non si legge cercando le sessioni', messaggio(e)); }
+  }
+  return out;
 }
 
 async function leggiCopia(uid: string, id: string, vecchia: boolean): Promise<Record<string, unknown> | null> {

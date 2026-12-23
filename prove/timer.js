@@ -287,6 +287,54 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
   ok('e non riapre lo schermo pieno in faccia a nessuno',
     await p.evaluate(() => !document.body.classList.contains('in-concentrazione')));
 
+  /* ==================================================================
+     NESSUNA SESSIONE SI PERDE (23 dicembre 2026). «Mi ricordo di averlo
+     fatto molte volte e non vedo i salvataggi»: un timer finito con l'app
+     chiusa, riaperta dopo sei ore, veniva dichiarato vecchio e i suoi minuti
+     non li scriveva nessuno; e il pannello guardava solo quattordici giorni.
+     ================================================================== */
+  console.log('\nNESSUNA SESSIONE SI PERDE');
+  const H = 3600000;
+  const conTimer = async (t) => { await p.evaluate((x) => { const s = LM.load(); s.sessioni = []; s.minuti = {}; s.timer = Object.assign({ azioneId: null, areaId: 'studio', testo: 'Prova', ciclo: 1, inPausa: false, fermatoA: 0, concentrato: false }, x); LM.save(); }, t); await p.reload(); await p.waitForTimeout(900); return p.evaluate(() => ({ ses: LM.load().sessioni, timer: LM.load().timer, vivo: !!LM.timerVivo(), conc: document.body.classList.contains('in-concentrazione') })); };
+  const adesso = await p.evaluate(() => Date.now());
+  for (const [n, ore] of [['7 ore', 7], ['3 giorni', 72]]) {
+    const i = adesso - ore * H - 25 * 60000;
+    const r = await conTimer({ tipo: 'blocco', inizio: i, fine: i + 25 * 60000, durata: 25 });
+    ok('25 minuti finiti con l’app chiusa, riaperta dopo ' + n + ': la sessione c’è', r.ses.length === 1 && r.ses[0].minuti === 25, JSON.stringify(r.ses.map((x) => x.minuti)));
+    ok('  nel giorno in cui è partita, e il timer è chiuso', r.ses.length === 1 && r.ses[0].giorno === await p.evaluate((x) => { const d = new Date(x); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }, i) && !r.timer && !r.conc, r.ses[0] && r.ses[0].giorno);
+    await p.reload(); await p.waitForTimeout(700);
+    ok('  e riaprendo ancora resta una sola', await p.evaluate(() => LM.load().sessioni.length) === 1);
+  }
+  { const i = adesso - 20 * H; const r = await conTimer({ tipo: 'blocco', inizio: i, fine: i + 25 * 60000, durata: 25, fermoDa: i + 10 * 60000 });
+    ok('messo in pausa a 10 minuti e dimenticato: restano i 10 minuti', r.ses.length === 1 && r.ses[0].minuti === 10, JSON.stringify(r.ses.map((x) => x.minuti))); }
+  { const i = adesso - 30 * H; const r = await conTimer({ tipo: 'libero', inizio: i, fine: 0, durata: 0 });
+    ok('«senza fine» dimenticato: resta da confermare, senza un numero inventato', r.ses.length === 1 && r.ses[0].daConfermare === true && r.ses[0].minuti === 0 && !r.timer, JSON.stringify(r.ses));
+    const m = await p.evaluate(() => { const x = LM.load().sessioni[0]; if (!x) return null; LM.modificaSessione(x.id, { minuti: 40 }); const y = LM.load().sessioni[0]; return [y.minuti, !!y.daConfermare]; });
+    ok('  e scritti i minuti vale come le altre', !!m && m[0] === 40 && m[1] === false, JSON.stringify(m)); }
+  { const f = adesso - 50 * H; const r = await conTimer({ tipo: 'pomodoro', inizio: f - 25 * 60000, fine: f, durata: 25, inPausa: true, pausaDa: f, pausaFine: f + 300000 });
+    ok('un pomodoro in pausa da giorni non riparte da solo', !r.vivo && !r.timer && r.ses.length === 0, JSON.stringify(r.timer)); }
+  { const r = await p.evaluate(async () => { const s = LM.load(); s.sessioni = []; s.timer = { azioneId: null, areaId: 'studio', tipo: 'blocco', testo: 'Vecchio', inizio: Date.now() - 9 * 3600000, fine: Date.now() - 8.5 * 3600000, durata: 30, ciclo: 1, inPausa: false, fermatoA: 0 }; LM.avviaTimerDati({ azioneId: null, areaId: null, tipo: 'blocco', testo: 'Nuovo', inizio: Date.now(), fine: Date.now() + 60000, durata: 1, ciclo: 1, inPausa: false, fermatoA: 0 }); const o = LM.load().sessioni.map((x) => x.testo + x.minuti); LM.fermaTimerDati(); return o; });
+    ok('farne partire un altro non scrive sopra a quello mai chiuso', r.join() === 'Vecchio30', r.join()); }
+  for (const [tasto, nome] of [['btn-nonora', 'Più tardi'], ['btn-salta', 'Salta oggi']]) {
+    const r = await p.evaluate(async (id) => {
+      const s = LM.load(); s.sessioni = []; s.timer = null; const t = LM.todayKey(); const ab = id === 'btn-salta';
+      s.azioni = s.azioni.filter((a) => a.data !== t); s.abitudini = ab ? [Object.assign({}, s.abitudini[0], { fatti: {}, salti: {}, ora: null, oreGiorno: {}, giorni: [0, 1, 2, 3, 4, 5, 6], a: null })] : [];
+      LM.save(); if (!ab) LM.aggiungiAzione('Da rimandare', 'studio');
+      location.hash = '#/rituali'; await new Promise((q) => setTimeout(q, 300)); location.hash = '#/oggi'; await new Promise((q) => setTimeout(q, 700));
+      const b = document.getElementById(id); if (!b) return 'manca il tasto';
+      const v = document.querySelector('.focus-scena'); const chi = ab ? LM.load().abitudini.map((h) => h.id) : LM.load().azioni.filter((a) => a.data === t).map((a) => a.id);
+      const az = LM.azioneAdesso().azione; const i = Date.now() - 12 * 60000; void v; void chi;
+      LM.avviaTimerDati({ azioneId: az.id, areaId: 'studio', tipo: 'blocco', testo: 'x', inizio: i, fine: i + 25 * 60000, durata: 25, ciclo: 1, inPausa: false, fermatoA: 0 });
+      b.click(); await new Promise((q) => setTimeout(q, 300)); return LM.load().sessioni.map((x) => x.minuti).join();
+    }, tasto);
+    ok('«' + nome + '» con il timer a 12 minuti: i 12 minuti restano', r === '12', r || 'persi');
+  }
+  { await p.evaluate(() => { const s = LM.load(); s.timer = null; const g = (n) => LM.addDays(LM.todayKey(), -n); const r = (n, m) => ({ id: 'ses-' + n, giorno: g(n), areaId: 'studio', azioneId: null, testo: 'Vecchia ' + n, tipo: 'blocco', inizio: Date.now() - n * 86400000, minuti: m, creata: 1, aggiornata: 1 }); s.sessioni = [r(1, 25), r(40, 33)]; s.minuti = { [g(60)]: { studio: 47 } }; LM.save(); location.hash = '#/plancia'; });
+    await p.waitForTimeout(700); await p.evaluate(() => document.getElementById('riep-tempo').click()); await p.waitForTimeout(700);
+    const testo = await p.evaluate(() => document.getElementById('sheet-corpo').textContent);
+    ok('il pannello mostra anche quella di quaranta giorni fa', /Vecchia 40/.test(testo), testo.slice(0, 80));
+    ok('e i minuti della prima versione, che erano un totale', /47 ?min/.test(testo), testo.slice(-120)); }
+
   ok('nessun errore in pagina', err.length === 0, err.slice(0, 2).join(' · '));
   await b.close(); srv.close();
   console.log(fail ? '\n>>> ' + fail + ' GUAI' : '\n>>> TUTTO A POSTO');

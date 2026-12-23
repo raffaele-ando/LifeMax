@@ -472,6 +472,9 @@ export interface Sessione {
   tipo: NomeTimerDati;
   inizio: number;
   minuti: number;
+  /* un «senza fine» dimenticato aperto: che c'è stato si sa, quanto no. Conta
+     zero finché non scrivi i minuti */
+  daConfermare?: boolean;
   creata: number;
   aggiornata: number;
 }

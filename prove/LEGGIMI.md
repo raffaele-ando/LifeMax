@@ -111,6 +111,10 @@ genera le chiavi, in un browser vero).
   ogni cosa» e da «non è retroattivo rispetto a quelli che ho già messo nel
   passato».
 
+- **niente-perso.js** — ogni campo dello stato riempito e ritrovato dopo
+  ricaricamento, backup, file, cloud a pezzi e fusione; le sessioni del timer
+  rimaste nelle copie; le bozze delle riflessioni; il diario lungo. Un campo
+  nuovo senza campione la fa diventare rossa.
 - **misure.js** — la scala delle misure letta nel foglio: caratteri, pesi,
   spazi, raggi, cornici e interlinee sono token definiti una volta sola, e chi
   ne esce porta scritto il motivo. Non apre l'app.

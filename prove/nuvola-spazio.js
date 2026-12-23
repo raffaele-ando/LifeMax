@@ -176,6 +176,12 @@ function genera(giorni) {
       const t0 = Date.now();
       const elenco = await P.evaluate(() => window.LMCloud.backups().then((l) => l.map((c) => ({ n: c.nome, r: c.ricchezza }))));
       ok('12 elencarle è veloce e non scarica le copie intere (' + (Date.now() - t0) + ' ms)', elenco.length === dopo.length && dopo.every((d) => d.__byte < 4000), { elencate: elenco.length });
+      /* le sessioni del timer rimaste dentro alle copie nel cloud */
+      const inizio = Date.now() - 6 * G;
+      await N.scriviDoc('users/' + uid + '/backups/' + inizio, { updatedAt: inizio, salvato: inizio, data: JSON.stringify({ versione: 1, updatedAt: inizio, azioni: [], timer: { azioneId: null, areaId: 'studio', tipo: 'blocco', testo: 'Dal cloud', inizio, fine: inizio + 25 * 60000, durata: 25, ciclo: 1, inPausa: false, fermatoA: 0 } }) });
+      const prima = (await N.elenco('users/' + uid + '/backups')).length;
+      const rit = await P.evaluate(async () => { const era = LM.load().sessioni.length, st = await window.LMCloud.statiDelleCopie(); return { era, copie: st.length, l: LM.sessioniNelleCopie(st).map((x) => x.testo + ' ' + x.minuti), qui: LM.load().sessioni.length }; });
+      ok('12 un timer mai chiuso dentro a una copia nel cloud si ritrova, senza scrivere niente', rit.l.includes('Dal cloud 25') && rit.qui === rit.era && (await N.elenco('users/' + uid + '/backups')).length === prima, rit);
       await T.ctx.close(); await P.ctx.close();
     }
     /* ------------------------------------- 7. chiusa subito, e «non ancora» */

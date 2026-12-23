@@ -1,55 +1,96 @@
-/* IL TEMPO COL TIMER, giorno per giorno. Ogni pezzo si corregge: i minuti
-   giusti (la pausa che non hai fatto, il timer lasciato andare a vuoto),
-   l'area giusta, oppure via. */
+/* IL TEMPO COL TIMER, giorno per giorno, dalla prima all'ultima. Ogni pezzo si
+   corregge: i minuti giusti (la pausa che non hai fatto, il timer lasciato
+   andare a vuoto), l'area giusta, oppure via.
+
+   Guardava solo gli ultimi quattordici giorni, senza dirlo: quelle più vecchie
+   c'erano e sembravano perse. In fondo si cercano quelle rimaste nelle copie. */
 import { useState } from 'react';
 import { LM } from '../dati/dati';
-import type { Giorno } from '../tipi/stato';
-import { areeAttive, etichettaGiorno, fmtOre } from '../app/app';
+import type { Giorno, Sessione } from '../tipi/stato';
+import { areaById, areeAttive, etichettaGiorno, fmtOre } from '../app/app';
 import { Segno } from '../pezzi/pezzi';
+
+const PEZZO = 14;
 
 function ora(ms: number): string {
   const d = new Date(ms);
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
 
+/* le sessioni che una copia di sicurezza ha dentro e qui non ci sono */
+function Ritrovate({ fatto }: { fatto: () => void }) {
+  const [trovate, setTrovate] = useState<'no' | 'cerco' | Sessione[]>('no');
+  const cerca = () => {
+    setTrovate('cerco');
+    const c = window.LMCloud;
+    const dalCloud = c && c.available && c.statiDelleCopie ? c.statiDelleCopie() : Promise.resolve([]);
+    void dalCloud.catch(() => []).then((st) => setTrovate(LM.sessioniNelleCopie(st)));
+  };
+  if (trovate === 'no') return <button className="btn mt" id="ses-cerca" onClick={cerca}><Segno nome="archivio" dim={15} /> Cerca sessioni perse nei backup</button>;
+  if (trovate === 'cerco') return <p className="lista-nota mt" role="status">Cerco nelle copie…</p>;
+  if (!trovate.length) return <p className="lista-nota mt" role="status">Nelle copie non ce ne sono altre.</p>;
+  return (<div id="ses-ritrovate">
+    <div className="gr-titolo ses-titolo"><span>Trovate nei backup</span><span className="gr-muto">{trovate.length}</span></div>
+    <div className="gr">
+      {trovate.map((x) => (
+        <div className="gr-riga ses-riga" key={x.id}>
+          <span className="ses-cosa"><b>{x.testo || 'Concentrazione'}</b>
+            <small>{etichettaGiorno(x.giorno)}, {ora(x.inizio)} · {x.daConfermare ? 'minuti da scrivere' : x.minuti + ' min'}</small></span>
+          <button className="btn btn-mini ses-rimetti" onClick={() => { LM.riprendiSessione(x); setTrovate(trovate.filter((y) => y.id !== x.id)); fatto(); }}>Rimetti</button>
+        </div>
+      ))}
+    </div>
+  </div>);
+}
+
 export default function Sessioni() {
   const [, ridisegna] = useState(0);
-  const oggi = LM.todayKey();
-  const giorni: Giorno[] = [];
-  for (let i = 0; i < 14; i++) giorni.push(LM.addDays(oggi, -i));
-  const conQualcosa = giorni.filter((g) => LM.sessioniDi(g).length > 0);
-  if (!conQualcosa.length) {
-    return <div className="sc"><div className="vuoto">Nessuna sessione.</div></div>;
-  }
+  const [quanti, setQuanti] = useState(PEZZO);
+  const rifai = () => ridisegna((n) => n + 1);
+  const giorni: Giorno[] = LM.giorniConTempo();
   return (
     <div className="sc">
-      {conQualcosa.map((g) => {
-        const lista = LM.sessioniDi(g);
-        const tot = lista.reduce((n, x) => n + (x.minuti || 0), 0);
+      {giorni.length ? null : <div className="vuoto">Nessuna sessione.</div>}
+      {giorni.slice(0, quanti).map((g) => {
+        const lista = LM.sessioniDi(g), prima = LM.minutiDiPrima(g);
+        const tot = Object.values(LM.minutiDi(g)).reduce((n, x) => n + x, 0) + lista.reduce((n, x) => n + (x.areaId ? 0 : x.minuti || 0), 0);
         return (
           <div key={g}>
             <div className="gr-titolo ses-titolo"><span>{etichettaGiorno(g)}</span><span className="gr-muto">{fmtOre(tot)}</span></div>
             <div className="gr">
               {lista.map((x) => (
                 <div className="gr-riga ses-riga" key={x.id}>
-                  <span className="ses-ora">{ora(x.inizio)}</span>
-                  <span className="gr-eti ses-cosa">{x.testo || 'Concentrazione'}</span>
-                  <select className="gr-val ses-area" aria-label="Area" value={x.areaId || ''}
-                    onChange={(e) => { LM.modificaSessione(x.id, { areaId: e.target.value || null }); ridisegna((n) => n + 1); }}>
-                    <option value="">Nessuna</option>
-                    {areeAttive().map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
-                  </select>
-                  <input type="number" className="gr-val ses-min" min={0} max={600} inputMode="numeric"
-                    key={x.id + ':' + x.minuti} defaultValue={x.minuti} aria-label="Minuti"
-                    onBlur={(e) => { const v = +e.target.value; if (!isNaN(v) && v !== x.minuti) { LM.modificaSessione(x.id, { minuti: v }); ridisegna((n) => n + 1); } }} />
+                  <span className="ses-cosa">
+                    <b>{x.testo || 'Concentrazione'}</b>
+                    <span className="ses-sotto">{ora(x.inizio)}
+                      <select className="ses-area" aria-label="Area" value={x.areaId || ''}
+                        onChange={(e) => { LM.modificaSessione(x.id, { areaId: e.target.value || null }); rifai(); }}>
+                        <option value="">Nessuna area</option>
+                        {areeAttive().map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
+                      </select></span>
+                    {x.daConfermare ? <small>Rimasto aperto: quanti minuti?</small> : null}
+                  </span>
+                  <input type="number" className="gr-val ses-min" min={0} max={600} inputMode="numeric" placeholder="?"
+                    key={x.id + ':' + x.minuti} defaultValue={x.daConfermare ? '' : x.minuti} aria-label="Minuti"
+                    onBlur={(e) => { const v = +e.target.value; if (e.target.value !== '' && !isNaN(v) && v !== x.minuti) { LM.modificaSessione(x.id, { minuti: v }); rifai(); } }} />
+                  <span className="ses-u" aria-hidden="true">min</span>
                   <button className="gr-via" aria-label="Togli questa sessione"
-                    onClick={() => { LM.togliSessione(x.id); ridisegna((n) => n + 1); }}><Segno nome="x" dim={13} /></button>
+                    onClick={() => { LM.togliSessione(x.id); rifai(); }}><Segno nome="x" dim={13} /></button>
+                </div>
+              ))}
+              {/* la prima versione teneva solo il totale del giorno per area */}
+              {Object.keys(prima).filter((a) => (prima[a] || 0) > 0).map((a) => (
+                <div className="gr-riga ses-riga" key={'prima-' + a}>
+                  <span className="ses-cosa"><b>{areaById(a).nome}</b><small>Totale del giorno</small></span>
+                  <span className="ses-fisso">{prima[a]} min</span>
                 </div>
               ))}
             </div>
           </div>
         );
       })}
+      {giorni.length > quanti ? <button className="lista-altre" id="ses-altre" onClick={() => setQuanti(quanti + 30)}>Mostra altre ({giorni.length - quanti} giorni)</button> : null}
+      <Ritrovate fatto={rifai} />
     </div>
   );
 }

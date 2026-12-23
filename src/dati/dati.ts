@@ -2648,7 +2648,8 @@ function creaLM() {
     var chiavi = function (v: unknown) { return eMappa(v) ? Object.keys(v).length : 0; };
     return quanti(s.azioni) + quanti(s.checkins) + quanti(s.inbox) +
       chiavi(s.valutazioni) + chiavi(s.reviewSera) + chiavi(s.reviewSettimana) +
-      quanti(s.esperimenti) + quanti(s.lezioni);
+      quanti(s.esperimenti) + quanti(s.lezioni) +
+      quanti(s.backlog) + quanti(s.abitudini) + quanti(s.sessioni);
   }
 
   /* LE COSE CHE UNA FUSIONE HA TOLTO, E PERCHÉ (dicembre 2026).
@@ -3005,7 +3006,14 @@ function creaLM() {
     var e: VoceRegistro = { ts: Date.now(), cat: cat, testo: testo, imp: !!imp };
     if (disfa) e.disfa = disfa;
     s.registro.push(e);
-    if (s.registro.length > 800) s.registro = s.registro.slice(-800);
+    if (s.registro.length > 800) {
+      /* prima vanno via le righe minori, dalla più vecchia: quelle importanti
+         (quello che hai fatto) restano fino a duemila. Un taglio secco a
+         ottocento buttava via mesi di diario per far posto ai tocchi. */
+      var via = s.registro.length - 800;
+      s.registro = s.registro.filter(function (x) { if (via > 0 && !x.imp) { via--; return false; } return true; });
+      if (s.registro.length > 2000) s.registro = s.registro.slice(-2000);
+    }
   }
 
   /* La priorità del giorno (MIT) è UNA sola: "se fai solo quella, la giornata
@@ -4187,10 +4195,109 @@ function creaLM() {
     /* un timer finito da più di sei ore è roba di ieri che nessuno ha chiuso:
        non deve riapparire addosso a chi apre l'app la mattina dopo */
     if (t.fermoDa) return Date.now() - t.fermoDa > SENZA_FINE_MAX ? null : t;
-    if (!t.inPausa && Date.now() - t.fine > 6 * 3600000) return null;
+    if (Date.now() - (t.inPausa ? (t.pausaFine || t.fine) : t.fine) > 6 * 3600000) return null;
     return t;
   }
+
+  /* NESSUNA SESSIONE SI PERDE (23 dicembre 2026). Un timer «di ieri» non deve
+     riapparire, ed è giusto; ma i suoi minuti non li scriveva nessuno: finiva
+     con l'app chiusa, si riapriva la mattina dopo, `timerVivo` diceva «non
+     c'è» e il timer dopo ci scriveva sopra. Quanto è durato si sa quasi
+     sempre: la durata di un conto alla rovescia, o i minuti prima della
+     pausa. Per il «senza fine» no, e allora non si inventa: resta una riga da
+     confermare.
+     `null`: non c'è niente da scrivere (sotto il minuto, o il blocco del
+     pomodoro in pausa, che la sua riga ce l'ha già). */
+  function sessioneDaTimer(t: Timer | null | undefined): Sessione | null {
+    if (!t || !t.inizio || t.inPausa) return null;
+    var minuti = 0, daConfermare = false;
+    if (t.fine) minuti = Math.round((t.durata * 60000 - (t.fermoDa ? Math.max(0, t.fine - t.fermoDa) : 0)) / 60000);
+    else if (t.fermoDa) minuti = Math.round((t.fermoDa - t.inizio) / 60000);
+    else daConfermare = true;
+    if (minuti < 1 && !daConfermare) return null;
+    var s = load();
+    var a = t.azioneId ? s.azioni.find(function (x) { return x.id === t.azioneId; }) : null;
+    var h = t.azioneId && !a ? s.abitudini.find(function (x) { return x.id === t.azioneId; }) : null;
+    /* l'ora della riga è quella in cui il timer è PARTITO, non adesso: se un
+       altro dispositivo l'aveva fermato a mano, la sua riga (stesso id) sa i
+       minuti veri ed è più recente, quindi vince lei nella fusione */
+    var r: Sessione = { id: 'ses-' + t.inizio, giorno: dayKey(new Date(t.inizio)), areaId: t.areaId || (a ? a.areaId : (h ? h.areaId : null)),
+      azioneId: t.azioneId, testo: (a && a.testo) || (h && h.testo) || t.testo || '', tipo: t.tipo, inizio: t.inizio,
+      minuti: minuti, creata: t.inizio, aggiornata: t.inizio };
+    if (daConfermare) r.daConfermare = true;
+    return r;
+  }
+  /* c'è già, o l'hai tolta tu */
+  function sessioneNota(id: string): boolean {
+    var s = load();
+    return (s.sessioni || []).some(function (x) { return x.id === id; }) ||
+      (s.cancellati || []).some(function (x) { return x.k === 'sessioni' && x.chiave === 'i' + id && !x.vivo; });
+  }
+  function aggiungiSessione(r: Sessione, detto: string): boolean {
+    var s = load();
+    if (sessioneNota(r.id)) return false;
+    if (!s.sessioni) s.sessioni = [];
+    s.sessioni.push(r);
+    registra('focus', detto + (r.daConfermare ? 'minuti da confermare' : r.minuti + ' min'), true);
+    return true;
+  }
+  /* Il timer che nessuno ha chiuso: si scrive quello che ha fatto, e si toglie.
+     All'apertura, tornando sull'app, dopo una fusione, e prima di farne
+     partire un altro. */
+  function chiudiTimerScaduto(): boolean {
+    var s = load();
+    if (!s.timer || timerVivo()) return false;
+    var r = sessioneDaTimer(s.timer);
+    var scritta = r ? aggiungiSessione(r, 'Timer finito con l’app chiusa: ') : false;
+    s.timer = null;
+    save();
+    if (window.LMLog) window.LMLog.add('info', 'timer', 'timer finito con l’app chiusa: ' + (scritta ? 'sessione scritta' : 'niente da scrivere'), r ? r.id + ' · ' + r.minuti + ' min' : '');
+    return scritta;
+  }
+  /* LE SESSIONI RIMASTE NELLE COPIE. Prima di questa correzione un timer mai
+     chiuso restava scritto nello stato finché non ne partiva un altro: una
+     copia di sicurezza presa nel mezzo ce l'ha ancora dentro. Qui si trovano,
+     e chi guarda decide quali rimettere. Non si propone quello che c'è già,
+     che hai tolto, o che si accavalla con una sessione della stessa cosa (la
+     pausa sposta l'ora d'inizio, e quindi l'id). */
+  function sessioniNelleCopie(altre?: unknown[]): Sessione[] {
+    var s = load(), viste: Record<string, 1> = {}, out: Sessione[] = [];
+    var proponi = function (r: Sessione | null) {
+      if (!r || !r.id || viste[r.id] || sessioneNota(r.id)) return;
+      var fine = r.inizio + Math.max(r.minuti, 1) * 60000;
+      if ((s.sessioni || []).concat(out).some(function (x) { return (x.azioneId || '') === (r.azioneId || '') && (!!x.azioneId || x.testo === r.testo) && x.inizio < fine + 3600000 && r.inizio < x.inizio + Math.max(x.minuti, 1) * 60000; })) return;
+      viste[r.id] = 1; out.push(r);
+    };
+    var guarda = function (st: unknown) {
+      if (!eMappa(st)) return;
+      var c = st as unknown as Partial<Stato>;
+      if (Array.isArray(c.sessioni)) c.sessioni.forEach(proponi);
+      var t = c.timer;
+      if (!t || !t.inizio || (s.timer && s.timer.inizio === t.inizio)) return;
+      /* in quella copia poteva stare ancora andando: conta solo se da allora è finito */
+      if (t.fine && !t.fermoDa && t.fine > Date.now()) return;
+      proponi(sessioneDaTimer(t));
+    };
+    mie().forEach(function (b) { guarda(safeParse(datiCopia(b))); });
+    (altre || []).forEach(guarda);
+    return out.sort(function (a, b) { return b.inizio - a.inizio; });
+  }
+  function riprendiSessione(r: Sessione): boolean {
+    if (!aggiungiSessione(Object.assign({}, r), 'Sessione ripresa da una copia: ')) return false;
+    save();
+    return true;
+  }
+  /* i giorni in cui c'è del tempo scritto, dal più recente: le righe, e i
+     totali per area della prima versione */
+  function giorniConTempo(): Giorno[] {
+    var s = load(), g: Record<string, 1> = {};
+    (s.sessioni || []).forEach(function (x) { g[x.giorno] = 1; });
+    Object.keys(s.minuti || {}).forEach(function (k) { var m = s.minuti[k] || {}; if (Object.keys(m).some(function (a) { return (m[a] || 0) > 0; })) g[k] = 1; });
+    return Object.keys(g).sort().reverse() as Giorno[];
+  }
+  function minutiDiPrima(k: Giorno): Record<string, number> { return load().minuti[k] || {}; }
   function avviaTimerDati(patch: Timer) {
+    chiudiTimerScaduto();
     var s = load();
     s.timer = patch;
     save();
@@ -4436,7 +4543,7 @@ function creaLM() {
     var s = load();
     var x = (s.sessioni || []).find(function (q) { return q.id === id; });
     if (!x) return null;
-    if (patch.minuti != null) x.minuti = Math.max(0, Math.round(patch.minuti));
+    if (patch.minuti != null) { x.minuti = Math.max(0, Math.round(patch.minuti)); if (x.minuti > 0) delete x.daConfermare; }
     if (patch.areaId !== undefined) x.areaId = patch.areaId;
     x.aggiornata = Date.now();
     registra('focus', 'Corretta una sessione: ' + x.minuti + ' min', false);
@@ -5881,7 +5988,7 @@ function creaLM() {
     tutteLeReview: tutteLeReview, quanteReview: quanteReview,
     bilancio: bilancio, quanteFatte: quanteFatte, motiviMancate: motiviMancate,
     serieRiuscita: serieRiuscita,
-    timerVivo: timerVivo, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
+    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
     salvaReviewSera: salvaReviewSera, salvaReviewSettimana: salvaReviewSettimana,
     azioniDiOggi: azioniDiOggi, azioneAdesso: azioneAdesso,
     vociDiAdesso: vociDiAdesso,

@@ -5310,11 +5310,6 @@ body.sto-trascinando .gio-so-drop.drop-attivo { border-style: solid; border-colo
 .gr-nota { font-size: var(--f-voce); color: var(--inchiostro-2); margin: var(--s3) var(--s1) 0; }
 /* il tempo col timer */
 .ses-titolo { display: flex; justify-content: space-between; }
-.ses-riga { gap: var(--s2); flex-wrap: wrap; }
-.ses-ora { font-variant-numeric: tabular-nums; font-weight: var(--peso-titolo); font-size: var(--f-voce); color: var(--inchiostro-2); width: 40px; flex: none; }
-.ses-cosa { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
-.gr .ses-area { min-width: 0; max-width: 8.5em; font-size: var(--f-testo); }
-.gr .ses-min { width: 4.2em; min-width: 0; text-align: center; }
 
 /* IL CAMPO VELATO: c'è (il calendario del sistema si apre da lui e gli si
    appoggia vicino) ma non si vede e non prende tocchi. Lo apre la riga che
@@ -5990,3 +5985,19 @@ body.in-concentrazione #lm-spia-cloud { display: none; }
 /* «Per area» a tutta larghezza: due colonne, se no le barre sono lunghe il doppio
    di quello che serve per confrontarle */
 @media (min-width: 700px) { .bil-aree { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s6); } }
+
+/* --- le sessioni del timer: il nome intero e i minuti sulla stessa riga, ora
+   e area sotto. Prima erano cinque cose in fila: sul telefono il nome si
+   riduceva a una lettera e i minuti cadevano a capo --- */
+.gr-riga.ses-riga { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 0 var(--s1); padding: var(--s3) var(--s2) var(--s3) var(--s4); }
+.ses-cosa { min-width: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.ses-cosa b { font-size: var(--f-nome); font-weight: var(--peso-forte); line-height: var(--i-titolo); overflow-wrap: anywhere; }
+.ses-cosa small { font-size: var(--f-voce); color: var(--inchiostro-2); }
+.ses-sotto { display: flex; align-items: center; gap: var(--s2); min-width: 0; font-size: var(--f-voce); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
+.gr-riga select.ses-area { flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; min-height: 32px; padding: 0 var(--s4) 0 0; border: 0; background-color: transparent; box-shadow: none; color: var(--accento-testo); font-size: var(--f-nome); text-overflow: ellipsis; }
+.gr-riga input.ses-min { width: 56px; min-width: 0; height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.ses-u { font-size: var(--f-voce); color: var(--inchiostro-2); }
+.ses-fisso { grid-column: 2 / -1; padding-right: var(--s2); font-size: var(--f-testo); color: var(--inchiostro-2); }
+.ses-rimetti { grid-column: 2 / -1; margin-right: var(--s2); }
+.ses-riga .gr-via { width: 44px; height: 44px; }
+.sc > div + div > .ses-titolo { margin-top: var(--s5); }

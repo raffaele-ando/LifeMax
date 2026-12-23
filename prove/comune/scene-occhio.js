@@ -89,6 +89,7 @@ module.exports = [
   { n: 'p-mancata', h: 'inbox', passi: [tab(1), clic('[data-bkapri]'), id('sc-mancata')], prova: B },
   { n: 'p-abitudine', h: 'inbox', passi: [tab(2), clic('[data-abdett]')], prova: '.abd-testa', scorri: 1 },
   { n: 'p-lezione', h: 'esperimenti', passi: [clic('[data-lezapri]')], prova: B },
+  { n: 'p-sessioni', h: 'plancia', prima: `(()=>{const s=LM.load(),g=n=>LM.addDays(LM.todayKey(),-n),r=(n,t,a,m,q)=>Object.assign({id:'ses-'+n,giorno:g(n),areaId:a,azioneId:null,testo:t,tipo:'blocco',inizio:Date.now()-n*864e5-36e5,minuti:m,creata:1,aggiornata:1},q);s.sessioni=[r(0,'Ripasso flashcard','studio',25),r(1,'Confrontare piani telefonici con tutte le offerte','finanze',50),r(2,'Leggere','salute',0,{tipo:'libero',daConfermare:true})];for(let i=3;i<20;i++)s.sessioni.push(r(i,'Studio','studio',25));s.minuti={[g(1)]:{studio:47}};LM.save();})()`, passi: [id('riep-tempo')], prova: '.ses-riga', scorri: 1 },
   { n: 'p-review', guarda: `(()=>{const m=document.getElementById('sheet-maniglia');if(getComputedStyle(m).display==='none')return '';return m.offsetHeight<44?'la maniglia è alta '+m.offsetHeight+'px':'';})()`, h: 'plancia', passi: [id('riep-review')], prova: B },
   // ------------------------------------------------ quello che passa
   { n: 'cattura', h: 'oggi', passi: [clic('[data-catt], .tab-catt, #side-cattura')], prova: '#input-cattura' },

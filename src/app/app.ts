@@ -3073,6 +3073,15 @@ function fermaTimer(registra?: boolean): string | null {
   chiudiConcentrazione();
   return id;
 }
+/* LASCI UNA COSA A METÀ (rimandata, saltata): il suo timer si ferma, ma i
+   minuti fatti sono fatti e si scrivono. Il timer di un'ALTRA cosa non si
+   tocca: qui si fermava qualunque timer, e senza scrivere niente. */
+function minutiDiQuesta(id: string): string {
+  const t = timerDiQuesta(id);
+  if (!t) return '';
+  const m = minutiFatti(t);
+  return fermaTimer(true) ? ' ' + m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : '';
+}
 /* dopo aver fermato: i minuti scritti, e la strada per correggerli */
 function dopoFermato(id: string | null, testo: string, icona: string, xp?: number): void {
   toast(testo, xp || 0, icona, id ? { eti: 'Correggi', fai: function () { apriSessioni(); } } : undefined);
@@ -4316,20 +4325,20 @@ const bNonOra = document.getElementById('btn-nonora');
 lega(bNonOra, function () {
   const q = fuocoOra.prossima;
   if (!q) return;
-  fermaTimer(false);
+  const fatti = minutiDiQuesta(q.id);
   if (fuocoScelto === q.id) fuocoScelto = null;
   LM.rimandaAzione(q.id);
-  toast('Rimandata.', 0, 'rimanda');
+  toast('Rimandata.' + fatti, 0, 'rimanda');
   render();
 });
 const bSalta = document.getElementById('btn-salta');
 lega(bSalta, function () {
   const q = fuocoOra.prossima;
   if (!q) return;
-  fermaTimer(false);
+  const fatti = minutiDiQuesta(q.id);
   if (fuocoScelto === q.id) fuocoScelto = null;
   LM.saltaGiornoAbitudine(q.id);
-  toast('Saltata per oggi.', 0, 'salta');
+  toast('Saltata per oggi.' + fatti, 0, 'salta');
   render();
 });
 const bm = document.getElementById('btn-mancata');
@@ -6824,8 +6833,11 @@ function ritualeMattina(corpo: HTMLElement): void {
     LM.aggiungiAzione(testo, sel ? sel.value : 'altro', { mit: LM.serveMit() });
     render();
   });
+  /* aggiungere una priorità ridisegna la scheda: senza la bozza spariva anche qui */
+  tieniBozza(corpo, 'piano/' + LM.todayKey(), ['piano-ifthen']);
   presa(document.getElementById('btn-salva-piano')).addEventListener('click', function () {
     var eraSalvato = !!piano;
+    scordaBozza('piano/' + LM.todayKey());
     var xp = LM.salvaPianoMattina(presa(campoId('piano-ifthen')).value.trim());
     var mit = LM.azioniDiOggi().find(function (a) { return a.mit; });
     if (mit) {
@@ -7211,6 +7223,38 @@ function collegaTenutaLezione(scope: ParentNode, idCampo: string, idTasto: strin
   aggiorna();
 }
 
+/* QUELLO CHE STAI SCRIVENDO NON SI PERDE. Le riflessioni si salvano col loro
+   tasto: chiudendo l'app prima, le righe scritte sparivano. Adesso restano su
+   questo dispositivo finché non salvi, e tornano nel campo.
+   Una bozza è di chi l'ha scritta (l'account unito), e dopo due settimane si
+   butta. */
+const BOZZE = 'lifemax.bozze';
+type Bozza = { chi: string; ts: number; v: Record<string, string> };
+function leggiBozze(): Record<string, Bozza> {
+  try {
+    const b = JSON.parse(localStorage.getItem(BOZZE) || '{}') as Record<string, Bozza>, out: Record<string, Bozza> = {};
+    for (const k in b) { const x = b[k]; if (x && x.v && Date.now() - x.ts < 14 * 86400000) out[k] = x; }
+    return out;
+  } catch (_e) { return {}; }
+}
+function scriviBozze(b: Record<string, Bozza>): void {
+  try { if (Object.keys(b).length) localStorage.setItem(BOZZE, JSON.stringify(b)); else localStorage.removeItem(BOZZE); } catch (_e) { /* memoria piena: resta nel campo */ }
+}
+function chiScrive(): string { try { return localStorage.getItem('lm-account-unito') || ''; } catch (_e) { return ''; } }
+function tieniBozza(corpo: HTMLElement, chiave: string, ids: string[]): void {
+  const b = leggiBozze()[chiave], mia = b && b.chi === chiScrive() ? b.v : null;
+  ids.forEach(function (id) {
+    const c = corpo.querySelector<HTMLInputElement | HTMLTextAreaElement>('#' + id);
+    if (!c) return;
+    if (mia && typeof mia[id] === 'string') { c.value = mia[id]; c.dispatchEvent(new Event('input')); }
+    c.addEventListener('input', function () {
+      const t = leggiBozze(), x = t[chiave] && t[chiave].chi === chiScrive() ? t[chiave] : { chi: chiScrive(), ts: 0, v: {} };
+      x.ts = Date.now(); x.v[id] = c.value; t[chiave] = x; scriviBozze(t);
+    });
+  });
+}
+function scordaBozza(chiave: string): void { const t = leggiBozze(); if (t[chiave]) { delete t[chiave]; scriviBozze(t); } }
+
 function ritualeSera(corpo: HTMLElement): void {
   var s = LM.load();
   var t = LM.todayKey();
@@ -7256,6 +7300,7 @@ function ritualeSera(corpo: HTMLElement): void {
      niente è un tasto che non si tocca più */
   collegaTenutaLezione(corpo, 'sera-vittoria', 'sera-vitt-lez', 'si');
   collegaTenutaLezione(corpo, 'sera-blocco', 'sera-blocco-lez', 'no');
+  tieniBozza(corpo, 'sera/' + t, ['sera-vittoria', 'sera-blocco']);
 
   corpo.querySelectorAll<HTMLElement>('.voto-area').forEach(function (riga) {
     riga.querySelectorAll<HTMLElement>('button').forEach(function (b) {
@@ -7272,6 +7317,7 @@ function ritualeSera(corpo: HTMLElement): void {
       blocco: presa(campoId('sera-blocco')).value.trim(),
       shutdown: true
     });
+    scordaBozza('sera/' + t);
     toast('Giornata chiusa', xp, 'moon');
     if (xp) { festa(); schermo.ritualiAperti = null; location.hash = '#/oggi'; }
     render();
@@ -7309,6 +7355,7 @@ function ritualeSettimana(corpo: HTMLElement): void {
 
   collegaTenutaLezione(corpo, 'w-vittorie', 'w-vitt-lez', 'si', 'ripetuto');
   collegaTenutaLezione(corpo, 'w-blocchi', 'w-blocchi-lez', 'no', 'ripetuto');
+  tieniBozza(corpo, 'settimana/' + wk, ['w-vittorie', 'w-blocchi', 'w-imparato', 'w-prossima']);
 
   presa(document.getElementById('btn-salva-sett')).addEventListener('click', function () {
     var xp = LM.salvaReviewSettimana({
@@ -7317,6 +7364,7 @@ function ritualeSettimana(corpo: HTMLElement): void {
       imparato: presa(campoId('w-imparato')).value.trim(),
       prossima: presa(campoId('w-prossima')).value.trim()
     });
+    scordaBozza('settimana/' + wk);
     toast('Review salvata', xp, 'calendar');
     if (xp) { festa(); schermo.ritualiAperti = null; location.hash = '#/oggi'; }
     render();
@@ -8781,6 +8829,7 @@ document.addEventListener('visibilitychange', function () {
     /* tornando sull'app dopo averla chiusa, il timer va riagganciato: il
        conto è andato avanti da sé (l'ora di fine è assoluta), ma il battito
        che scrive le cifre a schermo era stato fermato per non consumare */
+    if (LM.chiudiTimerScaduto()) render();
     if (LM.timerVivo()) { battitoTimerAvvia(); passoTimer(); }
     setTimeout(chiediQuandoAllineato, 400);
   }
@@ -8794,6 +8843,8 @@ avviaBattito();
    è quello che ha continuato a fare da sé (l'ora di fine è un istante
    assoluto). */
 function riprendiTimer() {
+  /* quello finito mentre l'app era chiusa si scrive, in silenzio, e si toglie */
+  if (LM.chiudiTimerScaduto()) render();
   var t = LM.timerVivo();
   if (!t) { if (concentrazioneAperta()) chiudiConcentrazione(); return; }
   battitoTimerAvvia();
