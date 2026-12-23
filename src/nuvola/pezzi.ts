@@ -28,6 +28,7 @@ const RIGHE: Record<string, (r: Record<string, unknown>) => unknown> = {
   azioni: (r) => r['data'] || r['creata'],
   checkins: (r) => r['data'] || r['ts'],
   registro: (r) => r['ts'],
+  archivio: (r) => r['ts'],
   sessioni: (r) => r['giorno'] || r['inizio'],
   cancellati: (r) => r['ts']
 };

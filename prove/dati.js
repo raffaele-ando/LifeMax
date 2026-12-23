@@ -413,6 +413,7 @@ const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  
   console.log('\nNESSUN ELENCO DELLO STATO RESTA SENZA COPERTURA');
   {
     const SCUSATI = {
+      archivio: 'ci finisce solo quello che si toglie o si riscrive: lo prova archivio.js',
       log: 'deprecato, non ci scrive più nessuno',
       cancellati: 'ci scrive save() da sé, ed è provato al punto 6',
       registro: 'si riempie da sé a ogni cosa fatta, ed è nel giro di sopra',

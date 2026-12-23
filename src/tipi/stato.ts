@@ -58,6 +58,9 @@ export interface Mancata {
 }
 
 export interface Azione {
+  /* l'istante vero della spunta: `doneAt` sta nel giorno della cosa, non in
+     quello in cui l'hai segnata */
+  spuntata?: number;
   id: string;
   areaId: string;
   testo: string;
@@ -547,6 +550,19 @@ export interface VoceRegistro {
   disfa?: Disfa;
 }
 
+/* L'ARCHIVIO: quello che non è più negli elenchi, o che è stato riscritto. Si
+   aggiunge soltanto. Senza `campo` è la cosa intera com'era; con `campo` è il
+   valore di prima di quel campo. */
+export interface VoceArchivio {
+  id: string;
+  ts: number;
+  da: string;            /* l'elenco o il dizionario: azioni, reviewSera… */
+  riga: string;          /* la chiave della riga (vedi `chiaveRiga`) o il giorno */
+  campo?: string;
+  perche: 'eliminata' | 'completata' | 'smistata' | 'scartata' | 'in-oggi' | 'abitudine' | 'calendario' | 'annullata' | 'sostituita' | 'riscritta' | 'altrove' | 'copia';
+  dato: unknown;
+}
+
 /* ============================================================== LO STATO */
 export interface Stato {
   versione: number;
@@ -580,6 +596,7 @@ export interface Stato {
   /* (deprecato) eventi recenti per il riscontro immediato */
   log: unknown[];
   registro: VoceRegistro[];
+  archivio: VoceArchivio[];
   cancellati: Lapide[];
   timer: Timer | null;
   sessioni: Sessione[];
@@ -667,6 +684,7 @@ export const COME_UNIRE: { readonly [K in keyof Stato]-?: ModoFusione } = {
   esperimenti: 'elenco',
   lezioni: 'elenco',
   registro: 'elenco',
+  archivio: 'elenco',
   cancellati: 'elenco',
   log: 'elenco',
   timer: 'recente',

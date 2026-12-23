@@ -20,7 +20,7 @@
    ============================================================ */
 import type {
   Stato, Area, Azione, Attivita, Abitudine, Lezione, Esperimento,
-  Ritmo, Pasto, Timer, VoceRegistro, Slot, Disfa,
+  Ritmo, Pasto, Timer, VoceRegistro, VoceArchivio, Slot, Disfa,
   Giorno, Ora, GiornoSettimana, Verso, ModoFusione, PassoDi, Mancata,
   RegistroGiorno, Promemoria, VocePromemoria, Chiedi, PatchChiedi, Sessione, Lapide
 } from '../tipi/stato';
@@ -468,6 +468,7 @@ function creaLM() {
       xp: 0,
       xpPerGiorno: {},   // xpPerGiorno[data] = n
       log: [],           // (deprecato) eventi recenti per feedback immediato
+      archivio: [],      // quello che non è più negli elenchi, o che è stato riscritto (vedi `archivia`)
       registro: [],      // {ts, cat, testo, imp} — storico di tutto ciò che fai (Diario)
       /* LE LAPIDI: {k, chiave, ts} per ogni riga tolta davvero. Servono alla
          fusione fra dispositivi — senza, una riga cancellata qui tornerebbe
@@ -918,7 +919,7 @@ function creaLM() {
       var da = opz.assenzaLunga.da, giornoDa = dayKey(new Date(da));
       Object.keys(regole).forEach(function (k) {
         var modo = regole[k], lb = b[k], lo = out[k];
-        if (modo === 'elenco' && Array.isArray(lo) && k !== 'cancellati' && k !== 'registro' && k !== 'log') {
+        if (modo === 'elenco' && Array.isArray(lo) && k !== 'cancellati' && k !== 'registro' && k !== 'archivio' && k !== 'log') {
           var inB: Record<string, 1> = {};
           if (Array.isArray(lb)) lb.forEach(function (r: unknown) { inB[chiaveRiga(r)] = 1; });
           out[k] = lo.filter(function (r: unknown) { return inB[chiaveRiga(r)] || momentoRiga(r, 0) > da; });
@@ -964,7 +965,7 @@ function creaLM() {
     var ora = adesso();
     var nate = s.cancellati || (s.cancellati = []);
     Object.keys(regole).forEach(function (k) {
-      if (regole[k] !== 'elenco' || k === 'cancellati' || k === 'registro' || k === 'log') return;
+      if (regole[k] !== 'elenco' || k === 'cancellati' || k === 'registro' || k === 'archivio' || k === 'log') return;
       var era = prima ? prima[k] : undefined, ce = adesso2[k];
       if (!Array.isArray(era) || !Array.isArray(ce)) return;
       var restano: Record<string, 1> = {};
@@ -997,7 +998,7 @@ function creaLM() {
          prende un orologio solo, sul ramo intero;
        · un'area accesa o spenta prende `areeAttive/<id>`.
      `xpPerGiorno` non ne ha bisogno: si ricava da `xpConti`. */
-  var SENZA_OROLOGI: Record<string, 1> = { cancellati: 1, registro: 1, log: 1, xpPerGiorno: 1, orologi: 1, updatedAt: 1 };
+  var SENZA_OROLOGI: Record<string, 1> = { cancellati: 1, registro: 1, archivio: 1, log: 1, xpPerGiorno: 1, orologi: 1, updatedAt: 1 };
   function haOrologio(o: Record<string, number>, via: string): boolean {
     if (o[via]) return true;
     var i = via.lastIndexOf('/');
@@ -1163,28 +1164,35 @@ function creaLM() {
          sue righe dal testo dello stato: se non torna uguale, restano lì;
        · ogni blocco porta la generazione del dispositivo: uscendo da un
          account il suo diario se ne va con lui (vedi `pulito`). */
-  var DIARIO_PRE = 'lifemax.diario.';
+  type Magazzino = 'registro' | 'archivio';
+  var MAGAZZINI: { c: Magazzino; pre: string }[] = [{ c: 'registro', pre: 'lifemax.diario.' }, { c: 'archivio', pre: 'lifemax.archivio.' }];
   var DIARIO_VIVE = 800, DIARIO_RESTANO = 400, DIARIO_BLOCCHI = 10;
-  var archiviate: Record<string, 1> = {};
+  type RigaTs = { ts: number };
+  var archiviate: Record<Magazzino, Record<string, 1>> = { registro: {}, archivio: {} };
   var blocchi: Record<string, number> = {};     /* chiave del blocco → quante righe */
-  function chiaviDiario(): string[] {
+  function chiaviMagazzino(pre?: string): string[] {
     var out: string[] = [];
-    try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(DIARIO_PRE) === 0) out.push(k); } } catch (e) { /* senza memoria */ }
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && MAGAZZINI.some(function (m) { return (!pre || m.pre === pre) && (k as string).indexOf(m.pre) === 0; })) out.push(k);
+      }
+    } catch (e) { /* senza memoria */ }
     return out.sort();
   }
-  function leggiBlocco(k: string): VoceRegistro[] | null {
+  function leggiBlocco(k: string): RigaTs[] | null {
     try {
       var b = JSON.parse(localStorage.getItem(k) || 'null');
       if (!b || (b.g || '') !== leggiGenerazione()) return null;
       var righe = JSON.parse(decomprimi(b.z));
-      return Array.isArray(righe) ? righe as VoceRegistro[] : null;
+      return Array.isArray(righe) ? righe as RigaTs[] : null;
     } catch (e) {
       if (window.LMLog) window.LMLog.errore('dati', 'un blocco del diario non si legge: lasciato dov’è', k);
       return null;
     }
   }
-  function scriviBlocco(righe: VoceRegistro[]): string | null {
-    var k = DIARIO_PRE + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), testo = JSON.stringify(righe);
+  function scriviBlocco(pre: string, righe: RigaTs[]): string | null {
+    var k = pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), testo = JSON.stringify(righe);
     try {
       localStorage.setItem(k, JSON.stringify({ v: 1, g: leggiGenerazione(), n: righe.length, z: comprimi(testo) }));
       if (JSON.stringify(leggiBlocco(k)) === testo) return k;
@@ -1192,61 +1200,213 @@ function creaLM() {
     try { localStorage.removeItem(k); } catch (e) { /* niente */ }
     return null;
   }
-  function segnaBlocco(k: string, righe: VoceRegistro[]): void {
+  function segnaBlocco(c: Magazzino, k: string, righe: RigaTs[]): void {
     blocchi[k] = righe.length;
-    righe.forEach(function (r) { archiviate[chiaveRiga(r)] = 1; });
+    righe.forEach(function (r) { archiviate[c][chiaveRiga(r)] = 1; });
   }
-  /* rimette nello stato le righe dell'archivio che non ha */
+  function perOra(a: RigaTs, b: RigaTs): number { return a.ts - b.ts; }
+  /* rimette nello stato le righe dei magazzini che non ha */
   function completaDiario(s: Stato): Stato {
-    var ks = chiaviDiario();
-    if (!ks.length) return s;
-    var ci: Record<string, 1> = {}, nuove: VoceRegistro[] = [];
-    s.registro.forEach(function (r) { ci[chiaveRiga(r)] = 1; });
-    (s.cancellati || []).forEach(function (x) { if (x.k === 'registro' && !x.vivo) ci[x.chiave] = 1; });
-    ks.forEach(function (k) {
-      var righe = leggiBlocco(k);
-      if (!righe) return;
-      segnaBlocco(k, righe);
-      righe.forEach(function (r) { var c = chiaveRiga(r); if (!ci[c]) { ci[c] = 1; nuove.push(r); } });
+    MAGAZZINI.forEach(function (m) {
+      var ks = chiaviMagazzino(m.pre);
+      if (!ks.length) return;
+      var ci: Record<string, 1> = {}, nuove: RigaTs[] = [], qui = s[m.c] as RigaTs[];
+      qui.forEach(function (r) { ci[chiaveRiga(r)] = 1; });
+      (s.cancellati || []).forEach(function (x) { if (x.k === m.c && !x.vivo) ci[x.chiave] = 1; });
+      ks.forEach(function (k) {
+        var righe = leggiBlocco(k);
+        if (!righe) return;
+        segnaBlocco(m.c, k, righe);
+        righe.forEach(function (r) { var c = chiaveRiga(r); if (!ci[c]) { ci[c] = 1; nuove.push(r); } });
+      });
+      if (nuove.length) (s as unknown as Record<string, RigaTs[]>)[m.c] = nuove.concat(qui).sort(perOra);
     });
-    if (nuove.length) s.registro = nuove.concat(s.registro).sort(function (a, b) { return a.ts - b.ts; });
+    tagliaArchivio(s);
     return s;
   }
   function buttaDiario(): void {
-    chiaviDiario().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } });
-    archiviate = {}; blocchi = {};
+    chiaviMagazzino().forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } });
+    archiviate = { registro: {}, archivio: {} }; blocchi = {};
   }
   /* il testo dello stato da scrivere sul dispositivo. `tutte`: non c'è posto,
-     e allora si comprime tutto il diario invece di tagliarlo. */
+     e allora si comprime tutto invece di tagliare. */
   function testoStato(tutte?: boolean): string {
     var s = load();
     /* un blocco sparito da sotto (memoria svuotata): le sue righe tornano nello stato */
-    try { if (Object.keys(blocchi).some(function (k) { return localStorage.getItem(k) === null; })) { archiviate = {}; blocchi = {}; } } catch (e) { /* niente */ }
-    var libere = s.registro.filter(function (r) { return !archiviate[chiaveRiga(r)]; });
-    if (libere.length > (tutte ? 0 : DIARIO_VIVE)) {
-      var n = tutte ? libere.length : libere.length - DIARIO_RESTANO;
-      var vecchie = libere.slice().sort(function (a, b) { return a.ts - b.ts; }).slice(0, n);
-      var k = scriviBlocco(vecchie);
-      if (k) { segnaBlocco(k, vecchie); libere = libere.filter(function (r) { return !archiviate[chiaveRiga(r)]; }); unisciBlocchi(); }
-    }
-    return JSON.stringify(libere.length === s.registro.length ? s : Object.assign({}, s, { registro: libere }));
+    try { if (Object.keys(blocchi).some(function (k) { return localStorage.getItem(k) === null; })) { archiviate = { registro: {}, archivio: {} }; blocchi = {}; } } catch (e) { /* niente */ }
+    var magro: Record<string, unknown> | null = null;
+    MAGAZZINI.forEach(function (m) {
+      var righe = s[m.c] as RigaTs[], gia = archiviate[m.c];
+      var libere = righe.filter(function (r) { return !gia[chiaveRiga(r)]; });
+      if (libere.length > (tutte ? 0 : DIARIO_VIVE)) {
+        var n = tutte ? libere.length : libere.length - DIARIO_RESTANO;
+        var vecchie = libere.slice().sort(perOra).slice(0, n);
+        var k = scriviBlocco(m.pre, vecchie);
+        if (k) { segnaBlocco(m.c, k, vecchie); libere = libere.filter(function (r) { return !gia[chiaveRiga(r)]; }); unisciBlocchi(m.c, m.pre); }
+      }
+      if (libere.length !== righe.length) { magro = magro || Object.assign({}, s) as unknown as Record<string, unknown>; magro[m.c] = libere; }
+    });
+    return JSON.stringify(magro || s);
   }
   /* tanti blocchi piccoli si comprimono male: ogni dieci se ne fa uno */
-  function unisciBlocchi(): void {
-    var piccoli = Object.keys(blocchi).filter(function (k) { return (blocchi[k] || 0) < DIARIO_RESTANO * DIARIO_BLOCCHI; });
+  function unisciBlocchi(c: Magazzino, pre: string): void {
+    var piccoli = Object.keys(blocchi).filter(function (k) { return k.indexOf(pre) === 0 && (blocchi[k] || 0) < DIARIO_RESTANO * DIARIO_BLOCCHI; });
     if (piccoli.length < DIARIO_BLOCCHI) return;
-    var viste: Record<string, 1> = {}, righe: VoceRegistro[] = [], letti: string[] = [];
+    var viste: Record<string, 1> = {}, righe: RigaTs[] = [], letti: string[] = [];
     piccoli.forEach(function (k) {
       var l = leggiBlocco(k);
       if (!l) return;
       letti.push(k);
-      l.forEach(function (r) { var c = chiaveRiga(r); if (!viste[c]) { viste[c] = 1; righe.push(r); } });
+      l.forEach(function (r) { var c2 = chiaveRiga(r); if (!viste[c2]) { viste[c2] = 1; righe.push(r); } });
     });
-    var nuovo = letti.length > 1 ? scriviBlocco(righe) : null;
+    var nuovo = letti.length > 1 ? scriviBlocco(pre, righe) : null;
     if (!nuovo) return;
-    segnaBlocco(nuovo, righe);
+    segnaBlocco(c, nuovo, righe);
     letti.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* niente */ } delete blocchi[k]; });
   }
+
+  /* ==================================================================
+     L'ARCHIVIO: NIENTE SI CANCELLA (23 dicembre 2026)
+     ==================================================================
+     «Posso andare indietro fino al primo giorno e vedere sempre tutto ciò che
+     ho fatto. Un diario mica lo bruci.» Un progetto finito spariva con i suoi
+     passi; un'abitudine eliminata si portava via mesi di giorni fatti; una
+     riflessione riscritta cancellava quella di prima.
+     UN PUNTO SOLO. Non lo fanno le funzioni che tolgono — la prossima se ne
+     dimenticherebbe — ma chi salva: `save()`, il ritorno indietro e la
+     fusione confrontano com'era con com'è, e quello che manca o che è stato
+     riscritto passa di qui da sé. Chi toglie può solo dire il PERCHÉ
+     (`perche(...)`); se non lo dice, è «eliminata».
+     Si aggiunge soltanto. L'id nasce dal contenuto: due dispositivi che
+     archiviano la stessa cosa scrivono la stessa riga, e la fusione ne tiene
+     una. Svuota l'archivio solo «Azzera tutto». */
+  var motivi: Record<string, VoceArchivio['perche']> = {};
+  function perche2(k: string, id: string, p: VoceArchivio['perche']): void { motivi[k + '|i' + id] = p; }
+  /* i campi che cambiano di continuo e non raccontano niente, o che hanno già
+     la loro storia altrove (la spunta sta nel registro, i giorni fatti
+     dell'abitudine restano nell'abitudine) */
+  var SENZA_STORIA: Record<string, 1> = { aggiornata: 1, mit: 1, pin: 1, done: 1, doneAt: 1, spuntata: 1, fatti: 1, salti: 1, esterno: 1, dopo: 1, passoDi: 1, creata: 1, ordine: 1, daConfermare: 1 };
+  var MAPPE_ARCHIVIO = ['reviewSera', 'pianoMattina', 'reviewSettimana', 'valutazioni', 'ritmoGiorno', 'minuti'];
+  function vuotoDato(v: unknown): boolean { return v === undefined || v === null || v === '' || v === false || (Array.isArray(v) && !v.length) || (eMappa(v) && !Object.keys(v).length); }
+  /* dei passi interessa quello che c'era scritto, non la spunta */
+  function perConfronto(campo: string, v: unknown): unknown { return campo === 'steps' && Array.isArray(v) ? v.map(function (x) { return eMappa(x) ? x['testo'] : x; }) : v; }
+  function inFila(v: unknown): unknown {
+    if (Array.isArray(v)) return v.map(inFila);
+    if (!eMappa(v)) return v;
+    var o: Mappa = {}, m = v;
+    Object.keys(m).sort().forEach(function (k) { if (m[k] !== undefined) o[k] = inFila(m[k]); });
+    return o;
+  }
+  function firmaDato(v: unknown): string { return firma(inFila(senzaAggiornata(v))).toString(36); }
+  function senzaTs(v: unknown): unknown { if (!eMappa(v)) return v; var o = Object.assign({}, v); delete o['ts']; return o; }
+  var senzaArchivio = 0;
+  function archivia(primaRaw: string | Mappa | null, s: Stato, comune?: VoceArchivio['perche']): number {
+    var detti = motivi; motivi = {};
+    if (senzaArchivio) return 0;
+    var prima = leggiOggetto(primaRaw);
+    if (!prima) return 0;
+    var dopo = s as unknown as Record<string, unknown>, era = prima, ora = adesso(), n = 0;
+    /* i dati di esempio non sono storia di nessuno */
+    var es = eMappa(era['esempio']) ? (era['esempio'] as unknown as ImprontaEsempio) : null;
+    var ci: Record<string, 1> = {};
+    s.archivio.forEach(function (x) { ci[x.id] = 1; });
+    var metti = function (v: Omit<VoceArchivio, 'id' | 'ts'>) {
+      var id = (v.campo ? 'r' : 't') + '|' + v.da + '|' + v.riga + (v.campo ? '|' + v.campo : '') + '|' + firmaDato(v.dato);
+      if (ci[id]) return;
+      ci[id] = 1; n++;
+      s.archivio.push(Object.assign({ id: id, ts: ora }, v, { dato: copiaDi(v.dato) }) as VoceArchivio);
+    };
+    var regole = COME_UNIRE as unknown as Record<string, ModoFusione | undefined>;
+    Object.keys(regole).forEach(function (k) {
+      if (regole[k] !== 'elenco' || k === 'cancellati' || k === 'registro' || k === 'archivio' || k === 'log') return;
+      var A = era[k], B = dopo[k];
+      if (!Array.isArray(A) || !Array.isArray(B)) return;
+      var finti: Record<string, 1> = {};
+      ((es && es.ids && es.ids[k]) || []).forEach(function (i) { finti['i' + i] = 1; });
+      var ib: Record<string, unknown> = {};
+      B.forEach(function (r: unknown) { ib[chiaveRiga(r)] = r; });
+      A.forEach(function (r: unknown) {
+        var c = chiaveRiga(r), q = ib[c];
+        if (finti[c]) return;
+        if (q === undefined) { metti({ da: k, riga: c, perche: comune || detti[k + '|' + c] || 'eliminata', dato: r }); return; }
+        if (!eMappa(r) || !eMappa(q)) return;
+        var nuova = q;
+        Object.keys(r).forEach(function (cc) {
+          if (SENZA_STORIA[cc] || vuotoDato(r[cc]) || stessoValore(perConfronto(cc, r[cc]), perConfronto(cc, nuova[cc]))) return;
+          metti({ da: k, riga: c, campo: cc, perche: 'riscritta', dato: r[cc] });
+        });
+      });
+    });
+    MAPPE_ARCHIVIO.forEach(function (k) {
+      var A = era[k], B = dopo[k];
+      if (!eMappa(A)) return;
+      var ora2 = eMappa(B) ? B : {}, finti = (es && es.giorni && es.giorni[k]) || {}, a = A;
+      Object.keys(a).forEach(function (g) {
+        var v = a[g];
+        if (vuotoDato(v) || finti[g] === firma(v)) return;
+        var c = Object.prototype.hasOwnProperty.call(ora2, g);
+        if (!c) { metti({ da: k, riga: g, perche: comune || 'eliminata', dato: v }); return; }
+        if (stessoValore(senzaTs(v), senzaTs(ora2[g]))) return;
+        /* voti e minuti aggiunti non sono riscritti: interessa solo quello che c'era e non c'è più uguale */
+        if (eMappa(v) && eMappa(ora2[g])) {
+          var w = ora2[g] as Mappa, persi = Object.keys(v).some(function (x) { return x !== 'ts' && !vuotoDato((v as Mappa)[x]) && !stessoValore((v as Mappa)[x], w[x]); });
+          if (!persi) return;
+        }
+        metti({ da: k, riga: g, campo: '*', perche: 'riscritta', dato: v });
+      });
+    });
+    var pa = era['profilo'], pb = dopo['profilo'];
+    if (eMappa(pa) && eMappa(pb)) {
+      var pv = pa, pn = pb;
+      ['nome', 'visione'].forEach(function (c) { if (!(es && c === 'visione') && !vuotoDato(pv[c]) && !stessoValore(pv[c], pn[c])) metti({ da: 'profilo', riga: 'profilo', campo: c, perche: 'riscritta', dato: pv[c] }); });
+    }
+    return n;
+  }
+  /* «Azzera tutto» nell'account: una lapide sola che vale per tutto
+     l'archivio fino a quell'ora, su ogni dispositivo */
+  function tagliaArchivio(s: Stato): void {
+    var fino = 0;
+    (s.cancellati || []).forEach(function (x) { if (x.k === 'archivio' && x.chiave === '*' && !x.vivo && x.ts > fino) fino = x.ts; });
+    if (fino && s.archivio.some(function (x) { return x.ts <= fino; })) s.archivio = s.archivio.filter(function (x) { return x.ts > fino; });
+  }
+  function azzeratoOra(prima: Stato, dopo: Stato): boolean {
+    var u = function (s: Stato) { return (s.cancellati || []).reduce(function (m, x) { return x.k === 'archivio' && x.chiave === '*' ? Math.max(m, x.ts) : m; }, 0); };
+    return u(dopo) > u(prima);
+  }
+  /* RIMETTERE UNA COSA DELL'ARCHIVIO al suo posto, con tutta la sua storia. La
+     voce resta anche in archivio: è successo anche quello. */
+  function ripristinaArchivio(id: string): boolean {
+    var s = load(), v = s.archivio.find(function (x) { return x.id === id; });
+    if (!v) return false;
+    var dove = (s as unknown as Record<string, unknown>)[v.da], tornate: Record<string, 1> = {};
+    if (v.campo && v.campo !== '*') {
+      var chi: unknown = v.da === 'profilo' ? s.profilo : (Array.isArray(dove) ? dove.find(function (r: unknown) { return chiaveRiga(r) === (v as VoceArchivio).riga; }) : null);
+      if (!eMappa(chi)) return false;
+      chi[v.campo] = copiaDi(v.dato);
+    } else if (Array.isArray(dove)) {
+      if (dove.some(function (r: unknown) { return chiaveRiga(r) === (v as VoceArchivio).riga; })) return false;
+      tornate[v.da + '|' + v.riga] = 1;
+      rivivi(s, tornate, adesso());
+      var r = copiaDi(v.dato);
+      if (eMappa(r)) r['aggiornata'] = adesso();
+      dove.push(r);
+    } else if (eMappa(dove)) {
+      tornate[v.da + '|' + v.riga] = 1;
+      rivivi(s, tornate, adesso());
+      dove[v.riga] = copiaDi(v.dato);
+    } else return false;
+    registra('dati', 'Ripreso dall’archivio: «' + (titoloDi(v.dato) || v.riga) + '»', true);
+    save();
+    return true;
+  }
+  /* il nome di un'area, anche se non c'è più */
+  function areaDiAllora(id: string): Area | null {
+    var s = load(), a = s.aree.find(function (x) { return x.id === id; });
+    if (a) return a;
+    var v = s.archivio.find(function (x) { return x.da === 'aree' && !x.campo && x.riga === 'i' + id; });
+    return v ? v.dato as Area : null;
+  }
+
   /* le righe che il tetto di prima aveva già tolto: le copie di sicurezza ne
      hanno ancora. Si aggiungono soltanto. Torna quante. */
   function recuperaDiario(altre?: unknown[]): number {
@@ -1377,7 +1537,7 @@ function creaLM() {
     };
     var eLista = function (v: unknown) { return Array.isArray(v); };
     ['backlog', 'abitudini', 'lezioni', 'azioni', 'inbox', 'checkins', 'esperimenti',
-     'registro', 'log', 'aree', 'areeAttive', 'cancellati', 'sessioni'].forEach(function (k) { salva(k, eLista); });
+     'registro', 'archivio', 'log', 'aree', 'areeAttive', 'cancellati', 'sessioni'].forEach(function (k) { salva(k, eLista); });
     if (!s.recuperati || typeof s.recuperati !== 'object') s.recuperati = {};
     /* il vecchio taglio dell'azzeramento non vale più (vedi `unisci`): uno
        rimasto in un documento salvato prima non deve poter riapparire */
@@ -1594,7 +1754,7 @@ function creaLM() {
      diario (resta, e ci si aggiunge «Annullato…»), i numeri che si ricavano
      da altro e quelli che per natura non tornano indietro */
   var FUORI_DAL_GESTO: Record<string, 1> = {
-    cancellati: 1, registro: 1, log: 1, orologi: 1, updatedAt: 1, xp: 1, xpPerGiorno: 1,
+    cancellati: 1, registro: 1, archivio: 1, log: 1, orologi: 1, updatedAt: 1, xp: 1, xpPerGiorno: 1,
     versione: 1, visto: 1, azzerato: 1, onboarded: 1, demoChiusa: 1, recuperati: 1, esempio: 1
   };
   function copiaDi<T>(v: T): T { return v === undefined ? v : JSON.parse(JSON.stringify(v)) as T; }
@@ -1815,6 +1975,7 @@ function creaLM() {
       /* quello che torna vince sulla sua lapide, quello che se ne va ne
          prende una, quello che cambia prende un orologio nuovo: si fonde
          con gli altri dispositivi come ogni altra modifica */
+      archivia(primaRaw, load(), 'annullata');
       marcaRitorno(primaRaw, load());
       if (riga) registra('dati', riga, true);
       save();
@@ -1951,7 +2112,7 @@ function creaLM() {
     var ora = adesso();
     var tornate: Record<string, 1> = {};
     Object.keys(regoleU).forEach(function (k) {
-      if (regoleU[k] !== 'elenco' || k === 'cancellati' || k === 'registro' || k === 'log') return;
+      if (regoleU[k] !== 'elenco' || k === 'cancellati' || k === 'registro' || k === 'archivio' || k === 'log') return;
       var era = (primaObj as unknown as Record<string, unknown>)[k], ce = (st as unknown as Record<string, unknown>)[k];
       if (!Array.isArray(ce)) return;
       var cePrima: Record<string, 1> = {};
@@ -2002,7 +2163,7 @@ function creaLM() {
     var oc: Record<string, number> = {};
     Object.keys(regoleU).forEach(function (k) {
       var v = copia[k], h = qui[k];
-      if (regoleU[k] === 'elenco' && Array.isArray(v) && k !== 'cancellati' && k !== 'registro' && k !== 'log') {
+      if (regoleU[k] === 'elenco' && Array.isArray(v) && k !== 'cancellati' && k !== 'registro' && k !== 'archivio' && k !== 'log') {
         /* SOLO LE RIGHE CHE QUI MANCANO tornano «nuove»: una riga che c'è
            già, magari cambiata dopo la copia, resta com'è adesso — riprendere
            aggiunge, non riporta indietro */
@@ -2127,6 +2288,7 @@ function creaLM() {
     var suo = load();
     var primaObj = prima ? leggiOggetto(prima) : null;
     if (!staTornandoIndietro && !senzaLapidi) {
+      archivia(primaObj, suo);
       segnaLapidi(primaObj, suo);
       segnaOrologi(primaObj, suo);
     }
@@ -2142,7 +2304,7 @@ function creaLM() {
     if (!senzaLapidi && fuori && fuori !== ultimoScritto) {
       var loro = leggiOggetto(fuori);
       var insieme = loro ? unisci(loro, suo) : null;
-      if (insieme) { state = normalizza(insieme); suo = state; }
+      if (insieme) { state = completaDiario(normalizza(insieme)); suo = state; }
     }
     suo.updatedAt = adesso();
     var ok = true;
@@ -2224,6 +2386,7 @@ function creaLM() {
       (prima.registro || []).forEach(function (r) {
         nuovo.cancellati.push({ k: 'registro', chiave: chiaveRiga(r), ts: ora, vivo: false });
       });
+      nuovo.cancellati.push({ k: 'archivio', chiave: '*', ts: ora, vivo: false });
       nuovo.onboarded = true;
     }
     nuovo.profilo.skin = prima.profilo.skin;
@@ -2231,7 +2394,7 @@ function creaLM() {
     state = nuovo;
     buttaDiario();
     registra('dati', perAccount ? 'Dati azzerati, anche nell’account' : 'Dati azzerati su questo dispositivo', true);
-    if (perAccount) { save(); return true; }
+    if (perAccount) { senzaArchivio++; try { save(); } finally { senzaArchivio--; } return true; }
     /* DA SOLI, SOLO QUI: niente lapidi e niente orologi, che un giorno
        potrebbero andare in un account e togliere dati veri */
     nuovo.cancellati = [];
@@ -2670,7 +2833,7 @@ function creaLM() {
     try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
     if (!raw) { try { raw = JSON.stringify(load()); } catch (e) { return false; } }
     /* la copia è intera: anche le righe del diario che stanno nell'archivio */
-    else if (chiaviDiario().length) { var o = leggiOggetto(raw); if (o && Array.isArray(o['registro'])) raw = JSON.stringify(completaDiario(o as unknown as Stato)); }
+    else if (chiaviMagazzino().length) { var o = leggiOggetto(raw); if (o && Array.isArray(o['registro']) && Array.isArray(o['archivio'])) raw = JSON.stringify(completaDiario(o as unknown as Stato)); }
     sistemaCopieSenzaProprietario();
     var arr = leggiBackups();
     var chi = perChi !== undefined ? perChi : proprietario();
@@ -3002,19 +3165,24 @@ function creaLM() {
       Object.keys(qui.orologi).forEach(function (k) { var t = qui.orologi[k] || 0; if (t > (o[k] || 0)) o[k] = t; });
       fuso.orologi = o;
     }
-    /* e il diario non torna indietro: racconta quello che è successo, anche
-       dopo la copia (e che poi la si è ripresa) */
-    if (sostituisci && Array.isArray(fuso.registro)) {
-      var giaR: Record<string, 1> = {};
-      fuso.registro.forEach(function (r) { giaR[chiaveRiga(r)] = 1; });
-      var diQui = qui.registro.filter(function (r) { return !giaR[chiaveRiga(r)]; });
-      if (diQui.length) fuso.registro = fuso.registro.concat(diQui).sort(function (a, b) { return a.ts - b.ts; });
-    }
+    /* e il diario e l'archivio non tornano indietro: raccontano quello che è
+       successo, anche dopo la copia (e che poi la si è ripresa) */
+    if (sostituisci) MAGAZZINI.forEach(function (m) {
+      var f2 = fuso as unknown as Record<string, RigaTs[]>, sue = Array.isArray(f2[m.c]) ? f2[m.c] as RigaTs[] : [], giaR: Record<string, 1> = {};
+      sue.forEach(function (r) { giaR[chiaveRiga(r)] = 1; });
+      var diQui = (qui[m.c] as RigaTs[]).filter(function (r) { return !giaR[chiaveRiga(r)]; });
+      f2[m.c] = diQui.length ? sue.concat(diQui).sort(perOra) : sue;
+    });
     /* le ore viste arrivare da fuori: da qui in poi non si scrive niente di più vecchio */
     osserva(fuso.updatedAt);
     if (eMappa(fuso.orologi)) { var mx = 0; Object.keys(fuso.orologi).forEach(function (k) { var t = fuso && fuso.orologi[k] || 0; if (t > mx) mx = t; }); osserva(mx); }
     senzaLapidi++;
+    var eraQui = qui as unknown as Mappa;
     state = completaDiario(normalizza(fuso));
+    /* quello che la fusione toglie da qui (tolto altrove, o sostituito da una
+       copia) si archivia anche qui: chi l'ha tolto può non averlo fatto. Non
+       quando altrove hanno azzerato tutto: lì cancellare è quello che si vuole */
+    if (!azzeratoOra(qui, state)) archivia(eraQui, state, sostituisci ? 'sostituita' : 'altrove');
     var testo = testoStato();
     /* LA FUSIONE CHE NON SI SCRIVE (verifica 4, ipotesi di V4-02). Qui
        l'errore di spazio si ignorava: lo stato unito restava solo in
@@ -3189,6 +3357,7 @@ function creaLM() {
       togliXp(tolti, a.doneAt ? dayKey(new Date(a.doneAt)) : a.data);
       a.done = false;
       a.doneAt = null;
+      delete a.spuntata;
       /* `a.passoDi` dentro a una closure perde la restrizione dell'`if`:
          si tiene per mano in una variabile, che è anche più chiaro */
       const pd0 = a.passoDi;
@@ -3201,6 +3370,7 @@ function creaLM() {
       return -tolti;
     }
     a.done = true;
+    a.spuntata = Date.now();
     /* spuntare a posteriori: gli XP e la data del "fatto" vanno sul giorno
        dell'azione, non su oggi, altrimenti falserebbero le statistiche. */
     a.doneAt = (a.data === todayKey()) ? Date.now() : (parseKey(a.data).getTime() + 12 * 3600000);
@@ -3215,6 +3385,8 @@ function creaLM() {
         var st = passiQ.find(function (x) { return x.id === pd.s; });
         if (st) st.done = true;
         if (passiQ.length && passiQ.every(function (x) { return x.done; })) {
+          registra('backlog', 'Progetto completato: «' + quale.testo + '»', true);
+          perche2('backlog', quale.id, 'completata');
           s.backlog = s.backlog.filter(function (x) { return x.id !== quale.id; });
         }
       }
@@ -3731,6 +3903,7 @@ function creaLM() {
     var i = s.backlog.findIndex(function (x) { return x.id === id; });
     if (i < 0) return null;
     var k = giorno || todayKey();
+    perche2('backlog', id, 'in-oggi');
     var b = presa(s.backlog.splice(i, 1)[0]);
     var a: Azione = aggiungiAzione(b.testo, b.areaId, { data: k, mit: serveMit(k), interna: true });
     if (b.progetto) a.progetto = b.progetto;
@@ -3781,6 +3954,7 @@ function creaLM() {
     /* progetto completato a mano: lo rimuove dalle cose da fare */
     if (passiT.length && passiT.every(function (x) { return x.done; })) {
       registra('backlog', 'Progetto completato: «' + suoT.testo + '»', true);
+      perche2('backlog', suoT.id, 'completata');
       s.backlog = s.backlog.filter(function (x) { return x.id !== suoT.id; });
     }
     save();
@@ -3841,6 +4015,7 @@ function creaLM() {
     var h = aggiungiAbitudine(b.testo, b.areaId, giorni && giorni.length ? giorni : [1, 2, 3, 4, 5, 6, 0], opts || {});
     if (!opts || (opts as { mantieni?: boolean }).mantieni !== true) {
       s = load();
+      perche2('backlog', bid, 'abitudine');
       s.backlog = s.backlog.filter(function (x) { return x.id !== bid; });
     }
     registra('abitudine', '«' + b.testo + '» è diventata un’abitudine', true);
@@ -4241,6 +4416,7 @@ function creaLM() {
     var i = s.inbox.findIndex(function (x) { return x.id === id; });
     if (i < 0) return;
     var nota = presa(s.inbox[i]);
+    perche2('inbox', id, esito === 'scarta' ? 'scartata' : 'smistata');
     if (esito === 'azione') {
       s.inbox.splice(i, 1);
       aggiungiAzione(nota.testo, areaId, { interna: true });
@@ -5778,7 +5954,7 @@ function creaLM() {
     if (!copiaPrima('prima-di-togliere-i-dati-di-esempio')) return -1;
     var n = togliEsempioDa(load(), true);
     registra('dati', 'Tolti i dati di esempio (' + n + ')', true);
-    save();
+    senzaArchivio++; try { save(); } finally { senzaArchivio--; }
     return n;
   }
   /* quello che va nel cloud: tutto, tranne l'esempio contrassegnato */
@@ -6026,7 +6202,8 @@ function creaLM() {
       return;
     }
     /* un'altra finestra ha archiviato delle righe: sono al sicuro anche per questa */
-    if (ev.key && ev.key.indexOf(DIARIO_PRE) === 0) { if (ev.newValue) { var bl = leggiBlocco(ev.key); if (bl) segnaBlocco(ev.key, bl); } return; }
+    var mg = MAGAZZINI.find(function (m) { return !!ev.key && ev.key.indexOf(m.pre) === 0; });
+    if (mg) { if (ev.newValue) { var bl = leggiBlocco(String(ev.key)); if (bl) segnaBlocco(mg.c, String(ev.key), bl); } return; }
     if (ev.key !== STORAGE_KEY || !ev.newValue) return;
     if (generazione !== null && leggiGenerazione() !== generazione) { ricarica(); return; }
     if (ev.newValue === ultimoScritto) return;
@@ -6105,7 +6282,7 @@ function creaLM() {
     tutteLeReview: tutteLeReview, quanteReview: quanteReview,
     bilancio: bilancio, quanteFatte: quanteFatte, motiviMancate: motiviMancate,
     serieRiuscita: serieRiuscita,
-    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, recuperaDiario: recuperaDiario, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
+    timerVivo: timerVivo, chiudiTimerScaduto: chiudiTimerScaduto, recuperaDiario: recuperaDiario, motivoArchivio: perche2, ripristinaArchivio: ripristinaArchivio, areaDiAllora: areaDiAllora, sessioniNelleCopie: sessioniNelleCopie, riprendiSessione: riprendiSessione, giorniConTempo: giorniConTempo, minutiDiPrima: minutiDiPrima, avviaTimerDati: avviaTimerDati, fermaTimerDati: fermaTimerDati, aggiornaTimerDati: aggiornaTimerDati,
     salvaReviewSera: salvaReviewSera, salvaReviewSettimana: salvaReviewSettimana,
     azioniDiOggi: azioniDiOggi, azioneAdesso: azioneAdesso,
     vociDiAdesso: vociDiAdesso,

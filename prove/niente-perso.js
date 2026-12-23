@@ -37,7 +37,7 @@ const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  
       esperimenti: [{ id: 'es1', ipotesi: 'Ipotesi mia', intervento: 'Modifica', metrica: 'focus', areaId: 'studio', inizio: g, giorniBase: 7, giorniIntervento: 7, creata: o - 9e5, stato: 'attivo' }],
       sessioni: [{ id: 'ses-1', giorno: g, areaId: 'studio', azioneId: 'az1', testo: 'Sessione mia', tipo: 'blocco', inizio: o - 3 * 864e5, minuti: 25, creata: o - 9e5, aggiornata: o - 9e5 }],
       timer: { azioneId: 'az1', areaId: 'studio', tipo: 'blocco', testo: 'Timer mio', inizio: o, fine: o + 36e5, durata: 60, ciclo: 1, inPausa: false, fermatoA: 0, concentrato: false },
-      registro: [{ ts: o - 9e5, cat: 'focus', testo: 'Riga mia', imp: true }], ritmoGiorno: { [g]: { sveglia: '06:45' } }, xpConti: { d1: { [g]: [30, 0] } }, recuperati: { prova: { quando: o, valore: 'Recuperato mio' } }
+      registro: [{ ts: o - 9e5, cat: 'focus', testo: 'Riga mia', imp: true }], archivio: [{ id: 't|abitudini|iab9|x', ts: o - 9e5, da: 'abitudini', riga: 'iab9', perche: 'eliminata', dato: { id: 'ab9', testo: 'Abitudine di prima', fatti: { [g]: true } } }], ritmoGiorno: { [g]: { sveglia: '06:45' } }, xpConti: { d1: { [g]: [30, 0] } }, recuperati: { prova: { quando: o, valore: 'Recuperato mio' } }
     };
     return F;
   });

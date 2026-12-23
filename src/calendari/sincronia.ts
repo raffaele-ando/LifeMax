@@ -454,6 +454,7 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
         az.esterno = null;
         az.aggiornata = ora;
       } else {
+        LM.motivoArchivio('azioni', az.id, 'calendario');
         s.azioni.splice(i, 1);
         LM.registra('calendario', '«' + az.testo + '» è stata cancellata su ' + nomeDi(az.esterno.prov) + ': tolta anche qui.', false);
       }
@@ -855,7 +856,7 @@ export async function scollega(p: Provenienza, modo: 'tieni' | 'togli'): Promise
   const ora = Date.now();
   s.azioni = s.azioni.filter(function (x) {
     if (!x.esterno || x.esterno.prov !== p) return true;
-    if (modo === 'togli' && !x.done) return false;
+    if (modo === 'togli' && !x.done) { LM.motivoArchivio('azioni', x.id, 'calendario'); return false; }
     x.esterno = null;
     x.aggiornata = ora;
     return true;

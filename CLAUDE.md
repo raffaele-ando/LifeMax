@@ -21,3 +21,13 @@ design. In pratica:
   stanno nel repository: vanno nel commit.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
   (`prove/LEGGIMI.md`), al massimo tre insieme.
+
+## Niente si cancella
+LifeMax è anche un diario: chi la usa vuole poter tornare al primo giorno e
+ritrovare **tutto**. Nessun tetto, nessuna finestra che nasconde il passato senza
+una strada per arrivarci, nessuna funzione che butta via.
+- Quello che sparisce dagli elenchi o viene riscritto finisce da sé in
+  `archivio` (`archivia` in `src/dati/dati.ts`, chiamata da `save()`). Chi toglie
+  passa da `save()` e, se può, dice il perché con `motivoArchivio`.
+- Un campo nuovo dello stato vuole il suo campione in `prove/niente-perso.js`.
+- Cancella davvero solo «Azzera tutto».
