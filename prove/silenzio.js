@@ -181,7 +181,7 @@ const REGISTRATORE = `(function(){
 
     /* ---------------- 4. il check-in chiuso sul computer non torna sul telefono */
     await A.reload(); await A.waitForFunction(() => window.LM, null, { timeout: 20000 });
-    const ckA = await foglioAperto(A, /Come stai/);
+    const ckA = await foglioAperto(A, /Check-in/);
     ok('(preparazione) sul computer, riaperto, il check-in si propone', ckA);
     await A.keyboard.press('Escape');
     await B.calmaTutti([A, T], 1500);
