@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usaLM } from '../pezzi/usaLM';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { Riga, Segno, Testa } from '../pezzi/pezzi';
 import { LM } from '../dati/dati';
 import { ICO } from '../segni/segni';
 import { presa } from '../tipi/presa';
@@ -260,11 +260,10 @@ function DalSecondBrain() {
       {voci.map((p) => {
         const pr = progetto(p.progetto);
         return (
-          <div className="lista-riga sb-riga" key={p.id}>
-            <span className="sb-testo">{p.testo}{pr ? <small>{pr.titolo}</small> : null}</span>
+          <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={pr ? pr.titolo : undefined} coda={<>
             <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Non ora</button>
             <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
-          </div>
+          </>} />
         );
       })}
     </div>
