@@ -8,7 +8,27 @@
     "fatte": [
       { "id": "a0", "testo": "Scegliere le foto", "area": "Associazioni", "progetto": "social_prova", "giorno": "2026-12-22" },
       { "id": "a2", "testo": "Correre [[male]] <b>5 km</b>", "area": "Salute & Sport", "progetto": null, "giorno": "2026-12-22" }
-    ]
+    ],
+    "archivio": {
+      "tutti": ["2026-11", "2026-12", "sempre"],
+      "blocchi": [
+        { "blocco": "2026-12", "righe": [
+          { "tipo": "settimana", "id": "settimana-2026-12-21", "giorno": "2026-12-21", "vittorie": "Post in anticipo", "imparato": "La mattina rendo di più" },
+          { "tipo": "abitudine_giorno", "id": "h1:2026-12-22", "giorno": "2026-12-22", "abitudine": "h1", "testo": "Leggere", "stato": "fatta" },
+          { "tipo": "attivita", "id": "a0", "giorno": "2026-12-22", "testo": "Scegliere le foto", "area": "Associazioni", "progetto": "social_prova", "stato": "fatta", "fatta_il": "2026-12-22T10:30" },
+          { "tipo": "attivita", "id": "a2", "giorno": "2026-12-22", "testo": "Correre [[male]] <b>5 km</b>", "area": "Salute & Sport", "stato": "non riuscita", "quanto": "metà", "perche": "stanchezza" },
+          { "tipo": "checkin", "id": "checkin-1", "giorno": "2026-12-22", "quando": "2026-12-22T13:00", "energia": 3, "concentrazione": 4, "umore": 5, "contesto": "dopo pranzo" },
+          { "tipo": "giornata", "id": "giornata-2026-12-22", "giorno": "2026-12-22", "intenzione": "Finire il post", "bene": "Ho studiato 90 minuti", "voti": { "Studio": 4 }, "sveglia": "07:30", "a_letto": "23:45", "pasti": ["Pranzo"] },
+          { "tipo": "nota", "id": "n1", "giorno": "2026-12-22", "quando": "2026-12-22T18:00", "testo": "Chiedere a Luca del libro" },
+          { "tipo": "timer", "id": "t1", "giorno": "2026-12-22", "inizio": "2026-12-22T09:00", "minuti": 90, "area": "Studio" }
+        ] },
+        { "blocco": "sempre", "righe": [
+          { "tipo": "abitudine", "id": "h1", "testo": "Leggere", "area": "Studio", "da": "2026-12-01" },
+          { "tipo": "esperimento", "id": "e1", "testo": "Sveglia alle 7", "cambio": "Telefono in cucina la notte", "misura": "Energia (da check-in, 1–5)", "prima_dal": "2026-12-01", "dal": "2026-12-08", "al": "2026-12-14", "stato": "finito" },
+          { "tipo": "scoperta", "id": "l1", "testo": "Studiare in biblioteca", "esito": "funziona", "forza": "Ripetuto", "area": "Studio", "dal": "2026-12-10" }
+        ] }
+      ]
+    }
   },
   "per_lifemax": {
     "versione": 1,
@@ -17,6 +37,7 @@
       { "id": "post-gabriele", "testo": "Mandare il post a Gabriele", "giorno": "2026-12-26", "ora": "10:00", "progetto": "social_prova" },
       { "id": "portfolio", "testo": "Rifare il portfolio", "giorno": null, "ora": null, "progetto": null }
     ],
-    "proposte": [{ "id": "passo:social_prova:1k2j", "testo": "Preparare i post di gennaio", "progetto": "social_prova" }]
+    "proposte": [{ "id": "passo:social_prova:1k2j", "testo": "Preparare i post di gennaio", "progetto": "social_prova" }],
+    "archiviati": ["2026-12", "sempre"]
   }
 }

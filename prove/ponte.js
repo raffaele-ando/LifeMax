@@ -6,12 +6,14 @@
     1. chi non è collegato non vede niente e non manda niente
     2. il collegamento passa dal server, e nel browser non resta nessun permesso
     3. le cose chieste entrano nel giorno giusto, una volta sola, su due dispositivi
-    4. quello che va di là: attività sì, umore, note ed esempi no
+    4. quello che va di là: le attività sì, gli esempi no
     5. chi ha ragione: di là cambia e qui no → si segue; cambiata qui → vince qui;
        cancellata qui → non torna
     6. le proposte aspettano un sì
     7. il permesso scade e si rinnova; ritirato → «Ricollega»; scollegare lo ritira
     8. un collegamento cominciato da un altro non diventa mio
+    9. l'archivio: tutta la storia, solo i blocchi cambiati, e mai da un
+       telefono che non è ancora in pari col cloud
 
    node prove/ponte.js     (CHROMIUM=/percorso/di/chrome se serve)  */
 'use strict';
@@ -61,20 +63,25 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
 const giorno = /^\d{4}-\d{2}-\d{2}$/;
 /* le stesse regole di app/cloudflare/ponte/contratto.ts */
 function formaGiusta(s) {
-  const una = (x, chiavi) => Object.keys(x).sort().join() === chiavi && x.testo && x.testo.length <= 500 && (x.progetto === null || /^[\w.-]{1,120}$/.test(x.progetto));
+  delete (s = Object.assign({}, s)).archivio; const una = (x, chiavi) => Object.keys(x).sort().join() === chiavi && x.testo && x.testo.length <= 500 && (x.progetto === null || /^[\w.-]{1,120}$/.test(x.progetto));
   return s.versione === 1 && giorno.test(s.da) && s.aperte.every((a) => una(a, 'area,giorno,id,ora,progetto,scadenza,testo') && (a.giorno === null || giorno.test(a.giorno))) &&
     s.fatte.every((f) => una(f, 'area,giorno,id,progetto,testo') && giorno.test(f.giorno));
 }
 
 (async () => {
-  const B = { dice: copia(ESEMPI.per_lifemax), ricevute: [], chiamate: 0, storte: 0, rifiuta: '' };
+  const B = { archivio: {}, arrivi: [], nonSa: false, dice: copia(ESEMPI.per_lifemax), ricevute: [], chiamate: 0, storte: 0, rifiuta: '' };
   const W = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO, env: { PROJECT_ID_CLIENT: 'app-finta', PROJECT_ID_SEGRETO: 'segreto-project-finto', PONTE_PER: 'altra@prova.it, Mia@Prova.it',
     SECOND_BRAIN: { async scambia(at, corpo) {
       B.chiamate++;
       if (!W.P.vivi.has(at)) return { errore: 'token' };
       if (B.rifiuta) return { errore: B.rifiuta };
-      if (corpo.situazione) { if (!formaGiusta(corpo.situazione)) { B.storte++; return { errore: 'formato' }; } B.ricevute.push(corpo.situazione); }
-      return copia(B.dice);
+      let archiviati;
+      if (corpo.situazione) {
+        if (!formaGiusta(corpo.situazione)) { B.storte++; return { errore: 'formato' }; } B.ricevute.push(corpo.situazione);
+        const a = corpo.situazione.archivio;
+        if (a && !B.nonSa) { B.arrivi.push(a.blocchi.map((x) => x.blocco)); a.blocchi.forEach((x) => { B.archivio[x.blocco] = x.righe; }); Object.keys(B.archivio).forEach((k) => { if (!a.tutti.includes(k)) delete B.archivio[k]; }); archiviati = a.blocchi.map((x) => x.blocco); }
+      }
+      return Object.assign(copia(B.dice), archiviati ? { archiviati } : {});
     } } } });
   const { P, worker, gettone, env } = W;
   const srv = http.createServer(async (q, r) => {
@@ -117,6 +124,7 @@ function formaGiusta(s) {
   const oggi = await p.evaluate(() => LM.todayKey());
   const piu = (n) => { const d = new Date(oggi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   B.dice.chieste[0].giorno = piu(3);
+  delete B.dice.archiviati; /* la conferma la dà il finto, solo di quello che ha preso */
 
   console.log('\n1. CHI NON È COLLEGATO');
   await giro(p); ok('non manda niente', B.chiamate === 0, B.chiamate);
@@ -154,7 +162,7 @@ function formaGiusta(s) {
   let u = B.ricevute[B.ricevute.length - 1];
   ok('le fatte, col progetto e il giorno', u.fatte.some((f) => f.testo === 'Scegliere le foto' && f.progetto === 'social_prova' && f.giorno === oggi), u.fatte);
   ok('le aperte, comprese quelle di «Da fare»', ['Di oggi', 'Rifare il portfolio', 'Mandare il post a Gabriele'].every((t) => u.aperte.some((a) => a.testo === t)), u.aperte.map((a) => a.testo));
-  ok('niente note, umore o energia', !/CANARINO|umore|energia|focus/.test(JSON.stringify(B.ricevute)) && B.storte === 0, B.storte);
+  ok('fatte e aperte restano semplici', !/CANARINO|umore|energia/.test(JSON.stringify(B.ricevute.map((x) => [x.aperte, x.fatte]))) && B.storte === 0, B.storte);
   const n0 = B.ricevute.length; await giro(p); ok('se non cambia niente non rimanda tutto', B.ricevute.length === n0);
   await p.evaluate(() => { const s = LM.load(); s.demo = true; LM.save(); }); const c0 = B.chiamate; await p.waitForTimeout(3600); ok('con i dati di esempio si ferma', B.chiamate === c0); await p.evaluate(() => { const s = LM.load(); s.demo = false; LM.save(); });
 
@@ -178,6 +186,41 @@ function formaGiusta(s) {
   await p.click('#dal-second-brain .btn-tinta'); await p.waitForTimeout(300); await p.click('#dal-second-brain .btn-ghost'); await p.waitForTimeout(300); await giro(p); r = await righe(p);
   ok('un sì la aggiunge, un «non ora» la toglie, e non tornano', r.bk.filter((x) => /gennaio/.test(x.testo) && x.progetto === 'social_prova').length === 1 && !r.bk.some((x) => /Seconda/.test(x.testo)) && !(await p.$('#dal-second-brain')), r.bk);
   await p.evaluate(() => { const x = [...document.querySelectorAll('[data-bkapri]')].find((e) => /gennaio/.test(e.textContent)); x.click(); }); await p.waitForTimeout(600); ok('la scheda dice il progetto e a che punto è', await p.evaluate(() => (document.getElementById('sc-progetto') || {}).value === 'social_prova' && /Manca il post/.test(document.body.textContent))); await scatta(p, '4_scheda');
+
+  console.log('\n9. L’ARCHIVIO');
+  await p.evaluate(([k, ieri]) => {
+    const s = LM.load(), ar = s.aree[0].id, ts = Date.now();
+    s.azioni.push({ id: 'vecchia', areaId: ar, testo: 'Una cosa di un anno fa', ifThen: '', mit: false, done: true, data: '2025-11-03', doneAt: new Date('2025-11-03T10:20:00').getTime(), creata: ts, ora: null, durata: null, passoDi: null });
+    s.azioni.push({ id: 'mancata', areaId: ar, testo: 'Non riuscita', ifThen: '', mit: false, done: false, data: ieri, doneAt: null, creata: ts, ora: null, durata: null, passoDi: null, mancata: { quanto: 'metà', quota: 50, perche: 'stanchezza', nota: '', ts } });
+    s.checkins.push({ data: k, ts, energia: 3, focus: 4, umore: 5, contesto: 'dopo pranzo' });
+    s.reviewSera[k] = { vittoria: 'Ho studiato 90 minuti', blocco: 'Telefono', shutdown: true, ts }; s.valutazioni[k] = { [ar]: 4 }; s.minuti[k] = { [ar]: 95 };
+    s.abitudini.push({ id: 'h1', testo: 'Leggere', areaId: ar, giorni: [1, 3], ora: null, durata: null, creata: ts, fatti: { [k]: true }, salti: { [ieri]: true }, da: ieri, a: null });
+    s.lezioni.push({ id: 'l1', testo: 'Studiare in biblioteca', verso: 'si', forza: 'ripetuto', areaId: ar, creata: ts });
+    s.esperimenti.push({ id: 'e1', nome: 'Sveglia alle 7', intervento: 'Telefono in cucina', metrica: 'energia', areaId: null, inizioBaseline: ieri, inizioIntervento: k, fine: null, stato: 'attivo', lezioneId: null });
+    s.inbox.push({ id: 'n9', testo: 'Una nota', creata: ts }); LM.save(); delete window.LM_SYNC;
+  }, [oggi, piu(-1)]);
+  const pari = (q) => q.evaluate(() => { window.LM_SYNC = { state: 'saved', error: '', at: Date.now(), inCoda: false }; });
+  await giro(p); ok('un telefono non ancora in pari col cloud non manda niente', !B.arrivi.length || !Object.values(B.archivio).flat().some((x) => x.id === 'vecchia'), B.arrivi);
+  B.nonSa = true; await pari(p); await giro(p); B.nonSa = false; await giro(p); await giro(p);
+  const tutte = () => Object.values(B.archivio).flat(), una = (id) => tutte().find((x) => x.id === id) || {}, tipi = [...new Set(tutte().map((x) => x.tipo))].sort().join();
+  ok('arriva anche a un second brain che prima non lo capiva', !!una('vecchia').id, Object.keys(B.archivio));
+  ok('tutta la storia, ognuna nel suo mese', una('vecchia').fatta_il === '2025-11-03T10:20' && (B.archivio['2025-11'] || []).length === 1, una('vecchia'));
+  ok('ogni specie di cosa', tipi === 'abitudine,abitudine_giorno,attivita,checkin,da_fare,esperimento,giornata,nota,scoperta,timer', tipi);
+  ok('con i particolari', una('mancata').stato === 'non riuscita' && una('mancata').perche === 'stanchezza' && una('l1').esito === 'funziona' && una('giornata-' + oggi).bene === 'Ho studiato 90 minuti' && una('h1:' + piu(-1)).stato === 'saltata' && tutte().some((x) => x.tipo === 'checkin' && x.umore === 5 && x.concentrazione === 4), una('mancata'));
+  const na = B.arrivi.length; await giro(p); ok('se non cambia niente non rimanda niente', B.arrivi.length === na);
+  await p.evaluate((k) => { LM.load().checkins.push({ data: k, ts: Date.now() + 1, energia: 5, focus: 5, umore: 5 }); LM.save(); }, oggi); await p.waitForTimeout(3900); await pari(p); await giro(p);
+  ok('cambia un giorno: riparte solo quel mese', B.arrivi.length > na && B.arrivi.slice(na).flat().every((x) => x === oggi.slice(0, 7)), B.arrivi.slice(na));
+  const p4 = await dispositivo(UID); const quante = tutte().length; await p4.evaluate(() => { const s = LM.load(); s.profilo.ponte = { collegato: true }; LM.save(); Object.defineProperty(window, 'LM_SYNC', { get: () => ({ state: 'saving', error: '', at: 0, inCoda: false }), set() {} }); });
+  await giro(p4); await giro(p4); ok('un telefono appena entrato, ancora vuoto, non cancella la storia', tutte().length === quante && !!una('vecchia').id, [tutte().length, quante]); await p4.context().close();
+  await p.evaluate(() => { const s = LM.load(); s.azioni = s.azioni.filter((a) => a.id !== 'vecchia'); LM.save(); }); await p.waitForTimeout(3900); await pari(p); await giro(p); ok('una cosa cancellata sparisce anche di là', !una('vecchia').id && !B.archivio['2025-11'], Object.keys(B.archivio));
+  const nomi = await p.evaluate(() => ['Compleanno di Sofia Bianchi', 'Compleanno Di Marco Neri', '🎂 Compleanno Anna!', 'Luca’s birthday', 'Compleanno', 'Comprare il regalo di compleanno', 'Festa di compleanno di Ugo', 'Esame Informatica A'].map(window.__PROVE__.archivio.festeggiato));
+  ok('riconosce un compleanno dal titolo, e solo quello', nomi.join('|') === 'Sofia Bianchi|Marco Neri|Anna|Luca||||', nomi);
+  ok('calendario mai letto: dei compleanni non si dice niente', !B.archivio.compleanni);
+  const specchio = (ev) => p.evaluate(([u, x, vuoto]) => { const e = {}; x.forEach((n, i) => { e['google|c|e' + i] = Object.assign({ p: 'google', c: 'c', id: 'e' + i }, n); }); localStorage.setItem('lifemax.calendari.specchio', JSON.stringify({ uid: u, seq: vuoto ? 0 : 7, accesi: '', ev: e, conti: {}, finestra: 0 })); }, [UID, ev, !ev.length]);
+  await specchio([{ t: 'Compleanno di Sofia Bianchi', tg: true, di: piu(200), df: piu(201) }, { t: 'Compleanno di Sofia Bianchi', tg: true, di: piu(200), df: piu(201) }, { t: 'Visita CANARINO', tg: true, di: piu(300), df: piu(301) }, { t: 'Compleanno di Carla, cena', tg: false, i: Date.now() + 9e9, f: Date.now() + 9e9 + 36e5 }, { t: 'Compleanno di Tolto', tg: true, di: piu(9), df: piu(10), via: true }]);
+  await p.reload(); await p.waitForTimeout(1500); await pari(p); await giro(p); await giro(p);
+  ok('arrivano i compleanni lontani, una volta sola, e nessun altro evento', JSON.stringify((B.archivio.compleanni || []).map((x) => [x.nome, x.data])) === JSON.stringify([['Sofia Bianchi', piu(200).slice(5)]]) && !/CANARINO/.test(JSON.stringify(B.archivio)), B.archivio.compleanni);
+  ok('mai impostazioni, punti, registro o permessi', !/"(xp|registro|profilo|orologi|esterno|istantanea)"/.test(JSON.stringify(B.archivio)) && B.storte === 0);
 
   console.log('\n7. IL PERMESSO');
   P.vivi.clear(); const s0 = P.scambi.length; await giro(p); ok('scaduto: si rinnova da sé', P.scambi.length > s0 && await p.evaluate(() => !/ricollega":true/.test(localStorage.getItem('lifemax.ponte'))));
