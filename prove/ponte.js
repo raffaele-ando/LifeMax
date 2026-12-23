@@ -213,6 +213,13 @@ function formaGiusta(s) {
   const p4 = await dispositivo(UID); const quante = tutte().length; await p4.evaluate(() => { const s = LM.load(); s.profilo.ponte = { collegato: true }; LM.save(); Object.defineProperty(window, 'LM_SYNC', { get: () => ({ state: 'saving', error: '', at: 0, inCoda: false }), set() {} }); });
   await giro(p4); await giro(p4); ok('un telefono appena entrato, ancora vuoto, non cancella la storia', tutte().length === quante && !!una('vecchia').id, [tutte().length, quante]); await p4.context().close();
   await p.evaluate(() => { const s = LM.load(); s.azioni = s.azioni.filter((a) => a.id !== 'vecchia'); LM.save(); }); await p.waitForTimeout(3900); await pari(p); await giro(p); ok('una cosa cancellata sparisce anche di là', !una('vecchia').id && !B.archivio['2025-11'], Object.keys(B.archivio));
+  const nomi = await p.evaluate(() => ['Compleanno di Sofia Bianchi', 'Compleanno Di Marco Neri', '🎂 Compleanno Anna!', 'Luca’s birthday', 'Compleanno', 'Comprare il regalo di compleanno', 'Festa di compleanno di Ugo', 'Esame Informatica A'].map(window.__PROVE__.archivio.festeggiato));
+  ok('riconosce un compleanno dal titolo, e solo quello', nomi.join('|') === 'Sofia Bianchi|Marco Neri|Anna|Luca||||', nomi);
+  ok('calendario mai letto: dei compleanni non si dice niente', !B.archivio.compleanni);
+  const specchio = (ev) => p.evaluate(([u, x, vuoto]) => { const e = {}; x.forEach((n, i) => { e['google|c|e' + i] = Object.assign({ p: 'google', c: 'c', id: 'e' + i }, n); }); localStorage.setItem('lifemax.calendari.specchio', JSON.stringify({ uid: u, seq: vuoto ? 0 : 7, accesi: '', ev: e, conti: {}, finestra: 0 })); }, [UID, ev, !ev.length]);
+  await specchio([{ t: 'Compleanno di Sofia Bianchi', tg: true, di: piu(200), df: piu(201) }, { t: 'Compleanno di Sofia Bianchi', tg: true, di: piu(200), df: piu(201) }, { t: 'Visita CANARINO', tg: true, di: piu(300), df: piu(301) }, { t: 'Compleanno di Carla, cena', tg: false, i: Date.now() + 9e9, f: Date.now() + 9e9 + 36e5 }, { t: 'Compleanno di Tolto', tg: true, di: piu(9), df: piu(10), via: true }]);
+  await p.reload(); await p.waitForTimeout(1500); await pari(p); await giro(p); await giro(p);
+  ok('arrivano i compleanni lontani, una volta sola, e nessun altro evento', JSON.stringify((B.archivio.compleanni || []).map((x) => [x.nome, x.data])) === JSON.stringify([['Sofia Bianchi', piu(200).slice(5)]]) && !/CANARINO/.test(JSON.stringify(B.archivio)), B.archivio.compleanni);
   ok('mai impostazioni, punti, registro o permessi', !/"(xp|registro|profilo|orologi|esterno|istantanea)"/.test(JSON.stringify(B.archivio)) && B.storte === 0);
 
   console.log('\n7. IL PERMESSO');

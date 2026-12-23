@@ -40,7 +40,7 @@ import './app/registro-schermi';
 import { avvia, apriFoglio, conAnnulla } from './app/app';
 import { avviaCalendari, CALENDARI } from './calendari/sincronia';
 import { avviaPonte } from './ponte/ponte';
-import { blocchi } from './ponte/archivio';
+import { blocchi, festeggiato } from './ponte/archivio';
 
 /* la nuvola è un `import()` e non un `import`: quello che c'è dentro fa una
    richiesta di rete, e il resto dell'app non la deve aspettare. Prima era
@@ -73,7 +73,7 @@ void import('./nuvola/nuvola');
    secondi, che dall'interfaccia nasce in sette posti diversi; la prova lo
    chiama da qui con lo stesso gesto, e misura quello che conta — che
    annullare non porti via quello che nel frattempo è arrivato dal cloud. */
-window.__PROVE__ = { promemoria: P, calendari: CALENDARI, annulla: { conAnnulla: conAnnulla }, archivio: { blocchi: blocchi } };
+window.__PROVE__ = { promemoria: P, calendari: CALENDARI, annulla: { conAnnulla: conAnnulla }, archivio: { blocchi: blocchi, festeggiato: festeggiato } };
 
 avvia();
 

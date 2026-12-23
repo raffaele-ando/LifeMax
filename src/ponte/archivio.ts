@@ -10,10 +10,16 @@
    blocco è intero: ripeterlo non cambia niente, e una riga che non c'è più
    vuol dire che qui è stata tolta. Si mandano solo i blocchi cambiati.
 
+   I COMPLEANNI stanno nel calendario collegato, spesso lontani: da lì escono
+   solo quelli (gli altri eventi diventano attività quando si avvicinano, e
+   passano con loro). Un blocco a parte, perché un telefono che il calendario
+   non l'ha ancora letto non deve poter dire «non ce ne sono».
+
    COSA NON ESCE: i dati di esempio, le impostazioni, il registro dei
    cambiamenti, i punti, i permessi dei calendari.
    ============================================================ */
 import { LM } from '../dati/dati';
+import { eventiSpecchio, specchio } from '../calendari/server';
 import type { Stato } from '../tipi/stato';
 
 type Valore = string | number | boolean | null | string[] | Record<string, number | string>;
@@ -113,6 +119,27 @@ export function blocchi(s: Stato): Blocco[] {
   return Object.keys(per).sort().map(function (b) {
     return { blocco: b, righe: (per[b] || []).sort(function (x, y) { const a = (x.giorno || '') + x.tipo + x.id, c = (y.giorno || '') + y.tipo + y.id; return a < c ? -1 : a > c ? 1 : 0; }) };
   });
+}
+
+/* «Compleanno di Luca», «Compleanno Luca», «Luca's birthday» → Luca */
+export function festeggiato(titolo: string): string {
+  const t = titolo.replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+  const m = /^(?:compleanno|birthday)(?:\s*[:\-–])?\s+(?:(?:di|of|del|della)\s+)?(.+)$/i.exec(t) || /^(.+?)(?:['’]s)\s+birthday$/i.exec(t);
+  const nome = m ? (m[1] || '').replace(/[!.\s]+$/, '') : '';
+  return /^\p{L}/u.test(nome) && nome.length <= 80 ? nome : '';
+}
+/* `null`: il calendario qui non si è ancora letto, quindi non si dice niente */
+export function compleanni(): Blocco | null {
+  if (!specchio().seq) return null;
+  const per: Record<string, Riga> = {};
+  eventiSpecchio().forEach(function (e) {
+    const nome = e.n.tg && e.n.di ? festeggiato(e.n.t || '') : '';
+    if (!nome) return;
+    const id = nome.toLowerCase() + '|' + (e.n.di as string).slice(5);
+    per[id] = { tipo: 'compleanno', id: id, nome: nome, data: (e.n.di as string).slice(5) };
+  });
+  const righe = Object.keys(per).sort().map(function (k) { return per[k] as Riga; });
+  return righe.length ? { blocco: 'compleanni', righe: righe } : null;
 }
 
 /* un numero corto che cambia se cambia il contenuto: per sapere quali

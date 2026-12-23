@@ -27,7 +27,7 @@
    CHI NON È COLLEGATO non vede e non manda niente.
    ============================================================ */
 import { LM } from '../dati/dati';
-import { blocchi, impronta, inPari } from './archivio';
+import { blocchi, compleanni, impronta, inPari } from './archivio';
 import type { Blocco } from './archivio';
 import { giorno, ora } from '../tipi/stato';
 import type { Azione, Attivita, Accolta, Giorno, Ora, Stato } from '../tipi/stato';
@@ -224,7 +224,9 @@ async function unGiro(): Promise<void> {
   const sit = situazione(LM.load(), oggi), testo = JSON.stringify(sit);
   /* l'archivio: solo i blocchi cambiati dall'ultima volta, e solo se questo
      dispositivo è in pari col cloud */
-  const tutti = inPari() ? blocchi(LM.load()) : [], impronte: Record<string, string> = {};
+  const tutti = inPari() ? blocchi(LM.load()) : [], impronte: Record<string, string> = {}, feste = tutti.length ? compleanni() : null;
+  if (feste) tutti.push(feste);
+  else if (qui.archiviati['compleanni']) impronte['compleanni'] = qui.archiviati['compleanni'];
   let peso = 0, resto = false;
   const daMandare = tutti.filter(function (b) {
     impronte[b.blocco] = impronta(b);
