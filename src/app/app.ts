@@ -2355,8 +2355,7 @@ export function wireAspettoDati(root: HTMLElement): void {
   });
   var te = root.querySelector<HTMLElement>('#imp-togli-esempio');
   if (te) te.addEventListener('click', function () {
-    const n = LM.contaEsempio();
-    avviso({ titolo: 'Togliere i dati di esempio?', testo: 'Tolgo ' + n + ' cose d’esempio. Quello che hai scritto tu resta. Prima faccio un backup.', azione: 'Rimuovi' }, function togli() {
+    avviso({ titolo: 'Togliere i dati di esempio?', testo: cheEsempio() + ' Quello che hai scritto tu resta. Prima faccio un backup.', azione: 'Rimuovi' }, function togli() {
       const tolte = LM.togliEsempio();
       if (tolte < 0) { senzaSpazio('togliere l’esempio', togli); return; }
       chiudiSheet(); render();
@@ -8559,6 +8558,22 @@ window.addEventListener('lm:auth', function () {
    subito non aveva nessun modo di rimediare.
    L'app non può sapere da sé se quell'esempio è ancora esempio o se ci hai
    lavorato sopra per un mese. Quindi non decide: chiede. */
+/* CHE COSA SE NE VA, detto prima di togliere: i giorni, non solo un numero.
+   «9 giorni, dal 19 set all'8 nov: 6 attività, 3 sere, voti e ore. Caricati
+   l'11 nov.» Chi legge deve poter dire «sì, quelli non sono miei». */
+function cheEsempio(): string {
+  const d = LM.descriviEsempio(), g = d.giorni;
+  const il = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'l’' : 'il ') + LM.fmtShort(k); };
+  const al = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'all’' : 'al ') + LM.fmtShort(k); };
+  const dal = function (k: Giorno) { return (/^(8|11)\b/.test(LM.fmtShort(k)) ? 'dall’' : 'dal ') + LM.fmtShort(k); };
+  const primo = g[0], ultimo = g[g.length - 1];
+  if (!primo || !ultimo) return 'Tolgo ' + d.n + (d.n === 1 ? ' cosa' : ' cose') + ' d’esempio.';
+  const dentro = [d.attivita ? d.attivita + ' attività' : '', d.sere ? d.sere + (d.sere === 1 ? ' sera' : ' sere') : '', 'voti e ore inventate'].filter(Boolean);
+  const quando = d.caricato[0];
+  return 'Tolgo ' + (g.length === 1 ? 'un giorno d’esempio, ' + il(primo) : g.length + ' giorni d’esempio, ' + dal(primo) + ' ' + al(ultimo)) + ': ' + dentro.join(', ') + '.' +
+    (quando ? ' Li avevi caricati ' + il(quando) + '.' : '');
+}
+
 /* NELL'ACCOUNT C'È L'ESEMPIO: è entrato prima che l'app sapesse tenerlo
    fuori. Lo si dice una volta, all'accesso, e lo si toglie con un tocco. */
 window.addEventListener('lm:esempio-nell-account', function (e) {
@@ -8570,7 +8585,7 @@ window.addEventListener('lm:esempio-nell-account', function (e) {
   if (LM.load().profilo.esempioLasciato === n) return;
   avviso({
     titolo: 'Dati di esempio nell’account',
-    testo: 'Trovati ' + n + ' elementi di esempio. Vuoi rimuoverli? I tuoi dati restano.',
+    testo: cheEsempio() + ' I tuoi dati restano.',
     azione: 'Rimuovi',
     annulla: 'Non ora'
   }, function togli() {

@@ -586,18 +586,14 @@ export function onSnapshot(ref, suDati, suErrore) {
       /* un account in cui l'esempio era già entrato, con le versioni di prima */
       await window.LMCloud.signOut();
       await new Promise((r2) => setTimeout(r2, 300));
-      const sporco = LM.statoVuoto();
-      sporco.updatedAt = Date.now();
-      sporco.azioni = [{ id: 'mia-x', testo: 'LA MIA', data: LM.todayKey(), creata: Date.now() },
-        { id: 'es-x', testo: 'Capitolo di Analisi II + 10 esercizi', data: LM.todayKey(), creata: Date.now() }];
-      /* il diario: uno vero, e i giorni inventati dall'esempio */
-      sporco.reviewSera = { '2026-08-28': { vittoria: 'Ho fatto 1 ora di ofa!', blocco: 'Sono stato sul divano', ts: 1 } };
-      sporco.pianoMattina = {};
-      for (let i = 1; i <= 12; i++) {
-        const g = '2026-10-' + String(i).padStart(2, '0');
-        sporco.reviewSera[g] = { vittoria: 'Prima call utente andata benissimo', blocco: 'Troppe cose in lista, paralisi da scelta', ts: 1 };
-        sporco.pianoMattina[g] = { compilato: true, intenzione: 'Alle 9:00, appena mi siedo alla scrivania, inizio dall’attività più importante senza aprire le chat.', ts: 1 };
-      }
+      LM.seedDemo();
+      const sporco = JSON.parse(JSON.stringify(LM.load()));
+      sporco.updatedAt = Date.now(); sporco.esempio = null; sporco.demo = false; sporco.registro = [];
+      sporco.azioni.push({ id: 'mia-x', testo: 'LA MIA', data: LM.todayKey(), creata: Date.now() },
+        /* scritta da me, con lo stesso testo dell'esempio: è mia */
+        { id: 'es-x', testo: 'Chiamare i nonni', data: '2026-01-02', creata: Date.now() });
+      /* e in mezzo al diario inventato, una sera vera */
+      sporco.reviewSera['2026-01-28'] = { vittoria: 'Ho fatto 1 ora di ofa!', blocco: 'Sono stato sul divano', ts: 1 };
       window.__sporco = sporco;
       window.__fb.doc = { data: JSON.stringify(sporco), updatedAt: sporco.updatedAt };
       window.__fb.entra('uid-sporco');
@@ -612,7 +608,7 @@ export function onSnapshot(ref, suDati, suErrore) {
       window.__fb.consegna({ data: JSON.stringify(Object.assign({}, window.__sporco, { updatedAt: Date.now() + 5000 })), updatedAt: Date.now() + 5000 });
       await new Promise((r2) => setTimeout(r2, 600));
       const qui = JSON.stringify(LM.snapshot());
-      return { chiesto: chiesto, mia: /LA MIA/.test(qui) && /1 ora di ofa/.test(qui), esempio: /Capitolo di Analisi II|paralisi da scelta|appena mi siedo alla scrivania/.test(qui) };
+      return { chiesto: chiesto, mia: /LA MIA/.test(qui) && /1 ora di ofa/.test(qui) && /"es-x"/.test(qui), esempio: /Capitolo di Analisi II|paralisi da scelta|appena mi siedo alla scrivania/.test(qui) };
     });
     ok('se nell’account c’è già l’esempio, all’accesso propone di toglierlo', v.chiesto);
     ok('toglie solo quello (anche il diario inventato), e un altro dispositivo non lo rimette', v.mia && !v.esempio, JSON.stringify(v));

@@ -1,0 +1,151 @@
+/* «TOGLI I DATI DI ESEMPIO» — solo l'esempio, e con la prova.
+
+   È successo davvero: l'esempio caricato l'11 novembre 2026 era finito in un
+   account, il tasto ne aveva tolto una parte, e nove giorni inventati erano
+   rimasti fra quelli veri perché nel frattempo due testi erano cambiati
+   («30′» → «30 min»). E allo stesso tempo il tasto portava via cose vere che
+   avevano solo lo stesso testo.
+
+   LE COSE CHE CERCA
+    1. l'esempio che si carica è sempre quello, valore per valore: chi ce l'ha
+       già fra i suoi dati si riconosce solo se il generatore non cambia
+    2. i nove giorni rimasti (testi di prima) se ne vanno tutti
+    3. le cose vere restano: stesso testo, stesse ore tonde, un voto cambiato
+       a mano, una sera riscritta, un giorno misto
+    4. prima di togliere si dice quali giorni; il backup riporta tutto com'era
+    5. un account senza esempio non trova niente
+
+   node prove/esempio.js     (CHROMIUM=/percorso/di/chrome se serve)  */
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const RADICE = process.env.RADICE || require('./comune/dove').SERVITO;
+const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const PORTA = +process.env.PORTA || 8877, FOTO = process.env.FOTO || '';
+const GIORNI = ['2026-09-19', '2026-09-28', '2026-10-03', '2026-10-19', '2026-10-22', '2026-10-25', '2026-10-26', '2026-10-30', '2026-11-08'];
+/* l'esempio caricato l'11 novembre 2026, com'era il 23 dicembre 2026. Se
+   cambia, chi ha ancora l'esempio di prima non si riconosce più: un testo
+   nuovo va in TESTI_DI_PRIMA, l'ordine del generatore non si tocca. */
+const IMPRONTA = '4c83fd6a4401e4d52eec3d58';
+let guai = 0;
+const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (!c && d !== undefined ? '  → ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); };
+const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ordina(x[k])])) : x;
+
+(async () => {
+  const srv = http.createServer((q, r) => {
+    const f = path.join(RADICE, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
+    fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': T[path.extname(f)] || 'text/plain' }); r.end(d); });
+  }).listen(PORTA);
+  const b = await require('./comune/lancia')();
+  const errori = [];
+  const apri = async (quando) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: FOTO ? 2 : 1, timezoneId: 'Europe/Rome', locale: 'it-IT', hasTouch: true, isMobile: true });
+    const p = await c.newPage(); p.on('pageerror', (e) => errori.push(e.message));
+    await p.clock.setFixedTime(new Date(quando));
+    await p.goto('http://localhost:' + PORTA + '/'); await p.waitForFunction(() => window.LM && LM.load());
+    return p;
+  };
+
+  console.log('\n1. L’ESEMPIO È SEMPRE QUELLO');
+  const p = await apri('2026-11-10T23:15:56Z');
+  const nato = await p.evaluate(() => {
+    const vero = Math.random; let n = 0; Math.random = () => { n = (n * 16807 + 11) % 2147483647; return 0.1 + n / 2147483647 * 0.8; };
+    LM.seedDemo(); Math.random = vero;
+    const s = JSON.parse(JSON.stringify(LM.load())), solo = {};
+    ['azioni', 'inbox', 'backlog', 'abitudini', 'checkins', 'esperimenti', 'lezioni', 'valutazioni', 'minuti', 'reviewSera', 'reviewSettimana', 'pianoMattina', 'xp', 'xpPerGiorno'].forEach((k) => { solo[k] = s[k]; });
+    return { solo, tutto: s };
+  });
+  const senzaId = JSON.parse(JSON.stringify(nato.solo), (k, v) => (k === 'id' && typeof v === 'string' ? v.slice(16) : v));
+  const h = crypto.createHash('sha256').update(JSON.stringify(ordina(senzaId))).digest('hex').slice(0, 24);
+  if (process.env.SOLO_IMPRONTA) { console.log(h); await b.close(); srv.close(); return; }
+  ok('valore per valore', h === IMPRONTA, h);
+
+  /* L'ACCOUNT COM'ERA: dell'esempio restano nove giorni, coi testi di prima,
+     e in mezzo c'è la vita vera */
+  const account = (extra) => {
+    const e = JSON.parse(JSON.stringify(nato.solo).replace(/30 min\)/g, '30′)').replace(/90 minuti senza/g, '90′ senza'));
+    const tieni = (m, f) => Object.fromEntries(Object.entries(m).filter(([g, v]) => GIORNI.includes(g) && (!f || f(v))));
+    const ts = (g, h2) => new Date(g + 'T' + h2 + ':00+02:00').getTime();
+    const vere = {
+      azioni: [
+        { id: 'idmrz3ihp7sokxdl', testo: 'Mettere su Vinted i pantaloni', data: '2026-07-24' },
+        { id: 'idmujqbbvoi5oiod', testo: 'Recuperare i corsi di ingegneria gestionale', data: '2026-09-27' },
+        { id: 'idmujqbbvoi5oi21', testo: 'Ripasso attivo con flashcard (30 min)', data: '2026-09-21' },
+        { id: 'idmujqbbvoi5oi22', testo: 'Chiamare i nonni', data: '2026-10-22' }
+      ].map((a) => Object.assign({ areaId: 'altro', ifThen: '', mit: false, done: true, doneAt: ts(a.data, '12:34'), creata: ts(a.data, '08:00'), ora: null, durata: null, passoDi: null }, a)),
+      backlog: [{ id: 'idmrzpemkc34yfdd', testo: 'Scrivere i primi 30 script per Agorà', areaId: 'founder', creata: ts('2026-07-25', '03:42') }],
+      checkins: [{ data: '2026-10-01', ts: ts('2026-10-01', '13:00'), energia: 3, focus: 3, umore: 3, contesto: '' }],
+      minuti: { '2026-10-01': { studio: 50 }, '2026-10-05': { studio: 25, salute: 50 } }, valutazioni: { '2026-10-01': { studio: 4 }, '2026-10-05': { studio: 4, salute: 3 } },
+      reviewSera: { '2026-10-01': { vittoria: 'Ho studiato', blocco: 'Troppe cose in lista, paralisi da scelta', shutdown: true, ts: ts('2026-10-01', '21:00') } }
+    };
+    const s = {
+      azioni: e.azioni.filter((a) => GIORNI.includes(a.data) && /flashcard/.test(a.testo)).concat(vere.azioni), backlog: vere.backlog, checkins: vere.checkins,
+      minuti: Object.assign(tieni(e.minuti), vere.minuti), valutazioni: Object.assign(tieni(e.valutazioni), vere.valutazioni),
+      reviewSera: Object.assign(tieni(e.reviewSera, (v) => /90′/.test(v.vittoria)), vere.reviewSera), xpPerGiorno: Object.assign(tieni(e.xpPerGiorno), { '2026-10-01': 13 })
+    };
+    if (extra) extra(s);
+    return { s, vere };
+  };
+  const metti = (q, s) => q.evaluate((x) => {
+    const st = LM.load(); ['inbox', 'abitudini', 'esperimenti', 'lezioni'].forEach((k) => { st[k] = []; }); st.reviewSettimana = {}; st.pianoMattina = {}; st.cancellati = [];
+    Object.assign(st, x); st.esempio = null; st.demo = false; st.onboarded = true; st.profilo.visione = ''; st.xp = 1000; LM.save();
+  }, s);
+  const CAMPI = ['azioni', 'backlog', 'checkins', 'minuti', 'valutazioni', 'reviewSera', 'reviewSettimana', 'pianoMattina', 'xpPerGiorno'];
+  const leggi = (q) => q.evaluate((c) => { const s = JSON.parse(JSON.stringify(LM.load())); return Object.fromEntries(c.map((k) => [k, s[k]])); }, CAMPI);
+  const uguali = (a, b2) => JSON.stringify(ordina(a)) === JSON.stringify(ordina(b2));
+
+  console.log('\n2. I NOVE GIORNI RIMASTI');
+  const q = await apri('2026-12-23T18:40:00Z'); const { s: com, vere } = account(); await metti(q, com);
+  const prima = await leggi(q);
+  ok('nell’account ci sono sei attività, tre sere e nove giorni inventati', prima.azioni.length === 10 && Object.keys(prima.reviewSera).length === 4 && Object.keys(prima.minuti).length === 11, [prima.azioni.length, Object.keys(prima.reviewSera), Object.keys(prima.minuti).length]);
+  const d = await q.evaluate(() => LM.descriviEsempio());
+  ok('li trova tutti e nove, e sa quando sono stati caricati', JSON.stringify(d.giorni) === JSON.stringify(GIORNI) && d.attivita === 6 && d.sere === 3 && d.caricato.join() === '2026-11-11', d);
+  await q.evaluate(() => { location.hash = '#/profilo'; }); await q.waitForTimeout(500);
+  await q.getByText('Impostazioni', { exact: true }).first().click(); await q.waitForTimeout(700);
+  await q.evaluate(() => document.querySelector('#imp-togli-esempio').click()); await q.waitForTimeout(600);
+  const detto = await q.evaluate(() => { const a = document.querySelector('.avviso-ovl'); return a ? a.innerText.replace(/\s+/g, ' ') : ''; });
+  ok('lo dice prima di togliere, coi giorni', /9 giorni d’esempio, dal 19 set all’8 nov: 6 attività, 3 sere, voti e ore inventate\. Li avevi caricati l’11 nov\./.test(detto), detto);
+  if (FOTO) await q.screenshot({ path: path.join(FOTO, 'esempio.png') });
+  ok('finché non dici di sì non tocca niente', uguali(await leggi(q), prima));
+  await q.click('.avviso-ovl .avv-si'); await q.waitForTimeout(500);
+  const dopo = await leggi(q);
+
+  console.log('\n3. LE COSE VERE RESTANO');
+  ok('restano le tue, identiche, e solo quelle', uguali(dopo.azioni, prima.azioni.filter((a) => vere.azioni.some((x) => x.id === a.id))) && ['backlog', 'checkins'].every((k) => uguali(dopo[k], prima[k])) &&
+    ['minuti', 'valutazioni', 'reviewSera'].every((k) => uguali(Object.keys(dopo[k]).sort(), Object.keys(vere[k]).sort()) && Object.keys(dopo[k]).every((g) => uguali(dopo[k][g], prima[k][g]))), dopo);
+  ok('i punti di quei giorni se ne vanno, i tuoi no', dopo.xpPerGiorno['2026-10-01'] === 13 && Object.keys(dopo.xpPerGiorno).filter((g) => GIORNI.includes(g)).join() === '2026-10-22', dopo.xpPerGiorno);
+  ok('ogni cosa tolta lascia la lapide: un altro dispositivo non la rimette', await q.evaluate((g) => { const l = LM.load().cancellati; return g.every((k) => ['minuti', 'valutazioni'].every((c) => l.some((x) => x.k === c && x.chiave === k))) && l.filter((x) => x.k === 'azioni').length === 6; }, GIORNI), await q.evaluate(() => LM.load().cancellati.map((x) => x.k + ':' + x.chiave)));
+  ok('dopo non ne trova più, e offre di nuovo di caricarlo', await q.evaluate(() => LM.contaEsempio()) === 0);
+
+  console.log('\n4. IL BACKUP');
+  const nomeB = await q.evaluate(() => { const x = LM.listBackups().find((y) => y.motivo === 'prima-di-togliere-i-dati-di-esempio'); return x ? LM.restoreBackup(x.ts) : null; });
+  const tornato = await leggi(q);
+  ok('riporta tutto com’era', nomeB && uguali(tornato.minuti, prima.minuti) && uguali(tornato.reviewSera, prima.reviewSera) && tornato.azioni.length === prima.azioni.length, [nomeB, tornato.azioni.length]);
+
+  console.log('\n5. TOCCATI A MANO, E SENZA RIGHE');
+  await metti(q, account((s) => {
+    s.azioni = s.azioni.filter((a) => a.id.length === 16);                 /* niente id a dire quando */
+    s.valutazioni['2026-10-26'].salute = 1;                                /* un voto cambiato a mano */
+    s.minuti['2026-10-30'].studio = 80;                                    /* ore vere aggiunte */
+    s.reviewSera['2026-10-03'].blocco = 'Il treno in ritardo';             /* una sera riscritta */
+  }).s);
+  await q.evaluate(() => { const o = LM.togliEsempio(); return o; });
+  const r5 = await leggi(q);
+  ok('senza righe lo si riconosce dai giorni identici', GIORNI.filter((g) => r5.minuti[g] || r5.valutazioni[g]).join() === '2026-10-26,2026-10-30', GIORNI.filter((g) => r5.minuti[g] || r5.valutazioni[g]));
+  ok('un voto o un’ora cambiati a mano restano', r5.valutazioni['2026-10-26'].salute === 1 && r5.minuti['2026-10-30'].studio === 80);
+  ok('una sera riscritta resta', r5.reviewSera['2026-10-03'] && r5.reviewSera['2026-10-03'].blocco === 'Il treno in ritardo');
+
+  await metti(q, { azioni: vere.azioni, backlog: vere.backlog, checkins: vere.checkins, minuti: vere.minuti, valutazioni: vere.valutazioni, reviewSera: vere.reviewSera, xpPerGiorno: {} });
+  ok('in un account senza esempio non trova niente', (await q.evaluate(() => LM.contaEsempio())) === 0, await q.evaluate(() => LM.descriviEsempio()));
+
+  /* tutto l'esempio di un altro giorno, intero e senza impronta */
+  const z = await apri('2026-08-15T10:00:00Z');
+  await z.evaluate(() => { LM.seedDemo(); const s = LM.load(); s.esempio = null; s.demo = false; LM.aggiungiAzione('MIA', 'altro', {}); LM.togliEsempio(); });
+  const vuoto = await z.evaluate(() => { const s = LM.load(); return { a: s.azioni.map((x) => x.testo), r: ['inbox', 'backlog', 'abitudini', 'checkins', 'esperimenti', 'lezioni'].map((k) => s[k].length).join(), m: ['valutazioni', 'minuti', 'reviewSera', 'reviewSettimana', 'pianoMattina'].map((k) => Object.keys(s[k]).length).join(), v: s.profilo.visione }; });
+  ok('l’esempio intero, di qualunque giorno, se ne va tutto', vuoto.a.join() === 'MIA' && vuoto.r === '0,0,0,0,0,0' && vuoto.m === '0,0,0,0,0' && !vuoto.v, vuoto);
+  const t = await q.evaluate(() => { const a = performance.now(); for (let i = 0; i < 5; i++) LM.contaEsempio(); return (performance.now() - a) / 5; });
+  ok('ci mette poco', t < 60, t);
+
+  ok('nessun errore in pagina', !errori.length, errori);
+  await b.close(); srv.close();
+  console.log(guai ? guai + ' problemi' : 'tutto a posto'); process.exit(guai ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

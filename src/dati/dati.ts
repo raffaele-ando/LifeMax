@@ -26,7 +26,7 @@ import type {
 } from '../tipi/stato';
 import { COME_UNIRE, giorno, ora } from '../tipi/stato';
 import type { ImprontaEsempio } from '../tipi/stato';
-import { TESTI_ESEMPIO, PROFILO_ESEMPIO, DIARIO_ESEMPIO } from './esempio';
+import { ESEMPI, TESTI_DI_PRIMA, PROFILO_ESEMPIO, DIARIO_ESEMPIO } from './esempio';
 import { presa } from '../tipi/presa';
 import type { Cambio as CambioReg } from '../registro/rapporto';
 
@@ -5107,6 +5107,68 @@ function creaLM() {
     };
   }
 
+  /* I GIORNI INVENTATI, da soli: dato il giorno in cui si carica l'esempio
+     sono sempre gli stessi. Li usa `seedDemo` per scriverli e `trovaEsempio`
+     per riconoscerli, così non possono andare per conto loro. L'ORDINE DELLE
+     CHIAMATE A `rnd` NON SI TOCCA: è quello dal luglio 2026, e chi ha ancora
+     l'esempio fra i suoi dati ha quello. */
+  interface GiornoEsempio {
+    k: Giorno; saltato: boolean;
+    azioni: { areaId: string; testo: string; fatta: boolean }[];
+    checkins: { ora: number; energia: number; focus: number; umore: number }[];
+    voti: Record<string, number> | null; minuti: Record<string, number> | null;
+    sera: { vittoria: string; blocco: string; shutdown: boolean } | null; mattina: boolean;
+  }
+  interface Esempio { giorni: GiornoEsempio[]; settimane: { k: Giorno; vittorie: string; blocchi: string }[]; rnd: () => number }
+  const GIORNI_ESEMPIO = 56; // 8 settimane
+  function generaEsempio(caricato: Giorno): Esempio {
+    var rnd = mulberry32(20260719);
+    function pick<T>(arr: readonly T[]): T { return arr[Math.floor(rnd() * arr.length)] as T; }
+    function voto(base: number, quanto: number) { return Math.max(1, Math.min(5, Math.round(base + rnd() * quanto))); }
+    var giorni: GiornoEsempio[] = [];
+    for (var idx = 0; idx < GIORNI_ESEMPIO; idx++) {
+      var k = addDays(caricato, idx - GIORNI_ESEMPIO + 1), dow = parseKey(k).getDay(), futuro = k === caricato;
+      var g: GiornoEsempio = { k: k, saltato: false, azioni: [], checkins: [], voti: null, minuti: null, sera: null, mattina: false };
+      giorni.push(g);
+      /* trend leggero di miglioramento nelle ultime 3 settimane
+         (l'esperimento demo "sport al mattino" parte al giorno 28) */
+      var boost = idx >= 28 ? 0.6 : 0;
+      /* ~1 giorno saltato a settimana: realismo per bassa coscienziosità */
+      g.saltato = rnd() < 0.13 && !futuro;
+      if (g.saltato) continue;
+      /* azioni: 2-3 al giorno, 60-90% completate */
+      var nAz = 2 + Math.floor(rnd() * 2);
+      for (var i = 0; i < nAz; i++) {
+        var area = pick(AREE_DEFAULT).id;
+        var testo = pick(presa(ESEMPI.azioni[area]));
+        g.azioni.push({ areaId: area, testo: testo, fatta: futuro ? i === 0 : rnd() < (0.6 + boost * 0.3) });
+      }
+      /* check-in: 1-3 al giorno */
+      var nCk = futuro ? 1 : 1 + Math.floor(rnd() * 3);
+      for (var c = 0; c < nCk; c++) {
+        var baseE = 2.6 + boost + (dow === 0 || dow === 6 ? 0.3 : 0);
+        g.checkins.push({ ora: 9 + c * 4, energia: voto(baseE, 1.8), focus: voto(2.4 + boost * 1.4, 1.9), umore: voto(2.8 + boost, 1.7) });
+      }
+      /* minuti + valutazioni serali sulle aree toccate */
+      if (futuro) continue;
+      var voti: Record<string, number> = {}, minuti: Record<string, number> = {};
+      for (var j = 0; j < g.azioni.length; j++) {
+        var ar = (g.azioni[j] as { areaId: string }).areaId;
+        voti[ar] = voto(2.5 + boost, 2);
+        minuti[ar] = 25 * (1 + Math.floor(rnd() * 5));
+      }
+      g.voti = voti; g.minuti = minuti;
+      if (rnd() < 0.75) g.sera = { vittoria: pick(DIARIO_ESEMPIO.vittorie), blocco: pick(DIARIO_ESEMPIO.blocchi), shutdown: rnd() < 0.7 };
+      g.mattina = rnd() < 0.8;
+    }
+    var viste: Record<string, boolean> = {}, settimane: Esempio['settimane'] = [];
+    giorni.forEach(function (x) { viste[weekKey(x.k)] = true; });
+    Object.keys(viste).sort().slice(0, -1).forEach(function (w) {
+      if (rnd() < 0.8) settimane.push({ k: giorno(w), vittorie: pick(DIARIO_ESEMPIO.vittorie), blocchi: pick(DIARIO_ESEMPIO.blocchi) });
+    });
+    return { giorni: giorni, settimane: settimane, rnd: rnd };
+  }
+
   function seedDemo(): boolean {
     if (!reset()) return false;
     /* `load()` e non `state`: dicono la stessa cosa — `reset()` ha appena
@@ -5118,162 +5180,59 @@ function creaLM() {
        di otto settimane, e il taglio messo da `reset()` li porterebbe via tutti
        alla prima fusione (sono più vecchi dell'istante in cui li si carica) */
     s.azzerato = 0;
-    var rnd = mulberry32(20260719);
-    var giorni = lastNDays(56); // 8 settimane
     var oggi = todayKey();
+    var G = generaEsempio(oggi), rnd = G.rnd;
+    var giorni = G.giorni.map(function (g) { return g.k; });
 
     s.onboarded = true;
     s.demo = true;
     s.profilo.nome = 'Raffaele';
     s.profilo.visione = 'Costruire cose che contano, imparare più veloce di chiunque, restare curioso e in salute.';
 
-    /* indicizzata col nome dell'area, e le chiavi qui sotto sono esattamente
-       gli id delle aree di partenza: senza il tipo, `esempiAzioni[area]` era
-       `any` e un'area in piu' avrebbe fatto crollare la demo in silenzio. */
-    var esempiAzioni: Record<string, string[]> = {
-      studio:       ['Capitolo di Analisi II + 10 esercizi', 'Ripasso attivo con flashcard (30 min)', 'Preparare domande per il ricevimento', 'Sessione deep work biblioteca (90′)'],
-      salute:       ['Allenamento forza — gambe', 'Corsa 5 km zona 2', 'Prep pasti per 3 giorni', 'In letto entro le 23:30'],
-      relazioni:    ['Chiamare i nonni', 'Organizzare cena con il gruppo', 'Rispondere a Marco con proposta concreta'],
-      finanze:      ['Registrare spese settimana', 'Spostare 10% su conto risparmio', 'Confrontare piani telefonici'],
-      associazioni: ['Agenda per il direttivo', 'Onboarding dei due nuovi membri', 'Draft sponsorship per l’evento'],
-      founder:      ['Intervistare 2 utenti target', 'Spedire la landing v2', 'Scrivere il changelog e postarlo', 'Fix onboarding: primo utente in <60s'],
-      lavoro:       ['Chiudere il report per il cliente', 'Preparare demo di venerdì', 'Inbox a zero + piani per domani'],
-      altro:        ['Provare la lezione di arrampicata', 'Leggere 20 pagine del saggio nuovo']
-    };
-    var esempiInbox = [
-      'Idea: bot che trasforma i vocali in task',
-      'Chiedere a Sara del bando Erasmus+ startup',
-      'Guardare paper su spaced repetition e sonno',
-      'Regalo per il compleanno di mamma (tra 3 settimane!)',
-      'Provare a studiare al parco invece che in camera',
-      'Domanda: il progetto X vale ancora la mia energia?'
-    ];
-    var vittorie = DIARIO_ESEMPIO.vittorie;
-    var blocchi = DIARIO_ESEMPIO.blocchi;
-
-    function pick<T>(arr: readonly T[]): T { return arr[Math.floor(rnd() * arr.length)] as T; }
-
-    giorni.forEach(function (k, idx) {
-      var dow = parseKey(k).getDay();
-      var futuro = k === oggi;
-      /* trend leggero di miglioramento nelle ultime 3 settimane
-         (l'esperimento demo "sport al mattino" parte al giorno 28) */
-      var boost = idx >= 28 ? 0.6 : 0;
-      /* ~1 giorno saltato a settimana: realismo per bassa coscienziosità */
-      var saltato = rnd() < 0.13 && !futuro;
-      if (saltato) return;
-
-      /* azioni: 2-3 al giorno, 60-90% completate */
-      var nAz = 2 + Math.floor(rnd() * 2);
-      var areeGiorno: string[] = [];
-      for (var i = 0; i < nAz; i++) {
-        var area = pick(s.aree).id;
-        areeGiorno.push(area);
-        /* TRE CAMPI CHE QUI MANCAVANO e che `aggiungiAzione` scrive sempre:
-           `ora`, `durata`, `passoDi`. Da spenti valgono `null` in tutt'e due i
-           casi, quindi non cambia niente di quello che si vede; cambia che
-           un'azione d'esempio ha adesso la stessa forma di una vera, e che
-           `ogAz[0].ora = ...` piu' sotto scrive su un campo che esiste. */
-        var a: Azione = {
-          id: uid() + idx + '' + i,
-          areaId: area,
-          testo: pick(presa(esempiAzioni[area])),
-          ifThen: '',
-          mit: i === 0,
-          done: futuro ? i === 0 : rnd() < (0.6 + boost * 0.3),
-          data: k,
-          doneAt: null,
-          creata: parseKey(k).getTime() + 8 * 3600000,
-          ora: null,
-          durata: null,
-          passoDi: null
-        };
+    G.giorni.forEach(function (g, idx) {
+      var k = g.k;
+      if (g.saltato) return;
+      g.azioni.forEach(function (x, i) {
+        /* `ora`, `durata`, `passoDi` da spenti valgono `null`: un'azione
+           d'esempio ha la stessa forma di una vera */
+        var a: Azione = { id: uid() + idx + '' + i, areaId: x.areaId, testo: x.testo, ifThen: '', mit: i === 0, done: x.fatta, data: k,
+          doneAt: null, creata: parseKey(k).getTime() + 8 * 3600000, ora: null, durata: null, passoDi: null };
         if (a.done) {
           a.doneAt = parseKey(k).getTime() + (10 + i * 3) * 3600000;
-          var punti = a.mit ? XP_EVENTI.mit : XP_EVENTI.azione;
-          s.xp += punti;
-          s.xpPerGiorno[k] = (s.xpPerGiorno[k] || 0) + punti;
+          punti(k, a.mit ? XP_EVENTI.mit : XP_EVENTI.azione);
         }
         s.azioni.push(a);
+      });
+      g.checkins.forEach(function (c) {
+        s.checkins.push({ data: k, ts: parseKey(k).getTime() + c.ora * 3600000, energia: c.energia, focus: c.focus, umore: c.umore, contesto: '' });
+        punti(k, XP_EVENTI.checkin);
+      });
+      if (g.voti) s.valutazioni[k] = g.voti;
+      if (g.minuti) s.minuti[k] = g.minuti;
+      if (g.sera) {
+        s.reviewSera[k] = { vittoria: g.sera.vittoria, blocco: g.sera.blocco, shutdown: g.sera.shutdown, ts: parseKey(k).getTime() + 21 * 3600000 };
+        punti(k, XP_EVENTI.reviewSera);
       }
-
-      /* check-in: 1-3 al giorno */
-      var nCk = futuro ? 1 : 1 + Math.floor(rnd() * 3);
-      for (var c = 0; c < nCk; c++) {
-        var baseE = 2.6 + boost + (dow === 0 || dow === 6 ? 0.3 : 0);
-        s.checkins.push({
-          data: k,
-          ts: parseKey(k).getTime() + (9 + c * 4) * 3600000,
-          energia: Math.max(1, Math.min(5, Math.round(baseE + rnd() * 1.8))),
-          focus: Math.max(1, Math.min(5, Math.round(2.4 + boost * 1.4 + rnd() * 1.9))),
-          umore: Math.max(1, Math.min(5, Math.round(2.8 + boost + rnd() * 1.7))),
-          contesto: ''
-        });
-        s.xp += XP_EVENTI.checkin;
-        s.xpPerGiorno[k] = (s.xpPerGiorno[k] || 0) + XP_EVENTI.checkin;
-      }
-
-      /* minuti + valutazioni serali sulle aree toccate */
-      if (!futuro) {
-        var votiDelGiorno: Record<string, number> = {};
-        var minutiDelGiorno: Record<string, number> = {};
-        s.valutazioni[k] = votiDelGiorno;
-        s.minuti[k] = minutiDelGiorno;
-        areeGiorno.forEach(function (areaId) {
-          votiDelGiorno[areaId] = Math.max(1, Math.min(5, Math.round(2.5 + boost + rnd() * 2)));
-          minutiDelGiorno[areaId] = 25 * (1 + Math.floor(rnd() * 5));
-        });
-        if (rnd() < 0.75) {
-          s.reviewSera[k] = { vittoria: pick(vittorie), blocco: pick(blocchi), shutdown: rnd() < 0.7, ts: parseKey(k).getTime() + 21 * 3600000 };
-          s.xp += XP_EVENTI.reviewSera;
-          s.xpPerGiorno[k] = (s.xpPerGiorno[k] || 0) + XP_EVENTI.reviewSera;
-        }
-        if (rnd() < 0.8) {
-          s.pianoMattina[k] = { compilato: true, intenzione: DIARIO_ESEMPIO.intenzione, ts: parseKey(k).getTime() + 8 * 3600000 };
-          s.xp += XP_EVENTI.pianoMattina;
-          s.xpPerGiorno[k] = (s.xpPerGiorno[k] || 0) + XP_EVENTI.pianoMattina;
-        }
+      if (g.mattina) {
+        s.pianoMattina[k] = { compilato: true, intenzione: DIARIO_ESEMPIO.intenzione, ts: parseKey(k).getTime() + 8 * 3600000 };
+        punti(k, XP_EVENTI.pianoMattina);
       }
     });
+    function punti(k: Giorno, n: number) { s.xp += n; s.xpPerGiorno[k] = (s.xpPerGiorno[k] || 0) + n; }
 
     /* review settimanali sulle settimane concluse */
-    var settimane: Record<string, boolean> = {};
-    giorni.forEach(function (k) { settimane[weekKey(k)] = true; });
-    Object.keys(settimane).sort().slice(0, -1).forEach(function (chiave) {
-      /* `Object.keys` torna stringhe qualunque, ma queste chiavi le ha scritte
-         `weekKey`: sono il lunedi' della settimana, un giorno come gli altri */
-      var wk = giorno(chiave);
-      if (rnd() < 0.8) {
-        s.reviewSettimana[wk] = {
-          vittorie: pick(vittorie),
-          blocchi: pick(blocchi),
-          imparato: DIARIO_ESEMPIO.imparato,
-          prossima: DIARIO_ESEMPIO.prossima,
-          ts: parseKey(wk).getTime()
-        };
-        s.xp += XP_EVENTI.reviewSettimana;
-        s.xpPerGiorno[wk] = (s.xpPerGiorno[wk] || 0) + XP_EVENTI.reviewSettimana;
-      }
+    G.settimane.forEach(function (w) {
+      s.reviewSettimana[w.k] = { vittorie: w.vittorie, blocchi: w.blocchi, imparato: DIARIO_ESEMPIO.imparato, prossima: DIARIO_ESEMPIO.prossima, ts: parseKey(w.k).getTime() };
+      punti(w.k, XP_EVENTI.reviewSettimana);
     });
 
     /* inbox */
-    esempiInbox.forEach(function (t, i) {
+    ESEMPI.inbox.forEach(function (t, i) {
       s.inbox.push({ id: uid() + 'ib' + i, testo: t, creata: Date.now() - i * 7200000 });
     });
 
     /* backlog demo: attività "da fare" senza data, divise per area */
-    var esempiBacklog: [string, string][] = [
-      ['studio', 'Recuperare i corsi di ingegneria gestionale'],
-      ['studio', 'Studiare le risposte per l’OFA di inglese'],
-      ['studio', 'Leggere il libro di esercizi di Analisi 1'],
-      ['founder', 'Scrivere i primi 30 script per Agorà'],
-      ['founder', 'Scrivere i primi 30 script per Atlas'],
-      ['salute', 'Leggere 1 ora al giorno un libro personale'],
-      ['lavoro', 'Trovare lavoro per agosto'],
-      ['altro', 'Mettere su Vinted i pantaloni'],
-      ['altro', 'Confrontare iPhone 15 Pro e GH5']
-    ];
-    esempiBacklog.forEach(function (b, i) {
+    ESEMPI.backlog.forEach(function (b, i) {
       s.backlog.push({ id: uid() + 'bk' + i, testo: b[1], areaId: b[0], creata: Date.now() - i * 3600000 });
     });
     /* una scadenza d'esempio: "trovare lavoro" entro ~3 settimane */
@@ -5296,13 +5255,7 @@ function creaLM() {
     ];
 
     /* abitudini demo con storico per le serie */
-    /* area, testo, e i giorni della settimana in cui vale: vuoto = tutti */
-    var esempiAbit: [string, string, GiornoSettimana[]][] = [
-      ['salute', 'Leggere 20 minuti', []],
-      ['studio', 'Ripasso flashcard', []],
-      ['salute', 'Camminata / movimento', [1, 2, 3, 4, 5]]
-    ];
-    esempiAbit.forEach(function (h, i) {
+    ESEMPI.abitudini.forEach(function (h, i) {
       var fatti: Record<string, boolean> = {};
       var quandoVale = h[2];
       for (var d = 1; d <= 12; d++) {
@@ -5359,17 +5312,7 @@ function creaLM() {
     /* quello che ha capito su di sé senza esperimento: mescolate le tre
        forze, e una col verso girato — perché succede davvero che una cosa
        smetta di funzionare */
-    var esempiLezioni: [string, Verso, string, string | null][] = [
-      ['Studiare in biblioteca invece che in camera', 'si', 'ripetuto', 'studio'],
-      ['Iniziare dalla cosa più difficile appena mi sveglio', 'si', 'ripetuto', null],
-      ['Mettere il telefono in un’altra stanza', 'si', 'misurato', 'studio'],
-      ['Camminare venti minuti dopo pranzo', 'si', 'notato', 'salute'],
-      ['Dire «lo faccio dopo» senza scrivere quando', 'no', 'ripetuto', null],
-      ['Le liste lunghissime: mi bloccano invece di aiutarmi', 'no', 'ripetuto', null],
-      ['Studiare dopo cena', 'no', 'notato', 'studio'],
-      ['Le sveglie multiple: le spengo tutte e dormo di più', 'no', 'notato', 'salute']
-    ];
-    esempiLezioni.forEach(function (r, i) {
+    ESEMPI.lezioni.forEach(function (r, i) {
       s.lezioni.push({
         id: uid() + 'lez' + i,
         testo: r[0], verso: r[1], forza: r[2], areaId: r[3], espId: null,
@@ -5427,22 +5370,22 @@ function creaLM() {
     return imp;
   }
   /* toglie da `st` quello che è d'esempio. Con l'impronta, solo quello che
-     l'esempio ha scritto e nessuno ha più toccato; con `ancheTesti` anche le
-     righe che hanno esattamente i testi dell'esempio (per l'esempio finito
-     nel cloud prima che ci fosse l'impronta). Torna quante cose ha tolto. */
-  function togliEsempioDa(st: Stato, ancheTesti?: boolean): number {
+     l'esempio ha scritto e nessuno ha più toccato; con `cerca` anche quello
+     finito fra i dati veri prima che ci fosse l'impronta, ma solo dove c'è
+     la prova (`trovaEsempio`). Torna quante cose ha tolto. */
+  function togliEsempioDa(st: Stato, cerca?: boolean): number {
     var tolte = 0;
     var grezzo = st as unknown as Record<string, unknown>;
     var imp = st.esempio || null;
-    var testi = TESTI_ESEMPIO as unknown as Record<string, readonly string[]>;
+    /* prima di togliere le righe: sono loro a dire quando è stato caricato */
+    var trovato = cerca ? trovaEsempio(st) : null;
     ELENCHI_ESEMPIO.forEach(function (k) {
       var l = grezzo[k];
       if (!Array.isArray(l)) return;
       var ids: Record<string, 1> = {};
       ((imp && imp.ids[k]) || []).forEach(function (i) { ids[i] = 1; });
-      var t = ancheTesti ? (testi[k] || []) : [];
       var resta = l.filter(function (r: unknown) {
-        var via = !!ids[idDi(r)] || (t.length > 0 && t.indexOf(String((r as { testo?: string }).testo || '')) >= 0);
+        var via = !!ids[idDi(r)] || (!!cerca && posizioneEsempio(r) !== null);
         if (via) tolte++;
         return !via;
       });
@@ -5460,7 +5403,7 @@ function creaLM() {
         });
       });
     }
-    if (ancheTesti) tolte += togliDiarioEsempio(st);
+    if (trovato) tolte += togliDiarioEsempio(st, trovato);
     /* i punti si ricavano dai conti: un giorno d'esempio tolto da
        `xpPerGiorno` se ne va anche da lì, se no tornerebbe al primo calcolo */
     if (eMappa(st.xpConti)) {
@@ -5468,88 +5411,155 @@ function creaLM() {
       Object.keys(conti).forEach(function (g) { if (g !== '_' && !(g in perGiorno)) delete conti[g]; });
       ricalcolaXp(st);
     }
-    if (imp || ancheTesti) {
+    if (imp || cerca) {
       if (st.profilo.visione === PROFILO_ESEMPIO.visione) st.profilo.visione = '';
     }
     st.demo = false;
     st.esempio = null;
     return tolte;
   }
-  /* quante cose d'esempio ci sono (con l'impronta e coi testi) */
-  /* IL DIARIO DELL'ESEMPIO FINITO NELL'ACCOUNT. Le frasi sono sempre
-     quelle (mattina, sera, settimana): una voce che le ha TUTTE uguali
-     all'esempio non l'hai scritta tu. Con loro se ne vanno anche i numeri
-     inventati di quei giorni — i check-in alle 9, 13 e 17 in punto senza
-     contesto, i voti, i minuti e i punti — ma solo nei giorni in cui non
-     c'è niente di tuo. Ogni giorno tolto lascia la sua lapide, così un
-     altro dispositivo non lo rimette. */
-  function togliDiarioEsempio(st: Stato): number {
-    var D = DIARIO_ESEMPIO, tolte = 0, ora = Date.now();
+  /* L'ESEMPIO FINITO FRA I DATI VERI, CON LA PROVA. Prima bastava lo stesso
+     testo: si portava via cose vere («Mettere su Vinted i pantaloni») e
+     lasciava lì quelle inventate appena un testo dell'esempio cambiava.
+
+     UNA RIGA è d'esempio se il suo id ha la forma che dà solo `seedDemo` — un
+     `uid()` con dietro la posizione, quindi più lungo di qualunque id vero —
+     E il testo è proprio quello di quella posizione. La posizione non dipende
+     dal giorno del caricamento. */
+  const LUNGO_UID = 16;
+  const uguale = function (scritto: unknown, atteso: string): boolean {
+    return scritto === atteso || (TESTI_DI_PRIMA[atteso] || []).indexOf(String(scritto)) >= 0;
+  };
+  let codeEsempio: Record<string, string> | null = null;
+  function posizioneEsempio(riga: unknown): number | null {
+    var x = riga as { id?: string; testo?: string; nome?: string };
+    var id = x && typeof x.id === 'string' ? x.id : '';
+    if (id.length <= LUNGO_UID || id.slice(0, 2) !== 'id') return null;
+    if (!codeEsempio) {
+      var code: Record<string, string> = {};
+      generaEsempio(giorno('2026-07-19')).giorni.forEach(function (g, idx) { g.azioni.forEach(function (a, i) { code[idx + '' + i] = a.testo; }); });
+      ESEMPI.inbox.forEach(function (t, i) { code['ib' + i] = t; });
+      ESEMPI.backlog.forEach(function (b, i) { code['bk' + i] = b[1]; });
+      ESEMPI.abitudini.forEach(function (h, i) { code['ab' + i] = h[1]; });
+      ESEMPI.lezioni.forEach(function (l, i) { code['lez' + i] = l[0]; });
+      DIARIO_ESEMPIO.esperimenti.forEach(function (n, i) { code['exp' + (i + 1)] = n; });
+      codeEsempio = code;
+    }
+    var testo = x.testo !== undefined ? x.testo : x.nome;
+    for (var n = 2; n <= 4; n++) {
+      var coda = id.slice(-n), atteso = codeEsempio[coda];
+      if (atteso !== undefined && id.length - n > LUNGO_UID - 4 && uguale(testo, atteso)) return /^\d+$/.test(coda) ? +coda.slice(0, -1) : -1;
+    }
+    return null;
+  }
+  const stesso = function (a: unknown, b: Record<string, number> | null): boolean {
+    if (!eMappa(a) || !b) return false;
+    var ka = Object.keys(a), kb = Object.keys(b);
+    return ka.length > 0 && ka.length === kb.length && kb.every(function (k) { return (a as Record<string, unknown>)[k] === b[k]; });
+  };
+  const seraUguale = function (v: unknown, g: GiornoEsempio): boolean {
+    var x = v as { vittoria?: string; blocco?: string } | undefined;
+    return !!x && !!g.sera && uguale(x.vittoria, g.sera.vittoria) && uguale(x.blocco, g.sera.blocco);
+  };
+  /* un giorno combacia se combaciano TUTTI E DUE, voti e minuti */
+  function giornoUguale(st: Stato, g: GiornoEsempio): boolean {
+    return stesso((st.valutazioni || {})[g.k], g.voti) && stesso((st.minuti || {})[g.k], g.minuti);
+  }
+  /* QUANDO È STATO CARICATO (anche più volte): lo dicono gli id delle righe,
+     che cominciano con l'istante in cui sono nate, e lo conferma almeno un
+     giorno identico. Senza righe si prova ogni giorno possibile, e servono
+     tre giorni identici. */
+  function trovaEsempio(st: Stato): Esempio[] {
+    var visti: Record<string, 1> = {}, trovati: Esempio[] = [];
+    function prova(t: Giorno, servono: number) {
+      if (visti[t]) return;
+      var e = generaEsempio(t), n = 0;
+      e.giorni.forEach(function (g) { if (giornoUguale(st, g) || (servono === 1 && seraUguale((st.reviewSera || {})[g.k], g))) n++; });
+      if (n >= servono) { visti[t] = 1; trovati.push(e); }
+    }
+    ELENCHI_ESEMPIO.forEach(function (campo) {
+      ((st as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) {
+        var pos = posizioneEsempio(r);
+        if (pos === null) return;
+        var nata = parseInt(String((r as { id: string }).id).slice(2, 10), 36);
+        if (nata > 0 && nata < 8e12) [0, -1, 1].forEach(function (d) { prova(addDays(dayKey(new Date(nata)), d), 1); });
+      });
+    });
+    var tondi = Object.keys(st.minuti || {}).filter(function (g) {
+      var m = (st.minuti as Record<string, Record<string, number>>)[g] || {}, k = Object.keys(m);
+      return k.length > 0 && k.length <= 3 && k.every(function (a) { return (m[a] as number) > 0 && (m[a] as number) % 25 === 0; });
+    }).sort();
+    if (tondi.length >= 3) {
+      var ultimo = addDays(giorno(presa(tondi[tondi.length - 1])), GIORNI_ESEMPIO), t = giorno(presa(tondi[0]));
+      for (var n = 0; n < 1000 && t <= ultimo; n++) { prova(t, 3); t = addDays(t, 1); }
+    }
+    return trovati;
+  }
+  /* IL DIARIO E I NUMERI di quei giorni: si toglie solo quello che è ancora
+     uguale alla ricostruzione. Un voto cambiato a mano, una sera riscritta,
+     un check-in vero restano; i punti di un giorno se ne vanno solo se in
+     quel giorno non è rimasto niente di tuo. Ogni cosa tolta lascia la sua
+     lapide, così un altro dispositivo non la rimette. */
+  function togliDiarioEsempio(st: Stato, trovati: Esempio[]): number {
+    var tolte = 0, ora = Date.now();
     var lapidi = st.cancellati || (st.cancellati = []);
-    var giorniEsempio: Record<string, 1> = {};
+    var mappe = st as unknown as Record<string, Record<string, unknown>>;
     function via(campo: string, g: string) {
-      var m = (st as unknown as Record<string, unknown>)[campo];
+      var m = mappe[campo];
       if (!eMappa(m) || !(g in m)) return;
-      var val = (m as Record<string, unknown>)[g];
-      delete (m as Record<string, unknown>)[g];
+      var val = m[g];
+      delete m[g];
       /* il diario ha la sua ora; i numeri (voti, minuti, punti) no: per quelli
          si toglie solo quel valore, e uno nuovo dello stesso giorno resta */
       var l: Lapide = { k: campo, chiave: g, ts: ora, vivo: false };
       if (!eMappa(val) || !momentoRiga(val, 0)) l.firma = firma(val);
       lapidi.push(l);
-      giorniEsempio[g] = 1; tolte++;
+      tolte++;
     }
-    var vit = D.vittorie as readonly string[], blo = D.blocchi as readonly string[];
-    Object.keys(st.pianoMattina || {}).forEach(function (g) {
-      var v = (st.pianoMattina as Record<string, { intenzione?: string }>)[g];
-      if (v && v.intenzione === D.intenzione) via('pianoMattina', g);
+    trovati.forEach(function (e) {
+      e.giorni.forEach(function (g) {
+        var k = g.k, sera = (st.reviewSera || {})[k], mattina = (st.pianoMattina || {})[k];
+        var prova = giornoUguale(st, g) || seraUguale(sera, g);
+        if (g.mattina && mattina && uguale(mattina.intenzione, DIARIO_ESEMPIO.intenzione)) { via('pianoMattina', k); prova = true; }
+        if (seraUguale(sera, g)) via('reviewSera', k);
+        var prima = (st.checkins || []).length;
+        st.checkins = (st.checkins || []).filter(function (c) {
+          return !(c && c.data === k && !c.contesto && g.checkins.some(function (x) {
+            return c.ts === parseKey(k).getTime() + x.ora * 3600000 && c.energia === x.energia && c.focus === x.focus && c.umore === x.umore;
+          }));
+        });
+        if (st.checkins.length < prima) { tolte += prima - st.checkins.length; prova = true; }
+        if (!prova) return;
+        if (stesso((st.valutazioni || {})[k], g.voti)) via('valutazioni', k);
+        if (stesso((st.minuti || {})[k], g.minuti)) via('minuti', k);
+        var tuo = ['valutazioni', 'minuti', 'reviewSera', 'pianoMattina'].some(function (c) { return !!(mappe[c] || {})[k]; }) ||
+          (st.azioni || []).some(function (a) { return a && a.data === k; }) || (st.checkins || []).some(function (c) { return c && c.data === k; }) ||
+          (st.abitudini || []).some(function (h) { return h && h.fatti && h.fatti[k]; });
+        var xp = (st.xpPerGiorno || {})[k];
+        if (tuo || typeof xp !== 'number') return;
+        st.xp = Math.max(0, (st.xp || 0) - xp);
+        via('xpPerGiorno', k);
+      });
+      e.settimane.forEach(function (w) {
+        var v = (st.reviewSettimana || {})[w.k];
+        if (v && uguale(v.vittorie, w.vittorie) && uguale(v.blocchi, w.blocchi) && uguale(v.imparato, DIARIO_ESEMPIO.imparato) && uguale(v.prossima, DIARIO_ESEMPIO.prossima)) via('reviewSettimana', w.k);
+      });
     });
-    Object.keys(st.reviewSera || {}).forEach(function (g) {
-      var v = (st.reviewSera as Record<string, { vittoria?: string; blocco?: string }>)[g];
-      if (v && vit.indexOf(String(v.vittoria)) >= 0 && blo.indexOf(String(v.blocco)) >= 0) via('reviewSera', g);
-    });
-    Object.keys(st.reviewSettimana || {}).forEach(function (g) {
-      var v = (st.reviewSettimana as Record<string, { imparato?: string; prossima?: string }>)[g];
-      if (v && v.imparato === D.imparato && v.prossima === D.prossima) via('reviewSettimana', g);
-    });
-    /* le azioni dell'esempio scritte giorno per giorno: nate alle 8 in punto */
-    (st.azioni || []).forEach(function (a) {
-      if (a && a.data && (TESTI_ESEMPIO.azioni as readonly string[]).indexOf(a.testo) >= 0 &&
-          a.creata === parseKey(a.data).getTime() + 8 * 3600000) giorniEsempio[a.data] = 1;
-    });
-    var primaCk = (st.checkins || []).length;
-    st.checkins = (st.checkins || []).filter(function (c) {
-      if (!c || c.contesto || !c.data) return true;
-      var d = c.ts - parseKey(c.data).getTime();
-      var inventato = d === 9 * 3600000 || d === 13 * 3600000 || d === 17 * 3600000;
-      if (inventato) giorniEsempio[c.data] = 1;
-      return !inventato;
-    });
-    tolte += primaCk - st.checkins.length;
-    /* i giorni in cui c'è qualcosa di tuo restano come sono */
-    var tuoi: Record<string, 1> = {};
-    (st.azioni || []).forEach(function (a) {
-      if (a && a.data && (TESTI_ESEMPIO.azioni as readonly string[]).indexOf(a.testo) < 0) tuoi[a.data] = 1;
-    });
-    (st.checkins || []).forEach(function (c) { if (c && c.data) tuoi[c.data] = 1; });
-    ['pianoMattina', 'reviewSera'].forEach(function (campo) {
-      Object.keys((st as unknown as Record<string, Record<string, unknown>>)[campo] || {}).forEach(function (g) { tuoi[g] = 1; });
-    });
-    Object.keys(giorniEsempio).forEach(function (g) {
-      if (tuoi[g]) return;
-      var xp = (st.xpPerGiorno || {})[g];
-      if (typeof xp === 'number') st.xp = Math.max(0, (st.xp || 0) - xp);
-      ['valutazioni', 'minuti', 'xpPerGiorno'].forEach(function (campo) { via(campo, g); });
-    });
-    var primaEs = (st.esperimenti || []).length;
-    st.esperimenti = (st.esperimenti || []).filter(function (e) { return !(e && (D.esperimenti as readonly string[]).indexOf(e.nome) >= 0); });
-    tolte += primaEs - st.esperimenti.length;
-    if (st.profilo && st.profilo.visione === PROFILO_ESEMPIO.visione) { st.profilo.visione = ''; tolte++; }
     return tolte;
   }
-  function contaEsempio(): number {
-    var copia = JSON.parse(JSON.stringify(load())) as Stato;
-    return togliEsempioDa(copia, true);
+  /* che cosa si toglierebbe: `n` cose in tutto, e in quali giorni. Lo si dice
+     PRIMA di togliere, perché si possa controllare. */
+  function contaEsempio(): number { return descriviEsempio().n; }
+  function descriviEsempio(): { n: number; giorni: Giorno[]; attivita: number; sere: number; caricato: Giorno[] } {
+    var st = load(), copia = JSON.parse(JSON.stringify(st)) as Stato;
+    var caricato = trovaEsempio(copia).map(function (e) { return presa(e.giorni[GIORNI_ESEMPIO - 1]).k; });
+    var n = togliEsempioDa(copia, true), giorni: Record<string, 1> = {}, attivita = st.azioni.length - copia.azioni.length;
+    var restano: Record<string, 1> = {}; copia.azioni.forEach(function (a) { restano[a.id] = 1; });
+    st.azioni.forEach(function (a) { if (!restano[a.id] && a.data) giorni[a.data] = 1; });
+    var prima = st as unknown as Record<string, Record<string, unknown>>, dopo = copia as unknown as Record<string, Record<string, unknown>>;
+    ['valutazioni', 'minuti', 'reviewSera', 'pianoMattina'].forEach(function (c) { Object.keys(prima[c] || {}).forEach(function (g) { if (!(g in (dopo[c] || {}))) giorni[g] = 1; }); });
+    var sere = Object.keys(st.reviewSera || {}).length - Object.keys(copia.reviewSera || {}).length;
+    return { n: n, giorni: Object.keys(giorni).sort().map(function (g) { return giorno(g); }), attivita: attivita, sere: sere, caricato: caricato };
   }
   /* il tasto «Togli i dati di esempio» */
   function togliEsempio(): number {
@@ -5834,7 +5844,7 @@ function creaLM() {
     METRICHE_ESPERIMENTO: METRICHE_ESPERIMENTO,
     XP_EVENTI: XP_EVENTI,
     load: load, save: save, reset: reset, seedDemo: seedDemo,
-    togliEsempio: togliEsempio, contaEsempio: contaEsempio, snapshotPerCloud: snapshotPerCloud, primaUnione: primaUnione, lasciaEsempio: lasciaEsempio, lasciaAccount: lasciaAccount, hydrate: hydrate, snapshot: snapshot,
+    togliEsempio: togliEsempio, contaEsempio: contaEsempio, descriviEsempio: descriviEsempio, snapshotPerCloud: snapshotPerCloud, primaUnione: primaUnione, lasciaEsempio: lasciaEsempio, lasciaAccount: lasciaAccount, hydrate: hydrate, snapshot: snapshot,
     mettiDaParte: mettiDaParte, haDaParte: haDaParte, riprendiDaParte: riprendiDaParte, copiaDaParte: copiaDaParte, scartaDaParte: scartaDaParte, riprendiProfilo: riprendiProfilo,
     adesso: adesso, osserva: osserva, impostaScarto: impostaScarto, idDispositivo: idDispositivo, ricarica: ricarica, normalizza: normalizza,
     generazione: function () { load(); return generazione || ''; }, cambiateDopo: cambiateDopo,
