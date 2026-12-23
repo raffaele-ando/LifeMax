@@ -244,7 +244,7 @@ function ritualiAperti(): RitualeAperto[] {
   const out: RitualeAperto[] = [];
   if (!(s.pianoMattina || {})[oggi]) {
     out.push({ id: 'mattina', ora: ora('mattina'),
-      titolo: 'Cosa fai oggi', corpo: 'Scegli le azioni di oggi, e la prima cosa.', vai: '#/rituali' });
+      titolo: 'Piano del giorno', corpo: 'Scegli le azioni di oggi, e la prima cosa.', vai: '#/rituali' });
   }
   if (!(s.checkins || []).some(function (c) { return c.data === oggi; })) {
     out.push({ id: 'checkin', ora: ora('checkin'),
@@ -252,7 +252,7 @@ function ritualiAperti(): RitualeAperto[] {
   }
   if (!(s.reviewSera || {})[oggi]) {
     out.push({ id: 'sera', ora: ora('sera'),
-      titolo: 'Com’è andata oggi', corpo: 'Una vittoria e un ostacolo. Due righe.', vai: '#/rituali' });
+      titolo: 'Fine giornata', corpo: 'Com’è andata: una vittoria e un ostacolo. Due righe.', vai: '#/rituali' });
   }
   return out;
 }

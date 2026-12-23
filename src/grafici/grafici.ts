@@ -411,6 +411,8 @@ function heatmap(container: HTMLElement, giorni: GiornoCaldo[], opzioni?: Opzion
   /* allinea la prima colonna a lunedì */
   const wrap = document.createElement('div');
   wrap.className = 'lm-heatmap';
+  wrap.setAttribute('role', 'img');
+  wrap.setAttribute('aria-label', giorni.filter(function (g) { return (g.valore || 0) > 0; }).length + ' giorni attivi su ' + giorni.length);
   const primo = giorni[0];
   const pezzi = primo ? primo.data.split('-') : [];
   const offset = primo ? (new Date(+(pezzi[0] || 0), +(pezzi[1] || 1) - 1, +(pezzi[2] || 1)).getDay() + 6) % 7 : 0;
@@ -435,6 +437,33 @@ function heatmap(container: HTMLElement, giorni: GiornoCaldo[], opzioni?: Opzion
     wrap.appendChild(c);
   });
   container.appendChild(wrap);
+
+  /* I MESI SOTTO: senza, una macchia d'oro non dice quando. Il nome sta sulla
+     colonna in cui il mese comincia, e se non ci sta prima del successivo
+     si salta. */
+  const colonne = Math.ceil((offset + giorni.length) / 7);
+  wrap.style.setProperty('--colonne', String(colonne));
+  const mesi = document.createElement('div');
+  mesi.className = 'lm-mesi'; mesi.setAttribute('aria-hidden', 'true');
+  mesi.style.setProperty('--colonne', String(colonne));
+  const NOMI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+  const inizi: { col: number; m: number }[] = [];
+  let prec = -1;
+  for (let col = 0; col < colonne; col++) {
+    const g = giorni[Math.max(0, col * 7 - offset)];
+    if (!g) continue;
+    const m = +(g.data.split('-')[1] || 1) - 1;
+    if (m !== prec) { inizi.push({ col: col, m: m }); prec = m; }
+  }
+  inizi.forEach(function (x, i) {
+    const dopo = inizi[i + 1];
+    if ((dopo ? dopo.col : colonne) - x.col < 2) return;
+    const t = document.createElement('span');
+    t.textContent = NOMI[x.m] || '';
+    t.style.gridColumn = (x.col + 1) + ' / ' + ((dopo ? dopo.col : colonne) + 1);
+    mesi.appendChild(t);
+  });
+  container.appendChild(mesi);
 
   /* SI PARTE DA OGGI, non da gennaio. La mappa di un anno intero è larga
      ottocento pixel e su un telefono ne entrano trecento: il contenitore

@@ -16,12 +16,15 @@ const PIENA = `(()=>{const l=${J(LUNGO)};for(let i=0;i<14;i++){LM.aggiungiAzione
 const CAL = `(()=>{const s=LM.load();s.profilo.calendari={idGoogle:'x.apps.googleusercontent.com',google:{collegato:true,email:'io@esempio.it',calendari:{'io@esempio.it':{nome:'io@esempio.it',on:false,areaId:'lavoro'},'lavoro@gruppo':{nome:'Lavoro',on:true,areaId:'lavoro'},'feste@gruppo':{nome:'Festività italiane',on:false,areaId:'altro',lettura:true}}},esito:{ts:Date.now()-3600000,ok:true,testo:'2 attività nuove, 1 aggiornata.'}};LM.save();})()`;
 const FINITA = `(()=>{const s=LM.load(),t=LM.todayKey();s.azioni.forEach(a=>{if(a.data===t){a.done=true;a.doneAt=Date.now();}});s.abitudini.forEach(h=>{h.fatti[t]=true;});LM.save();})()`;
 const B = '#sheet-corpo > *';
+/* la spunta è una sola: cerchio da 24, bersaglio da 44, a sinistra del nome;
+   e i nomi di uno stesso elenco cominciano tutti alla stessa altezza */
+const SPUNTE = `(()=>{const l=[...document.querySelectorAll('.lista-azione.spunta,.ab-spunta,.spunta-tonda')].filter(e=>e.offsetParent);if(!l.length)return 'nessuna spunta';for(const e of l){const c=getComputedStyle(e,'::before');if(e.offsetWidth!==44||parseFloat(c.width)!==24)return 'spunta da '+c.width+' in '+e.offsetWidth;const r=e.parentElement.getBoundingClientRect();if(e.getBoundingClientRect().left-r.left>24)return 'la spunta non è a sinistra';}const x=[...document.querySelectorAll('.att-riga .lista-corpo')].map(e=>Math.round(e.getBoundingClientRect().left));return x.length&&Math.max(...x)-Math.min(...x)>1?'i nomi partono da '+[...new Set(x)].join(' e '):'';})()`;
 module.exports = [
   // ------------------------------------------------ le schermate
-  { n: 'oggi', h: 'oggi', prova: '.focus-scena', scorri: 1 },
+  { n: 'oggi', guarda: SPUNTE, h: 'oggi', prova: '.focus-scena', scorri: 1 },
   { n: 'oggi-ritardo', h: 'oggi', ora: '2026-08-18T21:40:00', prova: '.focus-scena' },
   { n: 'oggi-finita', h: 'oggi', prima: FINITA, prova: '.vuoto' },
-  { n: 'oggi-vuota', h: 'oggi', prima: VUOTA, prova: '.vuoto' },
+  { n: 'oggi-vuota', guarda: `(()=>{const a=document.querySelector('.casa-rito b'),b=document.querySelector('.focus-azioni-riga .btn-primario');return a&&b&&a.textContent.trim()===b.textContent.trim()?'«'+a.textContent+'» due volte':'';})()`, h: 'oggi', prima: VUOTA, prova: '.vuoto' },
   { n: 'oggi-piena', h: 'oggi', prima: PIENA, prova: '.focus-scena', scorri: 1 },
   { n: 'oggi-banda-esempio', h: 'oggi', banda: 1, prova: '#banda-x' },
   { n: 'giornata-giorno', h: 'giornata', prova: '#vista .card', scorri: 1 },
@@ -35,8 +38,9 @@ module.exports = [
   { n: 'giornata-blocco', h: 'giornata', passi: [clic('[data-blk-az]')], prova: B },
   { n: 'giornata-blocco-abitudine', h: 'giornata', passi: [clic('[data-blk-ab]')], prova: B },
   { n: 'attivita-sistemare', h: 'inbox', passi: [tab(0)], prova: '#att-tabs', scorri: 1 },
-  { n: 'attivita-dafare', h: 'inbox', passi: [tab(1)], prova: '#att-tabs', scorri: 1 },
-  { n: 'attivita-abitudini', h: 'inbox', passi: [tab(2)], prova: '#att-tabs', scorri: 1 },
+  { n: 'attivita-dafare', guarda: SPUNTE, h: 'inbox', passi: [tab(1)], prova: '#att-tabs', scorri: 1 },
+  { n: 'attivita-abitudini-fatte', h: 'inbox', prima: FINITA, passi: [tab(2)], prova: '.ab-carta.fatta' },
+  { n: 'attivita-abitudini', guarda: SPUNTE, h: 'inbox', passi: [tab(2)], prova: '#att-tabs', scorri: 1 },
   { n: 'attivita-piena', h: 'inbox', prima: PIENA, passi: [tab(1)], prova: '#att-tabs', scorri: 1 },
   { n: 'attivita-ricerca', h: 'inbox', prima: PIENA, passi: [tab(1),  scrivi('#att-q', 'cosa che non esiste')], prova: '#att-tabs' },
   { n: 'attivita-sistemare-vuota', h: 'inbox', prima: VUOTA, passi: [tab(0)], prova: '#att-tabs' },
@@ -50,7 +54,7 @@ module.exports = [
   { n: 'rituale-checkin', h: 'rituali', passi: [rit('checkin')], prova: '.rit-blocco[data-rit="checkin"].aperto', scorri: 1 },
   { n: 'rituale-sera', guarda: `(()=>{const l=[...document.querySelectorAll('#voti-aree .stelline button')].map(b=>b.offsetWidth);return Math.min(...l)<32?'i voti sono larghi '+Math.min(...l)+'px':'';})()`, h: 'rituali', ora: '2026-08-18T21:40:00', passi: [rit('sera')], prova: '.rit-blocco[data-rit="sera"].aperto', scorri: 1 },
   { n: 'rituale-settimana', h: 'rituali', ora: '2026-08-23T19:00:00', passi: [rit('settimana')], prova: '.rit-blocco[data-rit="settimana"].aperto', scorri: 1 },
-  { n: 'andamento', h: 'plancia', prova: '#sez-corpo', scorri: 1 },
+  { n: 'andamento', guarda: `(()=>{const h=document.querySelector('.lm-heatmap'),c=h.closest('.card'),g=getComputedStyle(c),u=c.clientWidth-parseFloat(g.paddingLeft)-parseFloat(g.paddingRight),l=[...h.children].reduce((m,x)=>Math.max(m,x.getBoundingClientRect().right),0)-h.getBoundingClientRect().left;return l<u*.95?'la costanza riempie '+Math.round(l/u*100)+'% della scheda':'';})()`, h: 'plancia', prova: '#sez-corpo', scorri: 1 },
   { n: 'andamento-aree', h: 'plancia', passi: [id('riep-aree')], prova: '#vista .card, #sheet-corpo > *', scorri: 1 },
   { n: 'andamento-grafici', h: 'plancia', passi: [id('riep-grafici')], prova: '#vista .card, #sheet-corpo > *', scorri: 1 },
   { n: 'andamento-vuoto', h: 'plancia', prima: VUOTA, prova: '#vista > *', scorri: 1 },
@@ -94,7 +98,7 @@ module.exports = [
   { n: 'timer-meta', tasti: '.concentra', h: 'oggi', passi: [id('btn-timer'), clic('[data-timer-tipo="blocco"]')], avanti: 400, prova: '.conc-anello' },
   { n: 'timer-dietro', h: 'oggi', passi: [id('btn-timer'), clic('[data-timer-tipo="blocco"]'), id('conc-esci'), `location.hash='#/inbox'`], prova: 'body' },
   { n: 'avviso-azzera', h: 'profilo', passi: imp('imp-azzera'), prova: '.avviso' },
-  { n: 'messaggio-annulla', h: 'inbox', passi: [tab(0), clic('[data-fai="scarta"]')], attesa: 250, prova: '.toast' },
+  { n: 'messaggio-annulla', guarda: `(()=>{const t=document.querySelector('.toast').getBoundingClientRect();if(innerWidth>860)return '';const l=document.querySelector('#att-tabs').getBoundingClientRect(),b=document.querySelector('.tabbar').getBoundingClientRect();return t.top<l.bottom?'il messaggio copre le linguette':t.bottom>b.top?'il messaggio copre la barra':'';})()`, h: 'inbox', passi: [tab(0), clic('[data-fai="scarta"]')], attesa: 250, prova: '.toast' },
   { n: 'messaggio-fatto', h: 'oggi', passi: [clic('#btn-fatto')], attesa: 250, prova: '.toast' },
   { n: 'domanda-notte', h: 'oggi', ora: '2026-08-18T08:20:00', prima: `(()=>{const s=LM.load();delete s.ritmoGiorno[LM.todayKey()];LM.save();})()`, apertura: 1, prova: '#blocco-notte' },
   { n: 'domanda-giorno', h: 'oggi', ora: '2026-08-18T21:40:00', prima: `(()=>{const s=LM.load();delete s.ritmoGiorno[LM.todayKey()];LM.save();})()`, apertura: 1, prova: '#blocco-recupero' },

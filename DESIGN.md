@@ -152,6 +152,20 @@ Su «Rituali» ce n'erano quattro pieni insieme: «Come sempre», «Salva», «H
 finito», «Concludi la giornata». Adesso pieno è solo quello che chiude il
 rituale.
 
+## La spunta, i messaggi, il primo avvio
+
+- **La spunta è una sola**: cerchio da 24, bersaglio da 44, a sinistra del
+  nome. In Oggi, in Da fare, nei passi, nelle abitudini. Chi è diviso in passi
+  ha allo stesso posto un anello che dice a che punto è: non si spunta in un
+  colpo, e i nomi dell'elenco restano incolonnati.
+- **I messaggi stanno dove arriva la mano**: in basso sul telefono, sopra la
+  barra; in alto sul computer. Mai sopra la navigazione.
+- **Un rituale ha un nome solo**: Piano del giorno, Sonno e pasti, Check-in,
+  Fine giornata, Bilancio della settimana. Vale per la porta in Oggi, il tasto,
+  il pannello, il diario e la notifica.
+- **Il primo avvio usa i pezzi dell'app**: tasti piatti, stessi raggi, stessa
+  carta. La festa in fondo resta, fatta dalla spunta e dai coriandoli.
+
 ## La misura dei campi e dei bersagli
 
 - **Un campo che si tocca è da 16px**, mai meno: sotto, Safari su iPhone
