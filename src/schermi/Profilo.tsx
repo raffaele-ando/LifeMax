@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { usaLM } from '../pezzi/usaLM';
 import { Testa } from '../pezzi/pezzi';
 import { LM } from '../dati/dati';
-import { htmlImpostazioni, wireAspettoDati, render } from '../app/app';
+import { htmlImpostazioni, nomeMio, wireAspettoDati, render } from '../app/app';
 import { html } from '../pezzi/grezzo';
 
 export default function Profilo() {
@@ -29,7 +29,7 @@ export default function Profilo() {
   return (<>
     <Testa titolo="Profilo" giaNellaNav />
     <section className="prof-testa">
-      <div className="prof-avatar" aria-hidden="true">{(nome || 'Tu').charAt(0).toUpperCase()}</div>
+      <div className="prof-avatar" aria-hidden="true">{(nomeMio() || 'Tu').charAt(0).toUpperCase()}</div>
       {/* nome e obiettivo si cambiano toccandoli, dove si leggono */}
       <div className="prof-chi">
         <input key={'n' + nome} className="prof-nome nome-in-linea" type="text" defaultValue={s.profilo.nome || ''}

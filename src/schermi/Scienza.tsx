@@ -23,7 +23,7 @@ export default function Scienza() {
   return (<>
     <Testa titolo="Perché l’app è fatta così" sottotitolo="Le ricerche dietro ogni funzione, con le fonti." />
     <div className="card">
-      <div className="sotto" style={{ margin: 0 }} {...html(
+      <div className="sotto con-evidenza" style={{ margin: 0 }} {...html(
         'Le etichette dicono quanto è solida ogni prova: <span class="evidenza evidenza-alta">evidenza alta</span> significa meta-analisi o studi clinici controllati; <span class="evidenza evidenza-media">media</span> significa studi solidi ma non conclusivi; <span class="evidenza evidenza-euristica">euristica</span> significa pratica clinica ragionevole, non ancora dimostrata. La verifica finale spetta comunque a te, e serve a questo la pagina <b>Scoperte</b>.')} />
     </div>
     <div className="griglia griglia-2 mt">

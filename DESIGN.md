@@ -116,7 +116,7 @@ Un colore, un significato:
 | blu tenue + parola blu | scelto | chip, voti, giorni, voce di navigazione: **tonale, mai pieno** |
 | smeraldo | fatto | la spunta fatta, le barre di quello che hai fatto. Arriva DOPO il tasto |
 | oro | ricompensa | la serie e la fiamma, gli XP, la costanza, la festa |
-| ruggine | distrugge | solo il tasto della domanda di conferma. «Elimina», «Scarta», «Termina l'abitudine» sono neutri col cestino |
+| ruggine | distrugge | «Elimina» e «Cancella tutti i dati», ovunque compaiano, e il tasto della domanda di conferma. «Scarta» (si annulla), «Scollega» e «Termina l'abitudine» non cancellano niente: neutri |
 | colore dell'area | categoria | solo il segno o il puntino accanto al nome. Mai il fondo di una scheda |
 
 **Non c'è un colore d'attenzione.** In ritardo, mancata, scaduta sono neutri
@@ -151,6 +151,21 @@ a fare qui. Se ce ne sono due, non ce n'è nessuno.
 Su «Rituali» ce n'erano quattro pieni insieme: «Come sempre», «Salva», «Ho
 finito», «Concludi la giornata». Adesso pieno è solo quello che chiude il
 rituale.
+
+## La misura dei campi e dei bersagli
+
+- **Un campo che si tocca è da 16px**, mai meno: sotto, Safari su iPhone
+  ingrandisce la pagina quando il campo prende il fuoco e non la rimette a
+  posto. Etichette e valori della stessa riga stanno a 15.
+- **Un comando è almeno 24×24, e 44 col dito.**
+- **A 320px il contenuto si dispone**: niente nomi tagliati, niente etichette
+  scritte sopra al loro valore (è anche quello che si vede con lo zoom).
+- **Un cerchio è `corner-shape: round`.** L'angolo continuo vale per tutto il
+  resto, e su un raggio del 50% fa un quadrato smussato.
+- **Quello che è fatto si smorza col colore, non con l'opacità**: a `.6` la
+  scritta scendeva a 2,7:1.
+
+Le controlla `prove/occhio.js`, che apre ogni schermata e ogni pannello.
 
 ## Il testo
 

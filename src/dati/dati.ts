@@ -4997,7 +4997,7 @@ function creaLM() {
      un effect size con l'avvertenza esplicita dei limiti. */
 
   var METRICHE_ESPERIMENTO = [
-    { id: 'focus',   nome: 'Focus (da check-in, 1–5)',    fonte: 'checkin', campo: 'focus' },
+    { id: 'focus',   nome: 'Concentrazione (da check-in, 1–5)',    fonte: 'checkin', campo: 'focus' },
     { id: 'energia', nome: 'Energia (da check-in, 1–5)',  fonte: 'checkin', campo: 'energia' },
     { id: 'umore',   nome: 'Umore (da check-in, 1–5)',    fonte: 'checkin', campo: 'umore' },
     { id: 'voto',    nome: 'Voto a un’area (1–5)',        fonte: 'valutazione' },

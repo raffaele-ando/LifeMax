@@ -577,6 +577,14 @@ genera le chiavi, in un browser vero).
   di altezza il ritaglio non si mette più: le maschere di una schermata sono
   passate da 40 MB a 8, e `bordi.js` adesso controlla l'esenzione nei due
   versi e conta quanti elementi la usano, se no i due controlli sono muti.)
+- **occhio.js** — ogni schermata, ogni pannello e gli stati che di solito non
+  si guardano (primo avvio, messaggi, spia del cloud, timer a metà e finito,
+  liste piene, testi lunghissimi), a 390, 320 e 1280 px. Misura con criteri
+  che vengono da fuori — contrasto, 24×24, campi da 16px, nomi, pagina che non
+  esce di lato — e fa un controllo suo dove si era rotto qualcosa: i voti della
+  sera, la maniglia dei pannelli, le ore della settimana, il Tab nel timer.
+  Con `FOTO=cartella` lascia anche gli screenshot. Le scene stanno in
+  `comune/scene-occhio.js`: una schermata nuova va aggiunta lì.
 - **bordi.js** — la stessa cosa, ma DAPPERTUTTO. Guarda ogni elemento di
   cinquantadue schermate, pannelli e stati (`prove/scene.json`) per cinque
   combinazioni di larghezza e tema: 260 schermate, più di ventimila angoli.

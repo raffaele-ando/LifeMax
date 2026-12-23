@@ -1283,7 +1283,6 @@ kbd {
 }
 .riga-azione .spunta:hover { border-color: var(--ok); color: var(--ok); transform: scale(1.12); }
 .riga-azione.fatta .spunta { background: var(--spunta-fatta); border-color: transparent; color: var(--testo-su-pieno); }
-.riga-azione.fatta { opacity: .62; }
 .riga-azione.fatta .testo { text-decoration: line-through; color: var(--inchiostro-muto); }
 .riga-azione .testo { flex: 1; font-weight: var(--peso-forte); font-size: 14px; }
 .riga-azione .tag-mit {
@@ -1502,7 +1501,7 @@ kbd {
 /* le righe dell'archivio portano tre o quattro righe di testo ciascuna: la
    riga normale di un elenco è tarata per una, e qui i titoli finivano
    attaccati alla riga sopra. */
-.rev-riga { align-items: flex-start; padding-top: 12px; padding-bottom: 12px; }
+.lista-riga.rev-riga { align-items: flex-start; padding: 12px 14px 12px 12px; }
 .rev-ico { color: var(--inchiostro-2); }
 .rev-campo { display: block; font-size: 12.5px; line-height: 1.45; color: var(--inchiostro-2); margin-top: 3px; overflow-wrap: anywhere; }
 .rev-campo b { color: var(--inchiostro-muto); font-weight: var(--peso-titolo); font-size: 11px; letter-spacing: .03em; margin-right: 5px; }
@@ -1564,7 +1563,10 @@ kbd {
 
 /* in alto al centro, sotto la barra di stato: con viewport-fit=cover e
    l'app aggiunta alla schermata home, 16px finivano dentro il notch */
-.toast-zona { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 9px; pointer-events: none; align-items: center; max-width: min(92vw, 460px); }
+/* da bordo a bordo e centrata coi margini: con `left: 50%` un elemento fisso ha
+   a disposizione solo la metà destra dello schermo, e sul telefono «Timer
+   finito. 25 minuti registrati.» andava a capo quattro volte */
+.toast-zona { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 16px; right: 16px; margin: 0 auto; z-index: 200; display: flex; flex-direction: column; gap: 9px; pointer-events: none; align-items: center; max-width: 460px; }
 .toast {
   display: flex; align-items: center; gap: 9px;
   background: var(--testo-1);
@@ -1585,7 +1587,9 @@ kbd {
 @media (pointer: coarse) { .toast-azione { min-height: 44px; padding: 0 16px; } }
 .toast .ico { color: var(--oro); }
 .toast .xp {
-  color: var(--accento-testo);
+  /* oro, il colore della ricompensa: il blu delle parole sul fondo scuro del
+     messaggio faceva 2,2:1 */
+  color: var(--oro); white-space: nowrap;
   font-weight: var(--peso-display); font-variant-numeric: tabular-nums;
 }
 :root[data-mode="dark"] .toast { background: var(--superficie-3); color: var(--inchiostro-1); border: 1px solid var(--bordo-forte); }
@@ -1622,7 +1626,10 @@ kbd {
    ============================================================ */
 .concentra {
   position: fixed; inset: 0; z-index: 500;
-  display: none; align-items: center; justify-content: center;
+  /* `safe`: centrato finché ci sta. Su uno schermo basso (o con lo zoom al
+     200%) il centro spingeva titolo e anello sopra al bordo, dove non si
+     arriva nemmeno scorrendo */
+  display: none; align-items: safe center; justify-content: center; overflow-y: auto;
   padding: 24px calc(20px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
   background: var(--timer-fondo);
   color: var(--timer-testo-1);
@@ -1656,11 +1663,11 @@ body.in-concentrazione { overflow: hidden; }
      nessuno deve ricordarsi di alzare un numero quando un elemento cresce. */
   border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  /* `from -90deg`: un gradiente conico comincia a ore 3, e un tempo che parte
-     dal fianco non si legge come un orologio. Ruotare il contenitore avrebbe
-     ruotato anche le cifre dentro. */
+  /* un gradiente conico comincia già a ore 12, come un orologio. Qui c'era
+     `from -90deg`, scritto pensando che cominciasse a ore 3: lo faceva
+     partire da ore 9, e a metà tempo l'anello sembrava a tre quarti. */
   background:
-    conic-gradient(from -90deg, var(--timer-anello) calc(var(--p) * 360deg), var(--timer-traccia) 0),
+    conic-gradient(var(--timer-anello) calc(var(--p) * 360deg), var(--timer-traccia) 0),
     var(--timer-fondo);
   -webkit-mask: radial-gradient(circle, transparent 0 61%, black 61.6%);
   mask: radial-gradient(circle, transparent 0 61%, black 61.6%);
@@ -1681,7 +1688,7 @@ body.in-concentrazione { overflow: hidden; }
 .conc-eti { position: relative; z-index: 1; font-size: 12.5px; color: var(--timer-testo-3); font-weight: var(--peso-forte); }
 /* IN PAUSA L'ANELLO È GRIGIO. Era verde, e il verde in quest'app vuol dire
    «fatto»: un tempo fermo a metà si leggeva come un tempo finito */
-.conc-anello.in-pausa { background: conic-gradient(from -90deg, var(--timer-anello-pausa) calc(var(--p) * 360deg), var(--timer-traccia) 0), var(--timer-fondo); }
+.conc-anello.in-pausa { background: conic-gradient(var(--timer-anello-pausa) calc(var(--p) * 360deg), var(--timer-traccia) 0), var(--timer-fondo); }
 
 .conc-tasti { display: flex; flex-direction: column; gap: 10px; width: 100%; align-items: stretch; }
 .conc-tasti .btn-grande { width: 100%; }
@@ -1831,6 +1838,10 @@ body.in-concentrazione { overflow: hidden; }
 .evidenza { font-size: 11px; font-weight: var(--peso-display); padding: 3px 9px; border-radius: var(--r-tondo); flex: none; }
 /* tre gradini di peso, in inchiostro: la forza di una prova non è «fatto»
    (verde) e non è un avviso (giallo) */
+/* dentro a una frase la pastiglia è più alta della riga: senza aria le tre
+   della spiegazione si toccavano fra loro */
+.con-evidenza { line-height: 2; }
+.con-evidenza .evidenza { padding-block: 2px; white-space: nowrap; }
 .evidenza-alta { background: var(--testo-1); color: var(--pagina); box-shadow: var(--e1); }
 .evidenza-media { background: var(--superficie-3); color: var(--testo-1); }
 .evidenza-euristica { background: var(--superficie-2); color: var(--inchiostro-2); border: 1px solid var(--bordo-forte); }
@@ -2052,7 +2063,8 @@ textarea.sheet-titolo-inp {
   line-height: inherit; display: block;
 }
 textarea.sheet-titolo-inp:focus { box-shadow: none; outline: 2px solid var(--accento); outline-offset: 3px; border-radius: var(--r-1); }
-.sheet-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 10px 20px 6px; flex: none; background: var(--superficie-1); z-index: 1; }
+/* in alto, non a metà: con un titolo di sei righe la × finiva in mezzo al testo */
+.sheet-testa { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding: 10px 20px 6px; flex: none; background: var(--superficie-1); z-index: 1; }
 .sheet-testa-sx { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 /* La via del ritorno sta SOPRA il nome del posto, non accanto: sopra si legge
    come «vengo da lì», accanto sembrerebbe un secondo titolo. Porta il nome
@@ -2220,11 +2232,17 @@ input.prom-ora:disabled, input.prom-t:disabled { background: var(--superficie-2)
   /* la maniglia: unica via d'uscita col dito. Si vede come una barretta di
      4 px, ma il bersaglio è alto 30 e larga come mezzo foglio. */
   .sheet-maniglia {
-    display: block; width: 100%; max-width: 220px; height: 44px; margin: 0 auto;
+    /* `flex: none`: nel foglio in colonna la maniglia era l'unica cosa che
+       poteva stringersi, e con un contenuto lungo si schiacciava — 23px nel
+       Registro, 4 nelle riflessioni, sparita a 320 — e ogni pannello aveva il
+       titolo a un'altezza sua. La testata le sale addosso di 12: il bersaglio
+       resta di 44, la fascia vuota no. */
+    flex: none;
+    display: block; width: 100%; max-width: 220px; height: 44px; margin: 0 auto -12px;
     background: none; border: 0; position: relative;
   }
   .sheet-maniglia::after {
-    content: ''; position: absolute; left: 50%; top: 20px; transform: translateX(-50%);
+    content: ''; position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
     width: 40px; height: 4px; border-radius: var(--r-tondo); background: var(--baseline);
   }
   .sheet-maniglia:active::after { background: var(--inchiostro-muto); }
@@ -2818,7 +2836,7 @@ button.lista-riga { width: 100%; text-align: left; }
 
 /* la barra sopra la lista: cercare e filtrare, due modi di guardare quello
    che c'è già. Il campo per aggiungere sta altrove: è un'azione. */
-.att-barra { display: flex; align-items: center; gap: var(--s2); margin: var(--s4) 0 0; flex-wrap: wrap; }
+.att-barra { display: flex; align-items: center; gap: var(--s2); margin: var(--s4) 0 var(--s4); flex-wrap: wrap; }
 .att-barra .att-cerca { flex: 1 1 160px; max-width: 380px; margin: 0; }
 /* la barra tiene le sue cose a sinistra: un campo di ricerca largo mille
    pixel non è un campo, è un muro */
@@ -2920,7 +2938,7 @@ textarea.sm-titolo:focus { box-shadow: none; outline: 2px solid var(--accento); 
 }
 /* «e un'altra» in grassetto si leggeva come una nota della coda: è una
    didascalia, e adesso lo sembra */
-.sm-coda-piu { font-style: italic; opacity: .8; }
+.sm-coda-piu { font-style: italic; }
 
 /* ---------- la scheda di un'attività ----------
    Una riga per attributo, il valore a destra: la forma degli elenchi di
@@ -3004,7 +3022,7 @@ input.sc-nascosta {
 .sc-tocca:hover { background: color-mix(in srgb, var(--inchiostro-1) 4%, transparent); }
 .sc-pericolo .sc-eti { color: var(--critico-testo); }
 .sc-pericolo .sc-eti .ico { color: var(--critico-testo); }
-.sc-riga-alta { flex-wrap: wrap; }
+.sc-riga-alta { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
 .sc-riga-alta .sc-val { flex: 1 1 100%; justify-content: flex-start; }
 /* la riga per aggiungere un passo: ultima della lista, senza cornice */
 .sc-agg { gap: 8px; }
@@ -3125,7 +3143,7 @@ input.agg-testo:focus { box-shadow: none; }
 .agg-area { display: inline-flex; align-items: center; gap: 7px; }
 .agg-area select { width: auto; max-width: 170px; }
 /* l'area sta sulla riga delle pastiglie, non su una riga tutta sua */
-select.agg-sel-area { width: auto; max-width: 190px; flex: 0 1 auto; font-size: 13px; }
+select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 13px; text-overflow: ellipsis; }
 @media (pointer: coarse) {
   .agg-testo { padding: 10px; }
   .agg-ok { min-height: 38px; }
@@ -3317,6 +3335,9 @@ select.agg-sel-area { width: auto; max-width: 190px; flex: 0 1 auto; font-size: 
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 12px 0 4px;
   border: 0; background: none; font-size: 15px; font-weight: var(--peso-forte); color: var(--accento-testo);
 }
+/* nella colonna da 680 il tasto è largo quanto la colonna: `inline-flex` coi
+   margini automatici lo lasciava 22px più a sinistra di tutto il resto */
+#vista > .rit-indietro { display: flex; justify-content: flex-start; padding-left: 0; }
 .rit-indietro .ico { transform: rotate(90deg); }
 .rit-titolo { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin: 4px 0 16px; }
 .rituale-intro { font-size: 12.5px; color: var(--inchiostro-2); margin: 0 0 14px; line-height: 1.5; }
@@ -3547,7 +3568,7 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
 /* settimana */
 .wk-wrap { display: flex; gap: 4px; }
 .wk-rail { position: relative; flex: none; width: 34px; margin-top: 44px; }
-.wk-rail-h { position: absolute; left: 0; font-size: 11px; color: var(--inchiostro-muto); font-variant-numeric: tabular-nums; transform: translateY(-6px); }
+.wk-rail-h { position: absolute; left: 0; font-size: 11px; line-height: 1; color: var(--inchiostro-muto); font-variant-numeric: tabular-nums; transform: translateY(-50%); }
 .wk-cols { display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; flex: 1; min-width: 0; padding-bottom: 4px; }
 .wk-col { flex: 1 0 116px; min-width: 116px; border-radius: var(--r-2); }
 .wk-col.oggi { background: color-mix(in srgb, var(--accento) 7%, transparent); }
@@ -3890,7 +3911,14 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
 
   /* I campi devono partire da 16px: sotto quella misura Safari su iPhone
      ingrandisce la pagina appena tocchi un campo, e non torna più indietro. */
+  /* SOTTO I 16 PIXEL SAFARI SU IPHONE INGRANDISCE LA PAGINA quando il campo
+     prende il fuoco, e la lascia ingrandita. La regola c'era già, ma ogni
+     campo con una classe sua l'aveva scavalcata: 14px in «Nuova attività…»,
+     il campo più usato dell'app. `!important` perché valga per tutti questi
+     anche domani; chi è più grande di 16 non è in elenco e resta com'è. */
   input, select, textarea { font-size: 16px; }
+  .agg-testo, .gr-val, .sc-inline, .ritmo-nome, .area-nome-input, .mus-link, .tl-time, .tl-dur, .sp-nome,
+  .sm-area-sel, .agg-sel-area, .sc-agg input, #att-q, .prof-visione, .rec-ora, .campo-ora { font-size: 16px !important; }
   input[type="text"], input[type="time"], input[type="date"], select, textarea { min-height: 44px; }
   /* tranne l'input invisibile che sta sopra la pastiglia della data: quello
      riempie la pastiglia e non deve andare oltre. La riga qui sopra lo portava
@@ -4528,15 +4556,15 @@ input.rec-ora { min-width: 96px; text-align: left; font-weight: var(--peso-forte
 .prof-numero b { font-size: 17px; }
 
 /* --- l'Andamento: la serie e la settimana --- */
-.som-testa { display: flex; align-items: center; justify-content: space-between; }
-.som-fiamma { display: inline-flex; align-items: center; gap: 8px; }
+.som-testa { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.som-fiamma { flex: none; display: inline-flex; align-items: center; gap: 8px; }
 .som-fiamma b { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .som-quota { display: flex; flex-direction: column; align-items: flex-end; }
 .som-quota b { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.som-quota small { font-size: 13px; color: var(--inchiostro-2); }
+.som-quota small { font-size: 13px; color: var(--inchiostro-2); text-align: right; text-wrap: balance; }
 .som-sett { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 4px; }
 .som-g { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.som-g i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--superficie-2); color: var(--testo-su-pieno); }
+.som-g i { width: min(36px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--superficie-2); color: var(--testo-su-pieno); }
 .som-g.fatto i { background: var(--spunta-fatta); }
 .som-g.oggi i { outline: 2px solid var(--accento); outline-offset: 2px; }
 .som-g small { font-size: 12px; font-weight: 700; color: var(--inchiostro-2); }
@@ -4556,6 +4584,13 @@ input.rec-ora { min-width: 96px; text-align: left; font-weight: var(--peso-forte
 @supports (corner-shape: squircle) {
   *, *::before, *::after { corner-shape: squircle; }
   .interr, .interr i, .nav-badge, .punto-vivo, .casa-barra, .casa-barra i, .bil-barra, .bil-barra i { corner-shape: round; }
+  /* QUELLO CHE È UN CERCHIO RESTA UN CERCHIO. La regola qui sopra prende
+     tutto, e un raggio del 50% con l'angolo continuo diventa un quadrato
+     smussato: l'anello del timer, i puntini del mese, il puntino «c'è
+     qualcosa» sui Rituali. Solo su Chrome: su iPhone erano già tondi. */
+  .conc-anello, .conc-anello::before, .timer-anello, .timer-interno, .conc-esci,
+  .att-badge-punto, .me-punti i, .me-pallino, .se-pallino, .bv-ant-punto, .ico-pallino, .chip .pallino,
+  .fr-pips i, .gio-so-ora, .diario-annulla { corner-shape: round; }
 }
 /* una scala sola di raggi: 12 i comandi, 16 le righe e i campi, 22 le schede */
 .btn, .q-chip, .segmenti button, .lista-azione, .rit-vai, .tag-mit, .som-g i { border-radius: calc(12px * var(--sq)); }
@@ -4815,7 +4850,10 @@ input[type="time"]::-webkit-datetime-edit { padding: 0; color: var(--inchiostro-
 }
 .me-g:active { transform: scale(.92); }
 .me-g.sel { background: var(--superficie-2); }
-.me-g.fuori { opacity: .3; }
+/* il giorno di un altro mese si tocca (porta a quel mese), quindi il numero si
+   deve leggere: si smorza il cerchio, non la scritta (era a 1,9:1) */
+.me-g.fuori .me-anello circle, .me-g.fuori .me-punti { opacity: .3; }
+.me-g.fuori .me-anello text { fill: var(--testo-3); font-weight: 500; }
 .me-g.bersaglio:not(.fuori) { background: color-mix(in srgb, var(--accento) 8%, transparent); }
 .me-anello { width: 38px; height: 38px; display: block; }
 .me-anello-fondo { fill: none; stroke: var(--superficie-3); stroke-width: 3.2; }
@@ -4924,7 +4962,7 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .gr-via { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--inchiostro-muto); border-radius: 50%; }
 .gr-via:active { background: var(--superficie-3); }
 .gr-agg { color: var(--accento-testo); font-weight: 600; gap: 8px; }
-.gr-pericolo { display: block; width: 100%; margin-top: 24px; min-height: 52px; border: 0; background: var(--superficie-2); border-radius: calc(18px * var(--sq)); color: var(--inchiostro-1); font-size: 15px; font-weight: 600; }
+.gr-pericolo { display: block; width: 100%; margin-top: 24px; min-height: 52px; border: 0; background: var(--superficie-2); border-radius: calc(18px * var(--sq)); color: var(--critico-testo); font-size: 15px; font-weight: 600; }
 .gr-salva { width: 100%; margin-top: 24px; }
 .gr-dettagli { margin-top: 24px; }
 .gr-dettagli > summary { list-style: none; cursor: pointer; }
@@ -4938,7 +4976,9 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .area-riga { gap: 12px; }
 .area-riga .icona-area { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: calc(10px * var(--sq)); background: color-mix(in srgb, var(--c-area, var(--accento)) 18%, transparent); color: var(--c-area, var(--accento)); }
 .area-riga input.area-nome-input { flex: 1; font-size: 15px; font-weight: 500; }
-.area-riga.spenta .icona-area, .area-riga.spenta input { opacity: .45; }
+.area-riga.spenta { opacity: 1; }
+.area-riga.spenta .icona-area { opacity: .45; }
+.area-riga.spenta input { color: var(--inchiostro-muto); }
 #area-nuova .icona-area { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: calc(10px * var(--sq)); background: var(--superficie-3); color: var(--inchiostro-2); }
 #area-nuova input { flex: 1; }
 .gr-icone { padding: 8px 12px 12px; border-top: 1px solid var(--bordo); }
@@ -4972,7 +5012,7 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .abd-testa span { text-align: center; font-size: 11px; font-weight: 700; color: var(--inchiostro-muto); }
 .abd-catena { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 6px; justify-items: center; }
 .abd-catena .abd-g, .abd-catena .abd-vuoto { width: 34px; height: 34px; border-radius: 50%; padding: 0; border: 0; background: var(--superficie-2); font-size: 12px; font-weight: 600; color: var(--inchiostro-2); box-shadow: none; }
-.abd-catena .abd-g.fuori { background: none; color: var(--inchiostro-muto); opacity: .6; }
+.abd-catena .abd-g.fuori { background: none; color: var(--inchiostro-muto); opacity: 1; font-weight: 400; }
 .abd-catena .abd-g.fatto { background: var(--spunta-fatta); color: var(--testo-su-pieno); }
 .abd-catena .abd-g.saltato { background: none; box-shadow: inset 0 0 0 1.5px var(--bordo-forte); }
 .abd-catena .abd-g.oggi { outline: 2px solid var(--accento); outline-offset: 2px; }
@@ -5004,17 +5044,17 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .ab-spunta { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: none; box-shadow: inset 0 0 0 2.5px var(--spunta-bordo); color: transparent; transition: background-color var(--t-veloce), transform var(--t-molla); }
 .ab-spunta:active { transform: scale(.88); }
 .ab-carta.fatta .ab-spunta { background: var(--spunta-fatta); box-shadow: none; color: var(--testo-su-pieno); }
-.ab-carta.fatta { opacity: .6; box-shadow: none; }
-.ab-carta.fatta .ab-nome { text-decoration: line-through; }
+.ab-carta.fatta { box-shadow: none; }
+.ab-carta.fatta .ab-nome { text-decoration: line-through; color: var(--inchiostro-muto); }
 .ab-nuova { margin-top: 12px; }
 .ab-altra { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 16px; border: 0; background: none; text-align: left; }
 .gr > .ab-altra + .ab-altra { border-top: 1px solid var(--bordo); }
 .ab-pallino { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px var(--c-area); }
 .ab-altra .ab-nome { flex: 1; font-size: 15px; font-weight: 500; }
 .ab-sett { display: inline-flex; gap: 2px; }
-.ab-sett i { font-style: normal; width: 16px; text-align: center; font-size: 11px; font-weight: 700; color: var(--inchiostro-muto); opacity: .45; }
-.ab-sett i.si { opacity: 1; color: var(--inchiostro-1); }
-.ab-altra.finita { opacity: .55; }
+.ab-sett i { font-style: normal; width: 16px; text-align: center; font-size: 11px; font-weight: 700; color: var(--inchiostro-muto); font-weight: 400; }
+.ab-sett i.si { font-weight: 700; color: var(--inchiostro-1); }
+.ab-altra.finita .ab-nome { color: var(--inchiostro-muto); }
 .ab-fine { font-size: 13px; color: var(--inchiostro-2); }
 .ab-finite > summary { list-style: none; cursor: pointer; }
 .ab-finite > summary::-webkit-details-marker { display: none; }
@@ -5096,6 +5136,9 @@ button.gr-val:active, .gr .gr-val:active { opacity: .6; }
 .ig-azioni { margin-top: 24px; }
 .ig-azioni .gr-riga + .gr-riga { border-top: 1px solid var(--bordo); }
 .sheet textarea.sheet-titolo-inp { background: none !important; }
+/* il tetto di 40vh dei campi vale anche qui, e su uno schermo basso un nome
+   lungo lo supera: allora scorre, invece di perdere l'ultima riga */
+.sheet textarea.sheet-titolo-inp { overflow-y: auto; scrollbar-width: thin; }
 .se-segno-ab { flex: none; width: 13px; display: inline-flex; color: var(--c-area); margin-left: -1px; }
 .sheet .lista .q-chip, .rit-corpo .lista .q-chip { background: var(--superficie-1); }
 
@@ -5231,7 +5274,7 @@ body.sto-trascinando .gio-so-drop.drop-attivo { border-style: solid; border-colo
 /* lo schermo della concentrazione: musica e cambio, piccoli, in una riga */
 .conc-altri { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 /* la musica: il link occupa la riga */
-.mus-riga { flex-wrap: wrap; row-gap: 6px; }
+.mus-riga { flex-wrap: wrap; row-gap: 6px; padding-top: 12px; padding-bottom: 12px; }
 .mus-valori { flex: 1 1 100%; }
 .mus-link { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border-radius: calc(10px * var(--sq)); border: 1px solid var(--bordo); background: var(--superficie-2); font-size: 14px; }
 .gr-nota { font-size: 13px; color: var(--inchiostro-2); margin: 12px 4px 0; }
@@ -5281,6 +5324,10 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 .ig-ed .ig-azioni .gr-riga { min-height: 48px; }
 /* «Elimina» e «Termina l'abitudine» nella scheda: neutri con l'icona */
 .gr-rosso, .gr-agg.gr-rosso { color: var(--inchiostro-1); }
+/* quello che elimina è ruggine dappertutto: era ruggine nella scheda, nero nel
+   calendario e nero al centro nell'abitudine. Scollegare e terminare non
+   cancellano niente, e restano neutri */
+.gr-agg.ig-rimuovi { color: var(--critico-testo); }
 
 .sc-togli-ag { margin-left: 2px; font-size: inherit; }
 .gr-svuota { z-index: 1; }
@@ -5292,8 +5339,12 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
    ============================================================ */
 .giornata:not(.giornata-pop) { background: none; box-shadow: none; border: 0; padding: 0; }
 .giornata:not(.giornata-pop) > .orizz-barra { margin: 0 0 8px; padding: 0; border: 0; }
-.giornata:not(.giornata-pop) > .orizz-barra .orizz-eti { font-size: 20px; justify-content: center; text-align: center; }
-.giornata .orizz-barra .icona-btn { width: 44px; height: 44px; border: 0; background: var(--superficie-1); box-shadow: var(--e1); border-radius: 50%; corner-shape: round; }
+/* (dentro a un pannello il titolo resta piccolo: vedi `.giornata > …`) */
+/* la stessa barra in Giorno, Settimana, Mese e Anno: il titolo al centro e le
+   frecce tonde. Prima solo il Giorno era così, e cambiando vista la data
+   saltava a sinistra e le frecce diventavano quadrate */
+.orizz-barra .orizz-eti, .giornata:not(.giornata-pop) > .orizz-barra .orizz-eti { flex: 1; font-size: 20px; font-weight: var(--peso-display); justify-content: center; text-align: center; }
+.orizz-barra .icona-btn { width: 44px; height: 44px; border: 0; background: var(--superficie-1); box-shadow: var(--e1); border-radius: 50%; corner-shape: round; }
 .giornata .orizz-barra.via-da-oggi { margin: 0 0 8px; padding: 0; background: none; }
 /* il sonno: una riga sola, piccola, che si apre */
 .giornata .gio-sonno { margin: 0 0 12px; border: 0; background: var(--superficie-1); box-shadow: var(--e1); border-radius: calc(14px * var(--sq)); }
@@ -5305,9 +5356,9 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 .giornata .gio-so { margin-top: 20px; border-top: 0; padding-top: 0; }
 .giornata .gio-so > .lista-eti { margin: 0 4px 8px; }
 .giornata .gio-so-riga { background: var(--superficie-1); padding: 4px 4px 4px 14px; gap: 10px; min-height: 52px; box-shadow: var(--e1); }
-.giornata .gio-so-riga:first-of-type { border-radius: calc(16px * var(--sq)) calc(16px * var(--sq)) 0 0; }
+.giornata .lista-eti + .gio-so-riga { border-radius: calc(16px * var(--sq)) calc(16px * var(--sq)) 0 0; }
 .giornata .gio-so-riga:last-child { border-radius: 0 0 calc(16px * var(--sq)) calc(16px * var(--sq)); }
-.giornata .gio-so-riga:first-of-type:last-child { border-radius: calc(16px * var(--sq)); }
+.giornata .lista-eti + .gio-so-riga:last-child { border-radius: calc(16px * var(--sq)); }
 .giornata .gio-so-riga + .gio-so-riga { border-top: 1px solid var(--bordo); }
 .giornata .gio-so-riga .tl-check { width: 44px; height: 44px; min-width: 44px; margin-left: -10px; border: 0; background: none; border-radius: 50%; corner-shape: round; position: relative; z-index: 0; }
 .giornata .gio-so-riga .tl-check::before { content: ''; position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--baseline); z-index: -1; }
@@ -5400,7 +5451,10 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 /* i voti della sera: il nome dell'area intero sopra, la scala sotto */
 #voti-aree .voto-area { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 10px 0; }
 #voti-aree .voto-area .nome { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
-#voti-aree .stelline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+/* `margin-left: 0`: la regola più in alto li spinge a destra con `auto`, e una
+   griglia spinta a destra si stringe sul contenuto — cinque tasti da 17px in
+   fondo a una riga vuota larga 317 */
+#voti-aree .stelline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-left: 0; }
 .campo-nota { font-weight: 500; color: var(--inchiostro-muto); font-size: 12px; margin-left: 6px; }
 /* «Aggiungi» si accende quando c'è qualcosa da aggiungere */
 .agg:has(.agg-testo:not(:placeholder-shown)) .agg-ok { background: var(--primario-fondo); color: var(--primario-testo); }
@@ -5425,7 +5479,7 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 /* LA SPUNTA È TONDA OVUNQUE: azioni, passi, cose senza orario e abitudini
    erano quadrati, cerchi e quadratini. Un'unica forma per «segna fatto». */
 .spunta, .lista-azione.spunta, .tl-check { border-radius: 50% !important; corner-shape: round; }
-.casa-serie small { font-size: 11px; font-weight: 600; margin-left: 3px; opacity: .8; }
+.casa-serie small { font-size: 11px; font-weight: 600; margin-left: 3px; }
 
 /* il titolo della scheda usa tutta la larghezza: andava a capo a metà */
 .sheet-testa-sx > * { align-self: stretch; max-width: 100%; }
@@ -5470,7 +5524,8 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
   background: var(--disattivato-fondo); color: var(--disattivato-testo); border-color: transparent;
   box-shadow: none; transform: none; cursor: not-allowed; opacity: 1;
 }
-.som-fiamma small { font-size: 12.5px; color: var(--inchiostro-2); max-width: 5.5em; line-height: 1.2; }
+.som-fiamma small { font-size: 12.5px; color: var(--inchiostro-2); line-height: 1.2; }
+@media (max-width: 560px) { .som-fiamma small { max-width: 5.5em; } }
 .nowrap { white-space: nowrap; }
 /* i campi del link si vedono come campi anche sul bianco */
 .mus-link { background: var(--superficie-1); border: 1px solid var(--bordo-forte); border-radius: 10px; padding: 6px 10px; min-width: 0; }
@@ -5499,6 +5554,9 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 .som-nota { margin-top: 4px; font-size: 12.5px; color: var(--inchiostro-2); text-align: center; }
 .stat-periodo { text-align: center; font-size: 12.5px; color: var(--inchiostro-2); margin: 4px 0 6px; }
 .diario-area { color: var(--inchiostro-2); font-size: 12.5px; white-space: nowrap; }
+.diario-testo .diario-area { gap: 4px; align-items: center; }
+.diario-testo .tag-mit { white-space: nowrap; }
+.diario-testo .tag-mit .ico { margin-right: 3px; vertical-align: -1px; }
 /* voto per area: sul telefono il nome sopra e i cinque tasti a tutta riga;
    da tablet in su nome e tasti sulla stessa riga */
 #voti-aree .stelline button { width: auto; height: 40px; }
@@ -5679,7 +5737,7 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 .bv-scelta.on { border-color: var(--selezione-bordo); background: var(--selezione-fondo); box-shadow: 0 3px 0 var(--selezione-bordo); }
 .bv-scelta.on .bv-radio { border: 7px solid var(--selezione-bordo); }
 
-.bv-festa { display: grid; place-items: center; margin: 4px 0 8px; }
+.bv-festa { display: grid; place-items: center; margin: 12px 0 24px; }
 .bv-riepilogo { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .bv-riepilogo li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: 16px; background: var(--superficie-1); box-shadow: 0 0 0 1px var(--bordo); font-size: 15px; line-height: 1.45; }
 .bv-riepilogo li .ico { flex: none; color: var(--accento-testo); margin-top: 2px; }
@@ -5786,7 +5844,7 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
    l'interruttore: «Compleanni e ricorrenze dei contatti» è un nome vero */
 .cal-riga { gap: 8px; }
 .cal-nome { display: block; overflow-wrap: anywhere; }
-.cal-riga select.gr-val { max-width: 8.5em; }
+.cal-riga select.gr-val { max-width: 8.5em; text-overflow: ellipsis; }
 /* l'email è lunga e non deve spingere l'etichetta fuori dal bordo */
 .cal-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .gr input.cal-id { flex: 1; max-width: none; text-align: left; font-weight: 500; }
@@ -5808,3 +5866,74 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 .sb-riga .btn { flex: none; }
 @media (max-width: 420px) { .sb-riga { flex-wrap: wrap; } .sb-riga > :first-child { flex-basis: 100%; } .sb-riga .btn { flex: 1; } }
 .lista .sb-punto { margin: 0; padding: 0 12px 12px; }
+
+/* ============================================================
+   GLI SCHERMI STRETTI (giro 6): a 320px — e a 640 con lo zoom al 200% — il
+   contenuto si dispone, non si taglia e non si accavalla
+   ============================================================ */
+/* l'etichetta e il suo valore non si scrivono più uno sopra l'altro: il
+   valore lungo va a capo sotto, allineato a destra */
+.gr-riga > .gr-fisso { min-width: 0; margin-left: auto; text-align: right; }
+.gr-riga:has(> .gr-fisso) > .gr-eti { flex: 1 0 auto; max-width: 70%; }
+.sc-riga > .sc-eti { flex: 1 0 auto; max-width: 100%; }
+.sc-riga > .sc-val { max-width: 100%; margin-left: auto; }
+.sc-riga-alta > .sc-val { margin-left: 0; }
+.sc-riga select.sc-inline { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+/* una parola più larga della colonna si spezza, non si taglia */
+.lista-tit, .gio-so-testo, .se-nome { overflow-wrap: anywhere; hyphens: auto; }
+/* il segno dell'area resta accanto al nome anche quando il nome va a capo */
+.focus-didascalia .segno-area { flex: none; }
+.casa-cuore .focus-didascalia { flex-wrap: nowrap; align-items: flex-start; }
+.casa-cuore .focus-didascalia .fd-nome { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 359px) {
+  /* il pasto prende due righe: il nome sopra, l'ora e la durata sotto */
+  .gr-riga.ritmo-pasto { flex-wrap: wrap; padding: 8px 8px 8px 16px; }
+  .gr-riga.ritmo-pasto input.ritmo-nome { flex: 1 1 calc(100% - 48px); }
+  .gr-riga.ritmo-pasto .gr-via { order: 1; }
+  .gr-riga.ritmo-pasto .ritmo-ora, .gr-riga.ritmo-pasto .ritmo-dur { order: 2; flex: 1; }
+  .sp-riga { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 36px; row-gap: 0; margin-bottom: 8px; }
+  .sp-riga input.sp-nome { grid-column: 1 / 3; grid-row: 1; }
+  .sp-riga .icona-btn { grid-column: 3; grid-row: 1; }
+  .sp-riga input.tl-time { grid-column: 1; grid-row: 2; }
+  .sp-riga select.tl-dur { grid-column: 2; grid-row: 2; }
+  .sp-sonno { grid-template-columns: auto minmax(0, 1fr); }
+  .area-riga { gap: 8px; }
+  .area-riga input.area-nome-input { text-overflow: ellipsis; }
+  /* il calendario: il nome sopra, l'area e l'interruttore sotto */
+  .cal-riga { flex-wrap: wrap; padding-block: 10px; }
+  .cal-riga .gr-eti { flex: 1 1 100%; }
+}
+/* col dito i campi sono da 16 (se no l'iPhone ingrandisce la pagina): le righe
+   intorno crescono con loro, o «Automatica» sembrava un titolo in mezzo a
+   valori da 13 */
+@media (pointer: coarse) {
+  .sc-eti, .sc-val, .gr-fisso { font-size: 15px; }
+  .gr-riga.ritmo-pasto select.gr-val.ritmo-dur { min-width: 4.6em; padding-inline: 4px; }
+  .gr-riga.ritmo-pasto input.gr-val.ritmo-ora { min-width: 6em; }
+  .sp-riga select.tl-dur { min-width: 0; padding-left: 8px; padding-right: 20px; background-position: right 6px center; }
+}
+@media (pointer: coarse) and (min-width: 360px) { .sp-riga { grid-template-columns: minmax(0, 1fr) 90px 88px 36px; } }
+/* il titolo di una scheda e il suo grafico: 4px li incollavano */
+.card > h2 + .lm-hbar, .card > h2 + #hbar-minuti { margin-top: 12px; }
+
+/* ============================================================
+   LA SPIA DEL CLOUD. Stava in alto a destra, sopra l'avatar: copriva un
+   tasto, era di 28px e, aperta, lasciava leggere la pagina attraverso il
+   testo. Adesso sta sopra la barra in basso, dalla parte del pollice, dove
+   non c'è mai niente di fisso.
+   ============================================================ */
+#lm-spia-cloud {
+  position: fixed; z-index: 190; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center; gap: 10px;
+  min-width: 44px; min-height: 44px; padding: 0 13px; max-width: min(340px, calc(100vw - 32px));
+  border: 1px solid var(--linea-controllo); border-radius: calc(14px * var(--sq));
+  background: var(--superficie-1); color: var(--testo-2); box-shadow: var(--e2);
+  font: inherit; font-size: 13.5px; line-height: 1.4; text-align: left; cursor: pointer;
+}
+#lm-spia-cloud svg { flex: none; }
+#lm-spia-cloud[aria-expanded="true"] { padding: 12px 14px; align-items: flex-start; }
+@media (max-width: 860px) { #lm-spia-cloud { bottom: calc(var(--tabbar-h, 76px) + env(safe-area-inset-bottom, 0px) + 16px); } }
+/* dietro a un pannello, al timer o al benvenuto: lì si sta facendo altro */
+body.in-concentrazione #lm-spia-cloud { display: none; }
+/* i tasti di solo testo: 24px è il minimo da toccare e da puntare (WCAG 2.5.8) */
+.sheet-indietro, .sync-chip, .cattura-chiudi, .sc-agg input { min-height: 24px; }

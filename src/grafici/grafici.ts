@@ -233,7 +233,7 @@ function trend(container: HTMLElement, serie: Serie[], opzioni?: Opzioni): void 
   container.innerHTML = '';
   const W = opts.w || container.clientWidth || 640;
   const H = opts.h || 220;
-  const m = { t: 12, r: 84, b: 24, l: 30 };
+  const m = { t: 12, r: 104, b: 24, l: 30 };
   const min = opts.min !== undefined ? opts.min : 0;
   const max = opts.max !== undefined ? opts.max : 5;
 
@@ -379,7 +379,9 @@ function hbar(container: HTMLElement, items: Voce[], opzioni?: Opzioni): void {
     const pct = Math.max(0, it.value / max * 100);
     row.innerHTML =
       '<span class="lm-hbar-label" style="--c-riga:' + it.colore + '">' + (it.icona ? it.icona + ' ' : '') + esc(it.label) + '</span>' +
-      '<span class="lm-hbar-track"><span class="lm-hbar-fill" style="width:' + pct.toFixed(1) + '%;background:' + it.colore + '"></span></span>' +
+      /* zero è una pista vuota: la barra ha una larghezza minima, e «0 min»
+         mostrava comunque un pezzetto di colore */
+      '<span class="lm-hbar-track">' + (it.value > 0 ? '<span class="lm-hbar-fill" style="width:' + pct.toFixed(1) + '%;background:' + it.colore + '"></span>' : '') + '</span>' +
       '<span class="lm-hbar-val">' + fmtNum(it.value) + (opts.unita ? '<small> ' + opts.unita + '</small>' : '') + '</span>';
     row.addEventListener('mousemove', function (ev) {
       showTip('<b>' + esc(it.label) + '</b> · ' + fmtNum(it.value) + (opts.unita ? ' ' + opts.unita : ''), ev.clientX, ev.clientY);
@@ -526,6 +528,9 @@ function experiment(container: HTMLElement, ris: EsitoProva, opzioni?: Opzioni):
     }, svg);
     const t = el('text', { x: X(ultimo), y: Y(media) - 7, 'text-anchor': 'end', 'font-size': 11, 'font-weight': 700, fill: 'var(--inchiostro-1)' }, svg);
     t.style.fontVariantNumeric = 'tabular-nums';
+    /* un alone del colore della scheda: i punti passavano in mezzo alle
+       lettere e «media 4,3» si leggeva a metà */
+    t.style.paintOrder = 'stroke'; t.style.stroke = 'var(--superficie-1)'; t.style.strokeWidth = '5px'; t.style.strokeLinejoin = 'round';
     t.textContent = 'media ' + fmtNum(media);
   }
   mediaSeg('A', ris.baseline.media, colA);
