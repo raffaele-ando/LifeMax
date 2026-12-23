@@ -477,7 +477,7 @@ kbd { margin-left: auto; }
 .btn-strumento-largo .ico:last-child { color: var(--inchiostro-muto); }
 /* dentro un pannello è una voce a sé: si tocca come le altre */
 .sheet-corpo .btn-strumento-largo { width: 100%; margin-top: var(--s1); border: 1px solid var(--bordo); background: var(--superficie-2); }
-@media (pointer: coarse) { .sheet-corpo .btn-strumento-largo { min-height: 46px; } }
+@media (pointer: coarse) { .sheet-corpo .btn-strumento-largo { min-height: 48px; } }
 
 .main { padding: var(--s6) calc(clamp(16px, 3vw, 40px) + env(safe-area-inset-right)) 100px calc(clamp(16px, 3vw, 40px) + env(safe-area-inset-left)); max-width: 1180px; width: 100%; margin: 0 auto; position: relative; min-width: 0; }
 
@@ -2324,7 +2324,7 @@ input.prom-ora:disabled, input.prom-t:disabled { background: var(--superficie-2)
 .btn-accedi:hover { background: var(--superficie-2); border-color: var(--baseline); }
 
 .ob-account { margin-top: var(--s2); }
-.ob-account .btn-accedi { min-height: 46px; padding: var(--s3) var(--s4); border-radius: var(--r-2); box-shadow: var(--e2); }
+.ob-account .btn-accedi { min-height: 48px; padding: var(--s3) var(--s4); border-radius: var(--r-2); box-shadow: var(--e2); }
 .ob-account-nota { font-size: var(--f-nota); color: var(--inchiostro-muto); margin-top: var(--s2); max-width: 30em; }
 .ob-account-in {
   display: inline-flex; align-items: center; gap: var(--s2);
@@ -3236,7 +3236,7 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
     display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
     gap: var(--s0); overflow: visible; border-radius: var(--r-3); width: 100%;
   }
-  /* `min-height: 46px` come le voci in fila qui sotto, e per la stessa
+  /* `min-height: 48px` come le voci in fila qui sotto, e per la stessa
      ragione: senza, l'altezza la decideva il contenuto — otto di imbottitura,
      un segno da quindici, tre di stacco e una riga di testo alta 12.64 —
      e veniva fuori 45.64, cioè mezzo pixel meno delle altre barre di sezione.
@@ -3246,7 +3246,7 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
      Un numero fisso toglie il caso di mezzo. */
   .segmenti.tabs-fisse > button, .segmenti.tabs-fisse > a {
     position: relative; flex: none; min-width: 0; flex-direction: column; gap: var(--s1);
-    min-height: 46px;
+    min-height: 48px;
     padding: var(--s2) var(--s1) var(--s2); border-radius: var(--r-tondo); font-size: var(--f-micro); line-height: var(--i-display); font-weight: var(--peso-titolo);
   }
   .segmenti.tabs-fisse .seg-eti { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3259,7 +3259,7 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
   /* con due voci l'icona e la parola stanno in fila, ma l'altezza resta quella
      delle altre barre di sezione: due pixel di differenza fra una schermata e
      l'altra si leggono come uno sbaglio, non come una variante */
-  .segmenti.tabs-fisse.tabs-due > button, .segmenti.tabs-fisse.tabs-due > a { flex-direction: row; gap: var(--s2); padding: var(--s2) var(--s3); font-size: var(--f-voce); min-height: 46px; }
+  .segmenti.tabs-fisse.tabs-due > button, .segmenti.tabs-fisse.tabs-due > a { flex-direction: row; gap: var(--s2); padding: var(--s2) var(--s3); font-size: var(--f-voce); min-height: 48px; }
   .segmenti.tabs-fisse.tabs-due .att-badge { position: static; margin-left: var(--s0); }
 }
 .att-chip.on span { background: color-mix(in srgb, var(--c-area, var(--accento)) 22%, transparent); color: var(--inchiostro-1); }
