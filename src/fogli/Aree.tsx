@@ -93,7 +93,7 @@ export default function Aree() {
     <form className="gr" id="area-nuova" onSubmit={crea}>
       <div className="gr-riga">
         <span className="icona-area"><Segno nome={ico} dim={15} /></span>
-        <input type="text" id="area-nuova-nome" className="ritmo-nome" placeholder="Nome"
+        <input type="text" id="area-nuova-nome" className="ritmo-nome" placeholder="Nome" aria-label="Nome della nuova area"
           value={nome} onChange={(e) => setNome(e.target.value)} />
         <button className="sp-link" type="submit" disabled={!nome.trim()}>Aggiungi</button>
       </div>

@@ -480,7 +480,7 @@ export function azzeraTutto(): void {
     titolo: 'Cancellare tutti i dati?',
     testo: window.LM_AUTH && window.LM_AUTH.user
       ? 'Sei collegato: si cancellano anche dall’account, su tutti i tuoi dispositivi. Prima ne resta una copia in «Backup e ripristino»: ripristinandola torna tutto, anche sugli altri dispositivi. Se volevi togliere solo i dati di esempio, usa «Togli i dati di esempio».'
-      : 'Riparti da zero, su questo dispositivo. Se volevi togliere solo i dati di esempio, usa «Togli i dati di esempio».',
+      : 'Riparti da zero, su questo dispositivo. Se volevi togliere solo i dati di esempio, usa «Rimuovi dati di esempio».',
     azione: 'Cancella tutto', pericolo: true
   }, function azzera() {
     if (!LM.reset(!!(window.LM_AUTH && window.LM_AUTH.user))) { senzaSpazio('cancellare tutto', azzera); return; }
@@ -721,6 +721,21 @@ export function avviso(opz: OpzAvviso, onSi?: () => void, onNo?: () => void): vo
 
 /* un toast con un tasto: «Annulla», e cosa fare se lo si tocca */
 export interface AzioneToast { eti: string; fai: () => void }
+/* SUL TELEFONO I MESSAGGI STANNO IN BASSO, sopra la barra: in alto coprivano
+   le linguette per tre secondi (sette con «Annulla»), e «Annulla» era il
+   punto più lontano dal pollice. La misura è la stessa del foglio di stile. */
+function inBasso(): boolean { return window.matchMedia('(max-width: 860px)').matches; }
+/* con la tastiera aperta il fondo dello schermo è dietro ai tasti: quanto è
+   alta lo dice la finestra visibile, e il messaggio le sta sopra */
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const misura = function (): void {
+    const k = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--tastiera', (k > 120 && vv.scale < 1.05 ? k : 0) + 'px');
+  };
+  vv.addEventListener('resize', misura);
+  vv.addEventListener('scroll', misura);
+}
 export function toast(testo: string, xp?: number, icona?: string, azione?: AzioneToast): void {
   const zona = perId('toast-zona');
   const t = document.createElement('div');
@@ -733,13 +748,15 @@ export function toast(testo: string, xp?: number, icona?: string, azione?: Azion
   t.addEventListener('touchstart', function (e) { const p = e.touches[0]; ty0 = p ? p.clientY : -1; tdy = 0; t.style.transition = 'none'; }, { passive: true });
   t.addEventListener('touchmove', function (e) {
     const p = e.touches[0]; if (!p || ty0 < 0) return;
-    tdy = Math.min(0, p.clientY - ty0);
+    /* si butta via verso il bordo da cui è arrivato: giù sul telefono, su
+       sul computer */
+    tdy = inBasso() ? Math.max(0, p.clientY - ty0) : Math.min(0, p.clientY - ty0);
     if (e.cancelable) e.preventDefault();
-    t.style.transform = 'translateY(' + tdy + 'px)'; t.style.opacity = String(Math.max(0, 1 + tdy / 80));
+    t.style.transform = 'translateY(' + tdy + 'px)'; t.style.opacity = String(Math.max(0, 1 - Math.abs(tdy) / 80));
   }, { passive: false });
   t.addEventListener('touchend', function () {
     ty0 = -1; t.style.transition = '';
-    if (tdy < -24) t.remove(); else { t.style.transform = ''; t.style.opacity = ''; }
+    if (Math.abs(tdy) > 24) t.remove(); else { t.style.transform = ''; t.style.opacity = ''; }
   });
   if (azione) {
     const tasto = t.querySelector<HTMLElement>('.toast-azione');
@@ -1024,7 +1041,9 @@ function entraFuoco(pannello: HTMLElement, suCampo?: boolean): void {
 }
 function esceFuoco(): void {
   const uscito = pilaModali.pop();
-  if (!pilaModali.length) isolaSfondo(false);
+  /* sotto a un pannello può esserci il timer a schermo intero: allora il resto
+     dell'app resta inerte anche quando il pannello se ne va */
+  if (!pilaModali.length) isolaSfondo(concentrazioneAperta());
   if (!uscito) return;
   /* si torna dove si era. Se quel pulsante nel frattempo è stato
      ridisegnato, il fuoco va sul contenuto della pagina: mai sul nulla,
@@ -1038,7 +1057,7 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && concentrazioneAperta()) { chiudiConcentrazione(); return; }
   if (e.key !== 'Tab') return;
   const pannello = avvisoAperto ? avvisoAperto.querySelector<HTMLElement>('.avviso')
-    : (!$sheet.hidden ? $sheetPanel : (!$ovl.hidden ? $ovl.querySelector<HTMLElement>('.pannello-cattura') : null));
+    : (!$sheet.hidden ? $sheetPanel : (!$ovl.hidden ? $ovl.querySelector<HTMLElement>('.pannello-cattura') : (concentrazioneAperta() ? $conc : null)));
   if (!pannello) return;
   const f = focalizzabili(pannello);
   if (!f.length) { e.preventDefault(); pannello.focus(); return; }
@@ -1446,7 +1465,7 @@ const VISTE: Vista[] = [
   { id: 'giornata',    nome: 'Giornata',    icona: 'giornata',  gruppo: 'primaria',   livello: 'quotidiana' },
   { id: 'inbox',       nome: 'Attività',    icona: 'lista',     gruppo: 'primaria',   livello: 'quotidiana' },
   { id: 'rituali',     nome: 'Rituali',     icona: 'rituali',   gruppo: 'primaria',   livello: 'quotidiana' },
-  { id: 'plancia',     nome: 'Panoramica',  icona: 'dashboard', gruppo: 'primaria',   livello: 'quotidiana' },
+  { id: 'plancia',     nome: 'Andamento',   icona: 'dashboard', gruppo: 'primaria',   livello: 'quotidiana' },
   { id: 'profilo',     nome: 'Profilo',     icona: 'user',      gruppo: 'primaria',   livello: 'quotidiana' },
   /* La pagina non si chiama più «Esperimenti»: l'esperimento è UNO dei due
      modi di rispondere alla domanda che uno si fa davvero — «questa cosa a
@@ -1651,6 +1670,14 @@ export function statoSync(): StatoSalvataggio {
   if (y.state === 'error') return { ico: 'cloud', cls: 'sync-errore', testo: 'Sync non riuscita', breve: 'Sync non riuscita', title: y.error };
   if (y.state === 'saved') return { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Salvato nel cloud' + quando, breve: 'Salvato' + quando, title: 'Ultimo salvataggio confermato dal server alle ' + oraDi(y.at) + '.' };
   return { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Tutto salvato', breve: 'Tutto salvato' };
+}
+
+/* COME TI CHIAMI, per l'iniziale nell'avatar: il nome che hai scritto, se no
+   quello dell'account. Senza il secondo, chi era entrato con Google aveva una
+   «A» nella barra e una «T» — di «Tu» — in cima alla pagina */
+export function nomeMio(): string {
+  const a = window.LM_AUTH;
+  return (LM.load().profilo.nome || '').trim() || (a && a.user ? (a.user.name || a.user.email || '').trim() : '');
 }
 
 function footerSidebar(): string {
@@ -3251,11 +3278,18 @@ export function apriConcentrazione(): void {
     c.setAttribute('role', 'dialog');
     c.setAttribute('aria-modal', 'true');
     c.setAttribute('aria-label', 'Timer a schermo intero');
+    c.tabIndex = -1;
     document.body.appendChild(c);
     $conc = c;
   }
+  const nuova = !concentrazioneAperta();
   disegnaConcentrazione();
   document.body.classList.add('in-concentrazione');
+  /* si dichiarava una finestra modale e non lo era: col Tab si finiva sui
+     tasti della pagina coperta. Adesso il resto è inerte e il fuoco entra */
+  isolaSfondo(true);
+  const pannello = $conc;
+  if (nuova && pannello) setTimeout(function () { if (concentrazioneAperta() && !pilaModali.length) pannello.focus(); }, 30);
   if (!t.concentrato) LM.aggiornaTimerDati({ concentrato: true });
   battitoTimerAvvia();
 }
@@ -3326,6 +3360,10 @@ function chiudiConcentrazione(): void {
   const era = document.body.classList.contains('in-concentrazione');
   document.body.classList.remove('in-concentrazione');
   if ($conc) { $conc.innerHTML = ''; }
+  if (era) {
+    isolaSfondo(pilaModali.length > 0);
+    if (!pilaModali.length) { try { $vista.focus({ preventScroll: true }); } catch (e) { void e; } }
+  }
   /* uscire dallo schermo pieno e fermare il timer sono due cose diverse:
      qui si segna solo che non ci sei più dentro */
   if (era && LM.timerVivo()) LM.aggiornaTimerDati({ concentrato: false });
@@ -3616,12 +3654,17 @@ export function testaCasa(): string {
   /* il rituale dell'ora, se non è ancora fatto: una porta sola, quella giusta */
   const rid = ritualeDellOra();
   const NOMI: Record<string, [string, string, string]> = {
-    mattina: ['sun', 'Pianifica la giornata', 'Un minuto'],
-    checkin: ['polso', 'Come stai adesso?', 'Dieci secondi'],
-    sera: ['moon', 'Chiudi la giornata', 'Due minuti']
+    /* gli stessi nomi che i rituali hanno nella loro pagina: la porta e la
+       stanza si chiamavano in due modi */
+    mattina: ['sun', 'Piano del giorno', 'Un minuto'],
+    checkin: ['polso', 'Check-in', 'Come stai? Dieci secondi'],
+    sera: ['moon', 'Fine giornata', 'Due minuti']
   };
   const r = NOMI[rid];
-  const porta = (r && !statoRituale(rid).fatto)
+  /* A GIORNATA VUOTA O FINITA IL TASTO PIENO È GIÀ UN RITUALE (`vistaFocus`): se è
+     lo stesso, la riga qui sopra lo ripeterebbe parola per parola */
+  const tasto = LM.azioneAdesso().azione ? '' : (tot ? 'sera' : 'mattina');
+  const porta = (r && rid !== tasto && !statoRituale(rid).fatto)
     ? '<button class="casa-rito" data-vai="rituali" data-sub="' + rid + '">' +
       '<span class="casa-rito-ico">' + ICO(r[0], 18) + '</span>' +
       '<span class="casa-rito-testo"><b>' + r[1] + '</b><small>' + r[2] + '</small></span>' + ICO('arrowRight', 15) + '</button>'
@@ -3730,7 +3773,7 @@ export function vistaFocus(): Scena {
       '<div class="focus-azioni-riga">' +
       (finita
         ? '<button class="btn btn-primario btn-grande" data-vai="rituali" data-sub="sera">' + ICO('moon', 18) + ' Fine giornata</button>'
-        : '<button class="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina">' + ICO('sun', 18) + ' Scegli le azioni di oggi</button>' +
+        : '<button class="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina">' + ICO('sun', 18) + ' Piano del giorno</button>' +
           '<button class="btn btn-mini btn-ghost" data-vai="inbox">' + ICO('inbox', 15) + ' Prendi dalle attività</button>') +
       '</div>' +
       '<div class="focus-agg">' + rigaAggiunta('agg-rapida', 'Nuova attività…') + '</div>' +
@@ -5179,14 +5222,24 @@ function montaSettimanaGriglia(container: HTMLElement): void {
     var grid = htmlTimeGrid(dk, { pxh: pxh, rail: false, mini: true, nowMin: k === oggi ? nowMin : null });
     var lab = LM.weekdayShort(k); lab = lab.charAt(0).toUpperCase() + lab.slice(1);
     return '<div class="wk-col' + (k === oggi ? ' oggi' : '') + '" data-tl-giorno="' + k + '">' +
-      '<div class="wk-col-head"><b>' + lab + '</b><span>' + LM.fmtShort(k) + '</span>' + untimed + '</div>' +
-      scadHtml + grid + '</div>';
+      '<div class="wk-col-head"><b>' + lab + '</b><span>' + LM.fmtShort(k) + '</span>' + untimed + scadHtml + '</div>' +
+      grid + '</div>';
   }).join('');
 
   container.innerHTML = orizzNav('settimana', presa(giorni[0]), presa(giorni[6])) +
     '<div class="card"><div class="wk-wrap"><div class="wk-rail" style="height:' + Hs + 'px">' + railLines + '</div>' +
     '<div class="wk-cols">' + cols + '</div></div>' +
     '</div>';
+  /* LE ORE STANNO SULLA LORO RIGA. Il margine della colonna delle ore era un
+     numero fisso (44px) e le testate sono cresciute a tre righe: ogni ora
+     finiva otto pixel sopra la sua linea, undici minuti. E un giorno con una
+     scadenza abbassava solo la sua colonna. Adesso le testate sono alte tutte
+     come la più alta, e le ore partono da dove parte la griglia. */
+  const teste = Array.from(container.querySelectorAll<HTMLElement>('.wk-col-head'));
+  const alta = Math.max.apply(null, teste.map(function (t) { return t.offsetHeight; }));
+  teste.forEach(function (t) { t.style.height = alta + 'px'; });
+  const ore = container.querySelector<HTMLElement>('.wk-rail'), prima = container.querySelector<HTMLElement>('.wk-col .tl-grid');
+  if (ore && prima) ore.style.marginTop = (prima.getBoundingClientRect().top - (ore.parentElement || ore).getBoundingClientRect().top) + 'px';
   wireOrizzNav(container, 'settimana');
   celleGiorno(container);
   /* trascinare una cosa da un giorno all'altro: ripianificare la settimana
@@ -5621,16 +5674,14 @@ function padroniAnnulla(giorni: GiornoDiario[]): Set<VoceDiario> {
 function eventoDiarioHtml(ev: VoceDiario): string {
   let ico: string, testo: string, cls = '';
   if (ev.tipo === 'azione') {
-    const ar = areaById(ev.areaId);
     ico = '<span class="diario-ico ok">' + ICO('check', 15) + '</span>';
     testo = 'Completata · <b>' + esc(ev.testo) + '</b>' +
-      ' ' + segnoArea(ar, 13, 'diario-area') +
       (ev.mit ? ' <span class="tag-mit">' + ICO('star', 11) + 'Priorità</span>' : '');
   } else if (ev.tipo === 'checkin') {
     /* il check-in ha il suo segno (il battito): il fulmine è la cattura
        rapida, e qui era rimasto da prima che li separassi */
     ico = '<span class="diario-ico">' + ICO('polso', 15) + '</span>';
-    testo = 'Check-in · energia <b>' + ev.energia + '</b> · focus <b>' + ev.focus + '</b> · umore <b>' + ev.umore + '</b>';
+    testo = 'Check-in · energia <b>' + ev.energia + '</b> · concentrazione <b>' + ev.focus + '</b> · umore <b>' + ev.umore + '</b>';
   } else if (ev.tipo === 'mattina') {
     ico = '<span class="diario-ico">' + ICO('sun', 15) + '</span>';
     testo = 'Piano del giorno' + (ev.intenzione ? ' · <span class="diario-sec">' + esc(ev.intenzione) + '</span>' : '');
@@ -5664,7 +5715,9 @@ function eventoDiarioHtml(ev: VoceDiario): string {
   /* il diario racconta, non si modifica da qui: l'area si legge e basta
      (era un menu a tendina in ogni riga, letto come «Priorità: <area>») */
   if (ev.tipo === 'azione' && ev.id && ev.areaId) {
-    testo += ' <span class="diario-area">· ' + esc(areaById(ev.areaId).nome) + '</span>';
+    /* il segno e il nome insieme, su una riga sola: prima il segno stava dopo
+       il titolo e il nome in fondo, e andando a capo restava «· Lavoro» */
+    testo += ' <span class="diario-area">' + segnoArea(areaById(ev.areaId), 13) + ' ' + esc(areaById(ev.areaId).nome) + '</span>';
   }
   /* Qui si annulla. Il diario è la lista di quello che hai fatto, quindi è
      il posto dove disfarlo: prima si poteva solo nei sette secondi del
@@ -5720,7 +5773,9 @@ function sezRiepilogo(c: HTMLElement): void {
   /* i conti che prima le arrivavano da `vistaPlancia`: uscendo se li fa da
      sé. Sono le stesse chiamate, quindi gli stessi numeri. */
   const bil = LM.bilancio(30);
-  c.innerHTML = '<div class="griglia griglia-2">' +
+  /* una colonna: la costanza è larga per natura (una settimana, una colonna), e
+     in mezza riga riempiva un terzo della sua scheda */
+  c.innerHTML = '<div class="griglia">' +
     /* le azioni di oggi stanno in Oggi: qui si guarda indietro */
     '<div class="card" style="--i:1"><h2>' + ICO('trendUp', 15) + ' Costanza</h2>' +
     '' +
@@ -5794,7 +5849,12 @@ function sezRiepilogo(c: HTMLElement): void {
     if (b) b.addEventListener('click', function () { schermo.sezPlancia = x[1] || 'riepilogo'; render(); window.scrollTo(0, 0); });
   });
   /* i due contenitori li ha scritti l'HTML qui sopra */
-  LMCharts.heatmap(presa(document.getElementById('heatmap')), LM.heatmapConsistenza(12));
+  const dove = presa(document.getElementById('heatmap'));
+  /* mezzo anno dove ci sta, tre mesi sul telefono; e settimane intere, da
+     lunedì, così le colonne sono sempre quelle */
+  const sett = dove.clientWidth >= 520 ? 26 : 12;
+  const finOggi = (sett - 1) * 7 + (new Date().getDay() + 6) % 7 + 1;
+  LMCharts.heatmap(dove, LM.heatmapConsistenza(sett).slice(-finOggi));
 
   const bTempo = document.getElementById('riep-tempo');
   if (bTempo) bTempo.addEventListener('click', apriSessioni);
@@ -5824,7 +5884,7 @@ function sezAree(c: HTMLElement): void {
 
 /* --- Andamento: check-in nel tempo + minuti per area --- */
 function sezAndamento(c: HTMLElement): void {
-  c.innerHTML = '<div class="card" style="--i:0"><div class="card-testa"><h2>' + ICO('polso', 15) + ' Energia, focus e umore</h2>' +
+  c.innerHTML = '<div class="card" style="--i:0"><div class="card-testa"><h2>' + ICO('polso', 15) + ' Energia, concentrazione e umore</h2>' +
     '<div class="segmenti mini-seg" id="seg-periodo">' +
     '<button data-g="14" class="' + (periodoTrend === 14 ? 'attivo' : '') + '">14 giorni</button>' +
     '<button data-g="30" class="' + (periodoTrend === 30 ? 'attivo' : '') + '">30 giorni</button></div></div>' +
@@ -5837,9 +5897,9 @@ function sezAndamento(c: HTMLElement): void {
      erano scritti qui per tema, e Focus era il blu dell'area Studio */
   LMCharts.trend(perId('trend-checkin'), [
     { nome: 'Energia', colore: 'var(--dato-1)', punti: LM.serieCheckin('energia', periodoTrend) },
-    { nome: 'Focus',   colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', periodoTrend) },
+    { nome: 'Concentrazione', colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', periodoTrend) },
     { nome: 'Umore',   colore: 'var(--dato-3)', punti: LM.serieCheckin('umore', periodoTrend) }
-  ], { min: 1, max: 5, label: 'Andamento di energia, focus e umore' });
+  ], { min: 1, max: 5, label: 'Andamento di energia, concentrazione e umore' });
 
   LMCharts.hbar(perId('hbar-minuti'),
     LM.minutiSettimanaPerArea().sort(function (a, b) { return b.minuti - a.minuti; })
@@ -5978,7 +6038,7 @@ export function eroePlancia() {
     html +=
       '<div class="som-testa">' +
       '<span class="som-fiamma" role="img" aria-label="' + st.corrente + ' giorni di fila">' + ICO('flame', 26, 'fiamma') + '<b>' + st.corrente + '</b><small>' + (st.corrente === 1 ? 'giorno di fila' : 'giorni di fila') + '</small></span>' +
-      '<span class="som-quota"><b><span id="som-pct">' + pct + '</span>%</b><small>fatte: ' + bil.fatte + ' di ' + bil.messe + ' in 30 giorni</small></span>' +
+      '<span class="som-quota"><b><span id="som-pct">' + pct + '</span>%</b><small>' + bil.fatte + ' fatte su ' + bil.messe + ' in 30 giorni</small></span>' +
       '</div>' +
       '<div class="som-sett">' + sett.map(function (g) {
         const d = new Date(g.data + 'T12:00:00');
@@ -6400,7 +6460,7 @@ function bloccoRecupero(tutti?: boolean): string {
     '<div class="rit-sez"><span>Altre cose fatte' + (fatte.length ? ' · ' + fatte.length : '') + '</span></div>' +
     /* la stessa riga d'aggiunta di tutto il resto dell'app: una cosa per
        volta, e l'area compare quando hai cominciato a scrivere */
-    rigaAggiunta('agg-fatto', 'Una cosa che hai fatto…',
+    rigaAggiunta('agg-fatto', 'Cosa hai fatto?',
       /* si parte da «Altro / Esplorazione»: una camminata messa d'ufficio in
          «Studio» è un dato sbagliato, e la prima area della lista non ha
          niente a che vedere con quello che uno ha appena scritto */
@@ -6673,7 +6733,7 @@ export function apriCheckinVeloce(): void {
   const voti: Record<Voto, number> = { energia: 0, focus: 0, umore: 0 };
   const DOM: [Voto, string][] = [['energia', 'Energia'], ['focus', 'Concentrazione'], ['umore', 'Umore']];
   const FACCE = ['😫', '😕', '😐', '🙂', '🤩'];
-  apriSheet('Come stai?', '<div class="ck">' + DOM.map(function (q) {
+  apriSheet('Check-in', '<div class="ck">' + DOM.map(function (q) {
     return '<div class="ck-riga"><span class="ck-eti">' + q[1] + '</span><div class="ck-scala" data-campo="' + q[0] + '">' +
       [1, 2, 3, 4, 5].map(function (v) {
         return '<button data-v="' + v + '" aria-label="' + q[1] + ': ' + ANCORE[q[0]][v - 1] + '">' + FACCE[v - 1] + '</button>';
@@ -6713,7 +6773,7 @@ function ritualeMattina(corpo: HTMLElement): void {
        la prima della lista è quella che conta. «Le scegli qui e le fai in
        Oggi. Ogni giorno riparte da capo.» era il funzionamento dell'app
        raccontato sopra una lista in cui si sta già scrivendo. */
-    testaRituale('sun', 'Le azioni di oggi', 'La prima è quella più importante.') +
+    testaRituale('sun', 'Piano del giorno', 'La prima è quella più importante.') +
     '<div class="lista-azioni" id="piano-lista"></div>' +
     /* Tre è il consiglio, non un muro: chi ha una giornata piena deve poter
        scrivere quello che gli serve. Oltre le tre lo diciamo e basta. */
@@ -6722,7 +6782,7 @@ function ritualeMattina(corpo: HTMLElement): void {
        Prima qui c'erano campo, tendina e tasto tutti in fila, che sul
        telefono andavano a capo su tre righe per aggiungere una cosa. */
     '<div class="mt-s">' +
-    rigaAggiunta('agg-piano', oggi.length === 0 ? 'Priorità di oggi…' : 'Aggiungi un’altra priorità…',
+    rigaAggiunta('agg-piano', oggi.length === 0 ? 'Priorità di oggi…' : 'Un’altra priorità…',
       '<label class="agg-area"><span class="agg-eti">in</span>' + selectAree('agg-piano-area') + '</label>') +
     '</div>' +
     /* Tre è il consiglio, e lo diciamo in una riga sola: «Hai 5 azioni per
@@ -6980,8 +7040,8 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
       ? '<div class="lista-eti">Oggi</div><div class="lista">' +
         oggi.map(function (h) { return rigaAbitudine(h, true); }).join('') + '</div>'
       : (s.abitudini.length
-        ? '<div class="vuoto" style="padding:20px 8px">Per oggi non è prevista nessuna abitudine.</div>'
-        : '<div class="vuoto" style="padding:20px 8px">' + illoInbox() + '<b>Nessuna abitudine.</b></div>')) +
+        ? nienteQui('Per oggi non è prevista nessuna abitudine.')
+        : nienteQui(illoInbox() + '<b>Nessuna abitudine.</b>'))) +
     (altre.length
       ? '<div class="lista-eti">Le altre</div><div class="lista">' +
         altre.map(function (h) { return rigaAbitudine(h, false); }).join('') + '</div>'
@@ -7051,7 +7111,7 @@ function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
   /* rifacendolo si parte da quello che avevi detto, non da zero */
   const voti: Record<Voto, number> = diOggi ? { energia: diOggi.energia, focus: diOggi.focus, umore: diOggi.umore } : { energia: 0, focus: 0, umore: 0 };
   corpo.innerHTML = '<div class="card">' +
-    testaRituale('polso', 'Energia, focus e umore',
+    testaRituale('polso', 'Energia, concentrazione e umore',
       /* la prima metà («Energia, concentrazione e umore su una scala da 1 a
          5») è l'elenco delle tre domande che stanno subito sotto, con le
          scale accanto. Resta la seconda, che nessuna domanda dice e che
@@ -7105,7 +7165,7 @@ function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
 
   LMCharts.trend(perId('mini-trend'), [
     { nome: 'Energia', colore: 'var(--dato-1)', punti: LM.serieCheckin('energia', 14) },
-    { nome: 'Focus',   colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', 14) },
+    { nome: 'Concentrazione', colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', 14) },
     { nome: 'Umore',   colore: 'var(--dato-3)', punti: LM.serieCheckin('umore', 14) }
   ], { min: 1, max: 5, h: 180 });
 }
@@ -7174,14 +7234,14 @@ function ritualeSera(corpo: HTMLElement): void {
         }).join('') + '</span></div>';
     }).join('') + '</div>' +
     '<label class="campo" for="sera-vittoria">Cosa è andato bene oggi?</label>' +
-    '<input type="text" id="sera-vittoria" value="' + (rev ? esc(rev.vittoria || '') : '') + '" placeholder="Es. ho studiato 90 minuti senza guardare il telefono">' +
+    '<input type="text" id="sera-vittoria" value="' + (rev ? esc(rev.vittoria || '') : '') + '" placeholder="Es. 90 minuti senza telefono">' +
     /* QUI L'INSEGNAMENTO È FRESCO E GIÀ SCRITTO. Queste due righe finivano
        in un campo di testo che nessuno riapre: il tasto le porta fra le cose
        che hai capito su di te, dove restano e si contano. La forza è
        «notato una volta», perché è quello che è: un giorno, un'osservazione. */
     '<button class="btn btn-mini" id="sera-vitt-lez" hidden>' + ICO('funziona', 15) + ' Salvala fra le Scoperte</button>' +
     '<label class="campo" for="sera-blocco">Cosa ti ha bloccato?</label>' +
-    '<input type="text" id="sera-blocco" value="' + (rev ? esc(rev.blocco || '') : '') + '" placeholder="Es. ho iniziato tardi, mi hanno distratto le notifiche">' +
+    '<input type="text" id="sera-blocco" value="' + (rev ? esc(rev.blocco || '') : '') + '" placeholder="Es. troppe notifiche">' +
     '<button class="btn btn-mini" id="sera-blocco-lez" hidden>' + ICO('nonFunziona', 15) + ' Salvalo fra le Scoperte</button>' +
     '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-sera">' + (rev ? ICO('save', 15) + ' Aggiorna' : ICO('moon', 15) + ' Salva') + ' <small>+' + LM.XP_EVENTI.reviewSera + ' XP</small></button></div>' +
     '</div>';
@@ -7379,6 +7439,9 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
   }).sort(function (x, y) { return x.data < y.data ? -1 : 1; });
 
   var sotto = [];
+  /* i passi stanno sotto il nome, non accanto: accanto gli toglievano un terzo
+     della riga e sul telefono un titolo di quattro parole andava a capo tre volte */
+  if (isProg && av) sotto.push('<span>' + av.fatti + ' di ' + av.tot + ' passi</span>');
   if (b.scadenza) {
     var si = scadInfo(b.scadenza);
     sotto.push('<span class="sub-scad ' + si.cls + '">' + (si.d < 0 ? 'scaduta ' + si.testo : 'scade ' + si.testo) + '</span>');
@@ -7406,9 +7469,13 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
     ICO('plus', 13) + '<span>Oggi</span></button>';
   /* la spunta per chi l'ha già fatta: un'attività di questa lista si può
      chiudere anche senza passare da Oggi (i progetti si chiudono passo per passo) */
+  /* chi è diviso in passi non si spunta in un colpo: allo stesso posto, e della
+     stessa misura, ha un anello che dice a che punto è (come i giorni del mese).
+     Sta dentro al tasto che apre la scheda, dove i passi si spuntano */
+  var anello = isProg && av ? '<span class="spunta-passi" aria-hidden="true" style="--p:' + (av.tot ? av.fatti / av.tot : 0) + '"></span>' : '';
   var spunta = isProg ? '' : '<button class="spunta-tonda" data-bkfatta="' + b.id + '" aria-label="Segna fatta ' + esc(b.testo) + '"></button>';
   return '<div class="lista-riga att-riga' + (b.mancata ? ' mancata-riga' : '') + '" data-bid="' + b.id + '">' + spunta +
-    '<button class="lista-apri" data-bkapri="' + b.id + '" aria-label="Apri ' + esc(b.testo) + '">' +
+    '<button class="lista-apri" data-bkapri="' + b.id + '" aria-label="Apri ' + esc(b.testo) + '">' + anello +
     '<span class="lista-corpo">' +
     '<span class="lista-tit">' +
     (b.pin ? '<span class="tit-pin" title="Tenuta in cima">' + ICO('pin', 11) + '</span>' : '') +
@@ -7416,8 +7483,6 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
     esc(b.testo) + '</span>' +
     (sotto.length ? '<span class="lista-sub">' + sotto.join(' · ') + '</span>' : '') +
     '</span>' +
-    /* `av` c'è esattamente quando `isProg`: le due nascono dalla stessa riga */
-    (isProg && av ? '<span class="lista-val">' + av.fatti + ' di ' + av.tot + '</span>' : '') +
     '</button>' + vaOggi +
     '</div>';
 }
@@ -7548,6 +7613,8 @@ function rigaLezioneHtml(l: Lezione): string {
     '</div>';
 }
 
+/* lo stato vuoto di un elenco, scritto una volta sola */
+function nienteQui(dentro: string): string { return '<div class="vuoto" style="padding:20px 8px">' + dentro + '</div>'; }
 function bloccoLezioniHtml() {
   var si = LM.lezioni('si'), no = LM.lezioni('no');
   /* NIENTE PARAGRAFO SOTTO IL TITOLO. Ce n'era uno di quattro righe che
@@ -7573,6 +7640,11 @@ function bloccoLezioniHtml() {
     (no.length
       ? etichetta('Non funziona', 'nonFunziona', no.length) +
         '<div class="lista">' + no.map(rigaLezioneHtml).join('') + '</div>'
+      : '') +
+    /* a registro vuoto restava solo il campo, su una pagina bianca: non si
+       capiva cosa scriverci (gli altri elenchi vuoti lo dicono) */
+    (!si.length && !no.length
+      ? nienteQui(illoFlask() + '<b>Ancora nessuna scoperta.</b><br>Scrivi qui sopra una cosa che hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più».')
       : '') +
     '</div>';
 }
@@ -7685,7 +7757,7 @@ export function disegnaScoperte() {
   if (!s.esperimenti.length) {
     /* uno stato vuoto porta con sé la sua via d'uscita: il pulsante sta
        qui dentro, dove si sta guardando, non solo in cima alla pagina */
-    lista.innerHTML = '<div class="card vuoto">' + illoFlask() + '<b>Non hai ancora nessun esperimento.</b><br>Qualche idea per iniziare: verificare se fare sport al mattino migliora il focus, se tenere il telefono in un’altra stanza aumenta i minuti di studio, o se andare a letto prima ti dà più energia.' +
+    lista.innerHTML = '<div class="card vuoto">' + illoFlask() + '<b>Non hai ancora nessun esperimento.</b><br>Qualche idea per iniziare: verificare se fare sport al mattino migliora la concentrazione, se tenere il telefono in un’altra stanza aumenta i minuti di studio, o se andare a letto prima ti dà più energia.' +
       '<div class="vuoto-azione"><button class="btn btn-primario" id="btn-primo-exp">' + ICO('plus', 15) + ' Crea il primo esperimento</button></div></div>';
     var primo = document.getElementById('btn-primo-exp');
     if (primo) primo.addEventListener('click', function () { mostraFormExp(); });
@@ -7939,7 +8011,7 @@ export const PRINCIPI: Principio[] = [
     titolo: 'Novità e varietà controllata',
     evidenza: 'euristica',
     claim: 'Nell’ADHD l’interesse è la fonte di motivazione più affidabile: quando uno strumento annoia, viene abbandonato. Conviene quindi dare spazio al bisogno di novità dentro l’app, invece di ignorarlo.',
-    uso: 'Tre schermate da cui partire (Oggi, Panoramica, Rituali), tre forme per «Adesso» e due stili (Aurora e Arcade) mostrano gli stessi dati in modi diversi. Si cambia dalle impostazioni quando vuoi, senza perdere nulla.',
+    uso: 'La stessa giornata si guarda in quattro modi — giorno, settimana, mese, anno — e il timer ha quattro andature: dall’avvio di cinque minuti al cronometro senza limite. Si cambia quando vuoi, senza perdere nulla.',
     fonti: 'Coerente con la self-determination theory (Deci & Ryan 2000: autonomia e scelta sostengono la motivazione intrinseca); la prescrizione specifica «varietà di interfaccia» è pratica clinica, non ancora letteratura sperimentale.'
   },
   {
@@ -8078,7 +8150,6 @@ function onboarding() {
         /* un pezzo dell'app vera, non un personaggio: si vede subito cosa
            si sta per usare */
         '<div class="bv-scena" aria-hidden="true">' +
-          '<div class="bv-alone"></div>' +
           '<div class="bv-anteprima">' +
             '<div class="bv-ant-testa"><b>martedì 18 agosto</b><span class="bv-ant-passo"><i style="width:66%"></i></span><small>2 di 3</small></div>' +
             '<div class="bv-ant-carta">' +
@@ -8088,7 +8159,7 @@ function onboarding() {
             '</div>' +
             '<div class="bv-ant-riga fatta"><span class="bv-ant-spunta">' + ICO('check', 11) + '</span>Camminata 20 minuti</div>' +
             '<div class="bv-ant-riga"><span class="bv-ant-spunta"></span>Chiamare la nonna</div>' +
-            '<span class="bv-bolla b3">' + ICO('flame', 13) + ' 7 giorni di fila</span>' +
+            '<span class="bv-bolla b3">' + ICO('flame', 13, 'fiamma') + ' 7 giorni di fila</span>' +
           '</div>' +
         '</div>' +
         '<div class="bv-testo">' +
@@ -8129,7 +8200,7 @@ function onboarding() {
     if (q === 'nome') {
       titolo = 'Come ti chiami?';
       sotto = 'Lo uso solo per salutarti.';
-      corpo = '<input class="bv-campo" id="bv-nome" type="text" autocomplete="given-name" enterkeyhint="next" maxlength="40" placeholder="Il tuo nome" value="' + esc(nome) + '">';
+      corpo = '<input class="bv-campo" id="bv-nome" type="text" autocomplete="given-name" enterkeyhint="next" maxlength="40" placeholder="Il tuo nome" aria-label="Il tuo nome" value="' + esc(nome) + '">';
       salta = true;
     } else if (q === 'aree') {
       titolo = (nome ? 'Piacere, ' + esc(nome) + '! ' : '') + 'Su cosa vuoi lavorare?';
@@ -8153,7 +8224,7 @@ function onboarding() {
     } else if (q === 'obiettivo') {
       titolo = 'In una frase: cosa vuoi ottenere?';
       sotto = 'Lo rivedrai nel profilo, per ricordarti il perché.';
-      corpo = '<textarea class="bv-campo bv-area" id="bv-obiettivo" rows="3" maxlength="140" placeholder="Es. finire gli esami entro giugno">' + esc(scelte.visione) + '</textarea>' +
+      corpo = '<textarea class="bv-campo bv-area" id="bv-obiettivo" rows="3" maxlength="140" placeholder="Es. finire gli esami entro giugno" aria-label="Cosa vuoi ottenere">' + esc(scelte.visione) + '</textarea>' +
         '<div class="bv-idee">' + ['Finire gli studi', 'Stare meglio con me stesso', 'Lanciare il mio progetto', 'Essere più presente con gli altri']
           .map(function (t) { return '<button class="bv-idea" data-idea="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
       salta = true;
@@ -8404,7 +8475,7 @@ function sottoNav(v: string): void {
   if (!riga.firstElementChild) return;
   /* TU, in cima a ogni pagina, accanto alle linguette */
   if (v !== 'profilo') {
-    const nomeTuo = ((LM.load().profilo.nome || '').trim() || 'Tu');
+    const nomeTuo = nomeMio() || 'Tu';
     const av = document.createElement('a');
     av.className = 'casa-avatar nav-avatar'; av.href = '#/profilo'; av.setAttribute('aria-label', 'Profilo');
     av.textContent = nomeTuo.charAt(0).toUpperCase();

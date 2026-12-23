@@ -4245,7 +4245,7 @@ function creaLM() {
       var v = s.pianoMattina[k];
       if (!v) return;
       var campi = pulisci([{ eti: 'Intenzione', val: v.intenzione }]);
-      if (campi.length) out.push({ tipo: 'mattina', ico: 'sun', k: k, quando: 'Mattina · ' + quando(k), campi: campi });
+      if (campi.length) out.push({ tipo: 'mattina', ico: 'sun', k: k, quando: 'Piano del giorno · ' + quando(k), campi: campi });
     });
     Object.keys(s.reviewSera || {}).forEach(function (k) {
       var v = s.reviewSera[k];
@@ -4258,7 +4258,7 @@ function creaLM() {
         { eti: 'È andata bene', val: v.vittoria },
         { eti: 'Mi ha bloccato', val: v.blocco }
       ]);
-      if (campi.length) out.push({ tipo: 'sera', ico: 'moon', k: k, quando: 'Sera · ' + quando(k), campi: campi });
+      if (campi.length) out.push({ tipo: 'sera', ico: 'moon', k: k, quando: 'Fine giornata · ' + quando(k), campi: campi });
     });
     Object.keys(s.reviewSettimana || {}).forEach(function (k) {
       var v = s.reviewSettimana[k];
@@ -4997,7 +4997,7 @@ function creaLM() {
      un effect size con l'avvertenza esplicita dei limiti. */
 
   var METRICHE_ESPERIMENTO = [
-    { id: 'focus',   nome: 'Focus (da check-in, 1–5)',    fonte: 'checkin', campo: 'focus' },
+    { id: 'focus',   nome: 'Concentrazione (da check-in, 1–5)',    fonte: 'checkin', campo: 'focus' },
     { id: 'energia', nome: 'Energia (da check-in, 1–5)',  fonte: 'checkin', campo: 'energia' },
     { id: 'umore',   nome: 'Umore (da check-in, 1–5)',    fonte: 'checkin', campo: 'umore' },
     { id: 'voto',    nome: 'Voto a un’area (1–5)',        fonte: 'valutazione' },
@@ -5590,8 +5590,8 @@ function creaLM() {
         in_(g, giorno(g), '').push({ testo: a ? a.nome : id, valore: ((aree[g] || {})[id] || []).join(' · ') });
       });
     });
-    tolti('pianoMattina', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Mattina', valore: String(v['intenzione'] || ''), lungo: true }); });
-    tolti('reviewSera', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Sera, è andata bene', valore: String(v['vittoria'] || ''), lungo: true }, { testo: 'Sera, ostacolo', valore: String(v['blocco'] || ''), lungo: true }); });
+    tolti('pianoMattina', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Piano del giorno', valore: String(v['intenzione'] || ''), lungo: true }); });
+    tolti('reviewSera', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Fine giornata, è andata bene', valore: String(v['vittoria'] || ''), lungo: true }, { testo: 'Fine giornata, mi ha bloccato', valore: String(v['blocco'] || ''), lungo: true }); });
     tolti('reviewSettimana', function (g, v) {
       in_('settimana:' + g, giorno(g), 'Settimana del ' + fmtShort(giorno(g))).push({ testo: 'Vittorie', valore: String(v['vittorie'] || ''), lungo: true }, { testo: 'Ostacoli', valore: String(v['blocchi'] || ''), lungo: true }, { testo: 'Ho imparato', valore: String(v['imparato'] || ''), lungo: true });
     });

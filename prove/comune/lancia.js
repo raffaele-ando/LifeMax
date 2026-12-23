@@ -46,7 +46,12 @@ module.exports = async function lancia() {
      sopra: va chiuso anche quello */
   b.newPage = async function (opzioni) {
     const c = await b.newContext(opzioni);
-    return c.newPage();
+    const p = await c.newPage();
+    /* chiusa la pagina si chiude anche il suo contesto, come fa Playwright
+       da sé: senza, `doppioni.js` ne lasciava aperti trecento e finiva la
+       memoria, sua e delle prove accanto */
+    p.once('close', () => { c.close().catch(() => {}); });
+    return p;
   };
   return b;
 };

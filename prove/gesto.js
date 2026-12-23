@@ -59,6 +59,10 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     });
     await p.waitForTimeout(680);
   };
+  /* SULLA PAROLA, NON SUL CAMPO. A metà riga ora c'è la tendina di «Area
+     predefinita» (col dito i campi sono da 16px, quindi più larghi), e da un
+     campo il foglio non si trascina per scelta: il dito parte dall'etichetta */
+  const CORPO = 90;
   const cima = () => p.evaluate(() => Math.round(document.querySelector('.sheet').getBoundingClientRect().top));
 
   /* UN GESTO COL DITO, VERO.
@@ -205,22 +209,22 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
   }
 
   console.log('\nUN GESTO, POI UN TOCCO');
-  await caso('tiro corto dal corpo (40px)', async y => { await gesto(200, y + 220, 40); }, true);
-  await caso('tiro lungo dal corpo (200px)', async y => { await gesto(200, y + 220, 200); }, false);
+  await caso('tiro corto dal corpo (40px)', async y => { await gesto(CORPO, y + 220, 40); }, true);
+  await caso('tiro lungo dal corpo (200px)', async y => { await gesto(CORPO, y + 220, 200); }, false);
   await caso('tiro dalla maniglia', async y => { await gesto(195, y + 22, 200); }, false);
-  await caso('tiro interrotto a metà', async y => { await gesto(200, y + 220, 90, { cancella: true }); }, true);
+  await caso('tiro interrotto a metà', async y => { await gesto(CORPO, y + 220, 90, { cancella: true }); }, true);
   await caso('tiro in su dal corpo', async y => { await gesto(200, y + 300, -200); }, true);
   /* è il gesto che ha fatto scoprire il difetto: in su il foglio non si muove,
      quindi l'unica cosa che si vedeva era l'ingresso che ripartiva */
   await caso('tiro in su dalla maniglia', async y => { await gesto(195, y + 22, -140); }, true);
-  await caso('due tiri corti di fila', async y => { await gesto(200, y + 220, 40); await gesto(200, y + 220, 40); }, true);
+  await caso('due tiri corti di fila', async y => { await gesto(CORPO, y + 220, 40); await gesto(CORPO, y + 220, 40); }, true);
   await caso('tiro corto, poi Esc', async y => {
-    await gesto(200, y + 220, 40);
+    await gesto(CORPO, y + 220, 40);
     await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   }, false);
   /* settanta pixel non basterebbero (la soglia è cento): a congedare è la
      velocità, ed è l'unico caso che la prova */
-  await caso('colpo secco corto (70px, veloce)', async y => { await gesto(200, y + 220, 70, { passi: 5, raffica: true }); }, false);
+  await caso('colpo secco corto (70px, veloce)', async y => { await gesto(CORPO, y + 220, 70, { passi: 5, raffica: true }); }, false);
 
   /* a scorrere non è più il pannello: è il suo CORPO. Il pannello sta fermo,
      con la maniglia e la testata, perché l'anello del bordo è uno pseudo-elemento

@@ -60,7 +60,7 @@ export default function Panoramica() {
      capisce più di cosa sia il selettore. Adesso è come in «La giornata»:
      le linguette in cima, e sotto solo quello che la linguetta dice. */
   return (<>
-    <Testa titolo="Panoramica" piu="t-plancia" giaNellaNav />
+    <Testa titolo="Andamento" piu="t-plancia" giaNellaNav />
     {quale !== 'riepilogo' ? (<>
       <button className="rit-indietro" onClick={() => {
         if (quale === 'diario') { schermo.sezPlancia = 'riepilogo'; location.hash = '#/profilo'; return; }

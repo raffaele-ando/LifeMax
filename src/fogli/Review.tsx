@@ -30,7 +30,7 @@ export default function Review() {
           ))}
         </div>
       ) : (
-        <div className="vuoto"><b>Non hai ancora scritto nessuna review.</b><br />Le trovi qui appena ne chiudi una.</div>
+        <div className="vuoto"><b>Ancora nessuna riflessione.</b><br />Le trovi qui quando chiudi una giornata.</div>
       )}
     </div>
   );

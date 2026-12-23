@@ -1688,10 +1688,8 @@ function spia(): void {
   el.id = 'lm-spia-cloud';
   el.setAttribute('aria-label', t);
   el.setAttribute('aria-expanded', 'false');
-  el.style.cssText = 'position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:9990;display:flex;align-items:center;gap:6px;' +
-    'min-width:28px;height:28px;padding:0 6px;border-radius:14px;border:1px solid var(--bordo);background:var(--superficie-1);color:var(--testo-2);' +
-    'opacity:.9;cursor:pointer;font:500 12px/1.3 system-ui,sans-serif;max-width:min(320px,calc(100vw - 16px))';
-  el.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+  /* l'aspetto sta nel foglio di stile (`#lm-spia-cloud`), coi token */
+  el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
     '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg><span hidden></span>';
   const sp = el.querySelector('span');
   if (sp) sp.textContent = t;
@@ -1699,9 +1697,6 @@ function spia(): void {
     const s = this.querySelector('span'); if (!s) return;
     s.hidden = !s.hidden;
     this.setAttribute('aria-expanded', String(!s.hidden));
-    (this as HTMLElement).style.height = s.hidden ? '28px' : 'auto';
-    (this as HTMLElement).style.padding = s.hidden ? '0 6px' : '6px 10px';
-    (this as HTMLElement).style.textAlign = 'left';
   });
   document.body.appendChild(el);
   ev('ui.spia', { mostrata: true, sospesoMs: sporcoDa ? ora - sporcoDa : 0, difficoltaMs: difficoltaDa ? ora - difficoltaDa : 0 }, undefined, 'avviso');
