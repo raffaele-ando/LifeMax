@@ -23,6 +23,7 @@
      POST /api/calendari/<p>/evento           un evento solo, letto adesso
      POST /api/calendari/<p>/scollega         ritira il permesso e cancella tutto
      POST /api/calendari/project/ponte         lo scambio col second brain
+     POST /api/calendari/project/posso         questo account può collegarlo?
    <p> è `google` o `microsoft`; `project` (il second brain, con Project ID)
    usa le stesse porte per collegarsi e scollegarsi.
 
@@ -37,8 +38,8 @@
    https://raffaele-ando.github.io. Il gettone resta comunque la vera porta.
    ============================================================ */
 import { Sentinella } from './sentinella.mjs';
-import { verificaGettone } from './identita.mjs';
-import { config, attivo, COLLEGABILI } from './config.mjs';
+import { chiE } from './identita.mjs';
+import { config, attivo, COLLEGABILI, puoPonte } from './config.mjs';
 
 export { Sentinella };
 
@@ -145,11 +146,15 @@ async function api(req, env) {
   let corpo;
   try { corpo = JSON.parse(await req.text()); } catch { return json(cfg, req, { errore: 'corpo' }, 400); }
   if (!corpo || typeof corpo !== 'object') return json(cfg, req, { errore: 'corpo' }, 400);
-  let uid;
-  try { uid = await verificaGettone(corpo.gettone, cfg.progetto, cfg.chiaviFirebase); }
+  let chi;
+  try { chi = await chiE(corpo.gettone, cfg.progetto, cfg.chiaviFirebase); }
   catch { return json(cfg, req, { errore: 'rete' }, 503); }
-  if (!uid) return json(cfg, req, { errore: 'gettone' }, 401);
+  if (!chi) return json(cfg, req, { errore: 'gettone' }, 401);
+  const uid = chi.uid;
   delete corpo.gettone;
+  /* da qui si sa chi è: agli altri il second brain non si offre nemmeno */
+  servizio.project = servizio.project && puoPonte(env, chi.email);
+  if (via.length === 2 && via[0] === 'project' && via[1] === 'posso') return json(cfg, req, { posso: servizio.project });
 
   const id = env.SENTINELLA.idFromName(uid);
   let az = '';

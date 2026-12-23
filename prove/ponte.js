@@ -68,7 +68,7 @@ function formaGiusta(s) {
 
 (async () => {
   const B = { dice: copia(ESEMPI.per_lifemax), ricevute: [], chiamate: 0, storte: 0, rifiuta: '' };
-  const W = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO, env: { PROJECT_ID_CLIENT: 'app-finta', PROJECT_ID_SEGRETO: 'segreto-project-finto',
+  const W = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO, env: { PROJECT_ID_CLIENT: 'app-finta', PROJECT_ID_SEGRETO: 'segreto-project-finto', PONTE_PER: 'altra@prova.it, Mia@Prova.it',
     SECOND_BRAIN: { async scambia(at, corpo) {
       B.chiamate++;
       if (!W.P.vivi.has(at)) return { errore: 'token' };
@@ -93,10 +93,11 @@ function formaGiusta(s) {
   await new Promise((r) => srv.listen(PORTA, r));
   const b = await require('./comune/lancia')();
   const errori = [];
-  async function dispositivo(uid) {
+  async function dispositivo(uid, persona) {
+    persona = persona || { email: 'mia@prova.it', email_verified: true };
     const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, timezoneId: 'Europe/Rome', locale: 'it-IT', deviceScaleFactor: FOTO ? 2 : 1 });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (route) => { const u = route.request().url(); route.fulfill({ status: 200, contentType: 'text/javascript', body: /firebase-app/.test(u) ? FINTO_APP : /firebase-auth/.test(u) ? FINTO_AUTH : FINTO_FS }); });
-    await ctx.exposeFunction('__gettone', () => gettone(uid));
+    await ctx.exposeFunction('__gettone', () => gettone(uid, { corpo: persona }));
     await ctx.addInitScript((u) => { window.__uid = u; }, uid);
     const p = await ctx.newPage(); p.setDefaultTimeout(5000);
     p.on('pageerror', (e) => errori.push(String(e).split('\n')[0]));
@@ -122,6 +123,12 @@ function formaGiusta(s) {
   await pannello(p); await scatta(p, '1_da_collegare');
   ok('vede solo l’invito, nel Profilo', await p.$eval('#sb-stato', (e) => /Da collegare/.test(e.textContent)));
 
+  for (const [nome, chi] of [['un altro utente di LifeMax', { email: 'altri@prova.it', email_verified: true }], ['chi dice la mia email ma non è verificata', { email: 'mia@prova.it', email_verified: false }]]) {
+    const x = await dispositivo('estraneo', chi); await pannello(x);
+    ok(nome + ' non vede la voce', !(await x.$('#imp-second-brain')) && !(await x.$('#sb-stato')));
+    ok('…e il server gli dice di no', await x.evaluate(async () => (await fetch('/api/calendari/project/inizia', { method: 'POST', body: JSON.stringify({ gettone: await window.__gettone(), ritorno: location.origin + '/' }) })).status) === 409);
+    await x.context().close();
+  }
   console.log('\n2. IL COLLEGAMENTO');
   B.nega = true; await collega(p); ok('«Annulla» su Project ID lo si dice, e non si collega', await p.evaluate(() => /Non hai dato/.test((document.getElementById('sb-errore') || {}).textContent) && !(LM.load().profilo.ponte || {}).collegato)); B.nega = false;
   await collega(p);

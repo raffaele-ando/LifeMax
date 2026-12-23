@@ -46,8 +46,9 @@ const CHIAVE = 'lifemax.ponte'; /* la copia di qui: progetti, proposte, a che pu
 const DOVE = 'lifemax.ponte.dove';
 
 /* ------------------------------------------------------- quello che si sa qui */
-interface Qui { uid: string; servizio: boolean; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; errore: string; ricollega: boolean }
-const VUOTO: Qui = { uid: '', servizio: false, ultimo: 0, inviata: '', progetti: [], proposte: [], errore: '', ricollega: false };
+/* `per` è l'account a cui il server ha detto che può collegarlo */
+interface Qui { uid: string; per: string; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; errore: string; ricollega: boolean }
+const VUOTO: Qui = { uid: '', per: '', ultimo: 0, inviata: '', progetti: [], proposte: [], errore: '', ricollega: false };
 let qui: Qui = (function () {
   try { return Object.assign({}, VUOTO, JSON.parse(localStorage.getItem(CHIAVE) || '{}') as Partial<Qui>); } catch { return Object.assign({}, VUOTO); }
 })();
@@ -61,7 +62,7 @@ function utente(): string { const a = window.LM_AUTH; return a && a.user ? a.use
 function mio(): boolean { const u = utente(); return !!u && qui.uid === u; }
 
 export function collegato(): boolean { const p = LM.load().profilo.ponte; return !!p && p.collegato; }
-export function disponibile(): boolean { return qui.servizio || collegato(); }
+export function disponibile(): boolean { const u = utente(); return (!!u && qui.per === u) || collegato(); }
 export function situazioneQui(): { ultimo: number; errore: string; ricollega: boolean; accesso: boolean } {
   return { ultimo: mio() ? qui.ultimo : 0, errore: qui.errore, ricollega: qui.ricollega, accesso: !!utente() };
 }
@@ -261,7 +262,16 @@ export function avviaPonte(apri: () => void): void {
     try { history.replaceState(null, '', location.pathname + h); } catch { /* resta: non fa danni */ }
   }
   void fetch('/api/calendari/stato', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j: { servizio?: Record<string, boolean> }) {
-    ricorda({ servizio: !!(j.servizio && j.servizio['project']) });
+    if (!j.servizio || !j.servizio['project']) { if (qui.per) ricorda({ per: '' }); return; }
+    let chiesto = '';
+    const chiedi = function () {
+      const u = utente();
+      if (!u || u === chiesto) return;
+      chiesto = u;
+      chiama<{ posso?: boolean }>('posso', {}).then(function (r) { ricorda({ per: r.posso ? u : '' }); }).catch(function () { chiesto = ''; });
+    };
+    window.addEventListener('lm:auth', chiedi);
+    chiedi();
   }).catch(function () { /* resta quello che si sapeva */ });
 
   const conAccesso = function (fai: () => void) {

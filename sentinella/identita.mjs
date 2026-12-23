@@ -52,6 +52,11 @@ async function chiavi(url, forza) {
 /* torna l'uid se il gettone è buono, `null` se no. Non lancia mai per un
    gettone sbagliato: lancia solo se non si riesce a sapere (rete). */
 export async function verificaGettone(gettone, progetto, url) {
+  const c = await chiE(gettone, progetto, url);
+  return c ? c.uid : null;
+}
+/* lo stesso, con l'email: solo se Google l'ha verificata */
+export async function chiE(gettone, progetto, url) {
   if (typeof gettone !== 'string' || gettone.length > 4096) return null;
   const pezzi = gettone.split('.');
   if (pezzi.length !== 3) return null;
@@ -81,7 +86,7 @@ export async function verificaGettone(gettone, progetto, url) {
   try { firma = b64urlBytes(pezzi[2]); } catch { return null; }
   const buono = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', chiave, firma,
     new TextEncoder().encode(pezzi[0] + '.' + pezzi[1]));
-  return buono ? corpo.sub : null;
+  return buono ? { uid: corpo.sub, email: corpo.email_verified === true && typeof corpo.email === 'string' ? corpo.email.toLowerCase() : '' } : null;
 }
 
 /* per le prove: dimentica le chiavi tenute in memoria */

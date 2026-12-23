@@ -46,7 +46,7 @@ export function config(env) {
    (il Durable Object), la chiave per cifrarli, e il segreto di quel
    fornitore */
 export function attivo(cfg, env, p) {
-  if (p === 'project' && !(env && env.SECOND_BRAIN)) return false;
+  if (p === 'project' && !(env && env.SECOND_BRAIN && env.PONTE_PER)) return false;
   return !!(env && env.SENTINELLA) && chiaveValida(cfg.chiave) && !!cfg[p] && !!cfg[p].id && !!cfg[p].segreto;
 }
 
@@ -56,3 +56,8 @@ export const PROVENIENZE = ['google', 'microsoft'];
 /* tutto quello che si collega con questo percorso: i calendari, e il second
    brain — che calendario non è, e quindi non entra in PROVENIENZE */
 export const COLLEGABILI = PROVENIENZE.concat('project');
+/* il second brain è di una persona: il collegamento c'è solo per le email
+   scritte in PONTE_PER (separate da virgole). Vuoto = per nessuno. */
+export function puoPonte(env, email) {
+  return !!email && String((env && env.PONTE_PER) || '').toLowerCase().split(',').some(function (x) { return x.trim() === email; });
+}
