@@ -45,14 +45,14 @@ function stile(): void {
   const s = document.createElement('style');
   s.id = 'lm-trasloco-stile';
   s.textContent = '#lm-trasloco{position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9998;max-width:520px;margin:0 auto;' +
-    'background:var(--superficie,#fff);color:var(--testo,#222);border:1px solid var(--bordo,#ddd);border-radius:16px;padding:16px;' +
-    'box-shadow:0 8px 30px rgba(0,0,0,.18);font:15px/1.4 system-ui,sans-serif}' +
-    '#lm-trasloco h2{font-size:17px;margin:0 0 6px}#lm-trasloco p{margin:0 0 10px}' +
+    'background:var(--superficie-1,Canvas);color:var(--testo-1,CanvasText);border:1px solid var(--bordo,ButtonBorder);border-radius:var(--r-3,18px);padding:16px;' +
+    'box-shadow:var(--e3);font:15px/1.45 system-ui,sans-serif}' +
+    '#lm-trasloco h2{font-size:17px;margin:0 0 8px}#lm-trasloco p{margin:0 0 12px}' +
     '#lm-trasloco .lm-tr-azioni{display:flex;flex-wrap:wrap;gap:8px}' +
-    '#lm-trasloco button{font:inherit;font-weight:600;padding:10px 14px;border-radius:999px;border:1px solid var(--bordo,#ccc);background:transparent;color:inherit;cursor:pointer}' +
-    '#lm-trasloco button.lm-tr-primo{background:var(--accento,#3b5bdb);border-color:transparent;color:#fff}' +
-    '#lm-trasloco.lm-tr-piccolo{padding:10px 12px;font-size:14px}#lm-trasloco.lm-tr-piccolo h2{font-size:15px;margin:0 0 2px}' +
-    '#lm-trasloco.lm-tr-piccolo p{margin:0 0 6px}#lm-trasloco.lm-tr-piccolo button{padding:6px 12px}';
+    '#lm-trasloco button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:var(--r-2,12px);border:1px solid var(--linea-controllo,ButtonBorder);background:transparent;color:inherit;cursor:pointer}' +
+    '#lm-trasloco button.lm-tr-primo{background:var(--accento-pieno,ButtonFace);border-color:transparent;color:var(--accento-ink,ButtonText)}' +
+    '#lm-trasloco.lm-tr-piccolo{padding:12px;font-size:13px}#lm-trasloco.lm-tr-piccolo h2{font-size:15px;margin:0 0 4px}' +
+    '#lm-trasloco.lm-tr-piccolo p{margin:0 0 8px}';
   document.head.appendChild(s);
 }
 

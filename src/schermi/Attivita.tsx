@@ -289,7 +289,7 @@ function DaFare({ st }: { st: Stato }) {
     return (<>
       <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
       <DalSecondBrain />
-      <div className="vuoto" style={{ padding: '22px 8px 6px' }}
+      <div className="vuoto"
         {...html(illoInbox() + '<b>Nessuna attività.</b><br>Aggiungine una qui sopra' +
           (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.'))} />
     </>);
@@ -492,8 +492,8 @@ function Abitudini({ st }: { st: Stato }) {
       </div>
     ) : null}
     {oggi.length ? <div className="ab-oggi" {...html(ordinate.map((h) => cartaOggi(h, tk)).join(''))} /> : (st.abitudini.length
-      ? <div className="vuoto" style={{ padding: '20px 8px' }}>Nessuna abitudine oggi.</div>
-      : <div className="vuoto" style={{ padding: '20px 8px' }}
+      ? <div className="vuoto">Nessuna abitudine oggi.</div>
+      : <div className="vuoto"
           {...html(illoInbox() + '<b>Nessuna abitudine.</b>')} />)}
     <div className="ab-nuova">
       <Aggiunta id="agg-ab" segnaposto="Nuova abitudine…" opzioni={opzioni} />

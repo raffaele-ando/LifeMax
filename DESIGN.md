@@ -29,6 +29,49 @@ Chi la usa ha **bassa coscienziosità, alta apertura, ADHD**. Ogni elemento in
 più è una via d'uscita legittima dalla cosa che stava facendo. Non si aggiunge
 niente «per dare vita alla pagina».
 
+## Come si decide
+
+Da head designer esigente: ogni scelta si regge su una regola, e la regola si
+nomina. Se due si contraddicono vince quella che fa capire prima cosa fare.
+
+| tema | regola | qui vuol dire |
+|---|---|---|
+| spazi | griglia a 4 e 8; prossimità e regione comune (Gestalt) | dentro un gruppo c'è sempre meno spazio che fra gruppi |
+| griglia | sistemi a griglia (Müller-Brockmann) | stesso margine e stessa linea di partenza del testo ovunque |
+| caratteri | scala tipografica (Bringhurst) | pochi gradini che si riconoscono, mai mezzi pixel |
+| cornici | raggi concentrici; figura e sfondo (Gestalt) | prima separa lo spazio, poi il fondo, per ultima la linea |
+| contrasto | WCAG 2.2: 1.4.3 testo 4,5:1 (3:1 da 24px, o 18,5 grassetto), 1.4.11 controlli e grafici 3:1, 1.4.1 mai solo il colore, 2.5.8 bersagli 24×24 | minimi, non obiettivi |
+| movimento | WCAG 2.2.2: oltre 5 secondi si deve poter fermare | niente si muove all'infinito da solo |
+| colore | luminosità percepita (OKLCH); contrasto di quantità (Itten) | le categorie pesano uguale, l'accento è poco e quindi si nota |
+| vuoti | Nielsen Norman Group, «Designing Empty States» | dire lo stato, insegnare qualcosa, dare la strada: un tasto solo |
+| quantità | legge di Hick, carico cognitivo | quello che non aiuta a decidere si toglie |
+
+I numeri WCAG e le tre regole dei vuoti sono stati riletti alla fonte il 23
+dicembre 2026. La griglia a 4/8 (Material) e il minimo di 11 (Apple) no: quelle
+pagine non si aprono senza JavaScript. Valgono come convenzione, non come
+citazione.
+
+**Prima di mostrare una schermata la si boccia**: a occhi socchiusi si vede
+ancora una cosa sola? In grigio la gerarchia regge? I pezzi dello stesso tipo,
+messi in fila, sembrano fratelli? Togliendone uno, manca?
+
+## Le misure
+
+Stanno in cima ad `app.css`, una volta sola, e `prove/misure.js` legge il
+foglio e si ferma su quello che è fuori.
+
+    spazi      2 · 4 · 8 · 12 · 16 · 24 · 32 · 40        --s0 … --s7
+    caratteri  11 · 12 · 13 · 15 · 16 · 17 · 20 · 26 · 34 · 62
+               micro nota voce testo nome titolo sezione grande display eroe
+    interlinea 1,1 · 1,25 · 1,45       fra lettere  -0,03 · -0,02 · 0
+    cornici    1px divide, 2px è un controllo o una cosa scelta
+
+- Dentro una scheda 16. Fra due blocchi di una schermata 16, fra le schede di
+  uno stesso gruppo 12, prima di un titolo di gruppo 24.
+- 16 è la misura di quello che scrivi: il campo e il nome nell'elenco.
+- Chi esce dalla scala porta il motivo nella regola: `/* misura: … */`.
+  Griglie orarie, grafici e miniature sono esenti: lì la misura è il dato.
+
 ## La scala dei pesi
 
     --peso-testo:    400    il testo
@@ -52,8 +95,10 @@ raccontavano una gerarchia che sullo schermo non esisteva.
 
     --r-1: 8px    --r-2: 12px    --r-3: 18px    --r-tondo: 99px
 
-e in modalità compatta 6 / 10 / 14. Tutte e 152 le regole del foglio usano un
-token: **nel CSS non c'è un solo raggio scritto a numero.**
+e in modalità compatta 6 / 10 / 14. Ogni regola usa un token. Per
+mesi questa pagina ha detto «non c'è un solo raggio scritto a numero» e ce
+n'erano un'ottantina, con `--r-2` e `--r-3` ridefiniti più sotto: adesso lo
+conta `prove/misure.js`.
 
 A schermo se ne vedono quaranta valori diversi, e non è un difetto: la forma
 degli angoli è la **curva continua di Apple**, disegnata in pixel da

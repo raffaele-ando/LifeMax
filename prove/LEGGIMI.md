@@ -111,6 +111,9 @@ genera le chiavi, in un browser vero).
   ogni cosa» e da «non è retroattivo rispetto a quelli che ho già messo nel
   passato».
 
+- **misure.js** — la scala delle misure letta nel foglio: caratteri, pesi,
+  spazi, raggi, cornici e interlinee sono token definiti una volta sola, e chi
+  ne esce porta scritto il motivo. Non apre l'app.
 - **colori.js** — il contrasto del testo, su tutta l'app e nei due temi. Per
   ogni schermata legge il colore calcolato di ogni testo visibile e il fondo
   davvero dipinto sotto di lui — alfa composte e sfumature comprese, prendendo

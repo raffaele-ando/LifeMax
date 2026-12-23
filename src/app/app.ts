@@ -4918,7 +4918,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
     (compact ? '' : '') +
     '<div class="sotto">' + sottoHead + '</div></div></div>';
   var gridHtml = vuota
-    ? '<div class="vuoto" style="padding:18px 8px"><b>Nessuna attività in questo giorno.</b></div>'
+    ? '<div class="vuoto"><b>Nessuna attività in questo giorno.</b></div>'
     : htmlTimeGrid(d, { interactive: interactive, spuntabile: spuntabile, nowMin: nowMin, pxh: pxh,
         senzaEtichettaSonno: !compact && interactive });
 
@@ -5926,7 +5926,7 @@ function sezDiario(c: HTMLElement): void {
   let html: string;
   if (!giorni.length) {
     html = '<div class="card diario"><div class="card-testa">' + filtro + '</div>' +
-      '<div class="vuoto" style="padding:20px 8px">' + ICO('quaderno', 26) + '<br><b>Ancora niente.</b></div></div>';
+      '<div class="vuoto">' + ICO('quaderno', 26) + '<br><b>Ancora niente.</b></div></div>';
   } else {
     /* la riga sotto il filtro dice SOLO quello che il filtro non dice da
        sé: cosa resta fuori. Prima ci stava anche «la storia di tutto ciò
@@ -6817,7 +6817,7 @@ function ritualeMattina(corpo: HTMLElement): void {
           (a.mit ? '<span class="tag-mit">' + ICO('star', 11) + 'Priorità</span>' : '') +
           segnoArea(ar, 15, 'tag-area') + '</div>';
       }).join('')
-    : '<div class="vuoto" style="padding:14px">Nessuna priorità. La prima diventa la più importante.</div>';
+    : '<div class="vuoto">Nessuna priorità. La prima diventa la più importante.</div>';
 
   wireRigaAggiunta(corpo, 'agg-piano', function (testo, opz) {
     var sel = opz ? opz.querySelector<HTMLSelectElement>('select') : null;
@@ -7619,7 +7619,7 @@ function rigaLezioneHtml(l: Lezione): string {
 }
 
 /* lo stato vuoto di un elenco, scritto una volta sola */
-function nienteQui(dentro: string): string { return '<div class="vuoto" style="padding:20px 8px">' + dentro + '</div>'; }
+function nienteQui(dentro: string): string { return '<div class="vuoto">' + dentro + '</div>'; }
 function bloccoLezioniHtml() {
   var si = LM.lezioni('si'), no = LM.lezioni('no');
   /* NIENTE PARAGRAFO SOTTO IL TITOLO. Ce n'era uno di quattro righe che

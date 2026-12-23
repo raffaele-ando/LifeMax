@@ -513,22 +513,22 @@ function cloudFermo(testo: string): void {
   d = document.createElement('div');
   d.id = 'lm-cloud-fermo';
   d.setAttribute('role', 'status');
-  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9998;display:flex;gap:10px;align-items:center;' +
-    'background:var(--superficie,#fff);color:var(--testo,#222);border:1px solid var(--bordo,#ddd);border-radius:14px;padding:10px 12px;' +
-    'font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.16);max-width:560px;margin:0 auto';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:9998;display:flex;gap:12px;align-items:center;' +
+    'background:var(--superficie-1,Canvas);color:var(--testo-1,CanvasText);border:1px solid var(--bordo,ButtonBorder);border-radius:var(--r-2,12px);padding:8px 12px;' +
+    'font:400 15px/1.45 system-ui,sans-serif;box-shadow:var(--e3);max-width:560px;margin:0 auto';
   const s = document.createElement('span');
   s.style.flex = '1';
   s.textContent = testo;
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = 'Ricarica';
-  b.style.cssText = 'font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:0;background:var(--accento,#3b6);color:#fff;cursor:pointer';
+  b.style.cssText = 'font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:var(--r-2,12px);border:0;background:var(--accento-pieno,ButtonFace);color:var(--accento-ink,ButtonText);cursor:pointer';
   b.addEventListener('click', function () { location.reload(); });
   const x = document.createElement('button');
   x.type = 'button';
   x.textContent = '×';
   x.setAttribute('aria-label', 'Chiudi');
-  x.style.cssText = 'font:600 18px system-ui,sans-serif;padding:4px 8px;border:0;background:transparent;color:inherit;cursor:pointer';
+  x.style.cssText = 'font:600 20px system-ui,sans-serif;min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;cursor:pointer';
   x.addEventListener('click', function () { if (d) d.remove(); });
   d.appendChild(s); d.appendChild(b); d.appendChild(x);
   document.body.appendChild(d);
@@ -2039,16 +2039,16 @@ function strisciaVersione(): void {
   const d = document.createElement('div');
   d.id = 'lm-versione-nuova';
   d.setAttribute('role', 'alert');
-  d.style.cssText = 'position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:9998;display:flex;gap:10px;align-items:center;' +
-    'background:var(--superficie,#fff);color:var(--testo,#222);border:1px solid var(--bordo,#ddd);border-radius:14px;padding:10px 12px;' +
-    'font:500 14px/1.35 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.16);max-width:560px;margin:0 auto';
+  d.style.cssText = 'position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:9998;display:flex;gap:12px;align-items:center;' +
+    'background:var(--superficie-1,Canvas);color:var(--testo-1,CanvasText);border:1px solid var(--bordo,ButtonBorder);border-radius:var(--r-2,12px);padding:8px 12px;' +
+    'font:400 15px/1.45 system-ui,sans-serif;box-shadow:var(--e3);max-width:560px;margin:0 auto';
   const s = document.createElement('span');
   s.style.flex = '1';
   s.textContent = TESTO_VERSIONE;
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = 'Ricarica';
-  b.style.cssText = 'font:600 14px system-ui,sans-serif;padding:8px 14px;border-radius:999px;border:0;background:var(--accento,#3b6);color:#fff;cursor:pointer';
+  b.style.cssText = 'font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:var(--r-2,12px);border:0;background:var(--accento-pieno,ButtonFace);color:var(--accento-ink,ButtonText);cursor:pointer';
   b.addEventListener('click', function () { location.reload(); });
   d.appendChild(s); d.appendChild(b);
   document.body.appendChild(d);

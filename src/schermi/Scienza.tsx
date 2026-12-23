@@ -33,7 +33,7 @@ export default function Scienza() {
             <h2 style={{ margin: 0 }} {...html(p.titolo)} />
             <span className={'evidenza ' + CLASSE[p.evidenza]}>{ETICHETTA[p.evidenza]}</span>
           </div>
-          <p style={{ fontSize: '13.5px', color: 'var(--inchiostro-2)' }} {...html(p.claim)} />
+          <p style={{ fontSize: 'var(--f-voce)', color: 'var(--inchiostro-2)' }} {...html(p.claim)} />
           <div className="uso" {...html('<b>Nell’app:</b> ' + p.uso)} />
           <div className="fonte"><Segno nome="fonte" /><span {...html(p.fonti)} /></div>
         </div>
