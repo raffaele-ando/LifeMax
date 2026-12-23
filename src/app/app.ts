@@ -36,7 +36,7 @@
    schermi — è quello che rende possibile il resto.
    ============================================================ */
 import { LM } from '../dati/dati';
-import { disponibile as ponteDisponibile, collegato as ponteCollegato } from '../ponte/ponte';
+import { disponibile as ponteDisponibile, collegato as ponteCollegato, diarioDiLa } from '../ponte/ponte';
 import type { VoceAdesso, CosaAdesso, VoceDiario, GiornoDiDiario } from '../dati/dati';
 import { ICO, GOOGLE_G, LOGO } from '../segni/segni';
 import { LMCharts } from '../grafici/grafici';
@@ -233,7 +233,7 @@ type Precisione = 'preciso' | 'circa';
 /* ---------------------------------------------------- i promemoria
    le cinque voci hanno un nome, e sono cinque: la stessa cosa che dice
    `src/promemoria/promemoria.ts`, e per la stessa ragione */
-type VoceProm = 'mattina' | 'checkin' | 'mit' | 'sera' | 'abitudini';
+type VoceProm = 'mattina' | 'checkin' | 'mit' | 'sera' | 'abitudini' | 'ponte';
 
 /* COSA RISPONDE IL WORKER. Una forma sola per due porte — `/salute` e
    `/prova` — perché `spiegaProva` le legge insieme: la salute dice se il
@@ -1981,6 +1981,7 @@ export function apriPromemoria() {
       riga('mit', 'Ricordami la priorità', '') +
       riga('sera', 'Fine giornata', '') +
       riga('abitudini', 'Abitudini con orario', '') +
+      (ponteCollegato() ? riga('ponte', 'Second brain e compleanni', '') : '') +
     '</div>' +
 
     '<div class="gr-titolo">Non disturbare</div><div class="gr">' +
@@ -5877,7 +5878,9 @@ function sezDiario(c: HTMLElement): void {
     giorni.forEach(function (g) {
       html += '<div class="diario-giorno">' +
         '<div class="diario-data">' + etichettaGiorno(g.data) + '</div>' +
-        '<div class="diario-eventi">' + g.eventi.map(eventoDiarioHtml).join('') + '</div></div>';
+        '<div class="diario-eventi">' + diarioDiLa(g.data).map(function (r) {
+          return '<div class="diario-evento"><span class="diario-ico">' + ICO('lightbulb', 14) + '</span><span class="diario-testo">' + esc(r) + ' <span class="diario-sec">second brain</span></span></div>';
+        }).join('') + g.eventi.map(eventoDiarioHtml).join('') + '</div></div>';
     });
     html += '</div>';
     var totGiorni = LM.giorniConAttivita();

@@ -260,9 +260,9 @@ function DalSecondBrain() {
       {voci.map((p) => {
         const pr = progetto(p.progetto);
         return (
-          <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={pr ? pr.titolo : undefined} coda={<>
+          <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={p.sotto || (pr ? pr.titolo : undefined)} coda={<>
             <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Non ora</button>
-            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
+            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast(p.oggi ? 'Aggiunta a oggi.' : 'Aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
           </>} />
         );
       })}

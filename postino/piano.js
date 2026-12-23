@@ -10,7 +10,9 @@
    priorità che avevi scritto ieri, che è una bugia.
    Per questo ogni voce dice se `ripete`. I tre momenti e le abitudini sì: se
    l'app è rimasta chiusa, per definizione non li hai fatti. La priorità del
-   giorno no. */
+   giorno no.
+   Le voci con una `data` (un compleanno, una cosa chiesta per venerdì alle
+   dieci) valgono quel giorno e basta, di quando sia il piano non importa. */
 
 /* Più tardi di così non è un promemoria, è un rimprovero: se il telefono era
    spento alle 8:30 e si riaccende a mezzogiorno, «Cosa fai oggi» non serve
@@ -89,7 +91,7 @@ export function dovute(rec, adesso) {
 
   for (const v of rec.voci) {
     if (!v || !v.titolo) continue;
-    if (vecchio && !v.ripete) continue;
+    if (v.data ? v.data !== l.giorno : (vecchio && !v.ripete)) continue;
     const giorni = Array.isArray(v.giorni) ? v.giorni : [];
     if (giorni.length && giorni.indexOf(l.settimana) < 0) continue;
     const q = minutiDaOra(v.ora);

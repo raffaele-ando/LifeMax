@@ -26,7 +26,10 @@
   // da dentro. Funziona solo con i segreti PROJECT_ID_CLIENT,
   // PROJECT_ID_SEGRETO e PONTE_PER (le email di chi può collegarlo); agli
   // altri l'app non lo mostra nemmeno.
-  "services": [{ "binding": "SECOND_BRAIN", "service": "second-brain-dashboard", "entrypoint": "Ponte" }],
+  "services": [{ "binding": "SECOND_BRAIN", "service": "second-brain-dashboard", "entrypoint": "Ponte" },
+    // il postino delle notifiche (postino/), per avvisare ad app chiusa. Il
+    // suo indirizzo pubblico, che l'app usa da sé, è il segreto POSTINO_URL
+    { "binding": "POSTINO", "service": "lifemax-promemoria" }],
   // ogni sentinella si sveglia da sé ogni dieci minuti; questo, una volta
   // all'ora, controlla che nessuna sveglia sia andata persa
   "triggers": { "crons": ["17 * * * *"] }

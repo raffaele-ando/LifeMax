@@ -48,6 +48,38 @@ function json(o, stato) {
   return new Response(JSON.stringify(o), { status: stato || 200, headers: { 'Content-Type': 'application/json' } });
 }
 
+/* ---- il second brain ad app chiusa (vedi `guardaPonte`) */
+const PONTE_MS = 25 * 60000;               /* ogni quanto si guarda */
+const DISP_MS = 45 * 24 * 3600000;         /* un dispositivo che non si vede da tanto si dimentica */
+function vista(chieste) { const o = {}; chieste.forEach(function (c) { o[c.id] = [c.testo, c.giorno, c.ora].join('|'); }); return o; }
+/* lo stesso codice che l'app dà alla riga (idRiga in src/ponte/ponte.ts):
+   così il promemoria aggiunto da qui e quello del piano sono lo stesso */
+export function idRiga(id) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < id.length; i++) { const c = id.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 'sb' + (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+/* una notifica sola che dice che cosa è arrivato, più quella all'ora giusta
+   per le cose che ne hanno una. Tardi la sera si aspetta domattina: di notte
+   il postino tace, e dopo la notte sarebbe già scaduta. */
+export function avvisi(nuove, adesso) {
+  const p = {};
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    .formatToParts(new Date(adesso)).forEach(function (x) { p[x.type] = x.value; });
+  const h = Number(p.hour) % 24, oggi = p.year + '-' + p.month + '-' + p.day;
+  const domani = new Date(Date.parse(oggi + 'T12:00:00Z') + 86400000).toISOString().slice(0, 10);
+  const subito = h >= 8 && h < 21 ? { data: oggi, ora: String(h).padStart(2, '0') + ':' + p.minute } : { data: h < 8 ? oggi : domani, ora: '09:00' };
+  const una = nuove[0];
+  const voci = [Object.assign({ id: 'novita-' + idRiga(nuove.map(function (x) { return x.id + x.testo + x.giorno; }).join()), giorni: [], ripete: false, vai: '#/oggi',
+    titolo: nuove.length === 1 ? una.testo : nuove.length + ' cose nuove da fare', corpo: nuove.length === 1 ? 'Dal second brain.' : nuove.map(function (x) { return x.testo; }).join(' · ') }, subito)];
+  nuove.forEach(function (x) {
+    if (x.giorno && x.ora && x.giorno + x.ora > oggi + p.hour + ':' + p.minute) voci.push({ id: 'az-' + idRiga(x.id), giorni: [], ripete: false, vai: '#/oggi', titolo: x.testo, corpo: 'È l’ora.', data: x.giorno, ora: x.ora });
+  });
+  return voci.slice(0, 10);
+}
+
 export class Sentinella {
   constructor(state, env) {
     this.state = state;
@@ -122,8 +154,10 @@ export class Sentinella {
     this.schema();
     this.q('DELETE FROM pendenti WHERE scade < ?', Date.now());
     /* il second brain non ha un calendario da guardare */
+    let ponte = false;
+    try { ponte = await this.guardaPonte(); } catch { ponte = true; /* si riprova alla prossima */ }
     const conti = this.q("SELECT p, stato FROM conti WHERE p != 'project'");
-    if (!conti.length) return;
+    if (!conti.length) { if (ponte) await this.state.storage.setAlarm(Date.now() + GIRO_MS); return; }
     const cambiati = [];
     for (const c of conti) {
       /* «illeggibile» si riprova a ogni giro: se la chiave è tornata quella
@@ -141,7 +175,7 @@ export class Sentinella {
        rimette una da sé (vedi `scrivi`). */
     const vivi = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
     const inCoda = this.uno('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
-    if ((!vivi || !vivi.n) && (!inCoda || !inCoda.n)) return;
+    if ((!vivi || !vivi.n) && (!inCoda || !inCoda.n) && !ponte) return;
     await this.state.storage.setAlarm(Date.now() + GIRO_MS + Math.floor(Math.random() * 60000));
   }
 
@@ -153,7 +187,7 @@ export class Sentinella {
 
   async sveglia() {
     const n = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
-    if (!n || !n.n) return;
+    if ((!n || !n.n) && !Object.keys(this.dispositivi()).length) return;
     const s = await this.state.storage.getAlarm();
     if (s === null || s === undefined) await this.state.storage.setAlarm(Date.now() + 1000);
   }
@@ -619,8 +653,52 @@ export class Sentinella {
       if (x && x.errore === 'token') throw new Errore('token', 'permesso rifiutato');
       return x;
     });
+    if (o.dispositivo !== undefined && r && !r.errore) {
+      this.segnaDispositivo(o.dispositivo, r.chieste || []);
+      const s = o.dispositivo ? await this.state.storage.getAlarm() : 0;
+      if (s === null || s === undefined) await this.state.storage.setAlarm(Date.now() + PONTE_MS);
+    }
     if (!r || r.errore) throw new Errore(r && r.errore === 'non-tuo' ? 'permesso' : r && r.errore === 'rete' ? 'rete' : 'altro', 'il second brain ha risposto ' + (r && r.errore));
     return r;
+  }
+
+  /* ------------------------------------------------- AD APP CHIUSA
+     L'app, a ogni scambio, dice come si chiama questo dispositivo presso il
+     postino (solo se lì le notifiche sono accese). Finché ce n'è uno, ogni
+     mezz'ora la sentinella chiede da sola se di là c'è qualcosa di nuovo, e
+     se c'è lo fa dire al postino. Quello che l'app ha già visto non si
+     ripete: `ponte_visto` tiene com'erano le richieste all'ultimo sguardo. */
+  dispositivi() { try { return JSON.parse(this.meta('ponte_disp') || '{}'); } catch { return {}; } }
+  segnaDispositivo(d, chieste) {
+    const id = /^[A-Za-z0-9_-]{4,64}$/.test(String(d || '')) ? String(d) : '';
+    const tutti = this.dispositivi(), limite = Date.now() - DISP_MS;
+    if (id) tutti[id] = Date.now();
+    Object.keys(tutti).forEach(function (k) { if (tutti[k] < limite) delete tutti[k]; });
+    this.setMeta('ponte_disp', JSON.stringify(tutti));
+    this.setMeta('ponte_visto', JSON.stringify(vista(chieste)));
+    this.setMeta('ponte_guardato', Date.now());
+  }
+  async guardaPonte() {
+    const disp = Object.keys(this.dispositivi());
+    const c = this.uno("SELECT stato FROM conti WHERE p = 'project'");
+    if (!disp.length || !c || c.stato !== 'ok' || !this.env.POSTINO || !attivo(this.cfg, this.env, 'project')) return false;
+    if (Date.now() - (+this.meta('ponte_guardato') || 0) < PONTE_MS) return true;
+    this.setMeta('ponte_guardato', Date.now());
+    const r = await this.ponte({ situazione: null });
+    const prima = JSON.parse(this.meta('ponte_visto') || '{}'), adesso = vista(r.chieste || []);
+    const nuove = (r.chieste || []).filter(function (x) { return prima[x.id] !== adesso[x.id]; });
+    if (nuove.length) {
+      const voci = avvisi(nuove, Date.now());
+      const tutti = this.dispositivi();
+      for (const id of disp) {
+        const s = await this.env.POSTINO.fetch(new Request('https://postino.interno/aggiungi', { method: 'POST', body: JSON.stringify({ id: id, voci: voci }) }));
+        if (s.status === 404) delete tutti[id]; /* si è disiscritto */
+        else if (!s.ok) throw new Errore('rete', 'il postino non risponde');
+      }
+      this.setMeta('ponte_disp', JSON.stringify(tutti));
+      this.setMeta('ponte_visto', JSON.stringify(adesso));
+    }
+    return true;
   }
 
   /* ============================================================ SCOLLEGARE
@@ -641,6 +719,7 @@ export class Sentinella {
     this.q('DELETE FROM ev WHERE p = ?', p);
     this.q('DELETE FROM coda WHERE p = ?', p);
     this.q('DELETE FROM attese WHERE p = ?', p);
+    if (p === 'project') this.q("DELETE FROM meta WHERE k LIKE 'ponte_%'");
     if (!this.uno("SELECT p FROM conti WHERE p != 'project'")) {
       await this.state.storage.deleteAlarm();
       try { await this.elenco('togli'); } catch { /* niente */ }

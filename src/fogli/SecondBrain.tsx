@@ -31,8 +31,8 @@ export default function SecondBrain() {
     {q.errore ? <p className="gr-nota" role="status" id="sb-errore">{q.errore}</p> : null}
     {!q.accesso ? <p className="gr-nota">Prima accedi a LifeMax con Google, da Impostazioni.</p> : null}
     <div className="gr-titolo">Che cosa passa</div>
-    <p className="gr-nota">Al second brain vanno le attività, aperte e fatte. Umore, energia, note e diario restano qui.</p>
-    <p className="gr-nota">Da lì arrivano le cose che chiedi all’AI, già nel giorno giusto. Le sue proposte aspettano il tuo sì in «Da fare».</p>
+    <p className="gr-nota">Al second brain vanno le attività, le due righe della sera e della settimana, le ore del timer, le lezioni e gli esperimenti. Umore, energia, note e risultati degli esperimenti restano qui.</p>
+    <p className="gr-nota">Da lì arrivano le cose che chiedi all’AI, già nel giorno giusto, e le righe del tuo diario. Proposte, compleanni e persone da risentire aspettano il tuo sì in «Da fare».</p>
     {si ? <p className="gr-nota">Se scolleghi, le attività arrivate restano.</p> : null}
   </>);
 }

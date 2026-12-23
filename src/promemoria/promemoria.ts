@@ -26,6 +26,7 @@
    questo. */
 import type { Abitudine, Ora, GiornoSettimana, Promemoria as ConfigPromemoria } from '../tipi/stato';
 import { LM } from '../dati/dati';
+import { collegato as ponteCollegato, compleanni } from '../ponte/ponte';
 
 /* ------------------------------------------------------------------ i tipi
    UNA VOCE DEL PIANO: quello che il postino riceve e riscrive in notifiche.
@@ -41,6 +42,8 @@ export interface VoceDelPiano {
   corpo: string;
   vai: string;
   tipo?: 'stato';
+  /* vale solo quel giorno, anche se l'app non si apre più fino ad allora */
+  data?: string;
 }
 
 /* LE CINQUE VOCI HANNO UN NOME, E SONO CINQUE. `ora('mattina')` e
@@ -324,7 +327,22 @@ function piano(): VoceDelPiano[] {
       titolo: t.titolo, corpo: t.corpo, vai: '#/oggi' });
   }
 
-  return voci.sort(function (a, b) { return a.ora < b.ora ? -1 : (a.ora > b.ora ? 1 : 0); });
+  /* COL SECOND BRAIN: i compleanni e le cose chieste all'AI che hanno un
+     orario, per i prossimi quindici giorni. Portano la data, quindi arrivano
+     anche se l'app resta chiusa. L'id è quello della riga: se la sentinella
+     l'ha già aggiunta da sola (sentinella.mjs, `avvisa`), non suona due volte. */
+  if (ponteCollegato() && acceso('ponte')) {
+    const fine = LM.addDays(oggi, 15);
+    compleanni(oggi, 15).forEach(function (c) {
+      voci.push({ id: 'cp-' + c.chi.slice(0, 40), ora: ora('ponte'), ripete: false, giorni: [], data: c.data,
+        titolo: 'Oggi compie gli anni ' + c.nome, corpo: 'Due righe di auguri?', vai: '#/inbox' });
+    });
+    s.azioni.filter(function (a) { return a.id.indexOf('sb') === 0 && a.ora && !a.done && !a.mancata && a.data >= oggi && a.data <= fine; }).slice(0, 15).forEach(function (a) {
+      voci.push({ id: 'az-' + a.id, ora: a.ora as Ora, ripete: false, giorni: [], data: a.data, titolo: a.testo, corpo: 'È l’ora.', vai: '#/oggi' });
+    });
+  }
+
+  return voci.slice(0, 40).sort(function (a, b) { return a.ora < b.ora ? -1 : (a.ora > b.ora ? 1 : 0); });
 }
 
 /* ---------- quante cose restano oggi ----------

@@ -2,8 +2,9 @@
    IL PONTE COL SECOND BRAIN, NEI DUE SENSI.
 
    LifeMax è dove si agisce, il second brain dove si ricorda. Di qua vanno le
-   attività (aperte e fatte); di là arrivano le cose che hai chiesto all'AI,
-   i progetti, e qualche proposta.
+   attività (aperte e fatte), com'è andata la giornata, che cosa funziona per
+   te; di là arrivano le cose che hai chiesto all'AI, i progetti, qualche
+   proposta, i compleanni, chi non senti da un po' e le righe del diario.
 
    SI DICE LA SITUAZIONE INTERA, NON «È SUCCESSO QUESTO». Un messaggio perso
    si rimette a posto col successivo, e ripeterlo non cambia niente. Il
@@ -20,8 +21,8 @@
    LE PROPOSTE non entrano mai da sole: stanno in un elenco a parte, fuori
    dai dati, finché non dici sì.
 
-   COSA NON ESCE: umore, energia, concentrazione, note, diario, abitudini, e
-   mai i dati di esempio.
+   COSA NON ESCE: umore, energia, concentrazione, note, abitudini, i numeri
+   degli esperimenti (quasi sempre misurano l'umore), e mai i dati di esempio.
 
    CHI NON È COLLEGATO non vede e non manda niente.
    ============================================================ */
@@ -31,12 +32,20 @@ import type { Azione, Attivita, Accolta, Giorno, Ora, Stato } from '../tipi/stat
 
 export interface Progetto { slug: string; titolo: string; stato: string; passo: string; punto: string }
 interface Chiesta { id: string; testo: string; giorno: string | null; ora: string | null; progetto: string | null }
-export interface Proposta { id: string; testo: string; progetto: string | null }
-interface Risposta { versione: number; progetti: Progetto[]; chieste: Chiesta[]; proposte: Proposta[] }
+export interface Proposta { id: string; testo: string; progetto: string | null; sotto?: string; oggi?: boolean }
+interface Compleanno { chi: string; nome: string; giorno: string }
+interface Contatto { chi: string; nome: string; ultimo: string }
+interface DiarioDiLa { giorno: string; righe: string[] }
+/* gli ultimi tre li manda solo un second brain aggiornato */
+interface Risposta { versione: number; progetti: Progetto[]; chieste: Chiesta[]; proposte: Proposta[]; compleanni?: Compleanno[]; contatti?: Contatto[]; diario?: DiarioDiLa[] }
 interface Situazione {
   versione: 1; da: Giorno;
   aperte: { id: string; testo: string; area: string; progetto: string | null; giorno: Giorno | null; ora: Ora | null; scadenza: Giorno | null }[];
   fatte: { id: string; testo: string; area: string; progetto: string | null; giorno: Giorno }[];
+  giornate: { giorno: string; mattina: string; bene: string; ostacolo: string; minuti: Record<string, number> }[];
+  settimane: { giorno: string; vittorie: string; blocchi: string; imparato: string; prossima: string }[];
+  lezioni: { id: string; testo: string; verso: 'si' | 'no'; forza: string; area: string | null }[];
+  esperimenti: { id: string; nome: string; intervento: string; inizio: Giorno; fine: Giorno | null; finito: boolean }[];
 }
 
 const GIORNI = 60;              /* quanto indietro si raccontano le cose fatte */
@@ -44,11 +53,12 @@ const OGNI_MS = 30000;          /* con l'app davanti */
 const DOPO_MS = 3000;           /* dopo una modifica */
 const CHIAVE = 'lifemax.ponte'; /* la copia di qui: progetti, proposte, a che punto si è */
 const DOVE = 'lifemax.ponte.dove';
+const SENTIRE_DOPO = 60;        /* giorni senza sentire qualcuno, prima di proporlo */
 
 /* ------------------------------------------------------- quello che si sa qui */
 /* `per` è l'account a cui il server ha detto che può collegarlo */
-interface Qui { uid: string; per: string; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; errore: string; ricollega: boolean }
-const VUOTO: Qui = { uid: '', per: '', ultimo: 0, inviata: '', progetti: [], proposte: [], errore: '', ricollega: false };
+interface Qui { uid: string; per: string; ultimo: number; inviata: string; progetti: Progetto[]; proposte: Proposta[]; compleanni: Compleanno[]; contatti: Contatto[]; diario: DiarioDiLa[]; errore: string; ricollega: boolean }
+const VUOTO: Qui = { uid: '', per: '', ultimo: 0, inviata: '', progetti: [], proposte: [], compleanni: [], contatti: [], diario: [], errore: '', ricollega: false };
 let qui: Qui = (function () {
   try { return Object.assign({}, VUOTO, JSON.parse(localStorage.getItem(CHIAVE) || '{}') as Partial<Qui>); } catch { return Object.assign({}, VUOTO); }
 })();
@@ -71,7 +81,40 @@ export function progetto(slug: string | null | undefined): Progetto | undefined 
 export function proposte(): Proposta[] {
   if (!collegato() || !mio()) return [];
   const a = accolte(LM.load());
-  return qui.proposte.filter(function (p) { return !a[p.id]; });
+  return persone(LM.todayKey()).concat(qui.proposte).filter(function (p) { return !a[p.id]; });
+}
+/* i compleanni da qui a `giorni` giorni, con la data di quest'anno (o del
+   prossimo). Il 29 febbraio, negli anni senza, si festeggia il 28. */
+export function compleanni(oggi: Giorno, giorni: number): { chi: string; nome: string; data: Giorno }[] {
+  if (!collegato() || !mio()) return [];
+  const fine = LM.addDays(oggi, giorni);
+  return qui.compleanni.map(function (c) {
+    const in_ = function (anno: number) {
+      const bis = (anno % 4 === 0 && anno % 100 !== 0) || anno % 400 === 0;
+      return giorno(anno + '-' + (c.giorno === '02-29' && !bis ? '02-28' : c.giorno));
+    };
+    const anno = +oggi.slice(0, 4), questo = in_(anno);
+    return { chi: c.chi, nome: c.nome, data: questo < oggi ? in_(anno + 1) : questo };
+  }).filter(function (c) { return c.data <= fine; }).sort(function (x, y) { return x.data < y.data ? -1 : 1; });
+}
+/* LE PERSONE, COME PROPOSTE. Un compleanno il giorno stesso, e al massimo una
+   persona per volta che non senti da un po': un elenco di chi hai trascurato
+   sarebbe un rimprovero, non un aiuto. */
+function persone(oggi: Giorno): Proposta[] {
+  const out: Proposta[] = compleanni(oggi, 0).map(function (c) {
+    return { id: 'auguri:' + c.chi + ':' + c.data.slice(0, 4), testo: 'Fare gli auguri a ' + c.nome, progetto: null, sotto: 'Oggi è il suo compleanno', oggi: true };
+  });
+  const a = accolte(LM.load()), soglia = LM.addDays(oggi, -SENTIRE_DOPO);
+  const c = qui.contatti.filter(function (x) { return x.ultimo < soglia && !a['sentire:' + x.chi + ':' + x.ultimo]; })
+    .sort(function (x, y) { return x.ultimo < y.ultimo ? -1 : 1; })[0];
+  if (c) out.push({ id: 'sentire:' + c.chi + ':' + c.ultimo, testo: 'Sentire ' + c.nome, progetto: null, sotto: 'L’ultima volta: ' + LM.fmtShort(giorno(c.ultimo)) });
+  return out;
+}
+/* le righe del diario scritte dall'AI, per il Diario di LifeMax */
+export function diarioDiLa(k: Giorno): string[] {
+  if (!collegato() || !mio()) return [];
+  const g = qui.diario.find(function (x) { return x.giorno === k; });
+  return g ? g.righe : [];
 }
 
 /* ------------------------------------------------------------------ la rete */
@@ -109,6 +152,16 @@ export function situazione(s: Stato, oggi: Giorno): Situazione {
   };
   const pulito = function (t: string) { return t.replace(/\s+/g, ' ').trim().slice(0, 500) || 'Senza nome'; };
   const recente = LM.addDays(oggi, -14);
+  const riga = function (t: unknown) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, 1000); };
+  const giornate = Array.from({ length: GIORNI + 1 }, function (_, i) { return LM.addDays(da, i); }).map(function (k) {
+    const m = s.pianoMattina[k], r = s.reviewSera[k], min = LM.minutiDi(k), minuti: Record<string, number> = {};
+    Object.keys(min).forEach(function (id) { const n = Math.min(1440, Math.round(min[id] || 0)); if (n > 0) minuti[nome(id)] = Math.min(1440, (minuti[nome(id)] || 0) + n); });
+    return { giorno: k as string, mattina: riga(m && m.intenzione), bene: riga(r && r.vittoria), ostacolo: riga(r && r.blocco), minuti: minuti };
+  }).filter(function (g) { return g.mattina || g.bene || g.ostacolo || Object.keys(g.minuti).length; });
+  const settimane = Object.keys(s.reviewSettimana).filter(function (k) { return k >= da && k <= oggi; }).sort().map(function (k) {
+    const r = s.reviewSettimana[k];
+    return { giorno: k, vittorie: riga(r && r.vittorie), blocchi: riga(r && r.blocchi), imparato: riga(r && r.imparato), prossima: riga(r && r.prossima) };
+  }).filter(function (r) { return r.vittorie || r.blocchi || r.imparato || r.prossima; });
   return {
     versione: 1, da: da,
     aperte: s.azioni.filter(function (x) { return !x.done && !x.mancata && x.data >= recente; }).map(function (x) {
@@ -118,7 +171,15 @@ export function situazione(s: Stato, oggi: Giorno): Situazione {
     })).slice(0, 2000),
     fatte: s.azioni.filter(function (x) { return x.done && x.data >= da && x.data <= oggi; }).map(function (x) {
       return { id: x.id, testo: pulito(x.testo), area: nome(x.areaId), progetto: prog(x), giorno: x.data };
-    }).slice(0, 5000)
+    }).slice(0, 5000),
+    giornate: giornate, settimane: settimane,
+    lezioni: s.lezioni.slice(0, 500).map(function (l) {
+      return { id: l.id, testo: pulito(l.testo), verso: l.verso, forza: LM.forzaLezione(l.forza).eti.toLowerCase().slice(0, 40), area: l.areaId ? nome(l.areaId) : null };
+    }),
+    esperimenti: s.esperimenti.slice(0, 200).map(function (e) {
+      return { id: e.id, nome: pulito(e.nome), intervento: riga(e.intervento).slice(0, 500), inizio: e.inizioIntervento || e.inizioBaseline, fine: e.fine,
+        finito: e.stato === 'concluso' || (!!e.fine && e.fine < oggi) };
+    })
   };
 }
 
@@ -193,8 +254,10 @@ export function accogli(chieste: Chiesta[], oggi: Giorno): number {
 export function rispondi(p: Proposta, si: boolean): void {
   const s = LM.load();
   if (si) {
-    const id = idRiga(p.id);
-    if (!s.backlog.some(function (x) { return x.id === id; })) s.backlog.unshift({ id: id, testo: p.testo, areaId: areaPer(s, p.progetto), creata: Date.now(), progetto: p.progetto });
+    const id = idRiga(p.id), oggi = LM.todayKey();
+    if (p.oggi) {
+      if (!s.azioni.some(function (x) { return x.id === id; })) s.azioni.push({ id: id, areaId: areaPer(s, null), testo: p.testo, ifThen: '', mit: false, done: false, data: oggi, doneAt: null, ora: null, durata: null, passoDi: null, creata: Date.now(), aggiornata: Date.now() });
+    } else if (!s.backlog.some(function (x) { return x.id === id; })) s.backlog.unshift({ id: id, testo: p.testo, areaId: areaPer(s, p.progetto), creata: Date.now(), progetto: p.progetto });
     LM.registra('ponte', 'Accolta una proposta del second brain: «' + p.testo + '»', false);
   }
   segna(s, p.id, si ? { f: '' } : { f: '', no: true });
@@ -202,6 +265,17 @@ export function rispondi(p: Proposta, si: boolean): void {
 }
 
 /* ------------------------------------------------------------------- IL GIRO */
+/* A CHI AVVISARE CON L'APP CHIUSA: il nome che questo dispositivo ha già
+   presso il postino, e solo se le notifiche sono accese (qui e per questa
+   voce). Vuoto: non avvisare. */
+function dispositivo(): string {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return '';
+    const c = LM.promemoria();
+    return c.server && c.chiave && c.voci.ponte.on ? localStorage.getItem('lifemax.promemoria.id') || '' : '';
+  } catch { return ''; }
+}
+
 let inCorso: Promise<void> | null = null, ancora = false, applicando = false;
 export function scambia(): Promise<void> {
   if (inCorso) { ancora = true; return inCorso; }
@@ -211,17 +285,17 @@ export function scambia(): Promise<void> {
 async function unGiro(): Promise<void> {
   const uid = utente();
   if (!collegato() || !uid || !vera(LM.load())) return;
-  if (qui.uid !== uid) ricorda({ uid: uid, inviata: '', progetti: [], proposte: [], ultimo: 0, errore: '', ricollega: false });
+  if (qui.uid !== uid) ricorda({ uid: uid, inviata: '', progetti: [], proposte: [], compleanni: [], contatti: [], diario: [], ultimo: 0, errore: '', ricollega: false });
   const oggi = LM.todayKey();
   const sit = situazione(LM.load(), oggi), testo = JSON.stringify(sit);
   try {
-    const r = await chiama<Risposta>('ponte', { situazione: testo === qui.inviata ? null : sit });
+    const r = await chiama<Risposta>('ponte', { situazione: testo === qui.inviata ? null : sit, dispositivo: dispositivo() });
     if (r.versione !== 1) throw new ErrorePonte('versione', 'Il second brain è più nuovo di questa app: ricaricala.');
     if (utente() !== uid || !collegato()) return;
     applicando = true;
     const n = accogli(r.chieste, oggi);
     applicando = false;
-    ricorda({ inviata: testo, progetti: r.progetti, proposte: r.proposte, ultimo: Date.now(), errore: '', ricollega: false });
+    ricorda({ inviata: testo, progetti: r.progetti, proposte: r.proposte, compleanni: r.compleanni || [], contatti: r.contatti || [], diario: r.diario || [], ultimo: Date.now(), errore: '', ricollega: false });
     if (n) ancora = true; /* le righe nuove si raccontano subito di là */
   } catch (e) {
     applicando = false;
@@ -243,7 +317,7 @@ export async function collega(): Promise<void> {
 export async function scollega(): Promise<void> {
   const s = LM.load();
   if (s.profilo.ponte) { s.profilo.ponte.collegato = false; LM.save(); }
-  ricorda({ progetti: [], proposte: [], inviata: '', ultimo: 0, errore: '', ricollega: false });
+  ricorda({ progetti: [], proposte: [], compleanni: [], contatti: [], diario: [], inviata: '', ultimo: 0, errore: '', ricollega: false });
   try { await chiama('scollega', {}); } catch { /* di qua è già spento */ }
 }
 const ESITI: Record<string, string> = {
@@ -268,7 +342,12 @@ export function avviaPonte(apri: () => void): void {
       const u = utente();
       if (!u || u === chiesto) return;
       chiesto = u;
-      chiama<{ posso?: boolean }>('posso', {}).then(function (r) { ricorda({ per: r.posso ? u : '' }); }).catch(function () { chiesto = ''; });
+      chiama<{ posso?: boolean; postino?: { server: string; chiave: string } }>('posso', {}).then(function (r) {
+        ricorda({ per: r.posso ? u : '' });
+        /* il postino c'è già: niente indirizzi da incollare a mano */
+        const c = LM.promemoria();
+        if (r.posso && r.postino && !c.server && !c.chiave) LM.impostaPromemoria({ server: r.postino.server, chiave: r.postino.chiave });
+      }).catch(function () { chiesto = ''; });
     };
     window.addEventListener('lm:auth', chiedi);
     chiedi();

@@ -154,7 +154,14 @@ async function api(req, env) {
   delete corpo.gettone;
   /* da qui si sa chi è: agli altri il second brain non si offre nemmeno */
   servizio.project = servizio.project && puoPonte(env, chi.email);
-  if (via.length === 2 && via[0] === 'project' && via[1] === 'posso') return json(cfg, req, { posso: servizio.project });
+  if (via.length === 2 && via[0] === 'project' && via[1] === 'posso') {
+    /* chi può, trova il postino già pronto: indirizzo e chiave PUBBLICA */
+    let postino;
+    if (servizio.project && env.POSTINO && env.POSTINO_URL) {
+      try { const s = await (await env.POSTINO.fetch(new Request('https://postino.interno/salute'))).json(); if (s.vapid) postino = { server: env.POSTINO_URL, chiave: s.pubblica }; } catch { /* si collega a mano, come prima */ }
+    }
+    return json(cfg, req, { posso: servizio.project, postino: postino });
+  }
 
   const id = env.SENTINELLA.idFromName(uid);
   let az = '';

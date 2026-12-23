@@ -3426,7 +3426,8 @@ function creaLM() {
       mit:       { on: true, ora: ora('16:30') },
       sera:      { on: true, ora: ora('21:30') },
       /* le abitudini non hanno un'ora qui: ognuna ha la sua */
-      abitudini: { on: true }
+      abitudini: { on: true },
+      ponte:     { on: true, ora: ora('09:00') }
     },
     /* la fascia in cui non arriva niente. Non è un dettaglio: un promemoria
        alle due di notte non si legge, sveglia, e insegna a spegnere tutto. */

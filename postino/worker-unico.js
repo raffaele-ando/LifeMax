@@ -169,7 +169,9 @@ const base64url = B;
    priorità che avevi scritto ieri, che è una bugia.
    Per questo ogni voce dice se `ripete`. I tre momenti e le abitudini sì: se
    l'app è rimasta chiusa, per definizione non li hai fatti. La priorità del
-   giorno no. */
+   giorno no.
+   Le voci con una `data` (un compleanno, una cosa chiesta per venerdì alle
+   dieci) valgono quel giorno e basta, di quando sia il piano non importa. */
 
 /* Più tardi di così non è un promemoria, è un rimprovero: se il telefono era
    spento alle 8:30 e si riaccende a mezzogiorno, «Cosa fai oggi» non serve
@@ -248,7 +250,7 @@ function dovute(rec, adesso) {
 
   for (const v of rec.voci) {
     if (!v || !v.titolo) continue;
-    if (vecchio && !v.ripete) continue;
+    if (v.data ? v.data !== l.giorno : (vecchio && !v.ripete)) continue;
     const giorni = Array.isArray(v.giorni) ? v.giorni : [];
     if (giorni.length && giorni.indexOf(l.settimana) < 0) continue;
     const q = minutiDaOra(v.ora);
@@ -292,6 +294,7 @@ function endpointValido(url) {
 /* IL POSTINO. Cloudflare Worker, piano gratuito.
    Fa due cose e nient'altro:
      POST   /piano        l'app deposita il piano di oggi
+     POST   /aggiungi     la sentinella ne aggiunge qualcuna, ad app chiusa
      DELETE /piano/:id    l'app dice «non mandarmi più niente»
    e ogni cinque minuti si sveglia da solo, guarda chi tocca e manda.
 
@@ -359,17 +362,40 @@ async function riceviPiano(req, env) {
     /* il numero da mettere sull'icona: lo conta l'app, che sa che cosa hai
        ancora aperto oggi. Qui viaggia solo per essere rispedito. */
     numero: Number.isFinite(b.numero) && b.numero >= 0 && b.numero < 1000 ? Math.floor(b.numero) : null,
-    voci: b.voci.slice(0, 40).map((v) => ({
+    voci: b.voci.slice(0, 40).map(vocePulita).filter((v) => v.id && v.titolo),
+    inviate: (vecchio && vecchio.inviate) || [],
+    aggiornato: Date.now()
+  };
+  await env.PROMEMORIA.put('d:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
+  return risposta({ ok: true, voci: rec.voci.length });
+}
+
+const vocePulita = (v) => ({
       id: taglia(v.id, 48), ora: taglia(v.ora, 5), ripete: !!v.ripete,
       /* «stato» è la nota fissa: arriva zitta e si riscrive al posto della
          precedente. Qualsiasi altra cosa è un promemoria normale. */
       tipo: v.tipo === 'stato' ? 'stato' : 'promemoria',
       giorni: Array.isArray(v.giorni) ? v.giorni.filter((n) => n >= 0 && n <= 6).slice(0, 7) : [],
-      titolo: taglia(v.titolo, 80), corpo: taglia(v.corpo, 160), vai: taglia(v.vai, 40)
-    })).filter((v) => v.id && v.titolo),
-    inviate: (vecchio && vecchio.inviate) || [],
-    aggiornato: Date.now()
-  };
+      titolo: taglia(v.titolo, 80), corpo: taglia(v.corpo, 160), vai: taglia(v.vai, 40),
+      ...(/^\d{4}-\d{2}-\d{2}$/.test(v.data || '') ? { data: v.data } : {})
+});
+
+/* QUALCUNA IN PIÙ, AD APP CHIUSA. Si aggiunge al piano che c'è già, solo per
+   un dispositivo già iscritto e solo voci con una data. Una con lo stesso id
+   prende il posto della vecchia. Il prossimo piano dell'app riscrive tutto.
+   Chi conosce l'id può già riscrivere il piano intero: non apre niente. */
+async function aggiungi(req, env) {
+  let b;
+  try { b = await req.json(); } catch (e) { return risposta({ errore: 'json' }, 400); }
+  const id = idPulito(b && b.id);
+  if (!id || !Array.isArray(b.voci)) return risposta({ errore: 'id o voci' }, 400);
+  const rec = await leggi(env, id);
+  if (!rec || !rec.iscrizione) return risposta({ errore: 'nessun piano per questo dispositivo' }, 404);
+  const nuove = b.voci.slice(0, 10).map(vocePulita).filter((v) => v.id && v.titolo && v.data);
+  const ids = new Set(nuove.map((v) => v.id));
+  /* le passate non servono più: fanno posto */
+  const ieri = new Date(Date.now() - 48 * 3600000).toISOString().slice(0, 10);
+  rec.voci = nuove.concat(rec.voci.filter((v) => !ids.has(v.id) && !(v.data && v.data < ieri))).slice(0, 40);
   await env.PROMEMORIA.put('d:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 30 });
   return risposta({ ok: true, voci: rec.voci.length });
 }
@@ -434,6 +460,7 @@ export default {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (req.method === 'POST' && u.pathname === '/piano') return riceviPiano(req, env);
+    if (req.method === 'POST' && u.pathname === '/aggiungi') return aggiungi(req, env);
     if (req.method === 'DELETE' && u.pathname.startsWith('/piano/')) {
       const id = idPulito(u.pathname.slice(7));
       if (!id) return risposta({ errore: 'id' }, 400);

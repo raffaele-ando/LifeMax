@@ -8,7 +8,17 @@
     "fatte": [
       { "id": "a0", "testo": "Scegliere le foto", "area": "Associazioni", "progetto": "social_prova", "giorno": "2026-12-22" },
       { "id": "a2", "testo": "Correre [[male]] <b>5 km</b>", "area": "Salute & Sport", "progetto": null, "giorno": "2026-12-22" }
-    ]
+    ],
+    "giornate": [
+      { "giorno": "2026-12-22", "mattina": "Finire il post", "bene": "Ho studiato 90 minuti", "ostacolo": "", "minuti": { "Studio": 90, "Lavoro": 25 } },
+      { "giorno": "2026-12-20", "mattina": "", "bene": "", "ostacolo": "Troppo telefono", "minuti": {} }
+    ],
+    "settimane": [{ "giorno": "2026-12-21", "vittorie": "Post in anticipo", "blocchi": "", "imparato": "La mattina rendo di più", "prossima": "" }],
+    "lezioni": [
+      { "id": "l1", "testo": "Studiare in biblioteca", "verso": "si", "forza": "provata", "area": "Studio" },
+      { "id": "l2", "testo": "Telefono sul tavolo", "verso": "no", "forza": "sensazione", "area": null }
+    ],
+    "esperimenti": [{ "id": "e1", "nome": "Sveglia alle 7", "intervento": "Telefono in cucina la notte", "inizio": "2026-12-01", "fine": "2026-12-14", "finito": true }]
   },
   "per_lifemax": {
     "versione": 1,
@@ -17,6 +27,9 @@
       { "id": "post-gabriele", "testo": "Mandare il post a Gabriele", "giorno": "2026-12-26", "ora": "10:00", "progetto": "social_prova" },
       { "id": "portfolio", "testo": "Rifare il portfolio", "giorno": null, "ora": null, "progetto": null }
     ],
-    "proposte": [{ "id": "passo:social_prova:1k2j", "testo": "Preparare i post di gennaio", "progetto": "social_prova" }]
+    "proposte": [{ "id": "passo:social_prova:1k2j", "testo": "Preparare i post di gennaio", "progetto": "social_prova" }],
+    "compleanni": [{ "chi": "luca_prova", "nome": "Luca Prova", "giorno": "12-27" }],
+    "contatti": [{ "chi": "marta_prova", "nome": "Marta Prova", "ultimo": "2026-09-30" }],
+    "diario": [{ "giorno": "2026-12-22", "righe": ["Cena con Luca Prova"] }]
   }
 }

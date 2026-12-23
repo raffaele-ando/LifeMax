@@ -354,6 +354,9 @@ export interface Promemoria {
     sera: VocePromemoria;
     /* le abitudini non hanno un'ora qui: ognuna ha la sua */
     abitudini: VocePromemoria;
+    /* compleanni e cose chieste all'AI: vale solo col second brain collegato.
+       L'ora è quella dei compleanni; una cosa con un orario avvisa alla sua */
+    ponte: VocePromemoria;
   };
   /* la fascia in cui non arriva niente. Un promemoria alle due di notte non
      si legge: sveglia, e insegna a spegnere tutto. */

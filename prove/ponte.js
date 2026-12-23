@@ -12,6 +12,8 @@
     6. le proposte aspettano un sì
     7. il permesso scade e si rinnova; ritirato → «Ricollega»; scollegare lo ritira
     8. un collegamento cominciato da un altro non diventa mio
+    9. la giornata, le lezioni, i compleanni, chi non senti, il diario di là
+   10. ad app chiusa le cose nuove arrivano come notifica, una volta sola
 
    node prove/ponte.js     (CHROMIUM=/percorso/di/chrome se serve)  */
 'use strict';
@@ -62,13 +64,18 @@ const giorno = /^\d{4}-\d{2}-\d{2}$/;
 /* le stesse regole di app/cloudflare/ponte/contratto.ts */
 function formaGiusta(s) {
   const una = (x, chiavi) => Object.keys(x).sort().join() === chiavi && x.testo && x.testo.length <= 500 && (x.progetto === null || /^[\w.-]{1,120}$/.test(x.progetto));
+  const chiavi = (l, c) => Array.isArray(l) && l.every((x) => Object.keys(x).sort().join() === c);
+  if (!chiavi(s.giornate, 'bene,giorno,mattina,minuti,ostacolo') || !chiavi(s.settimane, 'blocchi,giorno,imparato,prossima,vittorie') || !chiavi(s.lezioni, 'area,forza,id,testo,verso') || !chiavi(s.esperimenti, 'fine,finito,id,inizio,intervento,nome')) return false;
   return s.versione === 1 && giorno.test(s.da) && s.aperte.every((a) => una(a, 'area,giorno,id,ora,progetto,scadenza,testo') && (a.giorno === null || giorno.test(a.giorno))) &&
     s.fatte.every((f) => una(f, 'area,giorno,id,progetto,testo') && giorno.test(f.giorno));
 }
 
 (async () => {
+  /* il postino vero, con una memoria finta al posto di KV */
+  const { pathToFileURL } = require('url'); const POSTINO = await import(pathToFileURL(path.join(RADICE, 'postino/worker.js')).href), { dovute } = await import(pathToFileURL(path.join(RADICE, 'postino/piano.js')).href);
+  const KV = new Map(), POSTA = { VAPID_PUBBLICA: 'BPubblicaFinta', VAPID_PRIVATA: 'x', PROMEMORIA: { get: async (k) => KV.get(k) || null, put: async (k, v) => { KV.set(k, v); }, delete: async (k) => { KV.delete(k); } } };
   const B = { dice: copia(ESEMPI.per_lifemax), ricevute: [], chiamate: 0, storte: 0, rifiuta: '' };
-  const W = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO, env: { PROJECT_ID_CLIENT: 'app-finta', PROJECT_ID_SEGRETO: 'segreto-project-finto', PONTE_PER: 'altra@prova.it, Mia@Prova.it',
+  const W = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO, env: { PROJECT_ID_CLIENT: 'app-finta', PROJECT_ID_SEGRETO: 'segreto-project-finto', PONTE_PER: 'altra@prova.it, Mia@Prova.it', POSTINO_URL: 'https://postino.finto', POSTINO: { fetch: (q) => POSTINO.default.fetch(q, POSTA) },
     SECOND_BRAIN: { async scambia(at, corpo) {
       B.chiamate++;
       if (!W.P.vivi.has(at)) return { errore: 'token' };
@@ -117,6 +124,7 @@ function formaGiusta(s) {
   const oggi = await p.evaluate(() => LM.todayKey());
   const piu = (n) => { const d = new Date(oggi + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   B.dice.chieste[0].giorno = piu(3);
+  B.dice.compleanni = []; B.dice.contatti = []; B.dice.diario = []; /* arrivano nella parte 9 */
 
   console.log('\n1. CHI NON È COLLEGATO');
   await giro(p); ok('non manda niente', B.chiamate === 0, B.chiamate);
@@ -178,6 +186,45 @@ function formaGiusta(s) {
   await p.click('#dal-second-brain .btn-tinta'); await p.waitForTimeout(300); await p.click('#dal-second-brain .btn-ghost'); await p.waitForTimeout(300); await giro(p); r = await righe(p);
   ok('un sì la aggiunge, un «non ora» la toglie, e non tornano', r.bk.filter((x) => /gennaio/.test(x.testo) && x.progetto === 'social_prova').length === 1 && !r.bk.some((x) => /Seconda/.test(x.testo)) && !(await p.$('#dal-second-brain')), r.bk);
   await p.evaluate(() => { const x = [...document.querySelectorAll('[data-bkapri]')].find((e) => /gennaio/.test(e.textContent)); x.click(); }); await p.waitForTimeout(600); ok('la scheda dice il progetto e a che punto è', await p.evaluate(() => (document.getElementById('sc-progetto') || {}).value === 'social_prova' && /Manca il post/.test(document.body.textContent))); await scatta(p, '4_scheda');
+
+  console.log('\n9. LA GIORNATA, LE PERSONE, IL DIARIO');
+  await p.evaluate((k) => {
+    const x = document.querySelector('.sheet-chiudi, [data-chiudi]'); if (x) x.click();
+    LM.salvaReviewSera({ vittoria: 'Ho studiato 90 minuti', blocco: 'Troppo telefono', shutdown: true });
+    const s = LM.load(), ar = s.aree[0].id; s.pianoMattina[k] = { compilato: true, intenzione: 'Finire il post', ts: Date.now() }; s.minuti[k] = { [ar]: 95 };
+    s.lezioni.push({ id: 'l1', testo: 'Studiare in biblioteca', verso: 'si', forza: 'provata', areaId: ar, creata: Date.now() });
+    s.esperimenti.push({ id: 'e1', nome: 'Sveglia alle 7', intervento: 'Telefono in cucina', metrica: 'umore', areaId: null, inizioBaseline: k, inizioIntervento: k, fine: null, stato: 'attivo', lezioneId: null });
+    s.checkins.push({ data: k, ts: Date.now(), energia: 3, focus: 4, umore: 5 }); LM.save();
+  }, oggi); await p.waitForTimeout(3900); u = B.ricevute[B.ricevute.length - 1]; const g = u.giornate.find((x) => x.giorno === oggi) || {};
+  ok('le righe della sera, l’intenzione e le ore', g.bene === 'Ho studiato 90 minuti' && g.ostacolo === 'Troppo telefono' && g.mattina === 'Finire il post' && Object.values(g.minuti)[0] === 95, g);
+  ok('lezioni ed esperimenti, senza dire che cosa misurano', u.lezioni.some((x) => x.testo === 'Studiare in biblioteca') && u.esperimenti[0].nome === 'Sveglia alle 7' && B.storte === 0 && !/umore|energia|"focus/.test(JSON.stringify(u)), u.esperimenti);
+  B.dice.compleanni = [{ chi: 'luca_prova', nome: 'Luca Prova', giorno: oggi.slice(5) }, { chi: 'sara', nome: 'Sara', giorno: piu(5).slice(5) }, { chi: 'lontano', nome: 'Lontano', giorno: piu(40).slice(5) }];
+  B.dice.contatti = [{ chi: 'marta_prova', nome: 'Marta Prova', ultimo: piu(-90) }, { chi: 'vecchio', nome: 'Aldo', ultimo: piu(-70) }, { chi: 'recente', nome: 'Recente', ultimo: piu(-3) }];
+  B.dice.diario = [{ giorno: oggi, righe: ['Cena con Luca Prova'] }];
+  await giro(p); await p.evaluate(() => { location.hash = '#/oggi'; }); await p.waitForTimeout(200); await p.evaluate(() => { location.hash = '#/inbox'; }); await p.waitForTimeout(500); await p.evaluate(() => { const t = document.querySelector('[data-att="dafare"]'); if (t) t.click(); }); await p.waitForTimeout(300);
+  const chi = await p.evaluate(() => (document.getElementById('dal-second-brain') || {}).textContent || ''); await scatta(p, '5_persone');
+  ok('il compleanno di oggi, e una sola persona da risentire', /Fare gli auguri a Luca Prova/.test(chi) && /Sentire Marta Prova/.test(chi) && !/Sara|Aldo|Recente|Lontano/.test(chi), chi);
+  await p.click('#dal-second-brain .btn-tinta'); await p.waitForTimeout(300); r = await righe(p); ok('gli auguri vanno a oggi', r.az.some((a) => /auguri a Luca/.test(a.testo) && a.data === oggi));
+  await p.click('#dal-second-brain .btn-ghost'); await p.waitForTimeout(300); const poi = await p.evaluate(() => (document.getElementById('dal-second-brain') || {}).textContent || ''); ok('«non ora» passa al prossimo, e il compleanno non torna', /Sentire Aldo/.test(poi) && !/Marta|Luca/.test(poi), poi);
+  const diario = await p.evaluate(async () => { location.hash = '#/profilo'; await new Promise((r) => setTimeout(r, 400)); const b = document.getElementById('imp-diario'); if (b) b.click(); await new Promise((r) => setTimeout(r, 500)); return document.body.textContent; }); await scatta(p, '6_diario'); ok('la riga del diario di là, nel suo giorno', /Cena con Luca Prova/.test(diario));
+
+  console.log('\n10. AD APP CHIUSA');
+  await p.context().grantPermissions(['notifications']);
+  const conf = await p.evaluate(() => { const c = LM.promemoria(); return c.server + '|' + c.chiave; }); ok('il postino si configura da sé', conf === 'https://postino.finto|BPubblicaFinta', conf);
+  await p.evaluate(() => localStorage.setItem('lifemax.promemoria.id', 'dispositivo1')); KV.set('d:dispositivo1', JSON.stringify({ iscrizione: { endpoint: 'https://fcm.googleapis.com/x', keys: { p256dh: 'a', auth: 'b' } }, fuso: 'Europe/Rome', giorno: oggi, silenzio: null, voci: [{ id: 'sera', ora: '21:30', ripete: true, giorni: [], titolo: 'Com’è andata' }], inviate: [] }));
+  const piano = await p.evaluate(() => window.__PROVE__.promemoria.piano()); ok('nel piano: i compleanni, con la loro data', piano.some((v) => v.id === 'cp-sara' && v.data === piu(5) && /Sara/.test(v.titolo)), piano);
+  await p.evaluate(() => { location.hash = '#/profilo'; }); await p.waitForTimeout(300); await p.evaluate(() => { const b = document.getElementById('imp-prom-come'); if (b) b.click(); }); await p.waitForTimeout(400); await scatta(p, '7_promemoria'); ok('la voce si spegne da Promemoria', await p.evaluate(() => !!document.querySelector('[data-voce="ponte"]')));
+  await p.evaluate(() => { const x = document.querySelector('.sheet-chiudi, [data-chiudi]'); if (x) x.click(); }); await giro(p);
+  const voci = () => JSON.parse(KV.get('d:dispositivo1')).voci, indietro = Date.now; const piuTardi = async (min) => { const t = indietro() + min * 60000; Date.now = () => t; try { await W.ns.suona(true); } finally { Date.now = indietro; } };
+  await piuTardi(30); ok('niente di nuovo: nessun avviso', voci().length === 1, voci());
+  const n1 = B.chiamate; await piuTardi(31); ok('e non si guarda più spesso di mezz’ora', B.chiamate === n1, B.chiamate - n1);
+  B.dice.chieste.push({ id: 'chiusa', testo: 'Chiamare il dentista', giorno: piu(2), ora: '11:00', progetto: null }); await piuTardi(60);
+  const v1 = voci(), id = await p.evaluate(() => null) || (await import(pathToFileURL(path.join(RADICE, 'sentinella/sentinella.mjs')).href)).idRiga('chiusa');
+  ok('una cosa chiesta all’AI ad app chiusa: un avviso, e il promemoria alla sua ora', v1.length === 3 && v1.some((v) => /^novita-/.test(v.id) && v.titolo === 'Chiamare il dentista') && v1.some((v) => v.id === 'az-' + id && v.data === piu(2) && v.ora === '11:00') && v1.some((v) => v.id === 'sera'), v1);
+  await piuTardi(90); ok('una volta sola', voci().length === 3);
+  const quando = new Date(piu(2) + 'T10:02:00Z').getTime(); ok('il postino la manda quel giorno a quell’ora, anche col piano vecchio', dovute(JSON.parse(KV.get('d:dispositivo1')), quando).dovute.some((v) => v.id === 'az-' + id) && !dovute(JSON.parse(KV.get('d:dispositivo1')), quando - 86400000).dovute.some((v) => v.id === 'az-' + id));
+  await giro(p); const p2b = await p.evaluate(() => window.__PROVE__.promemoria.piano().filter((v) => /^az-/.test(v.id)).map((v) => v.id)); ok('riaperta l’app, il piano usa lo stesso nome: non suona due volte', p2b.includes('az-' + id), p2b);
+  B.dice.chieste.pop(); B.dice.contatti = []; B.dice.compleanni = []; await giro(p);
 
   console.log('\n7. IL PERMESSO');
   P.vivi.clear(); const s0 = P.scambi.length; await giro(p); ok('scaduto: si rinnova da sé', P.scambi.length > s0 && await p.evaluate(() => !/ricollega":true/.test(localStorage.getItem('lifemax.ponte'))));
