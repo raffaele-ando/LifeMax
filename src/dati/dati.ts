@@ -1703,6 +1703,24 @@ function creaLM() {
      dodici cose. Adesso i punti insieme stanno sotto questo tetto, e oltre se
      ne vanno i più vecchi (il più nuovo resta sempre). */
   var TETTO_PUNTI = 300000;
+  /* I PUNTI GROSSI SI COMPRIMONO (24 dicembre 2026). Il calendario che rinomina
+     centinaia di eventi scriveva settantamila caratteri a punto: ne restavano
+     quattro su dodici, e insieme all'archivio la memoria usciva dal budget.
+     Sotto questa misura non conviene: un gesto normale è una riga. */
+  var PUNTO_DA_COMPRIMERE = 4000;
+  function testoPunto(c: Cambio): string {
+    var testo = JSON.stringify(c);
+    if (testo.length <= PUNTO_DA_COMPRIMERE) return testo;
+    var z = JSON.stringify({ v: 2, z: comprimi(testo) });
+    return z.length < testo.length ? z : testo;
+  }
+  function leggiPunto(id: string): Cambio | null {
+    try {
+      var c: unknown = JSON.parse(localStorage.getItem(PUNTO_PRE + id) || 'null');
+      if (eMappa(c) && typeof c['z'] === 'string') c = JSON.parse(decomprimi(c['z']));
+      return eMappa(c) && c['v'] === 2 && Array.isArray(c['t']) ? c as unknown as Cambio : null;
+    } catch (e) { return null; }
+  }
   var staTornandoIndietro = false;
   /* UN SEGNO DELL'APP NON È UN GESTO (dicembre 2026). «La domanda sul giorno
      è già stata fatta» (`segnaChiesto`) si scrive da sé — quando si chiude il
@@ -2012,13 +2030,14 @@ function creaLM() {
     if (!prima) return;
     var tocchi = gia || differenza(prima, dopo as unknown as Mappa);
     if (!tocchi.length) return;   /* niente è cambiato davvero */
-    var testo = JSON.stringify({ v: 2, t: tocchi });
-    if (testo.length > PUNTO_MAX_CARATTERI) {
+    var cambio: Cambio = { v: 2, t: tocchi };
+    if (JSON.stringify(cambio).length > PUNTO_MAX_CARATTERI) {
       /* troppo grande per un punto: e i punti di prima non si possono più
          disfare «fin qui» senza disfare anche questo, quindi si scordano */
       scordaPunti();
       return;
     }
+    var testo = testoPunto(cambio);
     var ora = Date.now();
     var arr = leggiIndice();
     var id = 'p' + ora.toString(36) + Math.random().toString(36).slice(2, 6);
@@ -2086,12 +2105,9 @@ function creaLM() {
     var cambi: Cambio[] = [];
     for (var k = 0; k <= i; k++) {
       var pk = arr[k];
-      var raw: string | null = null;
-      try { raw = pk ? localStorage.getItem(PUNTO_PRE + pk.id) : null; } catch (e) { raw = null; }
-      var c: unknown = null;
-      try { c = raw ? JSON.parse(raw) : null; } catch (e) { c = null; }
-      if (!eMappa(c) || c['v'] !== 2 || !Array.isArray(c['t'])) return false;
-      cambi.push(c as unknown as Cambio);
+      var c = pk ? leggiPunto(pk.id) : null;
+      if (!c) return false;
+      cambi.push(c);
     }
     if (!disfaCambi(cambi, 'Annullato: «' + (etichetta || 'una cosa fatta') + '»')) return false;
     /* i punti disfatti non ci sono più */
