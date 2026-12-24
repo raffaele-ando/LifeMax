@@ -79,6 +79,7 @@ export interface VoceDiario {
   sec?: string;
   /* la voce d'archivio dietro alla riga: si può rimettere al suo posto */
   arc?: string;
+  riscritta?: boolean;
   chiave?: string;
   cat?: string;
   imp?: boolean;
@@ -1172,7 +1173,10 @@ function creaLM() {
          account il suo diario se ne va con lui (vedi `pulito`). */
   type Magazzino = 'registro' | 'archivio';
   var MAGAZZINI: { c: Magazzino; pre: string }[] = [{ c: 'registro', pre: 'lifemax.diario.' }, { c: 'archivio', pre: 'lifemax.archivio.' }];
-  var DIARIO_VIVE = 800, DIARIO_RESTANO = 400, DIARIO_BLOCCHI = 10;
+  /* quante righe restano in chiaro nello stato prima di comprimere le vecchie.
+     L'archivio ne tiene poche: le sue voci sono cose intere, e un calendario
+     che rinomina centinaia di eventi ne scrive altrettante in un colpo */
+  var VIVE: Record<Magazzino, [number, number]> = { registro: [800, 400], archivio: [100, 40] }, DIARIO_BLOCCHI = 10;
   type RigaTs = { ts: number };
   var archiviate: Record<Magazzino, Record<string, 1>> = { registro: {}, archivio: {} };
   var blocchi: Record<string, number> = {};     /* chiave del blocco → quante righe */
@@ -1244,8 +1248,8 @@ function creaLM() {
     MAGAZZINI.forEach(function (m) {
       var righe = s[m.c] as RigaTs[], gia = archiviate[m.c];
       var libere = righe.filter(function (r) { return !gia[chiaveRiga(r)]; });
-      if (libere.length > (tutte ? 0 : DIARIO_VIVE)) {
-        var n = tutte ? libere.length : libere.length - DIARIO_RESTANO;
+      if (libere.length > (tutte ? 0 : VIVE[m.c][0])) {
+        var n = tutte ? libere.length : libere.length - VIVE[m.c][1];
         var vecchie = libere.slice().sort(perOra).slice(0, n);
         var k = scriviBlocco(m.pre, vecchie);
         if (k) { segnaBlocco(m.c, k, vecchie); libere = libere.filter(function (r) { return !gia[chiaveRiga(r)]; }); unisciBlocchi(m.c, m.pre); }
@@ -1256,7 +1260,7 @@ function creaLM() {
   }
   /* tanti blocchi piccoli si comprimono male: ogni dieci se ne fa uno */
   function unisciBlocchi(c: Magazzino, pre: string): void {
-    var piccoli = Object.keys(blocchi).filter(function (k) { return k.indexOf(pre) === 0 && (blocchi[k] || 0) < DIARIO_RESTANO * DIARIO_BLOCCHI; });
+    var piccoli = Object.keys(blocchi).filter(function (k) { return k.indexOf(pre) === 0 && (blocchi[k] || 0) < 400 * DIARIO_BLOCCHI; });
     if (piccoli.length < DIARIO_BLOCCHI) return;
     var viste: Record<string, 1> = {}, righe: RigaTs[] = [], letti: string[] = [];
     piccoli.forEach(function (k) {
@@ -5232,18 +5236,25 @@ function creaLM() {
         raccontate[k + '|' + titoloDi(d)] = 1;
       } else {
         var chi = DA_ARC[v.da] || titoloRiga(v);
-        cosa(k, v.ts, 'archivio', chi || 'Riscritta', (CAMPI_ARC[v.campo] || (v.campo === '*' ? 'Prima diceva' : 'Prima era')).toLowerCase() + ': ' + inParole(d, v.campo), { imp: false, arc: v.id });
+        cosa(k, v.ts, 'archivio', chi || 'Riscritta', (CAMPI_ARC[v.campo] || (v.campo === '*' ? 'Prima diceva' : 'Prima era')).toLowerCase() + ': ' + inParole(d, v.campo), { imp: false, arc: v.id, riscritta: true });
       }
     });
     /* la riga di registro che dice la stessa cosa di una voce d'archivio, o di
        una sessione, non si ripete */
+    var GESTO = /^(?:Eliminata|Rimossa|Tolta|Scartata|Smistata|Portata in Oggi|Pianificata|Progetto completato)[^«]*«(.*?)»/, annullabili: Record<string, 1> = {};
     Object.keys(perGiorno).forEach(function (k) {
       perGiorno[k] = (perGiorno[k] || []).filter(function (e) {
         if (e.tipo !== 'registro' || !e.testo) return true;
         if (e.cat === 'focus' && /^Timer: \d+ min/.test(e.testo)) return !(s.sessioni || []).some(function (x) { return x.giorno === k; });
-        var m = /^(?:Eliminata|Rimossa|Tolta|Scartata|Smistata|Portata in Oggi|Pianificata|Progetto completato)[^«]*«(.*?)»/.exec(e.testo);
-        return !(m && raccontate[k + '|' + m[1]]);
+        var m = GESTO.exec(e.testo);
+        if (!m || !raccontate[k + '|' + m[1]]) return true;
+        /* finché il gesto si può annullare resta la sua riga, che ha
+           «Annulla»; dopo, resta quella dell'archivio, che ha «Rimetti» */
+        if (!puntoDiRitorno(e.ts)) return false;
+        annullabili[k + '|' + m[1]] = 1;
+        return true;
       });
+      perGiorno[k] = (perGiorno[k] || []).filter(function (e) { return !(e.arc && !e.riscritta && annullabili[k + '|' + String(e.testo || '').slice(0, 80)]); });
     });
 
     var giorni = Object.keys(perGiorno).filter(function (k) { return (perGiorno[k] || []).length; }).sort().reverse();

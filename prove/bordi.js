@@ -273,16 +273,19 @@ const CONTROLLA = `(function (conFuoco) {
        che portano la stessa classe: se uno di loro quadrato non e', quadrato
        lo sei per via di quante lettere hai dentro. Vedi fratelliQuadri in
        forma.js: e' la stessa regola, scritta due volte apposta. */
+    /* (due barre: qui dentro è un testo, e con una sola si divideva alla
+       lettera «s» — «lista-azione» e «lista-apri» avevano in comune «li», e la
+       prova era rossa solo nelle ore in cui in Oggi c'è una riga sotto «Poi») */
     var fratelliQuadri = (function () {
       var pa = e.parentNode;
       if (!pa || pa.nodeType !== 1) return true;
-      var mie = (typeof e.className === 'string' ? e.className : '').trim().split(/\s+/).filter(Boolean);
+      var mie = (typeof e.className === 'string' ? e.className : '').trim().split(/\\s+/).filter(Boolean);
       if (!mie.length) return true;
       var cc = pa.children;
       for (var i = 0; i < cc.length; i++) {
         var o = cc[i];
         if (o === e || o.tagName !== e.tagName) continue;
-        var sue = (typeof o.className === 'string' ? o.className : '').trim().split(/\s+/);
+        var sue = (typeof o.className === 'string' ? o.className : '').trim().split(/\\s+/);
         var insieme = false;
         for (var j = 0; j < mie.length; j++) if (sue.indexOf(mie[j]) >= 0) { insieme = true; break; }
         if (!insieme) continue;
