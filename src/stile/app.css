@@ -4936,6 +4936,14 @@ textarea.prof-visione.nome-in-linea { font-size: var(--f-nome); font-weight: var
 .gr-agg { color: var(--accento-testo); font-weight: var(--peso-forte); gap: var(--s2); }
 .gr-pericolo { display: block; width: 100%; margin-top: var(--s5); min-height: 52px; border: 0; background: var(--superficie-2); border-radius: var(--r-3); color: var(--critico-testo); font-size: var(--f-testo); font-weight: var(--peso-forte); }
 .gr-salva { width: 100%; margin-top: var(--s5); }
+/* i dati di esempio, giorno per giorno (fogli/Esempio.tsx) */
+.es-gruppo { margin-top: var(--s3); }
+.es-righe { list-style: none; margin: 0; padding: 0 var(--s4) var(--s3); font-size: var(--f-nome); }
+.es-righe li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s4); padding: var(--s1) 0; }
+.es-righe li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.es-righe li > .gr-muto { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
+.es-righe .es-lungo { display: block; }
+.es-righe .es-lungo > .gr-muto { display: block; max-width: none; text-align: left; }
 .gr-dettagli { margin-top: var(--s5); }
 .gr-dettagli > summary { list-style: none; cursor: pointer; }
 .gr-dettagli > summary::-webkit-details-marker { display: none; }
