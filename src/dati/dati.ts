@@ -5582,8 +5582,8 @@ function creaLM() {
     });
     var aree: Record<string, Record<string, string[]>> = {};
     function area(g: string, id: string) { var d = aree[g] || (aree[g] = {}); return d[id] || (d[id] = []); }
-    tolti('minuti', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push(v[a] + ' min'); }); });
-    tolti('valutazioni', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push('voto ' + v[a]); }); });
+    tolti('minuti', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push(v[a] + ' minuti'); }); });
+    tolti('valutazioni', function (g, v) { Object.keys(v).forEach(function (a) { area(g, a).push('voto ' + v[a] + ' su 5'); }); });
     Object.keys(aree).forEach(function (g) {
       Object.keys(aree[g] || {}).forEach(function (id) {
         var a = st.aree.find(function (y) { return y.id === id; });

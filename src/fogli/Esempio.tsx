@@ -23,7 +23,7 @@ export default function Esempio() {
   }
   return (<>
     <p className="gr-nota" id="es-nota">
-      Questi dati li ha inventati l’app{quando ? ', caricati ' + (/^(8|11)\b/.test(LM.fmtShort(quando)) ? 'l’' : 'il ') + LM.fmtShort(quando) : ''}. Se riconosci qualcosa di tuo, spegni l’interruttore e resta. Prima di togliere faccio un backup.
+      Questi dati li ha inventati l’app{quando ? ', caricati ' + (/^(8|11)\b/.test(LM.fmtShort(quando)) ? 'l’' : 'il ') + LM.fmtShort(quando) : ''}: coincidono uno per uno con l’esempio. I minuti sono il tempo su un’area, il voto è quello di Fine giornata. Se riconosci qualcosa di tuo, spegni l’interruttore e resta. Prima di togliere faccio un backup.
     </p>
     {d.gruppi.map((g) => {
       const on = !tieni.includes(g.chiave), nome = g.titolo || (g.giorno ? LM.weekdayShort(g.giorno) + ' ' + LM.fmtShort(g.giorno) : '');

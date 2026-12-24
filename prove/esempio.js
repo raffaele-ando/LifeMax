@@ -105,9 +105,9 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const vede = await q.evaluate(() => [...document.querySelectorAll('.es-gruppo')].map((x) => [x.dataset.esempio, x.innerText.replace(/\s+/g, ' ')]));
   const di = Object.fromEntries(vede);
   ok('si vedono tutti i giorni che se ne vanno, uno per uno', JSON.stringify(vede.map((x) => x[0])) === JSON.stringify(GIORNI), vede.map((x) => x[0]));
-  ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) fatta/.test(di['2026-10-25']) && /Studio \/ Università \d+ min · voto \d/.test(di['2026-10-25']) && /Fine giornata, mi ha bloccato Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
+  ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) fatta/.test(di['2026-10-25']) && /Studio \/ Università \d+ minuti · voto \d su 5/.test(di['2026-10-25']) && /Fine giornata, mi ha bloccato Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
   ok('le cose tue non compaiono', !/nonni|Vinted|gestionale/.test(JSON.stringify(vede)));
-  ok('dice quando erano stati caricati', /caricati l’11 nov/.test(await q.innerText('#es-nota')));
+  ok('dice quando erano stati caricati, e che cosa sono minuti e voto', /caricati l’11 nov: coincidono.*I minuti sono.*il voto è/s.test(await q.innerText('#es-nota')));
   ok('e niente esce di lato', await q.evaluate(() => [...document.querySelectorAll('.es-gruppo *')].every((x) => x.getBoundingClientRect().right <= 391)));
   if (FOTO) { await q.screenshot({ path: path.join(FOTO, 'esempio.png') }); await q.evaluate(() => document.querySelector('[data-esempio="2026-10-26"]').scrollIntoView({ block: 'center' })); await q.waitForTimeout(300); }
   await q.click('[data-esempio="2026-10-25"] .interr'); if (FOTO) { await q.waitForTimeout(400); await q.screenshot({ path: path.join(FOTO, 'esempio2.png') }); }
