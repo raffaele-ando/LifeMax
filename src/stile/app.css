@@ -168,10 +168,8 @@
   --t-veloce: var(--d-svelto) var(--ease-out);
   --t-media: .32s var(--ease-out);
 
-  --aurora-opacita: .55;
 }
 
-:root[data-mode="dark"] { --aurora-opacita: 0; }
 
 /* pelle Arcade: angoli più stretti. Solo geometria — i colori non
    cambiano con la pelle (vedi token.css) */
@@ -277,64 +275,14 @@ small { color: var(--inchiostro-2); }
   }
 }
 
-/* ---------- aurora di sfondo ---------- */
+/* ---------- il fondo ---------- */
 
-/* Qui c'era `filter: blur(70px) saturate(1.15)`, e costava all'app due terzi
-   di ogni fotogramma, su ogni schermata, per sempre.
-
-   Il motivo non e' il blur in se': e' dove stava. Un `filter` sul padre
-   impedisce al browser di far correre sulla scheda grafica le animazioni dei
-   figli, perche' il risultato sfocato va rifatto da capo ogni volta che
-   dentro si muove qualcosa. E dentro si muove sempre qualcosa: i tre aloni
-   hanno animazioni `infinite`. Quindi un rettangolo di 140vw x 140vh veniva
-   ridisegnato e risfocato dal thread principale sessanta volte al secondo,
-   anche a schermo fermo, anche con un pannello aperto sopra.
-   Misurato a 390x844 con la CPU rallentata sei volte (un telefono di fascia
-   media): 18,7 fotogrammi al secondo con l'aurora, 60,8 senza. E 55 ricalcoli
-   di stile in tre secondi contro zero.
-
-   E il blur non si vedeva. Sfocare di 70px una sfumatura radiale che gia'
-   svanisce nel nulla al 68% non la cambia: confrontando le due immagini pixel
-   per pixel, differenza massima 3 su 255 e nemmeno un pixel sopra 3, a 390 e
-   a 1280. Si pagava tutto quello per niente.
-
-   Senza il filtro i tre aloni tornano a essere strati indipendenti: le loro
-   animazioni sono di sola `transform` e girano sulla scheda grafica, dove il
-   thread principale non le vede nemmeno. Il disegno resta identico. */
-/* GRANDE QUANTO LO SCHERMO, NON IL DOPPIO.
-   Qui c'era `inset: -20%`, cioe' un riquadro di 140vw x 140vh: quasi il
-   doppio dell'area della finestra, fisso, sempre presente, e composito da se'
-   per via dell'opacita'. Su un telefono a 390x844 con densita' 3 sono 23 MB
-   di strato permanente contro 12. I tre aloni erano gia' abbondantemente
-   fuori dai bordi per conto loro — sono sfumature che svaniscono nel nulla —
-   quindi quel margine in piu' non teneva dentro niente: le loro posizioni
-   sono state riportate al riquadro nuovo una per una, e l'immagine e'
-   identica pixel per pixel. */
-.aurora {
-  position: fixed; inset: 0;
-  z-index: 0; pointer-events: none;
-  opacity: var(--aurora-opacita);
-}
-.aurora i {
-  position: absolute; border-radius: var(--r-tondo); display: block;
-}
-.aurora i:nth-child(1) {
-  width: 44vw; height: 44vw; left: -26vw; top: -30vh;
-  background: radial-gradient(circle at 40% 40%, color-mix(in srgb, var(--aurora-1) 60%, transparent), transparent 68%);
-  animation: deriva1 46s ease-in-out infinite alternate;
-}
-.aurora i:nth-child(2) {
-  width: 40vw; height: 40vw; right: -28vw; top: -16vh;
-  background: radial-gradient(circle at 60% 40%, color-mix(in srgb, var(--aurora-2) 60%, transparent), transparent 68%);
-  animation: deriva2 58s ease-in-out infinite alternate;
-}
-.aurora i:nth-child(3) {
-  width: 36vw; height: 36vw; left: 8vw; bottom: -38vh;
-  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--aurora-3) 60%, transparent), transparent 70%);
-  animation: deriva1 64s ease-in-out infinite alternate-reverse;
-}
-@keyframes deriva1 { to { transform: translate(6vw, 8vh) scale(1.12); } }
-@keyframes deriva2 { to { transform: translate(-7vw, 10vh) scale(.94); } }
+/* Un livello fermo dietro a tutto, che nello scuro porta la sfumatura. Non sta
+   su `body` con `background-attachment: fixed`: quello si ridipinge a ogni
+   scorrimento, questo è uno strato solo. Qui c'erano tre aloni colorati con
+   animazioni infinite: un giorno di blur li aveva portati a 18 fotogrammi al
+   secondo, e nel chiaro ingiallivano la pagina. */
+.fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--fondo); }
 
 /* ---------- layout ---------- */
 
@@ -1469,7 +1417,7 @@ kbd {
                 dietro cambia qualcosa: e' il pezzo piu' caro che resta.
                 La forma degli angoli non cambia.
      · minimi   le forme spente del tutto: niente ritagli, niente immagini,
-                niente sfocature dietro ai pannelli, niente aurora. Raggi
+                niente sfocature dietro ai pannelli. Raggi
                 nativi e bordi veri, come se questo sistema non ci fosse.
    Se il difetto sparisce a un gradino e non all'altro, si sa dove guardare.
    ============================================================ */
@@ -1494,7 +1442,6 @@ kbd {
 :root[data-effetti="minimi"] .overlay { background: color-mix(in srgb, var(--pagina) 82%, var(--velo-colore)); }
 :root[data-effetti="ridotti"] .sheet-overlay::before,
 :root[data-effetti="minimi"] .sheet-overlay::before { background: var(--velo-colore-forte); }
-:root[data-effetti="minimi"] .aurora { display: none; }
 
 /* «Non ci sono riuscito»: smorzato, e NEUTRO anche sotto il dito. Va potuto
    dire in un tocco, e non va invitato — un tasto rosso pieno accanto a
@@ -4504,7 +4451,6 @@ input.rec-ora { min-width: 96px; text-align: left; font-weight: var(--peso-forte
 /* i grafici non si ridisegnano animati a ogni tocco */
 .hm-cella, .bil-barra i, [class*="cella"], [class*="barra"] i { animation: none !important; }
 /* il fondo sta fermo, e niente sfocature a tutto schermo: sono loro lo scatto */
-.aurora i { animation: none !important; }
 .sheet-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--velo-colore); }
 /* il tocco: si abbassa appena e torna su con la molla */
 .btn, .lista-riga, .lista-apri, .rit-riga, .casa-rito, .tabbar button, .segmenti button, .q-chip, .spunta, .casa-avatar {
@@ -5101,7 +5047,7 @@ button.gr-val:active, .gr .gr-val:active { opacity: .6; }
 /* ============================================================
    LA SETTIMANA SUL TELEFONO: i giorni fermi in alto, l'agenda sotto
    ============================================================ */
-.se-striscia { position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--s4)) var(--s2); padding: var(--s2) var(--s4) var(--s2); background: color-mix(in srgb, var(--pagina) 92%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(12px); backdrop-filter: saturate(1.4) blur(12px); }
+.se-striscia { position: sticky; top: var(--s2); z-index: 5; margin: 0 0 var(--s4); padding: var(--s2) var(--s1); border-radius: var(--r-3); background: var(--superficie-1); box-shadow: var(--e2); } /* sta sopra al contenuto che scorre, quindi è una superficie: col colore della pagina tagliava la sfumatura dello scuro */
 .se-somma { font-size: var(--f-voce); color: var(--inchiostro-2); margin: 0 var(--s1) var(--s2); }
 .se-somma b { color: var(--inchiostro-1); font-size: var(--f-testo); }
 .se-striscia .me-modo { margin-bottom: 8px; }
@@ -5263,7 +5209,6 @@ body.sto-trascinando .gio-so-drop {
 body.sto-trascinando .gio-so-drop.drop-attivo { border-style: solid; border-color: var(--accento); color: var(--accento-testo); background: var(--accento-tenue, var(--superficie-2)); }
 @media (min-width: 861px) { body.sto-trascinando .gio-so-drop { left: auto; right: 24px; bottom: 24px; width: 260px; } }
 
-:root[data-mode="dark"] .aurora { display: none; }
 
 /* i tre numeri del profilo: il numero sopra, la parola sotto, così non
    toccano il bordo nemmeno sul telefono più stretto */
@@ -5650,7 +5595,7 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
    ================================================================== */
 .bv {
   position: fixed; inset: 0; z-index: 90; overflow-y: auto; overscroll-behavior: contain;
-  background: var(--pagina); color: var(--inchiostro-1);
+  background: var(--fondo), var(--pagina); color: var(--inchiostro-1);
   display: flex; flex-direction: column;
   padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
 }
@@ -5660,7 +5605,7 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 .bv-porta {
   /* la stessa carta del resto dell'app: dalla porta si entra in una stanza che
      le somiglia (prima c'era una sfumatura lavanda che dentro non esiste) */
-  background: var(--pagina);
+  background: var(--fondo), var(--pagina);
 }
 .bv-alto { display: flex; align-items: center; justify-content: space-between; padding: var(--s4) var(--s4); max-width: 1120px; width: 100%; margin: 0 auto; }
 .bv-logo { display: inline-flex; align-items: center; gap: var(--s2); font-weight: var(--peso-titolo); font-size: var(--f-sezione); letter-spacing: var(--l-titolo); }
@@ -5725,7 +5670,7 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 
 /* --- il percorso --- */
 .bv-percorso { align-items: center; }
-.bv-barra { position: sticky; top: 0; z-index: 2; width: 100%; max-width: 600px; display: grid; grid-template-columns: 44px 1fr 64px; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--pagina); }
+.bv-barra { position: sticky; top: 0; z-index: 2; width: 100%; max-width: 600px; display: grid; grid-template-columns: 44px 1fr 64px; align-items: center; gap: var(--s3); padding: var(--s3) var(--s4); background: var(--pagina-alto); }
 .bv-indietro { width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; color: var(--inchiostro-2); display: grid; place-items: center; }
 .bv-indietro .ico { transform: scaleX(-1); }
 .bv-indietro:hover { background: var(--superficie-2); color: var(--inchiostro-1); }

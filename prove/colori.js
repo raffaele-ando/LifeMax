@@ -371,6 +371,20 @@ function statico() {
   /* gli esadecimali di token.css stanno solo nelle primitive */
   const iSem = tok.indexOf('-- 2. SEMANTICI');
   const fuoriPrim = (senzaCommenti(tok.slice(iSem)).match(/(?<![&\w%])#[0-9a-fA-F]{3,8}\b/g) || []);
+  /* LE AREE PESANO UGUALE: un'area che contrasta il doppio di un'altra sembra
+     più importante, e non lo è (contrasto di quantità). E la tinta fa anche da
+     segno, quindi 3:1 sulla scheda (WCAG 1.4.11). */
+  const lum = (h) => { const c = [1, 3, 5].map((i) => { const v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  [['chiaro', chiaro], ['scuro', scuro]].forEach(([tema, tk]) => {
+    const t = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => vale(tk, '--area-' + n)), fondo = vale(tk, '--superficie-1');
+    const c = t.map((h) => { const a = lum(h), b = lum(fondo); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); });
+    ok('aree, ' + tema + ': tutte sopra 3:1 e nessuna pesa il doppio di un’altra', t.length === 8 && Math.min(...c) >= 3 && Math.max(...c) / Math.min(...c) < 2, c.map((x) => x.toFixed(1)).join(' '));
+  });
+  /* I GRIGI NON HANNO TINTA: la carta era gialla e la notte era blu */
+  ['--pagina', '--pagina-alto', '--superficie-1', '--superficie-2', '--superficie-3', '--linea-decor', '--testo-1', '--testo-2', '--testo-3'].forEach((n) => [['chiaro', chiaro], ['scuro', scuro]].forEach(([tema, tk]) => {
+    const h = vale(tk, n), p = [1, 3, 5].map((i) => parseInt(h.substr(i, 2), 16));
+    if (Math.max(...p) - Math.min(...p) > 2) ok(n + ' è un grigio senza tinta (' + tema + ')', false, h);
+  }));
   ok('token.css: esadecimali solo fra le primitive', fuoriPrim.length === 0, fuoriPrim.join(' ') || 'semantici e componenti puntano alle primitive');
   /* nessun altro foglio ridefinisce un token */
   const nomi = new Set(Object.keys(chiaro));
@@ -396,7 +410,7 @@ function statico() {
   const html = fs.readFileSync(path.join(RAMO, 'src/index.html'), 'utf8');
   const meta = s => ((new RegExp('theme-color" content="(#[0-9a-fA-F]{6})" media="\\(prefers-color-scheme: ' + s)).exec(html) || [])[1];
   const man = JSON.parse(fs.readFileSync(path.join(RAMO, 'public/manifest.webmanifest'), 'utf8'));
-  const pc = vale(chiaro, '--pagina'), ps = vale(scuro, '--pagina');
+  const pc = vale(chiaro, '--pagina'), ps = vale(scuro, '--pagina-alto');
   ok('barra del browser = --pagina', (meta('light') || '').toLowerCase() === pc && (meta('dark') || '').toLowerCase() === ps &&
     man.theme_color.toLowerCase() === pc && man.background_color.toLowerCase() === pc, 'chiaro ' + pc + ', scuro ' + ps);
 }

@@ -540,7 +540,7 @@ genera le chiavi, in un browser vero).
 - **disegno.js** — QUANTO COSTA STARE FERMI. Nasce da «su android ci sono lag
   e bug continui rispetto all'iPad» e dalle foto con rettangoli grigi o neri a
   spigolo vivo in mezzo alle schermate e ai pannelli: erano la stessa cosa. Il
-  fondo dell'app — l'aurora, tre aloni che si muovono piano — aveva il blur
+  fondo di una volta — l'aurora, tre aloni che si muovevano piano — aveva il blur
   sul contenitore e le animazioni sui figli. Un `filter` sul padre toglie ai
   figli la scheda grafica: il risultato sfocato va rifatto da capo ogni volta
   che dentro si muove qualcosa, e lì dentro qualcosa si muove sempre. Un

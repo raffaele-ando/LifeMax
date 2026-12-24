@@ -3266,7 +3266,7 @@ export function scegliTimer(azioneId: string | null, areaId?: string | null, tes
    Quindi restano: la frase di cosa stai facendo, il tempo, e due comandi.
 
    Le scelte, una per una:
-     · fondo quasi nero, niente aurora, niente vetro. Meno luce vuol dire
+     · fondo quasi nero, niente vetro. Meno luce vuol dire
        meno cose che chiedono attenzione, e di sera vuol dire anche meno
        luce blu addosso mentre lavori.
      · il tempo è grandissimo e in cifre tabulari, così le cifre non

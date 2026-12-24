@@ -159,7 +159,9 @@ function cercaScritteFuori(toll) {
     const { ctx, p } = await apri('oggi', null);
     await p.evaluate(() => {
       const s = document.createElement('style');
-      s.textContent = '.aurora { filter: blur(70px) saturate(1.15); } .aurora i { animation: deriva1 46s ease-in-out infinite alternate !important; }';
+      /* il fondo di una volta, rimesso apposta: tre aloni animati e sfocati */
+      s.textContent = '@keyframes deriva { to { transform: translate(6vw, 8vh) scale(1.12); } } .alone { position: fixed; inset: 0; pointer-events: none; filter: blur(70px) saturate(1.15); } .alone i { position: absolute; width: 44vw; height: 44vw; border-radius: 50%; background: radial-gradient(circle, #88f, transparent 68%); animation: deriva 46s ease-in-out infinite alternate; }';
+      document.body.insertAdjacentHTML('afterbegin', '<div class="alone"><i></i><i style="right:0"></i><i style="bottom:0"></i></div>');
       document.head.appendChild(s);
     });
     await p.waitForTimeout(300);
@@ -190,7 +192,9 @@ function cercaScritteFuori(toll) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
     await p.evaluate(() => {
       const s = document.createElement('style');
-      s.textContent = '.aurora { filter: blur(70px) saturate(1.15); } .aurora i { animation: deriva1 46s ease-in-out infinite alternate !important; }';
+      /* il fondo di una volta, rimesso apposta: tre aloni animati e sfocati */
+      s.textContent = '@keyframes deriva { to { transform: translate(6vw, 8vh) scale(1.12); } } .alone { position: fixed; inset: 0; pointer-events: none; filter: blur(70px) saturate(1.15); } .alone i { position: absolute; width: 44vw; height: 44vw; border-radius: 50%; background: radial-gradient(circle, #88f, transparent 68%); animation: deriva 46s ease-in-out infinite alternate; }';
+      document.body.insertAdjacentHTML('afterbegin', '<div class="alone"><i></i><i style="right:0"></i><i style="bottom:0"></i></div>');
       document.head.appendChild(s);
     });
     await p.waitForTimeout(600);
@@ -266,7 +270,7 @@ function cercaScritteFuori(toll) {
         });
         const raggi = [...document.querySelectorAll('.card')].map((c) => parseFloat(getComputedStyle(c).borderTopLeftRadius) || 0);
         return { sfoc: sfoc, masc: masc, fili: fili,
-          aurora: getComputedStyle(document.querySelector('.aurora')).display,
+          fondo: getComputedStyle(document.querySelector('.fondo')).animationName,
           raggio: raggi.length ? Math.max.apply(null, raggi) : 0 };
       });
       await ctx.close();
@@ -282,8 +286,8 @@ function cercaScritteFuori(toll) {
       B.r.sfoc === 0 && B.r.masc === A.r.masc,
       B.r.sfoc + ' sfocature, ' + B.r.masc + ' maschere');
     ok('MINIMI spegne tutto: maschere, immagini, sfocature, aurora',
-      C.r.sfoc === 0 && C.r.masc === 0 && C.r.fili === 0 && C.r.aurora === 'none',
-      C.r.sfoc + ' sfocature, ' + C.r.masc + ' maschere, ' + C.r.fili + ' fili, aurora ' + C.r.aurora);
+      C.r.sfoc === 0 && C.r.masc === 0 && C.r.fili === 0 && C.r.fondo === 'none',
+      C.r.sfoc + ' sfocature, ' + C.r.masc + ' maschere, ' + C.r.fili + ' fili, fondo che si muove: ' + C.r.fondo);
     ok('e a MINIMI le schede restano schede (il raggio non sparisce)',
       C.r.raggio > 4, 'raggio ' + C.r.raggio + 'px');
     ok('nessun errore in pagina a nessuno dei tre gradini',

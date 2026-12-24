@@ -131,9 +131,8 @@ AI slop»**. Aveva ragione, e le skill di design lo dicono con dei nomi:
 il blu delle sue antenne e dei suoi piedi (`--azione`, `#0151e3`) è il tasto
 principale, identico nei due temi, col bianco sopra a 6,4:1. Piatto, senza
 gradiente, e **al 10% della schermata**: un pieno per schermata, la linea
-attiva, Kubo. Mai un fondo grande, mai un'intestazione blu. Le parole sono
-inchiostro blu notte (il visore di Kubo desaturato) su carta calda, e lo
-scuro è il visore stesso. Prima l'accento è stato un petrolio, poi un indaco
+attiva, Kubo. Mai un fondo grande, mai un'intestazione blu. Le parole, i
+fondi e le linee sono grigi senza tinta: vedi «Il colore». Prima l'accento è stato un petrolio, poi un indaco
 che sembrava una nona area; le aree si sono spostate perché il blu non fosse
 di nessuna (Studio adesso è viola-ardesia).
 
@@ -185,7 +184,7 @@ Un colore, un significato:
 | blu tenue + parola blu | scelto | chip, voti, giorni, voce di navigazione: **tonale, mai pieno** |
 | smeraldo | fatto | la spunta fatta, le barre di quello che hai fatto. Arriva DOPO il tasto |
 | oro | ricompensa | la serie e la fiamma, gli XP, la costanza, la festa |
-| ruggine | distrugge | «Elimina» e «Cancella tutti i dati», ovunque compaiano, e il tasto della domanda di conferma. «Scarta» (si annulla), «Scollega» e «Termina l'abitudine» non cancellano niente: neutri |
+| rosso | distrugge | «Elimina» e «Cancella tutti i dati», ovunque compaiano, e il tasto della domanda di conferma. «Scarta» (si annulla), «Scollega» e «Termina l'abitudine» non cancellano niente: neutri |
 | colore dell'area | categoria | solo il segno o il puntino accanto al nome. Mai il fondo di una scheda |
 
 **Non c'è un colore d'attenzione.** In ritardo, mancata, scaduta sono neutri
@@ -203,9 +202,24 @@ superficie: il bordo dei campi, il cerchio della spunta, l'interruttore
 spento. La linea che divide (`--linea-decor`) è un'altra cosa e può essere
 leggera. Il segnaposto ha un colore esplicito (`--testo-3`, ≥ 4,5:1).
 
-Gli otto colori delle aree **non** sono distinguibili fra loro da chi ha una
-carenza cromatica, e non serve che lo siano: un'area porta **sempre** anche
-il suo segno e il suo nome. Il colore da solo non dice mai niente.
+**I grigi non hanno tinta.** La carta era gialla e la notte era blu, e un grigio
+tinto sporca i colori vicini (contrasto simultaneo, Albers). Una famiglia sola,
+`--grigio-NN`, per i due temi.
+
+- **Chiaro**: pagina `#f6f6f6`, schede bianche. La differenza è poca (1,08:1),
+  quindi la scheda tiene un'ombra leggera.
+- **Scuro**: una sfumatura ferma, dal grigio quasi nero in cima al nero. Al buio
+  le ombre non si vedono: chi sta sopra è più chiaro, un gradino alla volta.
+  Niente fondi pieni color pagina sopra alla sfumatura: la tagliano. Quello che
+  resta fermo mentre si scorre è una superficie.
+
+**Le otto aree pesano quasi uguale.** Un'area che contrasta il doppio di
+un'altra sembra più importante, e non lo è (contrasto di quantità, Itten): da
+3,5 a 5,1 nel chiaro, da 6,3 a 10,7 nello scuro. Le luminosità sono sfalsate di
+poco apposta: identiche, chi vede poco il verde confondeva Associazioni e
+Founder (0,8 di distanza in OKLab; adesso la coppia più vicina è a 6,2). Non
+basta a distinguerle sempre, e non serve: un'area porta **sempre** anche il suo
+segno e il suo nome (WCAG 1.4.1). Il colore da solo non dice mai niente.
 
 ## I comandi
 
