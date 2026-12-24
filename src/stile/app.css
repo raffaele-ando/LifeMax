@@ -4982,8 +4982,6 @@ textarea.prof-visione.nome-in-linea { font-size: 14px; font-weight: 400; line-he
 .es-righe li > .gr-muto { margin-left: auto; text-align: right; font-variant-numeric: tabular-nums; }
 .es-righe .es-lungo { display: block; }
 .es-righe .es-lungo > .gr-muto { display: block; max-width: none; text-align: left; }
-/* quello che resta si smorza col colore, non con l'opacità (DESIGN.md) */
-.es-resta .es-righe { color: var(--inchiostro-2); }
 .gr-dettagli { margin-top: 24px; }
 .gr-dettagli > summary { list-style: none; cursor: pointer; }
 .gr-dettagli > summary::-webkit-details-marker { display: none; }

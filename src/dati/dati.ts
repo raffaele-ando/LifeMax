@@ -5377,8 +5377,7 @@ function creaLM() {
      l'esempio ha scritto e nessuno ha più toccato; con `cerca` anche quello
      finito fra i dati veri prima che ci fosse l'impronta, ma solo dove c'è
      la prova (`trovaEsempio`). Torna quante cose ha tolto. */
-  /* `tieni`: i giorni e le righe che chi guarda ha detto di lasciare */
-  function togliEsempioDa(st: Stato, cerca?: boolean, tieni: Record<string, 1> = {}): number {
+  function togliEsempioDa(st: Stato, cerca?: boolean): number {
     var tolte = 0;
     var grezzo = st as unknown as Record<string, unknown>;
     var imp = st.esempio || null;
@@ -5390,7 +5389,17 @@ function creaLM() {
       var ids: Record<string, 1> = {};
       ((imp && imp.ids[k]) || []).forEach(function (i) { ids[i] = 1; });
       var resta = l.filter(function (r: unknown) {
-        var via = !tieni[chiaveEsempio(r)] && (!!ids[idDi(r)] || (!!cerca && posizioneEsempio(r) !== null));
+        var via = !!ids[idDi(r)] || (!!cerca && posizioneEsempio(r) !== null);
+        /* un'abitudine dell'esempio che poi hai usato davvero è diventata
+           tua: resta, senza le spunte inventate di prima del caricamento */
+        if (via && cerca && k === 'abitudini') {
+          var h = r as Abitudine, dal = natoIl(r), segnati = Object.keys(h.fatti || {});
+          if (dal && segnati.some(function (g) { return g >= dal; })) {
+            var finti = segnati.filter(function (g) { return g < dal; });
+            finti.forEach(function (g) { delete h.fatti[g as Giorno]; });
+            tolte += finti.length; via = false;
+          }
+        }
         if (via) tolte++;
         return !via;
       });
@@ -5402,13 +5411,13 @@ function creaLM() {
         var m = grezzo[k], f = giorniImp[k] || {};
         if (!eMappa(m)) return;
         Object.keys(f).forEach(function (g) {
-          if (!tieni[(k === 'reviewSettimana' ? 'settimana:' : '') + g] && g in (m as Record<string, unknown>) && firma((m as Record<string, unknown>)[g]) === f[g]) {
+          if (g in (m as Record<string, unknown>) && firma((m as Record<string, unknown>)[g]) === f[g]) {
             delete (m as Record<string, unknown>)[g]; tolte++;
           }
         });
       });
     }
-    if (trovato) tolte += togliDiarioEsempio(st, trovato, tieni);
+    if (trovato) tolte += togliDiarioEsempio(st, trovato);
     /* i punti si ricavano dai conti: un giorno d'esempio tolto da
        `xpPerGiorno` se ne va anche da lì, se no tornerebbe al primo calcolo */
     if (eMappa(st.xpConti)) {
@@ -5470,6 +5479,11 @@ function creaLM() {
   function giornoUguale(st: Stato, g: GiornoEsempio): boolean {
     return stesso((st.valutazioni || {})[g.k], g.voti) && stesso((st.minuti || {})[g.k], g.minuti);
   }
+  /* un id comincia con l'istante in cui la riga è nata */
+  function natoIl(r: unknown): Giorno | '' {
+    var t = parseInt(String((r as { id?: string }).id || '').slice(2, 10), 36);
+    return t > 0 && t < 8e12 ? dayKey(new Date(t)) : '';
+  }
   /* QUANDO È STATO CARICATO (anche più volte): lo dicono gli id delle righe,
      che cominciano con l'istante in cui sono nate, e lo conferma almeno un
      giorno identico. Senza righe si prova ogni giorno possibile, e servono
@@ -5486,8 +5500,8 @@ function creaLM() {
       ((st as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) {
         var pos = posizioneEsempio(r);
         if (pos === null) return;
-        var nata = parseInt(String((r as { id: string }).id).slice(2, 10), 36);
-        if (nata > 0 && nata < 8e12) [0, -1, 1].forEach(function (d) { prova(addDays(dayKey(new Date(nata)), d), 1); });
+        var nata = natoIl(r);
+        if (nata) [0, -1, 1].forEach(function (d) { prova(addDays(nata as Giorno, d), 1); });
       });
     });
     var tondi = Object.keys(st.minuti || {}).filter(function (g) {
@@ -5505,7 +5519,7 @@ function creaLM() {
      un check-in vero restano; i punti di un giorno se ne vanno solo se in
      quel giorno non è rimasto niente di tuo. Ogni cosa tolta lascia la sua
      lapide, così un altro dispositivo non la rimette. */
-  function togliDiarioEsempio(st: Stato, trovati: Esempio[], tieni: Record<string, 1>): number {
+  function togliDiarioEsempio(st: Stato, trovati: Esempio[]): number {
     var tolte = 0, ora = Date.now();
     var lapidi = st.cancellati || (st.cancellati = []);
     var mappe = st as unknown as Record<string, Record<string, unknown>>;
@@ -5523,7 +5537,6 @@ function creaLM() {
     }
     trovati.forEach(function (e) {
       e.giorni.forEach(function (g) {
-        if (tieni[g.k]) return;
         var k = g.k, sera = (st.reviewSera || {})[k], mattina = (st.pianoMattina || {})[k];
         var prova = giornoUguale(st, g) || seraUguale(sera, g);
         if (g.mattina && mattina && uguale(mattina.intenzione, DIARIO_ESEMPIO.intenzione)) { via('pianoMattina', k); prova = true; }
@@ -5547,14 +5560,14 @@ function creaLM() {
         via('xpPerGiorno', k);
       });
       e.settimane.forEach(function (w) {
-        var v = tieni['settimana:' + w.k] ? undefined : (st.reviewSettimana || {})[w.k];
+        var v = (st.reviewSettimana || {})[w.k];
         if (v && uguale(v.vittorie, w.vittorie) && uguale(v.blocchi, w.blocchi) && uguale(v.imparato, DIARIO_ESEMPIO.imparato) && uguale(v.prossima, DIARIO_ESEMPIO.prossima)) via('reviewSettimana', w.k);
       });
     });
     return tolte;
   }
   /* CHE COSA SI TOGLIEREBBE, riga per riga: si guarda PRIMA, e quello che
-     non è d'esempio si può tenere. Non è un secondo elenco fatto a parte: è
+     non c'è resta dov'è. Non è un secondo elenco fatto a parte: è
      la differenza fra adesso e dopo, quindi non può dire una cosa e farne
      un'altra. */
   function contaEsempio(): number { return togliEsempioDa(JSON.parse(JSON.stringify(load())) as Stato, true); }
@@ -5573,7 +5586,13 @@ function creaLM() {
       var resta: Record<string, 1> = {};
       ((copia as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) { resta[idDi(r)] = 1; });
       ((st as unknown as Record<string, unknown[]>)[campo] || []).forEach(function (r) {
-        if (resta[idDi(r)]) return;
+        if (resta[idDi(r)]) {
+          if (campo !== 'abitudini') return;
+          var ora = copia.abitudini.find(function (y) { return y.id === idDi(r); });
+          var meno = Object.keys((r as Abitudine).fatti || {}).length - Object.keys((ora && ora.fatti) || {}).length;
+          if (meno > 0) in_(idDi(r), null, 'Abitudini').push({ testo: (r as Abitudine).testo, valore: meno + ' spunte inventate, l’abitudine resta' });
+          return;
+        }
         var x = r as { testo?: string; nome?: string; data?: Giorno; done?: boolean; ts?: number; energia?: number; focus?: number; umore?: number };
         var righe = in_(chiaveEsempio(r), x.data || null, x.data ? '' : NOMI_ESEMPIO[campo] || '');
         if (campo === 'checkins') righe.push({ testo: 'Check-in', valore: 'energia ' + x.energia + ', concentrazione ' + x.focus + ', umore ' + x.umore });
@@ -5600,18 +5619,14 @@ function creaLM() {
     });
     return { n: n, caricato: caricato, gruppi: gruppi };
   }
-  /* con che nome si tiene una cosa: il suo giorno, o se non ce l'ha il suo id */
+  /* dove sta una cosa nell'elenco: nel suo giorno, o se non ce l'ha da sola */
   function chiaveEsempio(r: unknown): string { return String((r as { data?: string }).data || idDi(r)); }
   const NOMI_ESEMPIO: Record<string, string> = { azioni: 'Attività', inbox: 'Note', backlog: 'Da fare', abitudini: 'Abitudini', checkins: 'Check-in', esperimenti: 'Esperimenti', lezioni: 'Scoperte' };
   /* il tasto «Togli i dati di esempio» */
-  function togliEsempio(tieni?: string[]): number {
+  function togliEsempio(): number {
     /* -1: fermata, non c'è spazio per la copia (vedi `copiaPrima`) */
     if (!copiaPrima('prima-di-togliere-i-dati-di-esempio')) return -1;
-    var lascia: Record<string, 1> = {};
-    (tieni || []).forEach(function (k) { lascia[k] = 1; });
-    var n = togliEsempioDa(load(), true, lascia);
-    /* quello che hai scelto di tenere non te lo si richiede a ogni accesso */
-    if (tieni && tieni.length) load().profilo.esempioLasciato = contaEsempio();
+    var n = togliEsempioDa(load(), true);
     registra('dati', 'Tolti i dati di esempio (' + n + ')', true);
     save();
     return n;

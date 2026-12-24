@@ -107,12 +107,11 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   ok('si vedono tutti i giorni che se ne vanno, uno per uno', JSON.stringify(vede.map((x) => x[0])) === JSON.stringify(GIORNI), vede.map((x) => x[0]));
   ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) fatta/.test(di['2026-10-25']) && /Studio \/ Università \d+ minuti · voto \d su 5/.test(di['2026-10-25']) && /Fine giornata, mi ha bloccato Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
   ok('le cose tue non compaiono', !/nonni|Vinted|gestionale/.test(JSON.stringify(vede)));
-  ok('dice quando erano stati caricati, e che cosa sono minuti e voto', /caricati l’11 nov: coincidono.*I minuti sono.*il voto è/s.test(await q.innerText('#es-nota')));
+  ok('dice quando erano stati caricati, e che cosa sono minuti e voto', /caricati l’11 nov\. Le cose tue.*I minuti sono.*il voto è/s.test(await q.innerText('#es-nota')));
   ok('e niente esce di lato', await q.evaluate(() => [...document.querySelectorAll('.es-gruppo *')].every((x) => x.getBoundingClientRect().right <= 391)));
   if (FOTO) { await q.screenshot({ path: path.join(FOTO, 'esempio.png') }); await q.evaluate(() => document.querySelector('[data-esempio="2026-10-26"]').scrollIntoView({ block: 'center' })); await q.waitForTimeout(300); }
-  await q.click('[data-esempio="2026-10-25"] .interr'); if (FOTO) { await q.waitForTimeout(400); await q.screenshot({ path: path.join(FOTO, 'esempio2.png') }); }
-  ok('un giorno spento resta, e il tasto lo sa', /Rimuovi 8 giorni/.test(await q.innerText('#es-rimuovi')) && /resta/.test(await q.innerText('[data-esempio="2026-10-25"]')), await q.innerText('#es-rimuovi'));
-  await q.click('[data-esempio="2026-10-25"] .interr');
+  if (FOTO) await q.screenshot({ path: path.join(FOTO, 'esempio2.png') });
+  ok('niente da scegliere: si guarda, e il tasto dice quanti giorni toglie', await q.evaluate(() => !document.querySelector('.es-gruppo .interr')) && (await q.innerText('#es-rimuovi')).trim() === 'Rimuovi 9 giorni', await q.innerText('#es-rimuovi'));
   ok('finché non dici di sì non tocca niente', uguali(await leggi(q), prima));
   await q.click('#es-rimuovi'); await q.waitForTimeout(500);
   const dopo = await leggi(q);
@@ -128,12 +127,6 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const nomeB = await q.evaluate(() => { const x = LM.listBackups().find((y) => y.motivo === 'prima-di-togliere-i-dati-di-esempio'); return x ? LM.restoreBackup(x.ts) : null; });
   const tornato = await leggi(q);
   ok('riporta tutto com’era', nomeB && uguali(tornato.minuti, prima.minuti) && uguali(tornato.reviewSera, prima.reviewSera) && tornato.azioni.length === prima.azioni.length, [nomeB, tornato.azioni.length]);
-
-  await metti(q, com);
-  await q.evaluate(() => LM.togliEsempio(['2026-10-25', '2026-10-26']));
-  const scelti = await leggi(q);
-  ok('quello che hai scelto di tenere resta intero, il resto se ne va', GIORNI.filter((g) => scelti.minuti[g]).join() === '2026-10-25,2026-10-26' && uguali(scelti.reviewSera['2026-10-26'], prima.reviewSera['2026-10-26']) && scelti.azioni.filter((a) => a.id.length > 16).length === 1, Object.keys(scelti.minuti));
-  ok('e non te lo richiede a ogni accesso', await q.evaluate(() => LM.load().profilo.esempioLasciato === LM.contaEsempio()));
 
   console.log('\n5. TOCCATI A MANO, E SENZA RIGHE');
   await metti(q, account((s) => {
@@ -156,6 +149,14 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   await z.evaluate(() => { LM.seedDemo(); const s = LM.load(); s.esempio = null; s.demo = false; LM.aggiungiAzione('MIA', 'altro', {}); LM.togliEsempio(); });
   const vuoto = await z.evaluate(() => { const s = LM.load(); return { a: s.azioni.map((x) => x.testo), r: ['inbox', 'backlog', 'abitudini', 'checkins', 'esperimenti', 'lezioni'].map((k) => s[k].length).join(), m: ['valutazioni', 'minuti', 'reviewSera', 'reviewSettimana', 'pianoMattina'].map((k) => Object.keys(s[k]).length).join(), v: s.profilo.visione }; });
   ok('l’esempio intero, di qualunque giorno, se ne va tutto', vuoto.a.join() === 'MIA' && vuoto.r === '0,0,0,0,0,0' && vuoto.m === '0,0,0,0,0' && !vuoto.v, vuoto);
+  /* un'abitudine dell'esempio che poi si è usata davvero */
+  const ab = await z.evaluate(() => {
+    LM.reset(); LM.seedDemo(); const s = LM.load(); s.esempio = null; s.demo = false;
+    const usata = s.abitudini[0], oggi = LM.todayKey(); usata.fatti[oggi] = true; usata.fatti[LM.addDays(oggi, 1)] = true;
+    const prima = usata.id; LM.togliEsempio();
+    return { sono: LM.load().abitudini.map((h) => h.id).join() === prima, fatti: Object.keys(LM.load().abitudini[0].fatti).join() === [oggi, LM.addDays(oggi, 1)].join(), resta: LM.contaEsempio() };
+  });
+  ok('un’abitudine d’esempio usata davvero resta, con le sue spunte e non quelle inventate; le altre no', ab.sono && ab.fatti && ab.resta === 0, ab);
   const t = await q.evaluate(() => { const a = performance.now(); for (let i = 0; i < 5; i++) LM.contaEsempio(); return (performance.now() - a) / 5; });
   ok('ci mette poco', t < 60, t);
 
