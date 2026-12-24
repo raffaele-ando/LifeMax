@@ -222,6 +222,20 @@ await p.waitForTimeout(600);
 const q=await p.evaluate(()=>({punti:LM.puntiDiRitorno().length, byte:(localStorage.getItem('lifemax.annulla.v1')||'').length}));
 ok('i punti sono al massimo dodici', q.punti<=12, JSON.stringify(q));
 ok('e non sono nel salvataggio sincronizzato', (await p.evaluate(()=>JSON.stringify(LM.load()).indexOf('lifemax.annulla')))<0);
+
+console.log('\nUN GESTO GROSSO SI COMPRIME, E SI DISFA LO STESSO');
+const gr=await p.evaluate(()=>{
+  const s=LM.load();
+  for(let i=0;i<300;i++)s.azioni.push(Object.assign({},s.azioni[0],{id:'gr'+i,testo:'Riunione «'+i+'» con \u00e8 \\ e "virgolette" 🎉',passoDi:null}));
+  LM.save();
+  const nomi=()=>JSON.stringify(LM.load().azioni.filter(a=>/^gr/.test(a.id)).map(a=>a.testo));
+  const prima=nomi();
+  LM.load().azioni.forEach(a=>{if(/^gr/.test(a.id))a.testo='Rinominata '+a.id;});LM.save();
+  const pt=LM.puntiDiRitorno()[0], raw=localStorage.getItem('lifemax.annulla.p.'+pt.id)||'';
+  const cambiata=nomi()!==prima, fatto=LM.tornaAlPunto(pt.fino,'Rinomina');
+  return {compresso:raw.indexOf('{"v":2,"z":')===0, pesa:raw.length, cambiata, fatto, uguale:nomi()===prima};});
+ok('trecento righe rinominate: il punto è compresso', gr.compresso&&gr.cambiata, JSON.stringify(gr));
+ok('…e annullare le rimette identiche', gr.fatto===true&&gr.uguale, JSON.stringify(gr));
 ok('nessun errore JS', err.length===0, [...new Set(err)].join(' | '));
 console.log(fail?'\n>>> '+fail+' PROBLEMI':'\n>>> TUTTO A POSTO');
 await b.close();srv.close();process.exit(fail?1:0);})();
