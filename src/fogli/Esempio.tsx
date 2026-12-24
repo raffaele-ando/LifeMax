@@ -1,0 +1,36 @@
+/* I DATI DI ESEMPIO, PRIMA DI TOGLIERLI: ogni cosa che se ne va, col giorno.
+   Si guarda e basta, niente da scegliere: qui c'è solo quello che coincide con
+   l'esempio (`trovaEsempio` in dati.ts). Chiedere «vuoi tenerlo?» di una cosa
+   inventata faceva solo venire il dubbio che non lo fosse. */
+import { useState } from 'react';
+import { Tasto } from '../pezzi/pezzi';
+import { LM } from '../dati/dati';
+import { chiudiSheet, render, senzaSpazio, toast } from '../app/app';
+
+export default function Esempio() {
+  /* fermo a quando si è aperto: l'elenco non cambia sotto le dita */
+  const [d] = useState(() => LM.descriviEsempio());
+  const giorni = d.gruppi.filter((g) => g.giorno && !g.titolo).length, altro = d.gruppi.length - giorni;
+  const quando = d.caricato[0] ? LM.fmtShort(d.caricato[0]) : '';
+  if (!d.gruppi.length) return <p className="gr-nota">Non ci sono dati di esempio.</p>;
+  const cosa = [giorni ? giorni + (giorni === 1 ? ' giorno' : ' giorni') : '', altro ? altro + (altro === 1 ? ' altra cosa' : ' altre cose') : ''].filter(Boolean).join(' e ');
+  function togli() {
+    if (LM.togliEsempio() < 0) { senzaSpazio('togliere l’esempio', togli); return; }
+    chiudiSheet(); render();
+    toast('Tolti i dati di esempio.', 0, 'sparkles');
+  }
+  return (<>
+    <p className="gr-nota" id="es-nota">
+      Questi dati li ha inventati l’app{quando ? ', caricati ' + (/^(8|11)\b/.test(quando) ? 'l’' : 'il ') + quando : ''}. Le cose tue non sono qui e restano. I minuti sono il tempo su un’area, il voto è quello di Fine giornata. Prima di togliere faccio un backup.
+    </p>
+    {d.gruppi.map((g) => (
+      <div className="gr es-gruppo" key={g.chiave} data-esempio={g.chiave}>
+        <div className="gr-riga"><b>{g.titolo || (g.giorno ? LM.weekdayShort(g.giorno) + ' ' + LM.fmtShort(g.giorno) : '')}</b></div>
+        <ul className="es-righe">
+          {g.righe.map((r, i) => <li key={i} className={r.lungo ? 'es-lungo' : undefined}><span>{r.testo}</span>{r.valore ? <span className="gr-muto">{r.valore}</span> : null}</li>)}
+        </ul>
+      </div>
+    ))}
+    <Tasto id="es-rimuovi" piu="gr-salva" tipo="pieno" testo={'Rimuovi ' + cosa} onClick={togli} />
+  </>);
+}

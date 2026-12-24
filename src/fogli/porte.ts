@@ -50,6 +50,7 @@ export interface PropDiFoglio {
   musica: Niente;
   calendari: Niente;
   'second-brain': Niente;
+  esempio: Niente;
 }
 
 export type NomeFoglio = keyof PropDiFoglio;

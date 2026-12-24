@@ -84,6 +84,7 @@ module.exports = [
   { n: 'p-ritmo', h: 'profilo', passi: imp('imp-ritmo'), prova: '#ritmo-sonno', scorri: 1 },
   { n: 'p-promemoria', h: 'profilo', passi: imp('imp-prom-come'), prova: '.prom-riga', scorri: 1 },
   { n: 'p-backup', h: 'profilo', prima: `LM.backup('prima-import')`, passi: imp('imp-backup'), prova: B, scorri: 1 },
+  { n: 'p-esempio', h: 'profilo', passi: imp('imp-togli-esempio'), prova: '.es-gruppo', scorri: 1 },
   { n: 'p-registro', guarda: `(()=>{const m=document.getElementById('sheet-maniglia');if(getComputedStyle(m).display==='none')return '';return m.offsetHeight<44?'la maniglia è alta '+m.offsetHeight+'px':'';})()`, h: 'profilo', passi: imp('imp-diag'), prova: '.diag-stato', scorri: 1 },
   { n: 'p-guida', h: 'profilo', passi: imp('imp-guida'), prova: B, scorri: 1 },
   { n: 'p-filtri', h: 'inbox', passi: [tab(1), clic('.att-filtro')], prova: B },
