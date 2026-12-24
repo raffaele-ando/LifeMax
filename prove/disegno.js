@@ -98,6 +98,16 @@ function cercaScritteFuori(toll) {
            peggioSopra: +peggioSopra.toFixed(2), peggioSotto: +peggioSotto.toFixed(2) };
 }
 
+/* IL FONDO DI UNA VOLTA, RIMESSO APPOSTA. L'aurora non c'è più nell'app: qui
+   resta com'era, misure e tempi compresi, col filtro che la faceva andare a
+   18 fotogrammi. Una copia alleggerita non rallentava niente, e la controprova
+   non provava più niente. */
+const AURORA = '.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .55; } .aurora i { position: absolute; border-radius: var(--r-tondo); display: block; } .aurora i:nth-child(1) { width: 44vw; height: 44vw; left: -26vw; top: -30vh; background: radial-gradient(circle at 40% 40%, color-mix(in srgb, #8fb0ff 60%, transparent), transparent 68%); animation: deriva1 46s ease-in-out infinite alternate; } .aurora i:nth-child(2) { width: 40vw; height: 40vw; right: -28vw; top: -16vh; background: radial-gradient(circle at 60% 40%, color-mix(in srgb, #ffd27a 60%, transparent), transparent 68%); animation: deriva2 58s ease-in-out infinite alternate; } .aurora i:nth-child(3) { width: 36vw; height: 36vw; left: 8vw; bottom: -38vh; background: radial-gradient(circle at 50% 50%, color-mix(in srgb, #7fd6c0 60%, transparent), transparent 70%); animation: deriva1 64s ease-in-out infinite alternate-reverse; } @keyframes deriva1 { to { transform: translate(6vw, 8vh) scale(1.12); } } @keyframes deriva2 { to { transform: translate(-7vw, 10vh) scale(.94); } } .aurora { filter: blur(70px) saturate(1.15); }';
+function rimettiAurora(css) {
+  const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+  document.body.insertAdjacentHTML('afterbegin', '<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>');
+}
+
 (async () => {
   const srv = http.createServer((q, r) => {
     let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
@@ -137,7 +147,7 @@ function cercaScritteFuori(toll) {
     ['Oggi', 'oggi', null],
     ['La giornata', 'giornata', null],
     ['La settimana', 'giornata', () => { const x = document.querySelector('[data-orizz="settimana"]'); if (x) x.click(); }],
-    ['Andamento', 'andamento', null],
+    ['Andamento', 'plancia', null],
     ['Attività', 'inbox', null]
   ];
 
@@ -157,13 +167,7 @@ function cercaScritteFuori(toll) {
   /* la controprova: rimetto l'aurora com'era e pretendo il rosso */
   {
     const { ctx, p } = await apri('oggi', null);
-    await p.evaluate(() => {
-      const s = document.createElement('style');
-      /* il fondo di una volta, rimesso apposta: tre aloni animati e sfocati */
-      s.textContent = '@keyframes deriva { to { transform: translate(6vw, 8vh) scale(1.12); } } .alone { position: fixed; inset: 0; pointer-events: none; filter: blur(70px) saturate(1.15); } .alone i { position: absolute; width: 44vw; height: 44vw; border-radius: 50%; background: radial-gradient(circle, #88f, transparent 68%); animation: deriva 46s ease-in-out infinite alternate; }';
-      document.body.insertAdjacentHTML('afterbegin', '<div class="alone"><i></i><i style="right:0"></i><i style="bottom:0"></i></div>');
-      document.head.appendChild(s);
-    });
+    await p.evaluate(rimettiAurora, AURORA);
     await p.waitForTimeout(300);
     const r = await p.evaluate(cercaMossiNeiFiltri);
     ok('controprova: rimettendo il filtro sull’aurora, il controllo si accorge',
@@ -190,13 +194,7 @@ function cercaScritteFuori(toll) {
     const { ctx, p } = await apri('oggi', null);
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-    await p.evaluate(() => {
-      const s = document.createElement('style');
-      /* il fondo di una volta, rimesso apposta: tre aloni animati e sfocati */
-      s.textContent = '@keyframes deriva { to { transform: translate(6vw, 8vh) scale(1.12); } } .alone { position: fixed; inset: 0; pointer-events: none; filter: blur(70px) saturate(1.15); } .alone i { position: absolute; width: 44vw; height: 44vw; border-radius: 50%; background: radial-gradient(circle, #88f, transparent 68%); animation: deriva 46s ease-in-out infinite alternate; }';
-      document.body.insertAdjacentHTML('afterbegin', '<div class="alone"><i></i><i style="right:0"></i><i style="bottom:0"></i></div>');
-      document.head.appendChild(s);
-    });
+    await p.evaluate(rimettiAurora, AURORA);
     await p.waitForTimeout(600);
     const f = await fps(p);
     ok('controprova: col filtro rimesso, i fotogrammi crollano sotto il pavimento',

@@ -2428,6 +2428,9 @@ button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: 
 .diario-ico { flex: none; width: 27px; height: 27px; border-radius: var(--r-1); display: inline-flex; align-items: center; justify-content: center; background: var(--superficie-2); color: var(--inchiostro-2); }
 .diario-ico.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok-testo); }
 .diario-testo { flex: 1; min-width: 0; line-height: var(--i-testo); }
+/* il testo si ferma a 52 caratteri: quello che viene dopo va a destra, se no su
+   uno schermo largo ogni ora finiva in una colonna sua */
+.diario-testo + * { margin-left: auto; }
 .diario-testo b { font-weight: var(--peso-forte); }
 .diario-sec { color: var(--inchiostro-2); }
 .diario-area { display: inline-flex; vertical-align: -2px; margin: 0 var(--s0); }
