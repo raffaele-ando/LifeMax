@@ -21,7 +21,7 @@ import { progetti, progetto } from '../ponte/ponte';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo as UnPasso } from '../tipi/stato';
-import { selectAree } from '../app/righe';
+import { SceltaArea } from '../componenti/aree';
 import { scadInfo } from '../app/tempo';
 import { etichettaGiorno } from '../app/tempo';
 import { etichettaQuanto, apriQuandoPasso, apriDaAbitudine, chiediMancata } from '../app/viste/attivita';
@@ -29,7 +29,6 @@ import { conAnnulla, toast } from '../app/messaggi';
 import { chiudiSheet } from '../app/fogli';
 import { aggiornaNav } from '../app/navigazione';
 import { render } from '../app/app';
-import { html } from '../componenti/grezzo';
 
 /* una riga per attributo, valore a destra: è la forma degli elenchi di iOS, e
    ha preso il posto di tre riquadri che contenevano altri riquadri */
@@ -90,7 +89,6 @@ export default function Scheda({ id }: { id: string }) {
   const [, bump] = useState(0);
   const nuovoPasso = useRef<HTMLInputElement>(null);
   const scad = useRef<HTMLInputElement>(null);
-  const areaBox = useRef<HTMLSpanElement>(null);
 
   const trovata = LM.load().backlog.find((x) => x.id === id);
   const ridisegna = () => { bump((n) => n + 1); render(); };
@@ -104,12 +102,6 @@ export default function Scheda({ id }: { id: string }) {
     LM.impostaScadenzaBacklog(id, v ? comeGiorno(v) : null);
     ridisegna();
   }, [id, trovata ? trovata.scadenza : null]);
-
-  /* il <select> delle aree lo scrive ancora `selectAree`: è lo stesso di tutta
-     l'app, e riscriverlo vorrebbe dire due sorgenti per la stessa forma. I
-     suoi eventi però non sono di React, quindi si ascolta il `change` vero
-     sul contenitore. */
-  usaCambioNativo(areaBox, (i) => { LM.cambiaAreaBacklog(id, (i as HTMLSelectElement).value); render(); }, [id]);
 
   /* sparita mentre il pannello era aperto (cancellata, o arrivata la fusione
      da un altro dispositivo): si chiude */
@@ -216,7 +208,7 @@ export default function Scheda({ id }: { id: string }) {
       <div className="lista-eti"><Segno nome="ingranaggio" dim={11} />Dettagli</div>
       <div className="lista">
         <RigaSc eti="Area">
-          <span className="sc-val" ref={areaBox} {...html(selectAree('sc-area', b.areaId, 'Area', 'sc-inline'))} />
+          <span className="sc-val"><SceltaArea id="sc-area" area={b.areaId} piu="sc-inline" onScegli={(a) => { LM.cambiaAreaBacklog(id, a); render(); }} /></span>
         </RigaSc>
         {progetti().length || b.progetto ? (
           <RigaSc eti="Progetto">

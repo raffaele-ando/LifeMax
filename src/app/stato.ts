@@ -138,13 +138,6 @@ export type GiornoDiario = GiornoDiDiario;
    `dati/` la deduce da sé: qui serve un nome per passarla a `gruppo`. */
 export type VocePesata = ReturnType<typeof LM.backlogPerImportanza>['ora'][number];
 
-export interface OpzRigaAtt {
-  primo?: boolean;
-  motivo?: string;
-  da?: string;
-  senzaArea?: boolean;
-  compatta?: boolean;
-}
 
 /* ------------------------------------------------- l'esito di una prova */
 export interface FaseProva { n: number; media: number | null; sd: number | null }

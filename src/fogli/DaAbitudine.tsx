@@ -3,29 +3,26 @@
    spesso di una lasciata a «quando capita» — è la parte «quando e dove» delle
    intenzioni di attuazione — ma pretenderla qui vorrebbe dire due decisioni
    per una cosa che ne chiedeva zero. */
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
-import { chipsGiorni, leggiGiorni } from '../app/viste/abitudini';
+import { Giorni, TUTTI_I_GIORNI } from '../componenti/Giorni';
 import { DURATE } from '../app/viste/giornata';
 import { chiudiSheet } from '../app/fogli';
 import { aggiornaNav } from '../app/navigazione';
 import { toast } from '../app/messaggi';
 import { render } from '../app/app';
-import { html } from '../componenti/grezzo';
 
 export default function DaAbitudine({ id }: { id: string }) {
   const b = LM.load().backlog.find((x) => x.id === id);
-  const gg = useRef<HTMLDivElement>(null);
+  const [giorni, mettiGiorni] = useState(TUTTI_I_GIORNI);
   const ora = useRef<HTMLInputElement>(null);
   const dur = useRef<HTMLSelectElement>(null);
   if (!b) { chiudiSheet(); return null; }
   const quella = b;
 
   const crea = () => {
-    if (!gg.current) return;
-    const giorni = leggiGiorni(gg.current);
     const scritta = ora.current ? ora.current.value : '';
     const o = scritta ? comeOra(scritta) : null;
     const d = dur.current ? dur.current.value : '';
@@ -38,14 +35,7 @@ export default function DaAbitudine({ id }: { id: string }) {
     <div className="sc">
       <div className="lista-eti"><Segno nome="calendar" dim={11} />In che giorni</div>
       <div className="sc-gruppo">
-        <div id="ab-giorni" ref={gg}
-          onClick={(e) => {
-            const t = e.target;
-            if (!(t instanceof Element)) return;
-            const c = t.closest('.giorno-chip');
-            if (c) c.classList.toggle('sel');
-          }}
-          {...html(chipsGiorni([1, 2, 3, 4, 5, 6, 0]))} />
+        <div id="ab-giorni"><Giorni scelti={giorni} onCambia={mettiGiorni} /></div>
         <label className="sc-campo"><span>A che ora</span>
           <input type="time" className="tl-time" id="ab-ora" ref={ora} /></label>
         <label className="sc-campo"><span>Quanto dura</span>

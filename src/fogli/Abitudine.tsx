@@ -14,14 +14,13 @@ import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno, ora as comeOra } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
-import { presa } from '../tipi/presa';
-import { GIORNI_ORD, GIORNI_LAB, chipsGiorni, riepilogoGiorni, leggiGiorni, statoAbitudineOggi, giorniAbitudine } from '../app/viste/abitudini';
+import { GIORNI_ORD, GIORNI_LAB, riepilogoGiorni, statoAbitudineOggi, giorniAbitudine } from '../app/viste/abitudini';
 import { DURATE } from '../app/viste/giornata';
 import { areeAttive } from '../app/righe';
 import { feedbackSpunta, conAnnulla, toast } from '../app/messaggi';
 import { chiudiSheet, titoloSheetModificabile } from '../app/fogli';
 import type { CasellaCatena } from '../app/viste/abitudini';
-import { html } from '../componenti/grezzo';
+import { Giorni } from '../componenti/Giorni';
 
 /* «29 lug 2026», come il resto dell'app, invece del formato del sistema */
 function dataLeggibile(g: string): string {
@@ -66,7 +65,6 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
   /* TUTTI I GANCI PRIMA DELL'USCITA ANTICIPATA: React li conta, e nello
      stesso ordine a ogni disegno. */
   const [, bump] = useState(0);
-  const gg = useRef<HTMLDivElement>(null);
   const ora = useRef<HTMLInputElement>(null);
   const dur = useRef<HTMLSelectElement>(null);
   const area = useRef<HTMLSelectElement>(null);
@@ -115,19 +113,6 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
   const giorni = giorniAbitudine(h, 4);
   const prevista = LM.abitudinePrevista(h, LM.todayKey());
 
-  /* le pastiglie dei giorni le scrive `chipsGiorni`: sono le stesse della riga
-     d'aggiunta, e riscriverle vorrebbe dire due sorgenti per la stessa forma.
-     Il tocco si prende sul contenitore. */
-  const toccaGiorno = (e: React.MouseEvent) => {
-    const t = e.target;
-    if (!(t instanceof Element)) return;
-    const chip = t.closest('.giorno-chip');
-    if (!chip) return;
-    chip.classList.toggle('sel');
-    LM.modificaAbitudine(id, { giorni: leggiGiorni(presa(gg.current)) });
-    ridisegna();
-  };
-
   const ar = areeAttive().find((x) => x.id === h.areaId);
   return (
     <div className="abd">
@@ -174,7 +159,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
 
       <div className="gr-titolo">Quando</div>
       <div className="gr">
-        <div className="gr-riga gr-giorni" id="abd-giorni" ref={gg} onClick={toccaGiorno} {...html(chipsGiorni(h.giorni))} />
+        <div className="gr-riga gr-giorni" id="abd-giorni"><Giorni scelti={h.giorni} onCambia={(g) => { LM.modificaAbitudine(id, { giorni: g }); ridisegna(); }} /></div>
         <label className="gr-riga" htmlFor="abd-ora"><span className="gr-eti">Ora</span>
           <span className="gr-valori">
             <input key={h.ora || 'niente'} type="time" className="gr-val" id="abd-ora" ref={ora} defaultValue={h.ora || ''} />
