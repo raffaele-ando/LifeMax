@@ -29,7 +29,7 @@
    ============================================================ */
 import './registro/registro';
 import './stile/token.css';
-import './stile/app.css';
+import './stile/indice.css';
 import './grafica/angoli';
 import './dati/dati';
 /* il trasloco dal vecchio indirizzo (github.io): niente Firebase dentro, quindi può stare qui */

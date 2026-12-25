@@ -1,0 +1,28 @@
+/* LO STILE DELL'APP, IN FILA.
+
+   L'ORDINE CONTA: a parità di forza vince la regola che viene dopo, e molte
+   regole di qui sotto correggono quelle di sopra. Per questo i pezzi seguono
+   l'ordine in cui sono nati, e un argomento può tornare più avanti. Non si
+   riordinano; una regola nuova va nel file del suo argomento, e se deve vincere
+   su un'altra si guarda qui quale dei due viene dopo.
+
+   I valori (colori, misure, spazi) stanno in token.css, che main.tsx carica
+   prima; lab.css lo carica solo il laboratorio. */
+@import './base.css'; /* valori di partenza, testo di base, fondo, impaginazione, cifre */
+@import './testo-e-bottoni.css'; /* componenti di base, come va a capo la prosa, bottoni */
+@import './adesso.css'; /* la vista Adesso */
+@import './andamento.css'; /* Andamento e il riepilogo, i tre gradini degli effetti */
+@import './messaggi-e-timer.css'; /* nota rapida, messaggi, schermo del timer */
+@import './grafici-e-testi.css'; /* grafici, esperimenti, basi scientifiche, stati vuoti */
+@import './pannelli.css'; /* i pannelli che salgono dal basso */
+@import './account-e-diario.css'; /* account, riga in cima, diario, registro tecnico */
+@import './elenchi.css'; /* elenchi, Attività, scheda, aggiunta rapida, rituali */
+@import './giornata.css'; /* la griglia delle ore */
+@import './abitudini-e-dati.css'; /* abitudini, scadenze, check-in, aree, backup */
+@import './avvisi-e-tocco.css'; /* avvisi, bersagli da 44 pixel, stato premuto */
+@import './casa.css'; /* le altre forme di Adesso e la schermata del mattino */
+@import './aspetto.css'; /* movimento, forme e angoli */
+@import './calendario.css'; /* trascinamento, mese, anno, settimana, righe raggruppate */
+@import './rituali-e-ore.css'; /* il rituale aperto e la giornata rivista */
+@import './benvenuto.css'; /* il primo avvio */
+@import './finiture.css'; /* calendari collegati, schermi stretti, spia del cloud */

@@ -1,0 +1,297 @@
+/* ---------- pannello (sheet) ---------- */
+
+@media (max-width: 560px) { .banda-demo .banda-piu { display: none; } }
+
+/* suggerimenti giusti per il dispositivo: le scorciatoie da tastiera non
+   esistono su un telefono, e il pulsante Salva serve solo dove non c'è Invio */
+.cattura-salva { display: none; }
+@media (pointer: coarse) {
+  .cattura-salva { display: inline-flex; flex: none; }
+}
+
+/* pagina congelata mentre un pannello è aperto: niente scorrimento dietro,
+   niente taglio netto sullo sfocato, niente clic su ciò che sta sotto */
+body.sfondo-fermo { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; }
+
+/* Il velo è un pseudo-elemento, non il fondo dell'overlay. Mentre trascini il
+   foglio il velo si schiarisce, e abbassando l'opacità dell'overlay si
+   schiariva anche il foglio, che è suo figlio: si vedeva il contenuto
+   diventare trasparente mentre lo tenevi in mano. */
+.sheet-overlay {
+  position: fixed; inset: 0; z-index: 120;
+  /* la sfocatura è una variabile perché mentre trascini il foglio verso il
+     basso deve scendere con lui: a metà gesto la pagina dietro si legge già a
+     metà. Il valore di riposo è lo stesso di prima. */
+  --sfoca: 8px;
+  backdrop-filter: blur(var(--sfoca)) saturate(.9); -webkit-backdrop-filter: blur(var(--sfoca)) saturate(.9);
+  display: flex; align-items: center; justify-content: center; padding: var(--s4);
+  animation: sfuma .16s var(--ease-out);
+}
+.sheet-overlay::before {
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  background: var(--velo-colore);
+  opacity: var(--velo, 1);
+}
+.sheet-overlay[hidden] { display: none; }
+/* `position: relative; z-index: 1` non è ornamento: il velo qui sopra è un
+   pseudo-elemento ASSOLUTO, e un elemento posizionato si dipinge sopra il
+   contenuto di flusso normale. Senza questa riga il foglio finiva SOTTO al
+   suo stesso velo — grigio e sordo al tocco, con solo la testata (che è
+   `sticky`, quindi posizionata) che restava bianca e cliccabile. Da fuori si
+   vedeva come «i bottom sheet si bloccano tutti». */
+/* IL FOGLIO NON SCORRE: SCORRE IL SUO CORPO.
+   Per molto tempo era il foglio intero a scorrere, e da lì venivano tre
+   difetti che sembravano tre bug diversi.
+   1. L'anello del bordo è uno pseudo-elemento ASSOLUTO, e un elemento
+      assoluto dentro un contenitore che scorre SCORRE CON IL CONTENUTO. Il
+      filo del bordo si staccava dal foglio e se ne andava a spasso: un arco
+      d'angolo in mezzo alle parole, una riga orizzontale che tagliava il
+      testo a metà, una cornice che non chiudeva. Sembrava «il supercerchio è
+      rotto» e non lo era: era il bordo che scorreva via.
+   2. La testata era `sticky` e si fermava al riquadro INTERNO, cioè sotto
+      gli 8px di imbottitura in cima: in quella fessura passava il contenuto
+      che scorreva, e si vedeva mezzo tasto colorato sopra il foglio.
+   3. Il contenuto che scorre sotto una testata trasparente si legge come
+      testo tagliato.
+   Adesso la testata e la maniglia sono due righe ferme, e il pezzo che
+   scorre è solo `.sheet-corpo`. L'imbottitura orizzontale sta su tutti e
+   tre: il contenuto resta largo come prima, e la barra di scorrimento va a
+   filo del bordo, dove sta di casa. */
+.sheet {
+  position: relative; z-index: 1;
+  width: 100%; max-width: 460px; max-height: 88vh; max-height: 88dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  background: var(--superficie-1); border: 1px solid var(--bordo);
+  border-radius: var(--r-3); box-shadow: var(--e3); padding: 0;
+}
+/* L'ANIMAZIONE D'INGRESSO SI FA UNA VOLTA SOLA, E STA IN UNA CLASSE SUA.
+   Quando stava nella regola del foglio, bastava che una classe la spegnesse e
+   la riaccendesse per farla ripartire da zero: `.sheet-trascina` la spegne
+   (`animation: none`) durante il trascinamento, e togliendola il browser la
+   considerava di nuovo valida e la faceva ricominciare. Risultato: a ogni
+   gesto — anche solo tirando in SU, dove il foglio non si muove nemmeno — il
+   pannello risaliva da sotto come se si fosse riaperto. Adesso la classe la
+   mette chi apre il foglio e se ne va appena finisce: da lì in poi non c'è
+   più niente da riaccendere. */
+.sheet-entra { animation: entra .3s var(--ease-spring); }
+.sheet-maniglia { display: none; }
+/* mentre il dito lo tiene: nessuna transizione, il foglio segue la mano.
+   `sheet-molla` è il ritorno al suo posto, `sheet-via` è il congedo. */
+.sheet-trascina { transition: none !important; animation: none !important; will-change: transform; }
+.sheet-molla { transition: transform .3s var(--ease-spring); }
+.sheet-via { transition: transform var(--d-esce) var(--ease-out); }
+/* il titolo del pannello, quando si può cambiare: stessa faccia del titolo,
+   nessuna cornice, si scrive dentro */
+textarea.sheet-titolo-inp {
+  font: inherit; width: 100%; border: 0; background: none; box-shadow: none;
+  padding: 0; min-height: 0; color: inherit; resize: none; overflow: hidden;
+  line-height: inherit; display: block;
+}
+textarea.sheet-titolo-inp:focus { box-shadow: none; outline: 2px solid var(--accento); outline-offset: 3px; border-radius: var(--r-1); }
+/* in alto, non a metà: con un titolo di sei righe la × finiva in mezzo al testo */
+.sheet-testa { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s4) var(--s1); flex: none; background: var(--superficie-1); z-index: 1; }
+.sheet-testa-sx { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s0); min-width: 0; }
+/* La via del ritorno sta SOPRA il nome del posto, non accanto: sopra si legge
+   come «vengo da lì», accanto sembrerebbe un secondo titolo. Porta il nome
+   del posto da cui vieni, perché una freccia sola non dice dove torni. */
+.sheet-indietro {
+  position: relative;
+  display: inline-flex; align-items: center; gap: var(--s1);
+  font-size: var(--f-nota); font-weight: var(--peso-titolo); color: var(--accento-testo);
+  background: none; border: 0; padding: 0; cursor: pointer; max-width: 100%;
+}
+.sheet-indietro span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* la freccia del chevron guarda a sinistra: è la stessa figura del resto
+   dell'app, girata di un quarto */
+.sheet-indietro .ico { transform: rotate(90deg); flex: none; }
+.sheet-indietro:hover { text-decoration: underline; }
+
+/* TASTI-ICONA — stessa misura e stesso angolo in tutta l'app (34px, r-1):
+   prima erano 22, 24, 27, 32, 34 e con tre raggi diversi. */
+.sheet-chiudi { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-1); color: var(--inchiostro-2); transition: background var(--t-veloce); }
+.sheet-chiudi:hover { background: var(--superficie-2); }
+/* fra un gruppo e l'altro: erano 4px, meno degli 8-10 che separano le cose
+   DENTRO un gruppo — la vicinanza diceva il contrario del vero */
+.sheet-corpo { display: flex; flex-direction: column; gap: var(--s2); flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s2) var(--s4) var(--s5); }
+
+.imp-sezione { padding: var(--s3) 0; border-top: 1px solid var(--griglia); }
+.imp-sezione:first-child { border-top: none; }
+/* ETICHETTE — due ruoli, ognuno con un aspetto solo.
+   1) etichetta di SEZIONE: maiuscoletto spaziato, dice «da qui comincia un
+      blocco» (IMPORTANTI, ACCOUNT, ENTRO QUANDO…);
+   2) etichetta di CAMPO: frase normale sopra un comando («Quanta energia
+      hai?»). In maiuscoletto una domanda sembra urlata. */
+.imp-eti {
+  font-size: var(--f-micro); font-weight: var(--peso-display); color: var(--inchiostro-2);
+}
+label.campo {
+  font-size: var(--f-voce); font-weight: var(--peso-titolo); letter-spacing: 0; text-transform: none; color: var(--inchiostro-2);
+}
+.imp-eti { margin-bottom: var(--s2); }
+.imp-seg { display: flex; width: 100%; }
+.imp-seg button { flex: 1; justify-content: center; }
+.imp-nota { margin-top: var(--s2); }
+/* l'etichetta della sezione ha già il suo distacco sotto: una nota subito
+   dopo non ne aggiunge un secondo, o il titolo si stacca dal suo testo più di
+   quanto la sezione si stacchi dalla prossima */
+.imp-eti + .imp-nota { margin-top: 0; }
+
+
+/* L'ANTEPRIMA — com'è fatta la notifica che arriverà.
+   Una promessa scritta a parole («ti arriva una notifica») si capisce a metà.
+   Farla vedere costa quattro righe e toglie il dubbio. */
+.imp-anteprima {
+  display: flex; align-items: flex-start; gap: var(--s2);
+  margin-top: var(--s3);
+  padding: var(--s3);
+  background: var(--superficie-2);
+  border: 1px solid var(--griglia);
+  border-radius: var(--r-2);
+  font-size: var(--f-voce); line-height: var(--i-testo);
+}
+.imp-anteprima .ico { flex: none; margin-top: var(--s0); color: var(--inchiostro-muto); }
+.imp-anteprima b { font-size: var(--f-voce); }
+
+/* UNA RIGA CON UN INTERRUTTORE — «Come ti avviso».
+   Tre pezzi: il segno acceso/spento, il testo, e l'ora. A schermi stretti
+   l'ora scende sotto invece di schiacciare il testo, perché un campo orario
+   sotto i 44px non si centra col dito. */
+.prom-riga {
+  display: flex; align-items: flex-start; gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--griglia);
+  flex-wrap: wrap;
+}
+.prom-riga:first-of-type { border-top: none; padding-top: var(--s2); }
+.prom-testo { flex: 1 1 150px; min-width: 0; }
+.prom-testo b { display: flex; align-items: center; gap: var(--s2); font-size: var(--f-testo); }
+.prom-testo span { display: block; color: var(--inchiostro-2); font-size: var(--f-voce); line-height: var(--i-titolo); margin-top: var(--s0); }
+/* spento non è nascosto: il testo resta leggibile, cambia il peso */
+.prom-riga.spenta .prom-testo b { color: var(--inchiostro-2); }
+.prom-riga.spenta .prom-ora { opacity: .45; }
+
+/* L'INTERRUTTORE — un tondo che si riempie.
+   Non una levetta: una levetta disegnata a mano si confonde con un pulsante,
+   e su iOS quella vera non si può usare dentro una riga così. Il segno dentro
+   dice quale dei due stati è, senza dover ricordare da che parte è «acceso». */
+.prom-int {
+  flex: none; width: 26px; height: 26px; margin-top: var(--s0);
+  display: grid; place-items: center;
+  border-radius: var(--r-tondo);
+  border: 1px solid var(--bordo-forte);
+  background: var(--superficie-2);
+  color: var(--inchiostro-2);
+  /* il tocco arriva a 44px senza che il tondo cresca */
+  position: relative;
+}
+/* l'area del tocco non sta più qui: vedi il blocco (pointer: coarse), dove
+   l'interruttore diventa grande quanto il dito invece di allargarsi con uno
+   pseudo-elemento che il ritaglio si porterebbe via. */
+.prom-int[aria-checked="true"] {
+  background: var(--interruttore-acceso); border-color: transparent; color: var(--testo-su-pieno);
+}
+/* I CAMPI ORA di questa schermata non sono quelli della striscia della
+   giornata: là stanno dentro una riga alta ventotto pixel e devono essere
+   minuscoli, qui sono un comando che si tocca col dito. E devono starci
+   dentro anche scritti in dodici ore con AM/PM, che è come li scrive un
+   telefono in inglese: a 92px «08:30 AM» finiva tagliato. */
+input.prom-ora, input.prom-t {
+  flex: none; width: auto; min-width: 118px;
+  padding: var(--s2) var(--s3); font-size: var(--f-nome);
+  border: 1px solid var(--bordo-forte); border-radius: var(--r-2);
+  background: var(--superficie-1); box-shadow: var(--e1);
+  transition: border-color var(--t-veloce), box-shadow var(--t-veloce);
+}
+/* le due ore della finestra: «non prima delle» → «non dopo le». Stanno in
+   colonna appena la riga si stringe, che è la sola alternativa a farle
+   diventare due campi da quaranta pixel dove non si legge l'ora. */
+.chiedi-ore { display: inline-flex; align-items: center; gap: var(--s2); flex: none; flex-wrap: wrap; justify-content: flex-end; }
+.chiedi-tratto { color: var(--inchiostro-muto); font-weight: var(--peso-titolo); }
+input.prom-ora:focus, input.prom-t:focus {
+  outline: none; border-color: var(--accento);
+  box-shadow: 0 0 4px 2.5px color-mix(in srgb, var(--accento) 26%, transparent);
+}
+input.prom-ora:disabled, input.prom-t:disabled { background: var(--superficie-2); }
+/* «l'ora di ognuna»: sta in cima e non in mezzo, perché quando il titolo va
+   a capo un testo centrato verticalmente finisce a metà di due righe */
+.prom-ora-no { flex: none; color: var(--inchiostro-muto); font-size: var(--f-nota); align-self: flex-start; margin-top: var(--s1); }
+
+/* la fascia: due orari in fila, con le etichette attaccate al loro campo */
+.prom-fascia { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.prom-fascia .campo { margin: 0; }
+/* neutro col cestino: la ruggine sta nella domanda di conferma */
+.imp-pericolo { color: var(--inchiostro-1); }
+.imp-pericolo:hover { background: var(--premuto); border-color: var(--linea-controllo); }
+
+.menu-lista { display: flex; flex-direction: column; gap: var(--s2); padding-bottom: var(--s1); }
+.menu-voce {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s3) var(--s4); border-radius: var(--r-2);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  font-weight: var(--peso-forte); font-size: var(--f-testo); text-align: left;
+  transition: transform var(--t-veloce), box-shadow var(--t-media);
+}
+.menu-voce:hover { transform: translateY(-1px); box-shadow: var(--e2); }
+.menu-voce span { flex: 1; }
+.menu-voce .ico:last-child { color: var(--inchiostro-muto); }
+/* le pagine da leggere una volta non hanno bisogno della stessa scheda piena
+   delle pagine di tutti i giorni: restano a portata, smettono di pesare */
+.menu-extra { background: none; border-color: transparent; font-size: var(--f-voce); font-weight: var(--peso-forte); padding: var(--s2) var(--s4); color: var(--inchiostro-2); }
+.menu-extra .ico:first-child { opacity: .7; }
+.menu-extra:hover { background: var(--superficie-2); border-color: var(--bordo); }
+.menu-lista .nav-sep { margin: var(--s1) var(--s3); }
+.menu-account { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; font-size: var(--f-voce); color: var(--inchiostro-2); }
+.menu-account b { color: var(--inchiostro-1); }
+.menu-account .ico { color: var(--ok); }
+.menu-account .btn { margin-left: auto; }
+
+@media (max-width: 860px) {
+  .sheet-overlay { align-items: flex-end; padding: 0; }
+  .sheet {
+    max-width: 100%; max-height: 90vh; max-height: 90dvh; border-radius: var(--r-3) var(--r-3) 0 0;
+    padding: 0;
+  }
+  .sheet-testa { padding: var(--s1) var(--s4) var(--s1); }
+  .sheet-corpo { padding: var(--s1) var(--s4) calc(24px + env(safe-area-inset-bottom)); }
+  .sheet-entra { animation: sheetSu .32s var(--ease-out); }
+  /* la maniglia: unica via d'uscita col dito. Si vede come una barretta di
+     4 px, ma il bersaglio è alto 30 e larga come mezzo foglio. */
+  .sheet-maniglia {
+    /* `flex: none`: nel foglio in colonna la maniglia era l'unica cosa che
+       poteva stringersi, e con un contenuto lungo si schiacciava — 23px nel
+       Registro, 4 nelle riflessioni, sparita a 320 — e ogni pannello aveva il
+       titolo a un'altezza sua. La testata le sale addosso di 12: il bersaglio
+       resta di 44, la fascia vuota no. */
+    flex: none;
+    display: block; width: 100%; max-width: 220px; height: 44px; margin: 0 auto calc(-1 * var(--s3));
+    background: none; border: 0; position: relative;
+  }
+  .sheet-maniglia::after {
+    content: ''; position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+    width: 40px; height: 4px; border-radius: var(--r-tondo); background: var(--baseline);
+  }
+  .sheet-maniglia:active::after { background: var(--inchiostro-muto); }
+  /* col dito la x sparisce: la maniglia fa già quel lavoro */
+  .sheet-chiudi { display: none; }
+  /* la maniglia e la testata sono la presa del gesto: il browser non deve
+     rubarlo per scorrere la pagina */
+  .sheet-maniglia, .sheet-testa { touch-action: none; }
+  .sheet-testa h2 { cursor: grab; }
+}
+@keyframes sheetSu { from { transform: translateY(100%); } }
+
+/* ---------- rituali: sotto-navigazione ---------- */
+
+
+/* ---------- banda demo (richiudibile) ---------- */
+
+.banda-demo { display: flex; align-items: center; gap: var(--s2); }
+/* SOLO il figlio diretto: il selettore discendente prendeva anche lo span
+   annidato «: modifica pure…», che diventava un elemento flex centrato per
+   conto suo e spezzava la frase in due tronconi («Dati di esempio» a
+   sinistra, «: modifica pure…» al centro) */
+.banda-demo > span { flex: 1; display: inline-flex; align-items: center; gap: var(--s2); justify-content: center; flex-wrap: wrap; }
+.banda-demo .ico { color: var(--accento); flex: none; }
+.banda-x { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--r-1); color: var(--inchiostro-muto); flex: none; transition: background var(--t-veloce); }
+.banda-x:hover { background: color-mix(in srgb, var(--inchiostro-1) 8%, transparent); }
+@media (max-width: 860px) { .banda-demo > span { justify-content: flex-start; text-align: left; } }

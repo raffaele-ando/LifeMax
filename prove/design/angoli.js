@@ -327,7 +327,7 @@ const CONTORNO = `(function (b64, R, dritto) {
      non c'è niente da rigenerare e niente da confrontare. Le cose da
      pretendere sono altre tre, e la terza è quella che conta. */
   {
-    const css = fs.readFileSync(path.join(RAMO, 'src', 'stile', 'app.css'), 'utf8');
+    const css = require('../comune/dove').foglioDiStile();
     ok('il blocco generato è sparito dal foglio di stile',
       css.indexOf('==== SUPERCERCHI') < 0, 'trecentoquattordici kilobyte in meno');
     /* nessuna regola scritta a mano deve dare una forma col ritaglio: se ce

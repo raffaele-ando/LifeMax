@@ -7,7 +7,7 @@
    quattro funzioni di stringa in `pezzi/stringhe.ts`, quelle che `app.ts`
    usa per costruire HTML — e questi sono i pezzi, non «i pezzi di React».
 
-   Le classi CSS restano quelle di `app.css`. `tipo` resta il RUOLO e mai il
+   Le classi CSS restano quelle di `src/stile/`. `tipo` resta il RUOLO e mai il
    colore: la regola di docs/design.md — uno pieno per schermata — vive qui
    dentro. */
 /* PERCHÉ OGNI PROPRIETÀ FACOLTATIVA È SCRITTA `?: X | undefined`.

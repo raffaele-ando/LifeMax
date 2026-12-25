@@ -419,7 +419,7 @@ function setNav(v: NonNullable<Stato['profilo']['nav']>): void {
    e non si puo' togliere e' una trappola: chi lo trova fastidioso deve
    poterlo chiudere senza cercare, non imparare a tenere il dito dritto. */
 /* Gli effetti: uno strumento di misura, non una preferenza di gusto. Vedi
-   il commento lungo in app.css. Cambiandoli va rifatta la forma di tutto,
+   il commento lungo in stile/andamento.css. Cambiandoli va rifatta la forma di tutto,
    perché «minimi» toglie i ritagli e «pieni» li rimette. */
 function setEffetti(v: Stato['profilo']['effetti']): void {
   const s = LM.load();

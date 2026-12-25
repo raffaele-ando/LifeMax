@@ -1,0 +1,474 @@
+/* ============================================================
+   DENTRO UN RITUALE APERTO: niente scatole nella scatola. Il rituale è già
+   la scheda bianca; quello che c'è dentro sono righe separate da una linea,
+   titoletti, campi grigi e una fila di azioni.
+   ============================================================ */
+.rit-corpo { padding: 0 var(--s4) var(--s4); }
+.rit-corpo .card, .rit-corpo > .card { background: none !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+.rit-corpo .card + .card { margin-top: var(--s2) !important; }
+.rit-corpo .lista, .rit-corpo .lista.mt-s { background: none !important; border-radius: 0 !important; margin: 0; }
+.rit-corpo .lista > * + * { border-top: 1px solid var(--bordo); }
+.rit-corpo .lista .lista-riga, .rit-corpo .lista .sc-riga { padding-left: 0; padding-right: 0; min-height: 52px; }
+.rit-sez { display: flex; align-items: center; justify-content: space-between; margin: var(--s4) 0 var(--s1); font-size: var(--f-voce); font-weight: var(--peso-titolo); color: var(--inchiostro-2); min-height: 32px; }
+.rit-sez:first-child { margin-top: var(--s1); }
+.rit-sez .sp-link { min-height: 32px; font-size: var(--f-voce); }
+.rit-azioni { display: flex; align-items: center; gap: var(--s4); margin-top: var(--s3); }
+.rit-azioni .btn-primario { flex: 1; min-height: 48px; }
+.rit-azioni .sp-link { flex: none; }
+/* le cose scelte per oggi: righe, non schede */
+.rit-corpo .lista-azioni { gap: 0; }
+.rit-corpo .riga-azione { background: none; border: 0; box-shadow: none; border-radius: 0; padding: var(--s3) 0; }
+.rit-corpo .riga-azione + .riga-azione { border-top: 1px solid var(--bordo); }
+.rit-corpo .riga-azione:hover { transform: none; box-shadow: none; }
+/* la riga per aggiungere: un campo grigio e il più, senza cornice intorno */
+.rit-corpo .agg-riga, .sheet .agg-riga { border: 0; background: var(--superficie-2); box-shadow: none; padding: var(--s1); }
+.rit-corpo .agg-riga:focus-within, .sheet .agg-riga:focus-within { box-shadow: 0 0 0 2px var(--accento); }
+.rit-corpo input.agg-testo, .sheet input.agg-testo { background: none !important; }
+.rit-corpo .agg-ok, .sheet .agg-ok { background: var(--superficie-1); }
+/* i voti della sera: righe senza cornici intorno ai numeri */
+.rit-corpo .voto-area + .voto-area { border-top: 1px solid var(--bordo); }
+.rit-corpo .voto-area { padding: var(--s2) 0; }
+.rit-corpo .voto-area .stelline button { border: 0; background: var(--superficie-2); }
+.rit-corpo .voto-area .stelline button.sel { background: var(--selezione-fondo); color: var(--selezione-testo); box-shadow: inset 0 0 0 1.5px var(--selezione-bordo); }
+.rit-corpo label.campo { margin: var(--s4) 0 var(--s2); }
+.rit-corpo .btn-grande { width: 100%; max-width: none; }
+.rit-corpo .riga-flex.mt { margin-top: var(--s4); }
+
+/* --- i pasti del registro: nome e di solito, poi sì / no / l'ora --- */
+.sc-riga-alta[data-pasto] .sc-eti { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.sc-riga-alta[data-pasto] .sc-eti .ico { display: none; }
+.sc-riga-alta[data-pasto] .rec-solito { display: block !important; font-size: var(--f-nota); font-weight: var(--peso-testo); color: var(--inchiostro-2); }
+.sc-riga-alta[data-pasto] .q-chip { min-height: 36px; min-width: 48px; padding: 0 var(--s3); border-radius: var(--r-tondo); background: var(--superficie-2); }
+/* l'ora a parte: vuota, si vede come un orologio da toccare */
+.sc-riga-alta[data-pasto] .rec-ora {
+  width: 44px; height: 36px; min-height: 0; padding: 0; border: 0; border-radius: var(--r-tondo); background: var(--superficie-2); color: var(--accento-testo); font-weight: var(--peso-forte); font-size: var(--f-testo); text-align: center;
+}
+.sc-riga-alta[data-pasto] .rec-ora:invalid { color: transparent; }
+.sc-riga-alta[data-pasto] .rec-ora:invalid::-webkit-datetime-edit { opacity: 0; }
+.sc-riga-alta[data-pasto] .rec-ora:valid { width: 76px; }
+.sc-riga-alta[data-pasto] .rec-alt.on .rec-ora { background: var(--selezione-fondo); color: var(--selezione-testo); box-shadow: inset 0 0 0 1.5px var(--selezione-bordo); }
+/* il sì e il no scelti si vedono */
+.sc-riga-alta[data-pasto] .q-chip.on { background: var(--selezione-fondo); color: var(--selezione-testo); box-shadow: inset 0 0 0 1.5px var(--selezione-bordo); }
+/* l'ora a parte, quando c'è: pillola tonale con l'orologio blu (il campo
+   riparte vuoto apposta, l'ora scelta è scritta sotto il nome) */
+.sc-riga-alta[data-pasto] .rec-ora { min-width: 0 !important; max-width: 76px; }
+.sc-riga-alta[data-pasto] .rec-ora:invalid { width: 64px; }
+.rit-corpo .icona-btn { border: 0; background: none; box-shadow: none; color: var(--inchiostro-muto); }
+
+.sc-riga-alta[data-pasto] .rec-alt { position: relative; }
+.rec-ico { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--inchiostro-2); }
+.rec-alt.on .rec-ico { color: var(--selezione-testo); }
+.rec-ora:valid + .rec-ico { display: none; }
+.banda-demo { align-items: center; }
+.banda-togli { margin-left: auto; min-height: 44px; padding: 0 var(--s3); }
+
+/* una data vuota dice «Mai»: il campo resta lì sotto e si tocca come sempre */
+.gr-data { position: relative; display: inline-flex; }
+.gr-data input:invalid { color: transparent; }
+.gr-data input:invalid::-webkit-datetime-edit { opacity: 0; }
+.gr-mai { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: var(--f-testo); font-weight: var(--peso-forte); color: var(--inchiostro-2); }
+.gr-data input:valid + .gr-mai { display: none; }
+/* i valori da toccare sono bersagli veri, non rettangolini */
+.gr input.gr-val, .gr select.gr-val, .gr-riga input.gr-val, .gr-riga select.gr-val { height: 40px; min-width: 6.5em; }
+.gr input[type="date"].gr-val { min-width: 8.5em; }
+
+/* la riga «nuova abitudine»: le scelte nello stesso riquadro della sua scheda */
+.agg-opz .agg-gr { width: 100%; margin-top: var(--s1); }
+.agg-gr .gr-riga { min-height: 52px; }
+.agg-gr .gr-giorni { min-height: 0; }
+.agg-gr .gr-giorni .giorni-chips { display: flex; width: 100%; justify-content: space-between; gap: var(--s2); }
+.agg-gr .gr-mai { font-weight: var(--peso-testo); color: var(--inchiostro-muto); }
+.agg-opz:has(.agg-gr) { padding: var(--s2) 0 0; }
+
+/* la zona per togliere l'orario: c'è solo mentre trascini */
+.gio-so-drop { display: none; }
+body.sto-trascinando .gio-so-drop {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  position: fixed; left: 16px; right: 16px; z-index: 90;
+  bottom: calc(var(--tabbar-h, 76px) + env(safe-area-inset-bottom, 0px) + 16px);
+  height: 56px; border-radius: calc(18px * var(--sq));
+  background: var(--superficie-1); color: var(--inchiostro-2); font-weight: var(--peso-forte); font-size: var(--f-testo);
+  border: 2px dashed var(--bordo-forte); box-shadow: var(--e2);
+}
+body.sto-trascinando .gio-so-drop.drop-attivo { border-style: solid; border-color: var(--accento); color: var(--accento-testo); background: var(--accento-tenue, var(--superficie-2)); }
+@media (min-width: 861px) { body.sto-trascinando .gio-so-drop { left: auto; right: 24px; bottom: 24px; width: 260px; } }
+
+
+/* i tre numeri del profilo: il numero sopra, la parola sotto, così non
+   toccano il bordo nemmeno sul telefono più stretto */
+.prof-numero { flex-direction: column; align-items: center; gap: var(--s0); padding: 0 var(--s2); text-align: center; }
+.prof-numero b { line-height: var(--i-display); }
+.prof-numero span { line-height: var(--i-titolo); }
+
+/* Scoperte: il registro non sta dentro un riquadro — i suoi elenchi sono già
+   riquadri, e due bordi uno dentro l'altro rubavano metà della riga */
+.lez-card { background: none; box-shadow: none; border: 0; padding: 0; }
+
+/* NEL FOGLIO NIENTE SI STRINGE. Il corpo del foglio è una colonna flessibile
+   che scorre: senza questo, quando il contenuto era più alto dello schermo i
+   riquadri si schiacciavano invece di far scorrere, e il loro `overflow:
+   hidden` tagliava l'ultima riga (la cena, l'ultimo promemoria, l'ultimo
+   interruttore) — visibile a metà e impossibile da toccare. */
+.sheet-corpo > *, .sheet-corpo > form > * { flex-shrink: 0; }
+
+/* la carta di un'abitudine: stessi margini a destra e a sinistra, l'ora va
+   nella riga sotto il nome (una colonna vuota spostava i nomi senza ora) */
+.ab-carta { padding: var(--s2) var(--s4); gap: var(--s2); }
+.ab-sub .ab-ora { display: inline; width: auto; font-size: var(--f-nota); font-weight: var(--peso-titolo); color: var(--inchiostro-1); border: 0; box-shadow: none; }
+.ab-punto { margin: 0 var(--s0); color: var(--inchiostro-muto); }
+
+/* «Mettila in un giorno»: le pastiglie vanno a capo dentro i margini del
+   foglio, invece di uscire tagliate dal bordo destro */
+.sc-quando { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; gap: var(--s2); }
+/* i passi: i comandi in fondo alla riga sono segni, non riquadri bianchi
+   incollati al bordo, e la riga ha lo stesso margine dai due lati */
+.sc-passo { padding-right: var(--s2); gap: var(--s2); }
+.sc-passo .icona-btn { background: none; border: 0; box-shadow: none; width: 40px; height: 40px; color: var(--inchiostro-muto); }
+.sc-passo .icona-btn:active { background: var(--premuto); }
+
+/* lo schermo della concentrazione: musica e cambio, piccoli, in una riga */
+.conc-altri { display: flex; justify-content: center; gap: var(--s2); flex-wrap: wrap; }
+/* la musica: il link occupa la riga */
+.mus-riga { flex-wrap: wrap; row-gap: var(--s2); padding-top: var(--s3); padding-bottom: var(--s3); }
+.mus-valori { flex: 1 1 100%; }
+.mus-link { flex: 1; min-width: 0; height: 40px; padding: 0 var(--s3); border-radius: var(--r-1); border: 1px solid var(--bordo); background: var(--superficie-2); font-size: var(--f-voce); }
+.gr-nota { font-size: var(--f-voce); color: var(--inchiostro-2); margin: var(--s3) var(--s1) 0; }
+/* il tempo col timer */
+.ses-titolo { display: flex; justify-content: space-between; }
+
+/* IL CAMPO VELATO: c'è (il calendario del sistema si apre da lui e gli si
+   appoggia vicino) ma non si vede e non prende tocchi. Lo apre la riga che
+   lo porta, tutta, con `data-apri-campo`. */
+input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-velato {
+  position: absolute !important; left: 0 !important; bottom: 0 !important; top: auto !important; right: auto !important;
+  width: 1px !important; height: 1px !important; min-width: 0 !important; max-width: 1px !important; min-height: 0 !important;
+  padding: 0 !important; border: 0 !important; margin: 0 !important;
+  opacity: 0; pointer-events: none; box-shadow: none; overflow: hidden; clip-path: inset(50%);
+}
+/* chi porta un campo velato lo tiene dentro di sé */
+[data-apri-campo] { position: relative; }
+[data-apri-campo] { cursor: pointer; }
+
+/* LA «X» DENTRO LA PILLOLA: un cerchietto grigio a destra del valore, che
+   c'è solo quando il valore c'è. Il bersaglio vero è più grande del segno. */
+.gr-pillola { position: relative; display: inline-flex; align-items: center; }
+.gr-pillola.piena .gr-val { padding-right: var(--s6); }
+.gr-svuota {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 22px; height: 22px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center;
+  background: color-mix(in srgb, var(--inchiostro-1) 22%, transparent); color: var(--superficie-1);
+}
+.gr-svuota::after { content: ''; position: absolute; inset: -11px; }
+.gr-svuota:active { transform: translateY(-50%) scale(.9); }
+.gr-svuota { border-radius: 50% !important; corner-shape: round; }
+
+/* LA SCHEDA DI UN BLOCCO DELLA GIORNATA: tre riquadri e basta, vicini.
+   I valori (ora, durata, area) in uno; i comandi (sposta, elimina) in un
+   altro, con le loro icone; niente titoletti di sezione a fare spazio. */
+.ig-ed { gap: 0; }
+.ig-ed .abd-chi { margin: 0 0 var(--s3); }
+.ig-ed .ig-fatto { margin: 0 0 var(--s3); min-height: 48px; }
+.ig-ed .gr + .gr { margin-top: var(--s3); }
+.ig-ed .ig-azioni { margin-top: var(--s3); }
+.ig-ed .ig-azioni .gr-riga { min-height: 48px; }
+/* «Elimina» e «Termina l'abitudine» nella scheda: neutri con l'icona */
+.gr-rosso, .gr-agg.gr-rosso { color: var(--inchiostro-1); }
+/* quello che elimina è ruggine dappertutto: era ruggine nella scheda, nero nel
+   calendario e nero al centro nell'abitudine. Scollegare e terminare non
+   cancellano niente, e restano neutri */
+.gr-agg.ig-rimuovi { color: var(--critico-testo); }
+
+.sc-togli-ag { margin-left: var(--s0); font-size: inherit; }
+.gr-svuota { z-index: 1; }
+
+/* ============================================================
+   LA GIORNATA, RIVISTA. Niente riquadro attorno a tutto: la giornata sta
+   sulla pagina come un calendario, e i suoi pezzi (il sonno, le cose senza
+   orario) sono righe pulite invece di scatole dentro una scatola.
+   ============================================================ */
+.giornata:not(.giornata-pop) { background: none; box-shadow: none; border: 0; padding: 0; }
+.giornata:not(.giornata-pop) > .orizz-barra { margin: 0 0 var(--s2); padding: 0; border: 0; }
+/* (dentro a un pannello il titolo resta piccolo: vedi `.giornata > …`) */
+/* la stessa barra in Giorno, Settimana, Mese e Anno: il titolo al centro e le
+   frecce tonde. Prima solo il Giorno era così, e cambiando vista la data
+   saltava a sinistra e le frecce diventavano quadrate */
+.orizz-barra .orizz-eti, .giornata:not(.giornata-pop) > .orizz-barra .orizz-eti { flex: 1; font-size: var(--f-sezione); font-weight: var(--peso-display); justify-content: center; text-align: center; }
+.orizz-barra .icona-btn { width: 44px; height: 44px; border: 0; background: var(--superficie-1); box-shadow: var(--e1); border-radius: 50%; corner-shape: round; }
+.giornata .orizz-barra.via-da-oggi { margin: 0 0 var(--s2); padding: 0; background: none; }
+/* il sonno: una riga sola, piccola, che si apre */
+.giornata .gio-sonno { margin: 0 0 var(--s3); border: 0; background: var(--superficie-1); box-shadow: var(--e1); border-radius: var(--r-2); }
+.giornata .gio-sonno-testa { min-height: 44px; padding: var(--s2) var(--s4); }
+/* la griglia su un fondo suo */
+.giornata:not(.giornata-pop) #tl-grid-host { background: var(--superficie-1); border-radius: var(--r-3); box-shadow: var(--e1); padding: var(--s3) var(--s3) var(--s3) var(--s1); }
+/* SENZA ORARIO: righe di un elenco, non scatole. Spunta, nome intero,
+   e a destra l'orologio per dargli un'ora. */
+.giornata .gio-so { margin-top: var(--s5); border-top: 0; padding-top: 0; }
+.giornata .gio-so > .lista-eti { margin: 0 var(--s1) var(--s2); }
+.giornata .gio-so-riga { background: var(--superficie-1); padding: var(--s1) var(--s1) var(--s1) var(--s4); gap: var(--s2); min-height: 52px; box-shadow: var(--e1); }
+.giornata .lista-eti + .gio-so-riga { border-radius: var(--r-3) var(--r-3) 0 0; }
+.giornata .gio-so-riga:last-child { border-radius: 0 0 var(--r-3) var(--r-3); }
+.giornata .lista-eti + .gio-so-riga:last-child { border-radius: var(--r-3); }
+.giornata .gio-so-riga + .gio-so-riga { border-top: 1px solid var(--bordo); }
+.giornata .gio-so-riga .tl-check { width: 44px; height: 44px; min-width: 44px; margin-left: -10px; border: 0; background: none; border-radius: 50%; corner-shape: round; position: relative; z-index: 0; }
+.giornata .gio-so-riga .tl-check::before { content: ''; position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--baseline); z-index: -1; }
+.giornata .gio-so-riga.fatta .tl-check { background: none; color: var(--testo-su-pieno); }
+.giornata .gio-so-riga.fatta .tl-check::before { background: var(--ok-pieno); border-color: transparent; }
+.giornata .gio-so-corpo { border: 0; background: none; padding: var(--s2) 0; min-height: 44px; }
+.giornata .gio-so-corpo:hover { background: none; }
+.giornata .gio-so-testo { white-space: normal; overflow: visible; font-size: var(--f-testo); font-weight: var(--peso-forte); }
+.gio-so-ora { position: relative; flex: none; width: 44px; height: 44px; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; color: var(--accento-testo); cursor: pointer; }
+.gio-so-ora:active { background: var(--premuto); }
+.giornata .gio-so-riga .manico { display: none; }
+/* l'aggiunta e il piede */
+.giornata .tl-add { margin-top: 16px; padding-top: 0; border-top: 0; }
+.giornata:not(.giornata-pop) .tl-piede { border-top: 0; margin-top: 8px; padding-top: 0; align-items: center; }
+.giornata:not(.giornata-pop) .tl-piede .btn { width: auto; background: none; border: 0; box-shadow: none; color: var(--accento-testo); font-weight: var(--peso-forte); min-height: 44px; }
+.gio-so-ora-campo { color-scheme: inherit; }
+
+/* la pastiglia scelta resta tonale anche dentro una riga di valori */
+.sc-val .q-chip.on, .lista .q-chip.on, .q-chips .q-chip.on { background: var(--selezione-fondo); color: var(--selezione-testo); border-color: var(--selezione-bordo); }
+.q-chip.on .ico { color: currentColor; }
+
+.ritmo-pasto .gr-val { min-width: 7.5em; }
+
+/* SUL TABLET LE SCHEDE NON SONO LARGHE QUANTO LO SCHERMO: salgono dal basso
+   come sul telefono, ma in una colonna leggibile al centro */
+@media (min-width: 640px) and (max-width: 860px) {
+  .sheet-overlay .sheet { max-width: 640px; margin-left: auto; margin-right: auto; }
+}
+/* quando il contenuto scorre sotto il titolo, una linea li separa */
+.sheet.scorso .sheet-testa { box-shadow: 0 1px 0 var(--bordo); }
+.sheet-testa-sx { flex: 1; } .sheet-testa h2 { max-width: none; }
+
+/* tenere premuto un blocco del calendario non seleziona il testo */
+.tl-grid, .tl-grid *, .wk-cols, .wk-cols * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
+/* scuro: la scelta attiva di un selettore è PIÙ chiara della barra, come nel chiaro */
+:root[data-mode="dark"] .segmenti button.attivo, :root[data-mode="dark"] .segmenti > a.attivo { background: var(--superficie-3); color: var(--inchiostro-1); }
+
+.gr-spento { opacity: .45; pointer-events: none; }
+.gr-spento .interr.on { background: var(--baseline); }
+.prom-stato.prom-bloccato { background: var(--superficie-2); }
+
+.att-riga { padding-right: var(--s3); }
+.va-oggi {
+  flex: none; display: inline-flex; align-items: center; gap: var(--s1); height: 32px; padding: 0 var(--s3);
+  border: 0; border-radius: var(--r-tondo); corner-shape: round; font-size: var(--f-voce); font-weight: var(--peso-forte);
+  background: color-mix(in srgb, var(--accento) 12%, var(--superficie-1)); color: var(--accento-testo);
+  position: relative;
+}
+.va-oggi::after { content: ''; position: absolute; inset: -6px -4px; }
+.va-oggi.piena { background: var(--selezione-fondo); color: var(--selezione-testo); }
+.va-oggi:active { transform: scale(.95); }
+
+/* IL PROFILO NON È UN PULSANTE D'AZIONE: tondo, colore tenue, come
+   l'avatar di qualunque app — il quadrato viola pieno era identico al «+» */
+.casa-avatar.nav-avatar {
+  border-radius: 50% !important; corner-shape: round;
+  background: color-mix(in srgb, var(--accento) 16%, var(--superficie-1)) !important;
+  color: var(--accento-testo) !important; box-shadow: none !important;
+}
+
+/* UNA COLONNA SOLA, LARGA UGUALE IN OGNI PAGINA (computer e tablet):
+   prima Adesso era 560, Da sistemare 620 a sinistra, il Profilo 640, la
+   Giornata e Da fare a tutta larghezza. Le viste del calendario larghe
+   (settimana, mese, anno) restano larghe: lì lo spazio serve. */
+@media (min-width: 700px) {
+  #vista > *, #vista .vista-oggi, #vista .att-corpo, #vista #att-corpo { max-width: 680px; margin-left: auto; margin-right: auto; width: 100%; }
+  #vista .vista-oggi > * { max-width: none; }
+}
+@media (min-width: 700px) {
+  /* dentro la colonna unica nessuno ha una larghezza sua: tutti la riempiono */
+  #vista .sm-uno, #vista .focus-altre, #vista .spina, #vista .fuoco-poi, #vista .casa-sez, #vista .focus-scena > * { max-width: none; }
+  #vista > .casa, #vista > .prof-testa, #vista > .prof-numeri, #vista > .prof-righe { max-width: 680px; margin-left: auto; margin-right: auto; }
+  #vista .testa-porta { max-width: 680px; margin-left: auto; margin-right: auto; }
+}
+.solo-lettori { left: 0; top: 0; }
+
+/* le schede finiscono con aria sotto l'ultimo comando */
+.sheet-corpo { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+/* i link della musica si vedono come campi */
+.mus-link { background: var(--superficie-1); border: 1px solid var(--bordo-forte); }
+:root[data-mode="dark"] .mus-link { background: var(--superficie-3); }
+/* nel Diario «Annulla» è un segno discreto a fine riga, non una scritta
+   ripetuta quindici volte */
+.diario-annulla .da-eti { display: none; }
+.diario-annulla { color: var(--inchiostro-muto); background: none; border: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; }
+.diario-annulla::after { content: ''; position: absolute; inset: -4px; }
+.diario-annulla { position: relative; }
+
+/* i voti della sera: il nome dell'area intero sopra, la scala sotto */
+#voti-aree .voto-area { display: grid; grid-template-columns: 1fr; gap: var(--s2); padding: var(--s2) 0; }
+#voti-aree .voto-area .nome { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
+/* `margin-left: 0`: la regola più in alto li spinge a destra con `auto`, e una
+   griglia spinta a destra si stringe sul contenuto — cinque tasti da 17px in
+   fondo a una riga vuota larga 317 */
+#voti-aree .stelline { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); margin-left: 0; }
+.campo-nota { font-weight: var(--peso-testo); color: var(--inchiostro-muto); font-size: var(--f-nota); margin-left: var(--s2); }
+/* «Aggiungi» si accende quando c'è qualcosa da aggiungere */
+.agg:has(.agg-testo:not(:placeholder-shown)) .agg-ok { background: var(--primario-fondo); color: var(--primario-testo); }
+/* sotto la barra in basso resta spazio: l'ultima riga si scorre fuori */
+@media (max-width: 860px) { .main { padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)); } }
+/* la durata dei pasti nel pannello del sonno non si tronca */
+.sp-pasti select, .sp-pasti .tl-time { min-width: 6.5em; }
+
+.orizz-eti { text-transform: none; }
+
+/* Andamento › Per area: i nomi interi */
+.bil-riga .nome, .bil-nome, .area-nome { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Per area: sempre su due righe (nome e numero sopra, barra sotto), così il
+   nome non si tronca mai, a nessuna larghezza */
+.bil-riga { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s1); }
+.bil-nome { grid-column: 1; grid-row: 1; }
+.bil-barra { grid-column: 1 / -1; grid-row: 2; }
+.bil-num { grid-column: 2; grid-row: 1; }
+.sm-porta-si { background: var(--primario-fondo); }
+.sm-porta-si:hover { background: var(--primario-hover); }
+
+/* LA SPUNTA È TONDA OVUNQUE: azioni, passi, cose senza orario e abitudini
+   erano quadrati, cerchi e quadratini. Un'unica forma per «segna fatto». */
+.spunta, .lista-azione.spunta, .tl-check { border-radius: 50% !important; corner-shape: round; }
+.casa-serie small { font-size: var(--f-micro); font-weight: var(--peso-forte); margin-left: var(--s1); }
+
+/* il titolo della scheda usa tutta la larghezza: andava a capo a metà */
+.sheet-testa-sx > * { align-self: stretch; max-width: 100%; }
+
+/* giro 3: interruttori nel colore dell'app; chip scelto sempre pieno (leggibile anche al buio) */
+.interr.on { background: var(--interruttore-acceso); }
+.q-chip.on { background: var(--selezione-fondo); color: var(--selezione-testo); border-color: var(--selezione-bordo); }
+/* timer: lo schermo in pausa a mano */
+.conc-anello.in-pausa { opacity: .85; }
+/* il velo copre tutta la finestra, anche sotto la barra in basso e oltre il
+   bordo della vista ridotta: niente striscia chiara in fondo */
+.sheet-velo { position: fixed; inset: -2px 0 -160px 0; }
+/* giro 3: il voto scelto si colora e basta, non salta né si allarga */
+.scala button.sel, .scala button:hover, .voto-area .stelline button.sel { transform: none; }
+.scala-legenda span { white-space: normal; }
+.timer-scelta { padding-right: var(--s4); }
+.timer-scelta .sc-val { margin-right: var(--s0); }
+.gr-val-testo { color: var(--inchiostro-1); font-size: var(--f-testo); }
+.gr-val-vuoto { color: var(--inchiostro-muto); }
+/* giro 3: la x c'è sempre, anche col dito — un cerchietto grigio come nei
+   fogli di sistema. Chi non conosce il gesto deve poter uscire. */
+.sheet-chiudi { display: inline-flex !important; width: 30px; height: 30px; border-radius: 50%; background: var(--superficie-2); color: var(--inchiostro-2); flex: none; position: relative; }
+.sheet-chiudi .ico { width: 15px; height: 15px; }
+.sheet-chiudi::after { content: ''; position: absolute; inset: -7px; }
+/* il rituale dell'ora non è un conteggio: un punto, non un «1» */
+.att-badge.att-badge-punto { width: 8px; height: 8px; min-width: 0; padding: 0; font-size: 0; background: var(--accento); vertical-align: 6px; }
+/* giro 4: nessuna freccia di sistema. Ogni menu a tendina ha la stessa
+   freccetta disegnata, e le aree di testo crescono col testo invece di
+   mostrare la maniglia del browser */
+select:where(:not(.gr-val):not(.sc-inline)) {
+  -webkit-appearance: none; appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23898781' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 13px;
+  padding-right: var(--s6);
+}
+textarea { resize: none; field-sizing: content; max-height: 40vh; }
+/* DISATTIVATO SI RICONOSCE: fondo grigio, parola spenta, niente ombra, il
+   cursore che dice no. Era il pieno al 45% d'opacità — un lilla slavato col
+   bianco sopra a 1,4:1, che sembrava un secondo stile di tasto e non uno
+   stato */
+.btn:disabled, .btn:disabled:hover, .btn-primario:disabled, .btn-ok:disabled {
+  background: var(--disattivato-fondo); color: var(--disattivato-testo); border-color: transparent;
+  box-shadow: none; transform: none; cursor: not-allowed; opacity: 1;
+}
+.som-fiamma small { font-size: var(--f-voce); color: var(--inchiostro-2); line-height: var(--i-titolo); }
+@media (max-width: 560px) { .som-fiamma small { max-width: 5.5em; } }
+.nowrap { white-space: nowrap; }
+/* i campi del link si vedono come campi anche sul bianco */
+.mus-link { background: var(--superficie-1); border: 1px solid var(--bordo-forte); border-radius: var(--r-1); padding: var(--s1) var(--s3); min-width: 0; }
+:root[data-mode="dark"] .mus-link { background: var(--superficie-3); }
+/* con le notifiche bloccate gli interruttori stanno tutti a sinistra: spenti */
+.gr-spento .interr.on i { transform: none; }
+/* SU COMPUTER LA COLONNA È PIÙ LARGA, ma la stessa per tutte le pagine: la
+   settimana deve starci intera (sette colonne, non cinque e una barra di
+   scorrimento), e il resto non salta passando da una vista all'altra */
+@media (min-width: 1100px) {
+  #vista > *, #vista .vista-oggi, #vista .att-corpo, #vista #att-corpo,
+  #vista > .casa, #vista > .prof-testa, #vista > .prof-numeri, #vista > .prof-righe, #vista .testa-porta { max-width: 880px; }
+}
+@media (min-width: 700px) {
+  .wk-cols { overflow-x: visible; }
+  .wk-col { flex: 1 1 0; min-width: 0; }
+}
+.wk-col-head { height: auto; min-height: 44px; }
+.wk-untimed { display: block; font-weight: var(--peso-testo); }
+/* l'interruttore premuto risponde al dito: il pomello si allarga un poco */
+.interr:active { box-shadow: inset 0 0 0 2px var(--testo-2); }
+.interr.on:active { background: var(--primario-premuto); box-shadow: none; }
+.interr:active i { transform: scale(1.08); }
+.interr.on:active i { transform: translateX(20px) scale(1.08); }
+.btn-strumento-largo.attivo { background: var(--selezione-fondo); color: var(--selezione-testo); }
+.som-nota { margin-top: var(--s1); font-size: var(--f-voce); color: var(--inchiostro-2); text-align: center; }
+.stat-periodo { text-align: center; font-size: var(--f-voce); color: var(--inchiostro-2); margin: var(--s1) 0 var(--s2); }
+.diario-area { color: var(--inchiostro-2); font-size: var(--f-voce); white-space: nowrap; }
+.diario-testo .diario-area { gap: var(--s1); align-items: center; }
+.diario-testo .tag-mit { white-space: nowrap; }
+.diario-testo .tag-mit .ico { margin-right: var(--s1); vertical-align: -1px; }
+/* voto per area: sul telefono il nome sopra e i cinque tasti a tutta riga;
+   da tablet in su nome e tasti sulla stessa riga */
+#voti-aree .stelline button { width: auto; height: 40px; }
+@media (min-width: 560px) {
+  #voti-aree .voto-area { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  #voti-aree .stelline { grid-template-columns: repeat(5, 44px); }
+}
+/* LA SPUNTA TONDA, la stessa di «Senza orario»: 44 di bersaglio, 24 di cerchio */
+.spunta-tonda { flex: none; width: 44px; height: 44px; margin: 0 -6px 0 -10px; /* misura: come .lista-azione.spunta */ border: 0; background: none; position: relative; cursor: pointer; border-radius: 50%; }
+.spunta-tonda::before { content: ''; position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--baseline); transition: border-color var(--t-veloce), background var(--t-veloce); }
+.spunta-tonda:hover::before { border-color: var(--ok); }
+.spunta-tonda:active::before { background: color-mix(in srgb, var(--ok) 25%, transparent); border-color: var(--ok); }
+.att-riga { align-items: center; }
+/* UNA SPUNTA SOLA, IN TUTTA L'APP: cerchio da 24, bersaglio da 44, a sinistra.
+   Era di 44 in Oggi, nei passi e nelle abitudini (lì pure a destra) e di 24
+   qui: tre misure per lo stesso gesto. Il bersaglio non cambia, cambia
+   quello che si vede. */
+.lista-azione.spunta, .ab-spunta {
+  /* misura: ottica. Il cerchio comincia sulla linea del margine, come i titoli: i 10px che
+     avanzano dal bersaglio stanno fuori, e il nome parte 12px dopo */
+  width: 44px; height: 44px; margin: 0 -6px 0 -10px; border: 0; background: none; box-shadow: none;
+  position: relative; z-index: 0; color: transparent;
+}
+.lista-azione.spunta::before, .ab-spunta::before {
+  content: ''; position: absolute; left: 10px; top: 10px; width: 24px; height: 24px; box-sizing: border-box; z-index: -1;
+  border-radius: 50%; border: 2px solid var(--baseline); background: var(--superficie-1);
+  transition: border-color var(--t-veloce), background var(--t-veloce);
+}
+.lista-azione.spunta::after { content: none; }
+.lista-azione.spunta:hover { transform: none; color: transparent; }
+.lista-azione.spunta:hover::before, .ab-spunta:hover::before { border-color: var(--ok); }
+.lista-azione.spunta:active::before, .ab-spunta:active::before { background: color-mix(in srgb, var(--ok) 25%, transparent); border-color: var(--ok); }
+.lista-riga.fatta .lista-azione.spunta, .lista-riga.fatta .lista-azione.spunta:hover { background: none; color: var(--testo-su-pieno); }
+.lista-riga.fatta .lista-azione.spunta::before, .ab-carta.fatta .ab-spunta::before { background: var(--spunta-fatta); border-color: transparent; }
+/* e nel calendario sul computer: stesso cerchio, nell'angolo del blocco */
+.tl-blk-check { width: 24px; height: 24px; border-width: 2px; border-radius: 50%; }
+/* chi è diviso in passi: allo stesso posto, l'anello di quanti ne hai fatti */
+.spunta-passi {
+  flex: none; width: 24px; height: 24px; margin: 0 var(--s1) 0 0; border-radius: 50%; position: relative;
+  background: conic-gradient(var(--ok) calc(var(--p, 0) * 360deg), var(--linea-decor-forte) 0);
+}
+/* questi segni non si toccano: niente cornice, che è dei comandi */
+.lista-azione.rev-ico, .lista-azione.mancata-segno, .lista-azione.ts-ico { width: 36px; height: 36px; border: 0; box-shadow: none; background: var(--azione-tenue); color: var(--azione-testo); }
+.spunta-passi::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--superficie-1); }
+@supports (corner-shape: squircle) {
+  .lista-azione.spunta::before, .ab-spunta::before, .tl-blk-check, .spunta-passi, .spunta-passi::after,
+  .spunta-tonda, .spunta-tonda::before, .gio-so-riga .tl-check, .gio-so-riga .tl-check::before { corner-shape: round; }
+}
+.abd-fatta { margin-left: var(--s2); color: var(--ok-testo); font-weight: var(--peso-forte); display: inline-flex; align-items: center; gap: var(--s1); }
+/* sullo schermo scuro del timer il tasto secondario è un vetro chiaro, non un lilla che abbaglia */
+.concentra .btn-tinta { background: var(--timer-tasto-hover); color: var(--timer-testo-1); border: 1px solid var(--timer-tasto-hover); }
+.concentra .btn-tinta .ico { color: var(--timer-testo-1); }
+/* --- primo avvio: istruzioni sotto ogni titolo, passo scritto, colonna misurata --- */
+.ob-sotto { margin: var(--s0) 0 var(--s4); font-size: var(--f-voce); line-height: var(--i-testo); color: var(--inchiostro-2); }
+.ob-esempio { margin: var(--s4) 0 0; font-size: var(--f-voce); color: var(--inchiostro-2); }
+.ob-esempio .sp-link { font-size: var(--f-voce); }
+.passi-punti { align-items: center; }
+.passi-punti small { margin-left: var(--s2); font-size: var(--f-nota); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
+.ob-step .campo .campo-nota { font-weight: var(--peso-testo); color: var(--inchiostro-muto); margin-left: var(--s1); }
+/* su tablet il modulo non si allarga a tutto lo schermo */
+@media (max-width: 1023px) {
+  .ob-step > .passi-punti, .ob-step > .card { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
+}
+.ob-step > .card { max-width: 560px; }
+.ob-step > .passi-punti, .ob-step > .card { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }

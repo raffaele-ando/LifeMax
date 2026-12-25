@@ -14,7 +14,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), postcss = require('postcss');
 const S = path.join(__dirname, '..', '..', 'src');
-const css = postcss.parse(fs.readFileSync(path.join(S, 'stile', 'app.css'), 'utf8'));
+const css = postcss.parse(require('../comune/dove').foglioDiStile());
 const ESENTI = /\.(tl-|wk-|me-|an-mese|lm-|bv-ant|trasc-|festa|gio-so-drop)/;
 let guai = 0;
 const ok = (n, l) => { if (l.length) guai++; console.log('  ' + (l.length ? 'KO  ' : 'ok  ') + n + (l.length ? '  → ' + l.length + ' · ' + l.slice(0, 12).join(' | ') : '')); };

@@ -1,0 +1,274 @@
+/* ---------- vista Focus ---------- */
+
+/* LA SCHEDA STA IN ALTO, non in mezzo al vuoto.
+   Era centrata verticalmente in tutta l'altezza della schermata: sopra
+   restavano cinquecento pixel di niente fra la striscia della giornata e la
+   scheda, sotto altri quattrocento fino alla barra. L'intenzione era «una cosa
+   sola, e questa è», ma il risultato si legge come una pagina che non ha
+   finito di caricare — e su uno schermo alto la cosa da fare finiva sotto la
+   piega. Adesso comincia subito sotto la striscia, con un respiro sopra: lo
+   spazio che avanza sta in fondo, dove non toglie niente a nessuno. */
+.focus-scena {
+  min-height: min(calc(100dvh - 220px), 600px);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  text-align: center; gap: var(--s5); padding: var(--s4) 0 var(--s5);
+}
+/* "Oggi" è una schermata sola: una cosa alla volta, niente da scorrere.
+   La scena occupa lo spazio che resta (togliendo topbar, barra della giornata,
+   margini della pagina e l'eventuale banda in cima) invece di imporre 600px
+   fissi, che facevano sbordare la pagina di 75-190px senza motivo. */
+.vista-oggi { display: flex; flex-direction: column; min-height: calc(100dvh - 130px - var(--banda-h, 0px) - var(--sottonav-h, 0px)); }
+/* «Oggi» è una colonna flex, e un figlio inline-flex ci si stira dentro: senza
+   questo la riga delle sezioni era larga 1100px solo qui, mentre nelle altre
+   pagine si stringe sul suo contenuto */
+.vista-oggi > .testa-porta { align-self: stretch; }
+.vista-oggi .focus-scena { flex: 1 1 auto; min-height: 0; padding: var(--s2) 0; }
+@media (max-width: 860px) { .vista-oggi .focus-scena { padding: var(--s1) 0; } }
+@media (max-width: 860px) {
+  .vista-oggi { min-height: calc(100dvh - 140px - var(--banda-h, 0px) - var(--sottonav-h, 0px)); }
+}
+.focus-azione {
+  font-size: clamp(28px, 4.6vw, 50px); font-weight: var(--peso-display); letter-spacing: var(--l-display);
+  max-width: 16em; line-height: var(--i-display); text-wrap: balance;
+}
+/* UNA riga sopra al titolo, non due. Prima l'occhiello (12px, maiuscoletto
+   spaziato, colorato) e l'area (13px, tondo, grigia) erano due bande separate
+   sopra un titolo da 28-50px: tre misure e tre colori in verticale per dire
+   una cosa sola. Adesso è una didascalia: il segno dell'area, il suo nome, e
+   dopo il punto il motivo per cui questa cosa è quella di adesso — che è
+   l'unica parte che cambia e quindi l'unica che si colora. */
+.focus-didascalia {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: var(--s2);
+  font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2);
+  max-width: 32em;
+}
+.focus-didascalia .fd-area { color: var(--c-area, var(--inchiostro-2)); }
+/* il nome dell'area col colore dell'area: era grigio come tutto il resto, e
+   allora il glifo colorato accanto sembrava una decorazione invece del segno
+   di qualcosa */
+/* il token è `--inchiostro-1`: scritto `--inchiostro` il color-mix è invalido
+   e il nome tornava grigio ereditato — si vedeva solo misurando il contrasto,
+   perché grigio su bianco è un colore plausibile */
+/* Il nome però è un'ETICHETTA, e un'etichetta si legge: inchiostro pieno.
+   Il colore dell'area lo porta il segno accanto, che è dove deve stare
+   (puntino o icona più etichetta, mai la tinta di una parola o di un fondo) */
+.focus-didascalia .fd-nome { color: var(--inchiostro-1); font-weight: var(--peso-titolo); }
+/* il punto in mezzo si deve vedere: a `--bordo-forte` stava a 1.36:1, cioè
+   era un carattere invisibile fra due pezzi di frase */
+.focus-didascalia .fd-sep { color: var(--inchiostro-muto); }
+.focus-didascalia .fd-perche { font-weight: var(--peso-titolo); }
+.focus-didascalia.ora .fd-perche { color: var(--accento-testo); }
+/* in ritardo non è un errore, e non ha un colore d'allarme: è neutro, e lo
+   dice la parola (e l'orologio nella fascia dello stato) */
+.focus-didascalia.ritardo .fd-perche { color: var(--inchiostro-1); }
+.focus-didascalia.mit .fd-perche { color: var(--accento-testo); }
+/* LA FASCIA DELLO STATO: la prima riga che si legge, e risponde alla domanda
+   per cui questa schermata esiste — questa cosa è di adesso o di dopo?
+   Prima la risposta era una frase piccola in mezzo alla didascalia («in
+   programma alle 15:00»), e la scheda aveva lo stesso identico aspetto nei
+   due casi: chi la leggeva alle dieci capiva «questa è la prossima» e restava
+   a chiedersi cosa fare adesso. Adesso è una parola sola, con un colore che
+   dice la stessa cosa una seconda volta per chi guarda e non legge.
+   La forma è quella di una pastiglia già esistente (`.chip`): niente angolo
+   nuovo da generare, e la misura è quella di tutte le altre. */
+/* LO STATO SI GUARDA, NON SI LEGGE.
+   Era una pastiglia con dentro una parola in maiuscolo, e quella parola era
+   l'unica differenza fra «questa è per adesso» e «questa è fra cinque ore».
+   Adesso lo dice una barra del tempo, che è la stessa cosa detta con una
+   forma — piena fino a dove siamo, piena tutta e grigia, un binario
+   vuoto, o niente — e i numeri le stanno accanto come dato, non come
+   etichetta. La parola resta per chi usa un lettore di schermo. */
+.focus-stato { display: flex; flex-direction: column; align-items: center; gap: var(--s2); width: 100%; max-width: 260px; }
+.fs-barra { width: 100%; height: 5px; border-radius: var(--r-tondo); background: var(--superficie-2); overflow: hidden; position: relative; }
+.fs-barra i { display: block; height: 100%; width: calc(var(--p, 0) * 100%); border-radius: var(--r-tondo); background: var(--accento); }
+/* IN CORSO: piena fino a dove siamo, e un filo di luce sul fronte, che è il
+   punto in cui si trova adesso */
+.fs-b-corso i { background: linear-gradient(90deg, var(--accento) 0%, var(--accento-testo) 100%); }
+/* IN RITARDO: piena tutta, e neutra. Il tempo è finito, e basta: un giallo
+   d'avviso sarebbe l'oro della ricompensa (e di Kubo) usato per un rimprovero */
+.fs-b-ritardo i { width: 100%; background: var(--testo-3); }
+/* PIÙ TARDI: un binario vuoto, col segno di dove comincia. Non è partito niente. */
+.fs-b-dopo { background: var(--superficie-2); }
+.fs-b-dopo i { width: 3px; background: var(--inchiostro-muto); }
+/* A UN'ORA, SENZA DURATA: un segno solo, non un binario. Un blocco che dura
+   tre quarti d'ora e un appuntamento alle tre non sono la stessa cosa, e non
+   possono avere la stessa forma: il primo è un pezzo di giornata, il secondo
+   un istante. Qui il binario non c'è proprio — resta il segno, in mezzo. */
+.fs-b-punto { background: none; overflow: visible; display: flex; align-items: center; justify-content: center; }
+.fs-b-punto i { width: 3px; height: 11px; border-radius: var(--r-tondo); background: var(--inchiostro-muto); }
+/* QUANDO VUOI: un binario tratteggiato. Non ha confini, e si vede che non ne
+   ha. Prima questi due casi non avevano nessuna barra, e l'assenza non è un
+   segno: a parità di tutto il resto la scheda «quando vuoi» e la scheda «più
+   tardi» si distinguevano solo dalle parole scritte piccole. */
+.fs-b-libera {
+  background: none; overflow: visible; height: 5px;
+  background-image: repeating-linear-gradient(90deg, var(--baseline) 0 7px, transparent 7px 13px);
+  background-position: 0 50%; background-size: 100% 2px; background-repeat: repeat-x;
+}
+.fs-b-libera i { display: none; }
+/* SCELTA DA TE: piena, ma del colore neutro — il tempo non c'entra, l'hai
+   decisa tu */
+.fs-b-scelta i { background: color-mix(in srgb, var(--accento) 45%, var(--superficie-2)); }
+.fs-riga { display: flex; align-items: center; gap: var(--s2); font-size: var(--f-voce); }
+/* LA TESSERA DEL TIPO: il segno che ripete per un'abitudine, il segno
+   dell'area per una cosa di oggi. È la risposta alla prima domanda — «che
+   roba è questa?» — e prima quella risposta era una parola di nove lettere
+   scritta piccola in fondo a un'altra riga. Conta perché i comandi che la
+   scheda offre cambiano con il tipo: un'abitudine si salta per oggi, una
+   cosa di oggi si rimanda a domani. Chi non ha letto la parola preme il
+   tasto sbagliato — e la parola, in quel punto e a quella misura, non la
+   legge nessuno. */
+.fs-tipo {
+  flex: none; width: 22px; height: 22px; border-radius: var(--r-1);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--c-area, var(--accento)) 16%, var(--superficie-1));
+  color: var(--c-area, var(--accento));
+}
+/* l'abitudine ha il segno della serie: l'oro tenue con l'inchiostro sopra */
+.fs-tipo-abitudine { background: var(--serie-fondo); color: var(--serie-testo); }
+.fs-tipo .ico, .fs-tipo svg { flex: none; }
+/* la settimana dell'abitudine: sette pallini, pieni nei giorni in cui torna,
+   con l'anello su oggi. È il segno che un'attività non ha e non può avere:
+   basta guardarlo per sapere che questa cosa torna. */
+.focus-ripete { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s0); }
+.fr-pips { display: inline-flex; align-items: center; gap: var(--s1); }
+.fr-pips i { width: 6px; height: 6px; border-radius: var(--r-tondo); background: var(--griglia); display: block; }
+.fr-pips i.on { background: var(--oro-profondo); }
+.fr-pips i.oggi { outline: 2px solid var(--oro-profondo); outline-offset: 2px; }
+.fr-serie { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--f-nota); font-weight: var(--peso-display); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
+.focus-stato .fs-ico { display: inline-flex; color: var(--inchiostro-muto); }
+.focus-stato .fs-dett { font-weight: var(--peso-titolo); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
+.focus-stato.st-ora .fs-ico, .focus-stato.st-ora .fs-dett { color: var(--accento-testo); }
+.focus-stato.st-ritardo .fs-ico, .focus-stato.st-ritardo .fs-dett { color: var(--inchiostro-1); }
+.focus-stato.st-mit .fs-ico { color: var(--accento-testo); }
+/* ADESSO: il colore dell'accento, pieno come un'etichetta accesa */
+/* IL FILO IN CIMA ALLA SCHEDA È LO STATO, non l'area.
+   Era l'area: il segnale più forte della schermata diceva «Finanze», che è
+   l'informazione meno urgente delle due. Chi apre «Adesso» chiede «questa è
+   per adesso o no», e quella risposta deve arrivare per prima. L'area resta
+   dove stava — il segno colorato e il nome, sopra il titolo — che è quanto le
+   spetta.
+   IN RITARDO è neutro: non rosso, e nemmeno ambra — è una cosa da
+   riprendere, non un errore e non un avviso.
+   L'AREA non tinge la scheda: si vede nel segno e nel nome, sopra il titolo.
+   Una scheda tinta d'area era una superficie grande del colore di una
+   categoria, e nello scuro diventava fango (marrone su Finanze).
+   PIÙ TARDI è spenta: è l'unica che non chiede niente adesso, e si deve
+   vedere che non chiede niente. */
+.focus-cuore.st-ora::before { background: var(--accento); }
+.focus-cuore.st-ritardo::before { background: var(--testo-3); }
+.focus-cuore.st-dopo::before { background: var(--griglia); }
+.focus-cuore.st-libera::before { background: var(--linea-decor-forte); }
+.focus-cuore.st-mit::before { background: var(--accento); }
+.focus-cuore.st-ora, .focus-cuore.st-ritardo { background: var(--superficie-1); border-color: var(--bordo); }
+/* la scheda di una cosa che comincia fra ore è ferma: fondo piatto, nessuna
+   tinta, e il titolo non urla */
+.focus-cuore.st-dopo { background: var(--superficie-1); border-color: var(--bordo); box-shadow: var(--e1); }
+/* la riga che dice cosa succede ADESSO quando la cosa in scheda è di dopo */
+.focus-nota-dopo {
+  font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2);
+  max-width: 34em;
+}
+
+.focus-ifthen {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--f-voce); color: var(--inchiostro-2);
+  background: var(--superficie-2);
+  border: 1px dashed var(--linea-decor-forte);
+  border-radius: var(--r-2); padding: var(--s2) var(--s4); max-width: 42em;
+}
+.focus-ifthen .ico { color: var(--inchiostro-2); }
+.focus-azioni-riga { display: flex; gap: var(--s2); flex-wrap: wrap; justify-content: center; align-items: center; }
+.focus-agg { width: 100%; max-width: 460px; text-align: left; }
+.focus-agg .agg { margin-bottom: 0; }
+
+/* timer con anello conico */
+/* L'anello era 208px con le cifre a 46, e mentre correva l'azione scendeva a
+   25px: il cronometro diventava più importante del lavoro, la pagina passava
+   da 862 a 1079 pixel e «Fatto» e «Ferma e registra» finivano sotto la piega —
+   cioè i due comandi che servono proprio quando stai lavorando. Adesso è
+   grande la metà, sta accanto al titolo e non gli toglie il posto. */
+.timer-anello {
+  width: 116px; height: 116px; border-radius: var(--r-tondo); padding: var(--s2);
+  background: conic-gradient(var(--azione-linea) calc(var(--p, 0) * 1turn), var(--linea-decor) 0);
+  box-shadow: var(--e2);
+  transition: background .25s linear;
+}
+.vista-enter .timer-anello { animation: alzati var(--d-momento) var(--ease-spring) both; }
+.timer-anello .timer-interno {
+  width: 100%; height: 100%; border-radius: var(--r-tondo);
+  background: var(--superficie-1);
+  display: grid; place-items: center; gap: 0;
+  align-content: center;
+}
+.timer-display {
+  font-size: var(--f-grande); font-weight: var(--peso-display); letter-spacing: var(--l-titolo);
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.timer-eti { font-size: var(--f-micro); font-weight: var(--peso-titolo); letter-spacing: var(--l-maiusc); color: var(--inchiostro-muto); margin-top: var(--s1); }
+/* mentre il timer corre l'azione resta l'azione: cala di un soffio, non di
+   metà, e tiene il suo peso */
+.timer-attivo .focus-azione { font-size: clamp(24px, 3.6vw, 38px); }
+
+.focus-coda {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--f-voce); color: var(--inchiostro-muto); flex-wrap: wrap; justify-content: center;
+}
+.focus-coda b { color: var(--inchiostro-2); }
+
+/* "torna al piano" nell'occhiello quando hai scelto tu la cosa da fare */
+.focus-torna { font: inherit; font-size: var(--f-micro); font-weight: var(--peso-titolo); text-transform: none; letter-spacing: 0; color: var(--inchiostro-muto); background: none; border: none; border-bottom: 1px dotted currentColor; cursor: pointer; padding: 0 0 var(--s0); margin-left: var(--s2); }
+.focus-torna:hover { color: var(--accento-testo); }
+
+/* "le altre cose di oggi": nascoste di default, a portata quando servono */
+/* «le altre cose di oggi»: chiuse di default, e quando si aprono sono
+   l'elenco di tutta l'app — .lista-eti-btn + .lista + .lista-riga. Prima
+   avevano un tasto tondo tutto loro e righe a pastiglia con la spunta fuori:
+   un quarto disegno di elenco in un'app che ne ha uno. */
+/* Il cuore prende lo spazio e si centra dentro; la porta resta in fondo.
+   E il cuore è un OGGETTO, non del testo appoggiato allo sfondo. Prima la
+   cosa da fare stava sul grigio della pagina come tutto il resto: pulita e
+   senza peso, «un compito nel vuoto». Un piano suo, con un'ombra e un filo
+   di colore in cima, la fa diventare la cosa che c'è in questa schermata —
+   e non costa una parola in più da leggere. Il fondo è NEUTRO: l'area la
+   dicono il suo segno e il suo nome, sopra il titolo. */
+.focus-cuore {
+  /* si prende quello che gli serve e sta in mezzo allo spazio che resta: con
+     `flex: 1` il piano si allungava fino in fondo alla scena e restavano
+     centoventi pixel di bianco sotto ai tasti, che è il contrario di «una
+     cosa sola, e questa è» */
+  flex: 0 0 auto; margin: 0 auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--s5); width: 100%; max-width: 620px;
+  position: relative;
+  padding: var(--s6) var(--s5) var(--s5);
+  /* nessuna tinta: il colore lo porta il filo in cima, che è lo stato */
+  background: var(--superficie-1);
+  border: 1px solid var(--bordo);
+  border-radius: var(--r-3);
+  box-shadow: var(--e2);
+  overflow: hidden;
+}
+/* Il filo in cima: lo stato (vedi sotto), largo quanto la scheda.
+   Parte dal bordo ESTERNO (inset -1px), non da quello interno: così i suoi
+   capi seguono la curva dell'angolo e si fondono col bordo, invece di finire
+   di netto un pixel più dentro lasciando sopra una striscia del colore del
+   bordo. Con l'angolo continuo, che è più largo di un arco, quella striscia si
+   leggeva come un bordo di due colori tagliato. */
+.focus-cuore::before {
+  content: ''; position: absolute; inset: -1px -1px auto; height: 4px;
+  background: var(--linea-decor-forte);
+}
+@media (max-width: 520px) { .focus-cuore { padding: var(--s5) var(--s4); gap: var(--s4); } }
+/* su uno schermo basso il piano si stringe: il respiro serve quando c'è
+   spazio, non a costo di far scorrere la schermata che deve starci intera */
+@media (max-height: 700px) { .focus-cuore { padding: var(--s4); gap: var(--s3); } }
+.focus-altre { flex: none; width: 100%; max-width: 560px; margin: var(--s0) auto 0; text-align: left; }
+.focus-altre .lista-eti-btn { justify-content: flex-start; }
+
+kbd {
+  font-family: var(--font); font-size: var(--f-micro); font-weight: var(--peso-titolo);
+  background: var(--superficie-1); border: 1px solid var(--bordo-forte); border-bottom-width: 2px;
+  border-radius: var(--r-1); padding: var(--s0) var(--s2); box-shadow: var(--e1);
+}

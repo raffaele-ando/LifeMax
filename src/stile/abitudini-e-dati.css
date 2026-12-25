@@ -1,0 +1,80 @@
+/* ---------- abitudini ----------
+   Una lista sola, sul modello degli elenchi raggruppati di iOS: la riga si
+   spunta a sinistra e si apre a destra. Tutto il resto (nome, giorni, area,
+   periodo, storia) sta nella scheda della singola abitudine. */
+
+/* il conto di oggi: una riga e una barra, in cima, dove si guarda per primo */
+.ab-prog { margin: var(--s0) 0 var(--s3); }
+.ab-prog-testo { font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2); display: flex; align-items: center; gap: var(--s2); }
+.ab-prog-testo b { color: var(--inchiostro-1); font-weight: var(--peso-display); font-variant-numeric: tabular-nums; }
+.ab-prog-barra { margin-top: var(--s2); height: 6px; border-radius: var(--r-tondo); background: var(--superficie-3); overflow: hidden; }
+.ab-prog-barra span { display: block; height: 100%; border-radius: var(--r-tondo); background: var(--successo); transition: width var(--t-media); }
+.ab-prog.piena .ab-prog-barra span { background: var(--successo-pieno); }
+.ab-prog.piena .ab-prog-testo { color: var(--ok-testo); }
+.ab-prog.piena .ab-prog-testo .ico { color: var(--ok-pieno); }
+
+/* il campo per aggiungerne una sta in cima, come in «Da fare» */
+.ab-nuova { margin-bottom: var(--s1); }
+
+/* ---------- scadenze ---------- */
+
+/* .scad-lista / .scad-riga / .scad-testo sono state rimosse: «In arrivo» usa
+   le stesse card di «Da fare», e quella riga tutta sua era il posto dove il
+   titolo si riduceva a 89px. Resta la pastiglia della scadenza, che serve
+   dentro le card e nella pagina dell'anno. */
+.scad-badge { flex: none; font-size: var(--f-micro); font-weight: var(--peso-titolo); padding: var(--s0) var(--s2); border-radius: var(--r-tondo); background: var(--superficie-2); color: var(--inchiostro-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* scaduta, oggi, vicina: tre gradini di peso, nessun allarme (vedi .lista-sub) */
+.scad-badge.scad-ritardo { background: var(--superficie-3); color: var(--inchiostro-1); }
+.scad-badge.scad-oggi, .scad-badge.scad-vicina { background: var(--superficie-3); color: var(--inchiostro-1); }
+/* Il separatore fra i comandi di una riga non c'è più: serviva a staccare il cestino dagli
+   altri comandi quando erano tutti in fila col testo del passo. Adesso i
+   comandi stanno in un gruppo loro e il cestino è senza cornice: si distingue
+   perché pesa meno, non perché c'è una lineetta. */
+/* il cestino è neutro anche sotto il dito: il rosso (la ruggine) sta solo
+   nella domanda di conferma, dove la distruzione è davvero a un tocco */
+.icona-pericolo:hover { color: var(--inchiostro-1); border-color: var(--linea-controllo); background: var(--premuto); }
+
+
+/* ---------- check-in: scala ancorata ---------- */
+
+.scala-blocco { margin-top: var(--s1); }
+.scala-legenda { display: flex; justify-content: space-between; gap: var(--s2); margin-top: var(--s2); font-size: var(--f-micro); color: var(--inchiostro-muto); }
+.scala-legenda span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scala-solito { margin-top: var(--s2); font-size: var(--f-nota); color: var(--inchiostro-2); display: inline-flex; align-items: center; gap: var(--s2); }
+.scala-solito .ico { color: var(--accento); }
+.scala-solito b { font-variant-numeric: tabular-nums; }
+
+/* ---------- gestione aree ---------- */
+
+.aree-lista { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s2); }
+.area-riga { display: flex; align-items: center; gap: var(--s2); }
+.area-riga.spenta { opacity: .55; }
+.area-riga .icona-area { width: 28px; height: 28px; border-radius: var(--r-1); flex: none; }
+.area-nome-input { flex: 1; min-width: 0; padding: var(--s2) var(--s3); font-size: var(--f-nome); }
+.ico-picker { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s1); }
+.ico-pick { width: 38px; height: 38px; border-radius: var(--r-2); border: 1px solid var(--bordo-forte); background: var(--superficie-1); color: var(--inchiostro-2); display: inline-flex; align-items: center; justify-content: center; transition: all var(--t-veloce); }
+.ico-pick:hover { border-color: var(--linea-controllo); }
+.ico-pick.sel { border-color: var(--selezione-bordo); background: var(--selezione-fondo); color: var(--selezione-testo); }
+
+/* ---------- guida ---------- */
+
+.guida { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s2); }
+.guida-voce { display: flex; gap: var(--s3); align-items: flex-start; }
+.guida-ico { flex: none; width: 32px; height: 32px; border-radius: var(--r-2); display: inline-flex; align-items: center; justify-content: center; color: var(--azione-testo); background: var(--azione-tenue); }
+.guida-voce b { font-size: var(--f-testo); font-weight: var(--peso-titolo); }
+.guida-voce p { font-size: var(--f-voce); color: var(--inchiostro-2); margin-top: var(--s0); }
+
+/* ---------- strumenti dati & backup (Impostazioni) ---------- */
+
+.imp-azioni { display: flex; gap: var(--s2); flex-wrap: wrap; }
+.backup-lista { display: flex; flex-direction: column; gap: var(--s2); margin-top: var(--s3); }
+.backup-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-2); background: var(--superficie-2); border: 1px solid var(--bordo); }
+.backup-riga small { display: block; color: var(--inchiostro-muto); font-size: var(--f-nota); margin-top: var(--s0); }
+.backup-riga .btn { flex: none; }
+
+::selection { background: var(--azione-tenue-hover); color: var(--testo-1); }
+
+/* il selettore dell'area dentro una riga di aggiunta: stretto quanto basta
+   sul telefono, largo abbastanza da leggere il nome intero col mouse */
+
+.vuoto-azione { margin-top: var(--s4); display: flex; justify-content: center; }

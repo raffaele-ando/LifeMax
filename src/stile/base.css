@@ -1,0 +1,615 @@
+/* ============================================================
+   LifeMax — il foglio di stile
+   I COLORI NON STANNO QUI: stanno tutti in `token.css`, che si carica
+   prima di questo (main.tsx) ed è l'unico file dove si scrive un
+   esadecimale. Qui si usano i loro nomi. Il sistema è «Kubo», costruito sul
+   blu della mascotte: il blu per l'azione, l'inchiostro blu notte per le
+   parole, la carta calda per le superfici, l'oro per la ricompensa, lo
+   smeraldo per «fatto». Iconografia a tratto, profondità stratificata,
+   movimento a molla. Due pelli (Aurora / Arcade) che cambiano solo i raggi,
+   chiaro/scuro.
+   ============================================================ */
+
+/* ---------- token ---------- */
+
+:root {
+  /* ============================================================
+     L'ACCENTO NON È UN GRADIENTE, E NON È UNA NONA AREA
+
+     Qui c'era `linear-gradient(118deg, …)`: viola → blu → ciano. È
+     l'impronta digitale più riconoscibile di un'interfaccia fatta da una
+     macchina — due delle skill di design la nominano per nome, una la
+     chiama «the most common AI design fingerprint». Poi è stato un
+     inchiostro di petrolio, poi un indaco. L'indaco era proprio quello che
+     questo commento diceva di evitare: un accento a mezza saturazione che
+     sembrava una nona area, e nello scuro era identico all'area Lavoro.
+
+     Adesso l'accento è il BLU DI KUBO, la mascotte, e la marca è la sua.
+     Non diventa una nona area perché le aree si sono spostate (Studio non è
+     più blu) e perché il blu fa una cosa sola: «agisci». Un pieno per
+     schermata, mai un fondo grande — il blu al 10% è quello che lo rende
+     distintivo invece che generico. Il resto lo fa il contrasto, che è
+     l'unica cosa che si legge sempre, di corsa, con una mano sola, al sole.
+     ============================================================ */
+  /* ============================================================
+     LE CIFRE HANNO UN CARATTERE LORO
+
+     «Spend your boldness in one place»: qui è nelle cifre, perché misurare è
+     quello che questa app fa. Il resto sta zitto.
+
+     È un graziato di sistema, quindi non si scarica niente — zero byte in più
+     su un progetto dove questa settimana ne ho tolti seicentododici. New York
+     sugli Apple, Cambria o Georgia su Windows, Noto Serif su Android. Dove non
+     c'è nessuno dei tre si torna al sans e non è successo niente.
+
+     `tabular-nums` perché un numero che si aggiorna da solo — il timer, i
+     minuti, le percentuali — non deve ballare di larghezza a ogni cifra: un
+     movimento nel campo visivo chiama l'occhio, ed è esattamente quello che
+     una testa che corre non deve ricevere mentre lavora. */
+  --font-cifre: var(--font);
+
+  /* GEOMETRIA — una scala sola, quattro gradini.
+     Prima nell'app c'erano quindici raggi diversi (2, 2.5, 3, 3.5, 4, 5, 6, 7,
+     8, 9, 10, 12, 13, 14, 15, 18, 19, 20, 22, 50%): la stessa cosa disegnata
+     in modi diversi a seconda di dove capitava. Ora ogni angolo viene da qui.
+       r-1  cose piccole: caselle, tasti-icona, campi, pastiglie quadrate
+       r-2  bottoni e righe (elenchi, note, pannelli interni)
+       r-3  contenitori grandi: card e fogli che si aprono
+       r-tondo  pastiglie e segmentati */
+  /* SPAZI — una scala sola, base 4, unità 8 (come la griglia di Apple).
+     Misurando ogni distanza fra elementi vicini su venti schermate e otto
+     larghezze sono venuti fuori 38 valori diversi, con 7-8-9-10-11 tutti
+     usati per lo stesso mestiere: differenze che l'occhio non vede ma che
+     impediscono a due componenti di allinearsi fra loro. Peggio: quasi
+     nessuna di quelle distanze era stata scelta — nascevano dal collasso di
+     due margini indipendenti, e cambiavano da sole quando un contenitore
+     diventava flex (fra la testa e la riga delle sezioni: 20px su ogni
+     pagina, 38 su «Oggi», per quel motivo e per nient'altro).
+     Ogni passo ha un mestiere, e il mestiere dice quale usare:
+       s1  dentro un comando            segno ↔ parola
+       s2  fra cose che si appartengono etichetta ↔ campo, nota ↔ blocco
+       s3  fra le righe di un gruppo
+       s4  fra i blocchi di una schermata
+       s5  fra un gruppo e il successivo
+       s6  fra le zone grandi           testa ↔ corpo
+     La regola che conta più dei numeri: lo spazio FRA due gruppi non può
+     essere minore di quello DENTRO un gruppo, o la vicinanza dice il
+     contrario di quello che vuoi dire. */
+  --s0: 2px;   /* solo dentro i pezzi piccoli: etichette, distintivi */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 40px;
+
+  /* I CARATTERI — dieci gradini, e ognuno ha un mestiere.
+     Prima erano una trentina, coi mezzi pixel (11,5 · 12,5 · 13,5…): fra 13 e
+     13,5 non c'è una gerarchia, c'è un errore. `nome` è 16 perché è quello
+     che scrivi: il campo dove lo scrivi e la riga dove lo rileggi sono la
+     stessa misura (e sotto i 16 l'iPhone ingrandisce la pagina). */
+  --f-micro: 11px;     /* distintivi, voci delle barre: il minimo */
+  --f-nota: 12px;      /* la riga piccola sotto un nome */
+  --f-voce: 13px;      /* etichette e spiegazioni */
+  --f-testo: 15px;     /* testo e tasti */
+  --f-nome: 16px;      /* campi, e i nomi scritti nei campi */
+  --f-titolo: 17px;    /* il titolo di un blocco */
+  --f-sezione: 20px;   /* il titolo di una scheda, i numeri di una riga */
+  --f-grande: 26px;    /* il titolo di una schermata */
+  --f-display: 34px;   /* un numero che da solo è la risposta */
+  --f-eroe: 62px;      /* il tempo del timer, i giorni di fila */
+  --i-display: 1.1;  --i-titolo: 1.25;  --i-testo: 1.45;
+  --l-display: -0.03em;  --l-titolo: -0.02em;  --l-maiusc: .06em;
+
+  /* I RAGGI, e perché sono questi e non più grandi.
+     L'angolo continuo di Apple si mangia 1.528665 raggi lungo il lato, quindi
+     vuole un lato di almeno 3.06 raggi: sotto quella misura i due angoli si
+     scontrano. Ho provato ad alzarli a 11/16/24 per rendere la curva più
+     evidente, e TRENTA elementi dell'app non ci stavano più — un pulsante alto
+     44px non regge un raggio da 16 (ne vorrebbe 49 di lato), una casella da
+     26px non regge un raggio da 11. Questi tre numeri sono già il massimo che
+     le altezze attuali consentono. Per angoli più generosi bisogna prima fare
+     più alti gli elementi, che è un'altra decisione.
+     Chi resta al limite sta in TROPPO_PICCOLI, in strumenti/segni/squircle.mjs,
+     misurato in pagina e non a occhio. */
+  /* LA SCALA DEI PESI — quattro gradini, e non uno di più.
+     Prima erano tredici numeri diversi: 500, 550, 600, 620, 650, 700, 720,
+     750, 780, 800, 830, 840, 850. Sembrava una gerarchia costruita con cura.
+     Misurata, la stessa frase a tutti e tredici i pesi: 400 e 500 escono
+     larghi uguali, e da 550 a 850 escono TUTTI larghi uguali. Il foglio ne
+     dichiarava tredici e il browser ne disegnava due.
+     Non è un problema di font: è che fra 620 e 650 non c'è nessuna
+     differenza che un occhio possa vedere, nemmeno dove il font è variabile.
+     Quattro gradini sono quattro cose che si distinguono: il testo, quello
+     che va notato dentro al testo, i titoli, e i numeri grandi. */
+  --peso-testo: 400;
+  --peso-forte: 600;
+  --peso-titolo: 750;
+  --peso-display: 850;
+
+  --r-1: calc(8px * var(--sq));
+  --r-2: calc(12px * var(--sq));
+  --r-3: calc(18px * var(--sq));
+  --r-tondo: 99px;
+  /* TAGLIE DEI BOTTONI — tre, non diciannove */
+  --h-btn-s: 34px;   /* mini: dentro le righe e le card */
+  --h-btn-m: 42px;   /* normale */
+  --h-btn-l: 52px;   /* l'azione principale di una schermata */
+  --raggio: var(--r-3);
+  --raggio-s: var(--r-2);
+  --font: ui-sans-serif, -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, sans-serif;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.45, .5, 1);
+  /* ============================================================
+     LA SCALA DEI TEMPI
+
+     Presa dalla scala di transitions.dev, e non tradotta a caso: la regola è
+     «si sceglie il tempo in base a COSA FA il movimento, mai al numero più
+     vicino». Un cambio di pagina è un cambio di pagina e dura 250ms, che il
+     numero di prima fosse 380 o 240.
+
+     E una cosa era già giusta prima di guardarla: `--ease-out` qui vale
+     `cubic-bezier(.22, 1, .36, 1)`, che è alla virgola la curva che quella
+     scala chiama `--ease-smooth-out` e usa come predefinita. Ci si era
+     arrivati per un'altra strada.
+
+     Cosa non ho preso, e perché. La scala vuole una velatura di 3px sotto a
+     un cambio di pagina. No: le sfocature su questo progetto sono la cosa che
+     mandava l'app a 18,7 fps e riempiva la memoria delle texture su Android.
+     Una regola di stile non batte una misura. */
+  --d-scatto: 40ms;    /* lo sfalsamento fra un elemento e il successivo */
+  --d-svelto: .15s;    /* si chiude un pannello, si scambia una scritta */
+  --d-cambio: .25s;    /* si cambia pagina o sezione, scorrono le linguette */
+  --d-esce: .35s;      /* un pannello si chiude, un avviso se ne va */
+  --d-entra: .4s;      /* un pannello si apre */
+  --d-momento: .5s;    /* il momento che vale: l'anello del timer che parte */
+
+  --t-veloce: var(--d-svelto) var(--ease-out);
+  --t-media: .32s var(--ease-out);
+
+}
+
+
+/* pelle Arcade: angoli più stretti. Solo geometria — i colori non
+   cambiano con la pelle (vedi token.css) */
+:root[data-skin="arcade"] {
+  --r-1: calc(6px * var(--sq));
+  --r-2: calc(10px * var(--sq));
+  --r-3: calc(14px * var(--sq));
+  --raggio: var(--r-3);
+  --raggio-s: var(--r-2);
+}
+
+/* ---------- reset & base ---------- */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--font);
+  background: var(--pagina);
+  color: var(--inchiostro-1);
+  font-size: var(--f-testo);
+  line-height: var(--i-testo);
+  min-height: 100vh;
+  font-feature-settings: "cv05", "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip; /* rete di sicurezza: mai scroll orizzontale della pagina */
+}
+
+/* Le immagini e i grafici non superano mai il contenitore */
+img, svg, canvas, video { max-width: 100%; }
+/* `hidden` deve nascondere, sempre. È un attributo che il browser rende con
+   `display: none`, ma qualunque regola d'autore che dà un display lo batte:
+   il selettore delle icone (`display: flex`) restava aperto anche con
+   l'attributo messo, e la via del ritorno (`inline-flex`) restava un
+   bersaglio da 44px vuoto nella testa del pannello. */
+[hidden] { display: none !important; }
+/* Si legge con un lettore di schermo, non con gli occhi: serve per le
+   intestazioni delle schermate, il cui nome è già scritto nella navigazione.
+   Non `display: none` — quello lo toglie anche a chi legge così. */
+.solo-lettori {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; margin: calc(-1 * var(--s0)); padding: 0; border: 0;
+}
+
+/* Il testo va sempre a capo: nessuna parola lunghissima (URL, token)
+   può forzare la larghezza della pagina */
+h1, h2, h3, p, span, div, a, small, b, label, button, input, textarea, li {
+  overflow-wrap: break-word;
+}
+
+button {
+  font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
+  /* niente lampo grigio al tocco e niente attesa per il doppio tocco:
+     un comando deve rispondere subito, come nelle app di sistema */
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none;
+}
+input, textarea, select { font: inherit; color: var(--inchiostro-1); }
+a { color: var(--accento-testo); text-decoration: none; }
+a:hover { text-decoration: underline; }
+/* un link dentro un blocco di testo non si distingue solo dal colore:
+   i link inline (quelli senza classe) restano sottolineati sempre. */
+a:not([class]) { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+small { color: var(--inchiostro-2); }
+/* IL CONTORNO DI MESSA A FUOCO segue il raggio che l'elemento ha già.
+   Ce n'era uno imposto qui (`border-radius: var(--r-1)`), e faceva due danni.
+   Uno visibile: un elemento tondo, appena preso col Tab, cambiava angolo — il
+   contorno lo disegnava a raggio 8 e l'ombra con lui. Uno invisibile: questa
+   regola DICHIARA un raggio, quindi il generatore dei supercerchi trattava
+   `:focus-visible` come una forma a sé e ritagliava con quella misura
+   qualunque elemento andasse a fuoco.
+   Fino a poco fa il contorno non si vedeva comunque: il ritaglio pieno lo
+   portava via tutto, e chi naviga da tastiera vedeva il fuoco spostarsi senza
+   nessun segno di dove fosse arrivato. Adesso il ritaglio toglie solo i
+   quattro morsi d'angolo e il contorno c'è. */
+/* L'ANELLO È STACCATO DALL'ELEMENTO, e non per estetica: il blu del fuoco e il
+   blu del tasto principale sono lo stesso blu (1,12:1 fra loro). Due pixel
+   di vuoto in mezzo — che lasciano vedere la pagina — sono quello che fa
+   vedere l'anello anche attorno al pieno. Mai sotto i due pixel: con
+   `--sq` sotto 1 lo spessore scendeva con lui. */
+:focus-visible { outline: max(2px, calc(2px * var(--sq))) solid var(--fuoco-anello); outline-offset: 2px; }
+/* IL CONTORNO DEL FUOCO NON VA SUI CONTENITORI CHE IL FUOCO SE LO VEDONO DARE.
+   `tabindex="-1"` vuol dire «con il Tab non ci arrivi»: sono la vista, il
+   pannello e la cattura, e il fuoco ce lo porta il codice quando si aprono —
+   serve a spostarci dentro la tastiera e il lettore di schermo, non perché ci
+   sia qualcosa da premere. Il contorno però si disegnava lo stesso, tutto
+   intorno; e siccome su un telefono il pannello sta attaccato ai bordi dello
+   schermo, di quel contorno se ne vedeva un lato solo: una riga viola spessa
+   due pixel, larga tutto lo schermo, appoggiata al bordo di sopra del foglio.
+   Sembrava un bordo disegnato male, e per settimane è stata cercata fra i
+   supercerchi. Il fuoco da tastiera continua a vedersi sui comandi, che è
+   l'unico posto dove serve saperlo. */
+[tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
+
+.ico { vertical-align: -3px; flex: none; }
+.ico-pallino { width: 8px; height: 8px; border-radius: var(--r-tondo); background: currentColor; display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ---------- il fondo ---------- */
+
+/* Un livello fermo dietro a tutto, che nello scuro porta la sfumatura. Non sta
+   su `body` con `background-attachment: fixed`: quello si ridipinge a ogni
+   scorrimento, questo è uno strato solo. Qui c'erano tre aloni colorati con
+   animazioni infinite: un giorno di blur li aveva portati a 18 fotogrammi al
+   secondo, e nel chiaro ingiallivano la pagina. */
+.fondo { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: var(--fondo); }
+
+/* ---------- layout ---------- */
+
+/* la banda in cima spinge giù il guscio: se non la si scala, ogni pagina
+   sborda esattamente dell'altezza della banda (scorrimento inutile) */
+.app { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100dvh - var(--banda-h, 0px)); position: relative; z-index: 1; }
+
+.sidebar {
+  /* alta quanto lo spazio davvero disponibile: con la banda in cima, 100dvh
+     la farebbe sbordare (e con lei tutta la pagina) */
+  position: sticky; top: 0; height: calc(100dvh - var(--banda-h, 0px));
+  padding: var(--s5) var(--s4) var(--s4);
+  display: flex; flex-direction: column; gap: var(--s1);
+  background: var(--vetro);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-right: 1px solid var(--bordo);
+}
+
+.logo {
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s0) var(--s2) var(--s4);
+  font-weight: var(--peso-display); font-size: var(--f-titolo); letter-spacing: var(--l-display);
+}
+.logo svg { filter: none; }   /* l'alone colorato sotto al logo era un effetto, non un'informazione */
+.logo .logo-tag {
+  margin-left: auto; font-size: var(--f-micro); font-weight: var(--peso-display); letter-spacing: var(--l-maiusc);
+  color: var(--accento-testo); border: 1px solid color-mix(in srgb, var(--accento) 35%, transparent);
+  background: color-mix(in srgb, var(--accento) 8%, transparent);
+  padding: var(--s0) var(--s2); border-radius: var(--r-tondo); }
+
+.nav-item {
+  position: relative;
+  display: flex; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s3); border-radius: var(--r-2);
+  color: var(--inchiostro-2); font-weight: var(--peso-forte); font-size: var(--f-testo);
+  transition: background var(--t-veloce), color var(--t-veloce), transform var(--t-veloce);
+  width: 100%;
+}
+.nav-item .ico { opacity: .75; transition: opacity var(--t-veloce), transform var(--t-media); }
+.nav-item:hover { background: color-mix(in srgb, var(--inchiostro-1) 5%, transparent); color: var(--inchiostro-1); text-decoration: none; }
+.nav-item:hover .ico { opacity: 1; transform: translateY(-1px); }
+/* la voce attiva è SELEZIONATA, quindi tonale: il fondo tenue e la parola
+   del blu che si legge — la stessa regola in chiaro e in scuro */
+.nav-item.attivo {
+  background: var(--selezione-fondo);
+  color: var(--selezione-testo); font-weight: var(--peso-titolo);
+}
+.nav-item.attivo .ico { opacity: 1; }
+.nav-item.attivo::before {
+  content: ''; position: absolute; left: -14px; top: 8px; bottom: 8px; width: 3px;
+  border-radius: 0 var(--r-1) var(--r-1) 0; background: var(--accento);
+}
+.nav-item span { flex: 1; }
+.nav-item .nav-badge {
+  margin-left: auto; flex: none; font-size: var(--f-micro); font-weight: var(--peso-display);
+  /* un conteggio è inchiostro, non un «premi qui» */
+  background: var(--testo-1); color: var(--pagina);
+  border-radius: var(--r-tondo); padding: var(--s0) var(--s2);
+  font-variant-numeric: tabular-nums;
+  box-shadow: var(--e1);
+}
+.nav-sep { height: 1px; background: var(--bordo); margin: var(--s3) var(--s2); }
+
+/* ---------- tre livelli nella barra laterale ----------
+   Sette voci con lo stesso peso vanno rilette una per una ogni volta. Il
+   peso visivo fa il lavoro che nessuna etichetta può fare: si vede dove
+   andare prima di aver letto. */
+/* «Oggi» è l'ancora: quasi ogni apertura finisce qui. Più grande, sempre con
+   un fondo appena percettibile — anche quando non è la pagina attiva — così
+   la si trova senza cercarla. */
+.nav-ancora {
+  font-size: var(--f-testo); font-weight: var(--peso-titolo); padding: var(--s3);
+  color: var(--inchiostro-1);
+  background: color-mix(in srgb, var(--inchiostro-1) 4%, transparent);
+  margin-bottom: var(--s2);
+}
+.nav-ancora .ico { opacity: .9; }
+.nav-ancora.attivo { font-weight: var(--peso-display); }
+/* gli extra si leggono una volta e poi quasi mai: restano raggiungibili,
+   smettono di competere */
+.nav-extra { font-size: var(--f-voce); font-weight: var(--peso-forte); padding: var(--s2) var(--s3); gap: var(--s3); color: var(--inchiostro-muto); }
+.nav-extra .ico { opacity: .6; }
+.nav-extra:hover { color: var(--inchiostro-2); }
+.nav-extra:hover .ico { opacity: .9; }
+.nav-extra.attivo { font-weight: var(--peso-titolo); color: var(--accento-testo); }
+.nav-extra.attivo .ico { opacity: 1; }
+/* su un tablet la barra laterale c'è e si tocca: gli extra restano più leggeri
+   ma non scendono sotto il bersaglio minimo per un dito */
+@media (pointer: coarse) { .nav-extra { min-height: 44px; } }
+
+/* pulsante Cattura in sidebar (funzione centrale, resa scopribile) */
+.cattura-cta {
+  display: flex; align-items: center; gap: var(--s2);
+  margin: var(--s1) 0 var(--s3); padding: 0 var(--s2) 0 var(--s3);
+  border-radius: var(--r-2);
+  border: 1px solid var(--bordo-forte); background: var(--superficie-1);
+  color: var(--inchiostro-2); font-weight: var(--peso-titolo); font-size: var(--f-testo); min-height: var(--h-btn-m);
+  box-shadow: var(--e1);
+  transition: border-color var(--t-veloce), transform var(--t-veloce), box-shadow var(--t-media);
+}
+.cattura-cta:hover { transform: translateY(-1px); box-shadow: var(--e2); border-color: color-mix(in srgb, var(--accento) 40%, var(--bordo-forte)); }
+.cattura-cta .cattura-cta-testo { flex: 1; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s2); }
+.cattura-cta .cattura-cta-testo .ico { color: var(--accento); }
+.cattura-cta /* ============================================================
+   LE CIFRE — l'unico posto in cui questa interfaccia alza la voce.
+
+   Il tempo del timer, i numeri grandi dell'andamento, la percentuale del
+   riepilogo, il titolo di una schermata. Non tutte le cifre dell'app: quelle
+   dentro a un elenco restano nel sans, se no non è più un accento, è un tema.
+   ============================================================ */
+.conc-cifre, .timer-display, .stat .stat-val, .eroe2-xp,
+.som-cifra b, .som-pc, .topbar h1 {
+  font-family: var(--font-cifre);
+  font-variant-numeric: tabular-nums;
+  /* un graziato ha già il suo peso: caricarlo oltre lo impasta */
+  font-weight: var(--peso-forte);
+  letter-spacing: 0;
+}
+
+kbd { margin-left: auto; }
+
+/* footer sidebar: account + impostazioni */
+.sidebar-fondo { margin-top: auto; padding: var(--s3) var(--s0) 0; border-top: 1px solid var(--bordo); display: flex; flex-direction: column; gap: var(--s2); }
+.fondo-account { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s1); }
+.fondo-account-testo { display: flex; flex-direction: column; min-width: 0; }
+.fondo-account-testo b { font-size: var(--f-voce); font-weight: var(--peso-titolo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fondo-account-testo small { font-size: var(--f-micro); color: var(--inchiostro-muto); display: inline-flex; align-items: center; gap: var(--s1); }
+.fondo-account-testo small .ico { color: var(--ok); }
+.fondo-locale { display: flex; align-items: center; gap: var(--s2); font-size: var(--f-nota); color: var(--inchiostro-muto); padding: var(--s1) var(--s2); }
+.btn-strumento-largo {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: 0 var(--s3); min-height: var(--h-btn-m); border-radius: var(--r-2);
+  color: var(--inchiostro-2); font-weight: var(--peso-titolo); font-size: var(--f-testo);
+  transition: background var(--t-veloce), color var(--t-veloce);
+}
+.btn-strumento-largo:hover { background: color-mix(in srgb, var(--inchiostro-1) 6%, transparent); color: var(--inchiostro-1); }
+.btn-strumento-largo .ico { opacity: .8; }
+.btn-strumento-largo span { flex: 1; text-align: left; }
+.btn-strumento-largo .ico:last-child { color: var(--inchiostro-muto); }
+/* dentro un pannello è una voce a sé: si tocca come le altre */
+.sheet-corpo .btn-strumento-largo { width: 100%; margin-top: var(--s1); border: 1px solid var(--bordo); background: var(--superficie-2); }
+@media (pointer: coarse) { .sheet-corpo .btn-strumento-largo { min-height: 48px; } }
+
+.main { padding: var(--s6) calc(clamp(16px, 3vw, 40px) + env(safe-area-inset-right)) 100px calc(clamp(16px, 3vw, 40px) + env(safe-area-inset-left)); max-width: 1180px; width: 100%; margin: 0 auto; position: relative; min-width: 0; }
+
+/* min-width:0 su tutte le catene flex/grid: senza questo un figlio con
+   contenuto largo (una riga di bottoni, un testo lungo) stira il
+   contenitore oltre lo schermo. È la causa principale degli overflow. */
+.app > *, .main, .card, .topbar, .topbar > div,
+.riga-azione, .riga-inbox, .riga-inbox > div, .voto-area, .voto-area .nome,
+.diario-evento, .diario-testo, .menu-voce, .menu-voce span,
+.nav-item, .nav-item span, .lm-hbar-row, .lm-hbar-label,
+.exp-testa, .card-testa, .eroe2, .eroe2-corpo, .focus-scena, .riga-flex { min-width: 0; }
+
+/* voto-area: se lo spazio è poco, le stelline vanno a capo SOTTO il nome
+   (niente nome schiacciato a una lettera per riga) */
+.voto-area { flex-wrap: wrap; row-gap: var(--s2); }
+.voto-area .nome { flex: 1 1 145px; min-width: 130px; }
+.voto-area .stelline { flex: 0 0 auto; margin-left: auto; }
+.riga-azione .testo, .riga-inbox .testo, .menu-voce span,
+.diario-testo, .focus-azione { overflow-wrap: anywhere; }
+.nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.topbar { display: flex; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s5); flex-wrap: wrap; }
+/* senza titolo visibile resta una barra di strumenti: sotto le serve meno */
+.topbar-nuda { margin-bottom: var(--s4); }
+.topbar h1 { font-size: var(--f-grande); letter-spacing: var(--l-display); font-weight: var(--peso-display); line-height: var(--i-display); }
+.topbar .sottotitolo { margin-top: var(--s1); font-weight: var(--peso-forte); }
+.topbar .spazio { flex: 1; }
+
+/* La riga delle sezioni di una porta. Usa la stessa pastiglia a segmenti
+   delle sezioni dentro una pagina: è lo stesso mestiere, «scegli una sezione»,
+   e prima erano due controlli diversi per non far sembrare uno stesso comando
+   due file di pastiglie attaccate. Il problema vero era l'altro: la fila
+   sotto (Giorno/Settimana/Mese/Anno) sceglie un VALORE, non una sezione, e
+   adesso è la pastiglia compatta. Due gradini, una famiglia. */
+@media (max-width: 860px) {
+  /* sul telefono la riga delle sezioni costa altezza a «Oggi», che deve stare
+     in una schermata sola: sta più stretta addosso al titolo */
+  .testa-porta { margin: var(--s1) 0 var(--s3); }
+}
+
+@media (max-width: 860px) {
+  /* su telefono il sottotitolo di «Panoramica» ripete quello che la pagina
+     dice già da sé: così la riga è una sola e la schermata è più corta */
+  .topbar.t-plancia .sottotitolo { display: none; }
+}
+
+/* tab bar mobile */
+.tabbar { display: none; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: var(--s4) calc(16px + env(safe-area-inset-right)) calc(108px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+  .topbar h1 { font-size: var(--f-grande); }
+  .topbar .segmenti { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; scrollbar-width: none; }
+  .topbar .segmenti::-webkit-scrollbar { display: none; }
+  .topbar .segmenti button { white-space: nowrap; }
+  /* LA BARRA STA IN FONDO A QUELLO CHE SI VEDE, non in fondo al foglio.
+     `position: fixed` si aggancia al riquadro di IMPIANTO, che su un tablet
+     non è quello che hai davanti: appena la pagina viene mostrata rimpicciolita
+     (modalità desktop, o due dita che allargano, o la barra del browser che si
+     ritira) il riquadro visibile diventa più piccolo di quello d'impianto, e la
+     barra resta agganciata a un fondo che sta sotto il bordo dello schermo —
+     o, se la pagina è ingrandita, in mezzo allo schermo. `--vv-giu` è quanto
+     dista il fondo visibile da quello d'impianto: lo scrive `assets/app.js`
+     leggendo `visualViewport`, e dove i due riquadri coincidono vale zero.
+     Il `translateZ(0)` le dà uno strato suo: senza, sui motori WebKit lo
+     sfocato dietro si ridisegna in ritardo mentre scorri e la barra sembra
+     rimasta indietro. */
+  .tabbar {
+    display: flex; position: fixed; bottom: calc(12px + var(--vv-giu, 0px));
+    left: 12px; right: 12px; z-index: 40;
+    transform: translateZ(0);
+    background: var(--vetro);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    border: 1px solid var(--bordo);
+    border-radius: var(--r-3); box-shadow: var(--e3);
+    padding: 8px calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom) / 2) calc(8px + env(safe-area-inset-left));
+  }
+  .tabbar button {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--s1);
+    font-size: var(--f-micro); font-weight: var(--peso-forte); color: var(--inchiostro-muto);
+    padding: var(--s1) var(--s0); border-radius: var(--r-2);
+    transition: color var(--t-veloce), transform var(--t-veloce);
+  }
+  /* il tasto della cattura: non è una destinazione, quindi non si comporta
+     come le tre linguette — non si accende, non porta da nessuna parte, e un
+     filo di bordo lo stacca da loro */
+  .tabbar .tab-catt {
+    flex: none; width: 46px; align-self: stretch; margin-left: var(--s2);
+    padding: 0; border-radius: var(--r-2);
+    /* IL «+» È INCHIOSTRO. È sempre lì, su ogni schermata: se fosse il pieno
+       blu, ogni schermata avrebbe due tasti principali e nessuno */
+    background: var(--testo-1); color: var(--pagina); box-shadow: var(--e1);
+    align-items: center; justify-content: center;
+  }
+  /* il filo che stacca la cattura dalle linguette sta sulla BARRA, non sul
+     pulsante: stava a sei pixel fuori dal suo riquadro, e il ritaglio del
+     pulsante lo portava via. Qui è dentro la barra e non lo tocca nessuno.
+     I conti: 6px di padding + 46px di pulsante + 6px di margine = 58. */
+  .tabbar::after {
+    content: ''; position: absolute; width: 1px; background: var(--bordo);
+    right: calc(58px + env(safe-area-inset-right));
+    top: 14px; bottom: calc(14px + env(safe-area-inset-bottom) / 2);
+  }
+  .tabbar .tab-catt { position: relative; }
+  .tabbar .tab-catt:active { transform: scale(.94); }
+  .tabbar .tab-catt .ico { transition: transform var(--t-media); }
+  .tabbar .tab-catt:hover .ico { transform: rotate(90deg); }
+  .tabbar button.attivo { color: var(--accento-testo); }
+  .tabbar button.attivo .tab-ico { transform: translateY(-2px) scale(1.12); }
+  .tabbar button .tab-ico { position: relative; display: inline-flex; transition: transform var(--t-media); }
+  .tabbar button .tab-ico .nav-badge {
+    position: absolute; top: -5px; left: 11px;
+    font-size: var(--f-micro); font-weight: var(--peso-display); line-height: 1;
+    background: var(--testo-1); color: var(--pagina);
+    border-radius: var(--r-tondo); padding: var(--s0) var(--s1); box-shadow: var(--e1);
+    border: 2px solid var(--superficie-1);
+  }
+}
+
+/* ---------- transizioni di vista ---------- */
+
+/* L'ingresso a scaglioni: mezzo secondo di animazione più un quarto di
+   ritardo sul sesto blocco voleva dire tre quarti di secondo prima che la
+   schermata stesse ferma. Su una pagina che si cambia venti volte al giorno
+   è un'attesa che si sente. Adesso l'ultimo blocco si posa a mezzo secondo,
+   e la scala resta la stessa. */
+.vista-enter > * { animation: alzati var(--d-cambio) var(--ease-out) both; }
+.vista-enter > *:nth-child(2) { animation-delay: 40ms; }
+.vista-enter > *:nth-child(3) { animation-delay: 80ms; }
+.vista-enter > *:nth-child(4) { animation-delay: 120ms; }
+.vista-enter > *:nth-child(5) { animation-delay: 160ms; }
+.vista-enter > *:nth-child(6) { animation-delay: 200ms; }
+/* cambio di SEZIONE dentro la stessa porta: il titolo e la riga di linguette
+   restano immobili — la riga è il comando che hai in mano, e vederla sparire e
+   tornare è la cosa che fa sembrare tutto ricaricato. Si muove solo quello che
+   è davvero cambiato, e più in fretta. */
+.sez-enter > *:not(.topbar):not(.testa-porta) { animation: alzati var(--d-cambio) var(--ease-out) both; }
+.sez-enter > *:nth-child(4) { animation-delay: .04s; }
+.sez-enter > *:nth-child(5) { animation-delay: .08s; }
+.sez-enter > *:nth-child(6) { animation-delay: .12s; }
+
+/* DI LATO, NON DALL'ALTO.
+   Le sezioni di una pagina stanno una accanto all'altra — è la riga di
+   linguette a dirlo — quindi il movimento che le lega è orizzontale, e va nel
+   verso in cui ci si è spostati. Prima ogni figlio saliva sfumando, uno dopo
+   l'altro, per mezzo secondo: quel movimento vuol dire «è arrivata una pagina
+   nuova», ed è esattamente perché scorrendo di lato sembrava che il sito si
+   ricaricasse da capo.
+   Centottanta millisecondi e non trecentoquaranta: uno spostamento fra vicini
+   di casa è il passaggio più breve che ci sia, e questo è un gesto che si
+   ripete. Una sola animazione sul contenitore, di sola `transform` e opacità:
+   la scheda grafica la fa da sé, senza tornare a chiedere niente al resto.
+   La riga di linguette e il titolo restano fermi: sono il posto da cui ci si
+   sta muovendo, e un punto fermo è quello che dice che ci si è mossi. */
+@keyframes entra-da-destra { from { opacity: .35; transform: translateX(26px); } }
+@keyframes entra-da-sinistra { from { opacity: .35; transform: translateX(-26px); } }
+.sez-enter-dx > *:not(.topbar):not(.testa-porta),
+.sez-enter-sx > *:not(.topbar):not(.testa-porta) {
+  animation-duration: .18s; animation-timing-function: var(--ease-out); animation-fill-mode: both;
+}
+.sez-enter-dx > *:not(.topbar):not(.testa-porta) { animation-name: entra-da-destra; }
+.sez-enter-sx > *:not(.topbar):not(.testa-porta) { animation-name: entra-da-sinistra; }
+/* le schede della griglia entrano col resto: dentro un movimento di 180ms
+   una scalata a cascata non si vede, si sente solo come ritardo */
+.sez-enter-dx .griglia > *, .sez-enter-sx .griglia > * { animation: none; }
+.sez-enter .griglia > * { animation: alzati var(--d-cambio) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--d-scatto)); }
+@keyframes alzati {
+  from { opacity: 0; transform: translateY(16px) scale(.992); }
+}
+/* LE DUE GIRATE. Per far ripartire un'animazione CSS bisogna che il browser
+   ne veda una DIVERSA: due nomi che si danno il cambio bastano, e non
+   costano niente — mentre togliere e rimettere la stessa classe obbliga a
+   rifare i conti dello stile o dell'impaginazione, che al ridisegno di una
+   schermata è il momento in cui costano di più. */
+@keyframes alzati-b { from { opacity: 0; transform: translateY(16px) scale(.992); } }
+@keyframes entra-da-destra-b { from { opacity: .35; transform: translateX(26px); } }
+@keyframes entra-da-sinistra-b { from { opacity: .35; transform: translateX(-26px); } }
+.anim-b.vista-enter > *,
+.anim-b.sez-enter > *:not(.topbar):not(.testa-porta) { animation-name: alzati-b; }
+.anim-b.vista-enter .griglia > *, .anim-b.sez-enter .griglia > * { animation-name: alzati-b; }
+.anim-b.sez-enter-dx > *:not(.topbar):not(.testa-porta) { animation-name: entra-da-destra-b; }
+.anim-b.sez-enter-sx > *:not(.topbar):not(.testa-porta) { animation-name: entra-da-sinistra-b; }
+/* le schede della griglia si animano solo all'ingresso della pagina: se lo
+   facessero a ogni ridisegno, ogni spunta farebbe "sfarfallare" tutto */
+.vista-enter .griglia > * { animation: alzati var(--d-cambio) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--d-scatto)); }

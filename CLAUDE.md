@@ -11,7 +11,7 @@ design. In pratica:
   decide» e «Le misure»; se una regola nuova lo smentisce, aggiornalo nello
   stesso commit;
 - per ogni scelta visiva di' quale regola la giustifica e che cosa costa;
-- non inventare misure né colori: token in `src/stile/app.css` e
+- non inventare misure né colori: token in `src/stile/base.css` e
   `src/stile/token.css`;
 - i testi seguono «Le parole» in `docs/design.md` (`node prove/design/parole.js`);
 - guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/strumenti/foto.js`),

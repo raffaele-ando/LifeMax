@@ -50,4 +50,13 @@ function codiceVivo() {
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
-module.exports = { RAMO: RAMO, SERVITO: SERVITO, SRC: SRC, tuttoIlCodice: tuttoIlCodice, codiceVivo: codiceVivo };
+/* IL FOGLIO DI STILE INTERO, nell'ordine in cui lo compone indice.css (l'ordine
+   decide chi vince, quindi non si leggono i file della cartella a caso) */
+function foglioDiStile() {
+  const fs = require('fs'), dir = path.join(SRC, 'stile');
+  const pezzi = [...fs.readFileSync(path.join(dir, 'indice.css'), 'utf8').matchAll(/^@import '\.\/([\w-]+\.css)';/gm)].map((m) => m[1]);
+  if (pezzi.length < 10) throw new Error('indice.css non si legge più: ' + pezzi.length + ' pezzi');
+  return pezzi.map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('');
+}
+
+module.exports = { foglioDiStile: foglioDiStile, RAMO: RAMO, SERVITO: SERVITO, SRC: SRC, tuttoIlCodice: tuttoIlCodice, codiceVivo: codiceVivo };

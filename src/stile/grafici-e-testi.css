@@ -1,0 +1,265 @@
+/* ---------- grafici ---------- */
+
+.lm-tooltip {
+  position: fixed; z-index: 300; display: none; pointer-events: none;
+  background: var(--testo-1);
+  color: var(--pagina);
+  font-size: var(--f-nota); line-height: var(--i-testo); font-family: var(--font);
+  border-radius: var(--r-2); padding: 8px 11px;
+  box-shadow: var(--e3); max-width: 270px;
+}
+:root[data-mode="dark"] .lm-tooltip { background: var(--superficie-3); color: var(--inchiostro-1); border: 1px solid var(--bordo-forte); }
+.lm-tooltip b { font-variant-numeric: tabular-nums; }
+.lm-tooltip .lm-swatch { margin-right: 4px; }
+
+.lm-legend { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 10px; font-size: var(--f-nota); color: var(--inchiostro-2); font-weight: var(--peso-forte); }
+.lm-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.lm-swatch { width: 10px; height: 10px; border-radius: var(--r-1); display: inline-block; }
+
+.lm-hbar { display: flex; flex-direction: column; gap: 9px; }
+.lm-hbar-row { display: grid; grid-template-columns: 185px 1fr 76px; gap: 11px; align-items: center; font-size: var(--f-voce); border-radius: var(--r-1); }
+@media (max-width: 860px) { .lm-hbar-row { grid-template-columns: 132px 1fr 64px; } }
+/* SU UN TELEFONO IL NOME STA SOPRA LA BARRA, non accanto.
+   In tre colonne il nome aveva 132px (88 in «Dove ti riesce»), e le aree
+   hanno nomi da venti lettere: uscivano «Relazioni &», «Studio / Un»,
+   «Altro / Espl», «Progetti Fo» — sei righe troncate su otto, in due
+   grafici diversi. Un'etichetta che non si legge non etichetta niente, e
+   qui era l'unica cosa che diceva di CHI è la barra.
+   Con due righe il nome ha tutta la larghezza, il numero sta alla sua
+   destra, e la barra sotto è più lunga di prima: si confronta meglio. */
+@media (max-width: 520px) {
+  .lm-hbar-row, .bil-riga { grid-template-columns: minmax(0, 1fr) auto; row-gap: 5px; }
+  .lm-hbar-label, .bil-nome { grid-column: 1; grid-row: 1; }
+  .lm-hbar-track, .bil-barra { grid-column: 1 / -1; grid-row: 2; }
+  .lm-hbar-val, .bil-num { grid-column: 2; grid-row: 1; }
+  .lm-hbar { gap: 13px; }
+}
+.lm-hbar-label {
+  color: var(--inchiostro-2); font-weight: var(--peso-forte);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.lm-hbar-label .ico { color: var(--c-riga, currentColor); }
+.lm-hbar-track { height: 15px; border-radius: var(--r-1); background: var(--superficie-2); overflow: hidden; display: block; }
+.lm-hbar-fill {
+  display: block; height: 100%; border-radius: 0 var(--r-1) var(--r-1) 0; min-width: 2px;
+  transform-origin: left; animation: cresci .7s var(--ease-out) both;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--bianco) 25%, transparent);
+}
+@keyframes cresci { from { transform: scaleX(0); } }
+.lm-hbar-val { text-align: right; font-weight: var(--peso-titolo); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.lm-hbar-val small { font-size: var(--f-micro); color: var(--inchiostro-muto); font-weight: var(--peso-forte); }
+
+/* `overscroll-behavior-x: contain` su tutto quello che scorre in orizzontale:
+   arrivato in fondo, il gesto non deve diventare il «torna indietro» del
+   browser — succedeva su ognuno di questi. */
+/* le colonne si dividono la larghezza della scheda: 12 settimane sul telefono,
+   26 da tablet in su, sempre tutte in vista */
+.lm-heatmap, .lm-mesi { display: grid; grid-template-columns: repeat(var(--colonne, 12), minmax(0, 1fr)); gap: 3px; }
+.lm-heatmap { grid-template-rows: repeat(7, auto); grid-auto-flow: column; margin-top: 12px; }
+.lm-heatmap .lm-cell { width: auto; height: auto; aspect-ratio: 1; border-radius: 22%; }
+.lm-mesi { margin-top: 6px; font-size: var(--f-nota); color: var(--inchiostro-muto); }
+.lm-cell {
+  width: 13px; height: 13px; border-radius: var(--r-1);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  transition: transform var(--t-veloce);
+  animation: cellaIn .4s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 3ms);
+}
+@keyframes cellaIn { from { opacity: 0; transform: scale(.5); } }
+.lm-cell:hover { transform: scale(1.35); }
+.lm-cell[data-bin="-1"] { background: var(--superficie-2); }
+.lm-cell-vuota { background: transparent; border-color: transparent; animation: none; }
+.lm-heatmap-legend { display: flex; align-items: center; gap: 3px; margin-top: 10px; font-size: var(--f-micro); color: var(--inchiostro-muto); }
+.lm-heatmap-legend .lm-cell { animation: none; }
+.lm-heatmap-legend span:first-child { margin-right: 4px; }
+.lm-heatmap-legend span:last-child { margin-left: 4px; }
+
+/* ---------- rituali ---------- */
+
+/* Il corpo del rituale aperto. Sparite .passo-rituale, .rituale-testa e
+   .rituale-icona: la testata (icona da 38px + titolo + paragrafo) è diventata
+   la riga dell'elenco, che c'era comunque, e il paragrafo è .rituale-intro. */
+.rit-corpo .card { padding: var(--s4) var(--s5); }
+@media (max-width: 560px) { .rit-corpo .card { padding: var(--s3) var(--s4) var(--s4); } }
+
+.voto-area { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) 0; border-bottom: 1px solid var(--griglia); }
+.voto-area:last-child { border-bottom: none; }
+.voto-area .nome { flex: 1; font-weight: var(--peso-forte); font-size: var(--f-voce); display: inline-flex; gap: var(--s2); align-items: center; color: var(--inchiostro-1); }
+.voto-area .nome .ico { color: var(--c-area, var(--inchiostro-muto)); }
+.voto-area .stelline { display: flex; gap: var(--s1); }
+.voto-area .stelline button {
+  width: 35px; height: 35px; border-radius: var(--r-2);
+  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
+  font-weight: var(--peso-titolo); font-size: var(--f-voce); color: var(--inchiostro-muto);
+  font-variant-numeric: tabular-nums;
+  transition: all var(--t-veloce);
+}
+.voto-area .stelline button:hover { transform: translateY(-1px); border-color: var(--linea-controllo); }
+.voto-area .stelline button.sel {
+  background: var(--selezione-fondo); color: var(--selezione-testo); border-color: var(--selezione-bordo);
+  transform: scale(1.08); box-shadow: var(--e2);
+}
+
+/* ---------- esperimenti ---------- */
+
+.exp-card { display: flex; flex-direction: column; gap: var(--s3); }
+.exp-testa { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+
+.exp-verdetto {
+  font-size: var(--f-voce); padding: var(--s3) var(--s4); border-radius: var(--r-2);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  display: flex; gap: var(--s2); align-items: flex-start;
+}
+.exp-verdetto .ico { flex: none; margin-top: var(--s0); color: var(--accento); }
+.exp-verdetto b { font-variant-numeric: tabular-nums; }
+.punto-vivo { width: 8px; height: 8px; border-radius: var(--r-tondo); background: var(--ok); display: inline-block; animation: pulsa 2s ease-in-out infinite; }
+/* il battito è il punto che si allarga, non un alone: un alone fatto con lo
+   spread di un'ombra è un rettangolo attorno a un tondo da otto pixel */
+@keyframes pulsa { 50% { transform: scale(1.5); opacity: .55; } }
+
+/* ---------- scienza ---------- */
+
+.scienza-card { display: flex; flex-direction: column; gap: var(--s2); }
+.scienza-card .uso {
+  font-size: var(--f-voce); background: color-mix(in srgb, var(--accento) 5%, var(--superficie-1));
+  border-left: 2px solid var(--accento); padding: var(--s2) var(--s3);
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+}
+.scienza-card .fonte { font-size: var(--f-nota); color: var(--inchiostro-muto); display: flex; gap: var(--s2); }
+.scienza-card .fonte .ico { flex: none; margin-top: var(--s0); }
+.evidenza { font-size: var(--f-micro); font-weight: var(--peso-display); padding: var(--s0) var(--s2); border-radius: var(--r-tondo); flex: none; }
+/* tre gradini di peso, in inchiostro: la forza di una prova non è «fatto»
+   (verde) e non è un avviso (giallo) */
+/* dentro a una frase la pastiglia è più alta della riga: senza aria le tre
+   della spiegazione si toccavano fra loro */
+.con-evidenza { /* misura: evidenziatore, la riga deve respirare */ line-height: 2; }
+.con-evidenza .evidenza { padding-block: var(--s0); white-space: nowrap; }
+.evidenza-alta { background: var(--testo-1); color: var(--pagina); box-shadow: var(--e1); }
+.evidenza-media { background: var(--superficie-3); color: var(--testo-1); }
+.evidenza-euristica { background: var(--superficie-2); color: var(--inchiostro-2); border: 1px solid var(--bordo-forte); }
+
+/* ---------- stati vuoti & illustrazioni ---------- */
+
+.vuoto { text-align: center; color: var(--inchiostro-2); padding: var(--s6) var(--s4); font-size: var(--f-voce); }
+.vuoto .illo { margin: 0 auto var(--s4); width: 160px; display: block; animation: illo-entra var(--d-entra) var(--ease-out) backwards; }
+/* entra e si ferma: ondeggiava per sempre, e quello che si muove da solo per
+   più di cinque secondi si deve poter fermare (WCAG 2.2.2) */
+@keyframes illo-entra { from { transform: translateY(8px); opacity: 0; } }
+.vuoto b { display: block; color: var(--inchiostro-1); line-height: var(--i-titolo); }
+.vuoto p { margin: var(--s1) auto 0; max-width: 40ch; font-size: var(--f-testo); line-height: var(--i-testo); text-wrap: balance; }
+
+/* ---------- onboarding ---------- */
+
+.onboarding {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--pagina);
+  overflow-y: auto;
+}
+.ob-grid { display: grid; grid-template-columns: 1fr 1.15fr; min-height: 100vh; min-height: 100dvh; }
+@media (max-width: 940px) { .ob-grid { grid-template-columns: 1fr; } }
+
+.ob-brand {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: center; gap: var(--s5);
+  padding: 56px;
+  background:
+    radial-gradient(130% 120% at 20% 15%, var(--stanza-bentornato), transparent 55%),
+    var(--superficie-1);
+  border-right: 1px solid var(--bordo);
+}
+@media (max-width: 940px) { .ob-brand { padding: var(--s7) var(--s5) var(--s5); border-right: none; border-bottom: 1px solid var(--bordo); gap: var(--s3); } }
+.ob-brand .logo { font-size: var(--f-grande); padding: 0; }
+.ob-titolo { font-size: clamp(28px, 3.2vw, 40px); font-weight: var(--peso-display); letter-spacing: var(--l-display); line-height: var(--i-display); text-wrap: balance; }
+.ob-titolo em {
+  font-style: normal;
+  color: var(--azione-testo);
+}
+.ob-brand p { color: var(--inchiostro-2); font-size: var(--f-testo); max-width: 30em; }
+.ob-punti { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s1); }
+.ob-punto { display: flex; gap: var(--s3); align-items: flex-start; font-size: var(--f-voce); color: var(--inchiostro-2); }
+.ob-punto .ico { color: var(--accento); flex: none; margin-top: var(--s0); }
+.ob-punto b { color: var(--inchiostro-1); }
+
+.ob-step { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(24px, 5vw, 72px); }
+.passi-punti { display: flex; gap: var(--s2); margin-bottom: var(--s5); }
+.passi-punti span { width: 26px; height: 5px; border-radius: var(--r-tondo); background: var(--griglia); transition: background var(--t-media); }
+.passi-punti span.attivo { background: var(--accento); }
+.ob-step .card { padding: var(--s5); animation: alzati .45s var(--ease-out) both; }
+.ob-step h2 { margin-bottom: var(--s1); }
+/* IL PRIMO AVVIO SU UN TELEFONO: il tasto per andare avanti si deve vedere.
+   La presentazione — marchio, titolo, cinque righe di testo, tre punti —
+   occupava cinquecento pixel su uno schermo alto 844, e si ripeteva
+   identica a tutti e tre i passi. Il modulo cominciava a y=560 e «Avanti»
+   stava a y=898 al primo passo e a y=1131 al secondo: fuori dallo schermo,
+   dentro a un contenitore che scorre senza dirlo. La prima cosa che l'app
+   chiedeva a chi la apriva era di indovinare che bisognava scorrere.
+   Qui si toglie quello che si ripete. Il paragrafo se ne va — lo dicono
+   già il titolo e i tre punti; dopo il primo passo se ne vanno anche
+   quelli, perché una presentazione si legge una volta: resta il marchio,
+   che dice dove sei. E il comando principale prende tutta la larghezza,
+   come in ogni altro foglio dell'app. */
+@media (max-width: 940px) {
+  .ob-grid { grid-template-rows: auto 1fr; }
+  .ob-brand { padding: var(--s5) var(--s5) var(--s4); gap: var(--s3); }
+  .ob-brand p { display: none; }
+  .onboarding:not(.ob-p0) .ob-brand { padding: var(--s4) var(--s5); }
+  .onboarding:not(.ob-p0) .ob-titolo,
+  .onboarding:not(.ob-p0) .ob-punti,
+  .onboarding:not(.ob-p0) .ob-account { display: none; }
+  .ob-step { justify-content: flex-start; padding: var(--s4) var(--s4) var(--s6); }
+  .ob-step .card { padding: var(--s4); }
+  .ob-step .riga-flex .btn-grande { flex: 1 1 100%; justify-content: center; }
+}
+
+.selettore-aree { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
+@media (max-width: 520px) { .selettore-aree { grid-template-columns: 1fr; } }
+.selettore-aree button {
+  display: flex; align-items: center; gap: var(--s2);
+  padding: var(--s3) var(--s3); border-radius: var(--r-2);
+  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
+  font-weight: var(--peso-forte); font-size: var(--f-voce); text-align: left;
+  transition: all var(--t-veloce); box-shadow: var(--e1);
+}
+.selettore-aree button:hover { transform: translateY(-1px); box-shadow: var(--e2); }
+.selettore-aree button .ico { color: var(--c-area, var(--inchiostro-muto)); }
+.selettore-aree button.sel { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 7%, var(--superficie-1)); }
+.selettore-aree button .segno { margin-left: auto; color: var(--accento); opacity: 0; transform: scale(.5); transition: all var(--t-veloce); }
+.selettore-aree button.sel .segno { opacity: 1; transform: scale(1); }
+
+.selettore-modi { display: flex; flex-direction: column; gap: var(--s3); }
+.selettore-modi button {
+  display: flex; gap: var(--s3); align-items: center;
+  text-align: left; padding: var(--s4) var(--s4); border-radius: var(--r-3);
+  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
+  transition: all var(--t-veloce); box-shadow: var(--e1);
+}
+.selettore-modi button:hover { transform: translateY(-1px); box-shadow: var(--e2); }
+.selettore-modi button.sel { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 6%, var(--superficie-1)); box-shadow: var(--e2); }
+.selettore-modi .icona-modo {
+  width: 42px; height: 42px; border-radius: var(--r-2); flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--superficie-2); color: var(--inchiostro-2);
+  transition: all var(--t-veloce);
+}
+.selettore-modi button.sel .icona-modo { background: var(--selezione-fondo); color: var(--selezione-testo); box-shadow: inset 0 0 0 1.5px var(--selezione-bordo); }
+.selettore-modi .titolo-modo { font-weight: var(--peso-titolo); letter-spacing: 0; }
+.selettore-modi .desc-modo { font-size: var(--f-voce); color: var(--inchiostro-2); margin-top: var(--s0); }
+
+/* ---------- varie ---------- */
+
+.banda-demo {
+  position: relative; z-index: 2;
+  font-size: var(--f-nota); text-align: center; padding: var(--s2) var(--s3);
+  background: color-mix(in srgb, var(--accento) 7%, var(--pagina));
+  color: var(--inchiostro-2);
+  border-bottom: 1px solid var(--bordo);
+}
+.banda-demo b { color: var(--inchiostro-1); }
+
+
+.mt { margin-top: var(--s4); }
+.mt-s { margin-top: var(--s2); }
+.lista + .lista.mt-s { margin-top: var(--s4); }
+
+.riga-flex { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }

@@ -1,0 +1,359 @@
+/* ---------- account & cloud ---------- */
+
+.account { display: inline-flex; align-items: center; gap: var(--s2); }
+
+
+.avatar {
+  width: 30px; height: 30px; border-radius: var(--r-tondo); flex: none;
+  object-fit: cover; border: 1px solid var(--bordo-forte);
+  box-shadow: var(--e1);
+}
+.avatar-ph {
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--azione-testo); font-weight: var(--peso-titolo); font-size: var(--f-voce);
+  background: var(--azione-tenue); border-color: transparent;
+}
+.btn-accedi {
+  background: var(--superficie-1); color: var(--inchiostro-1);
+  border: 1px solid var(--bordo-forte); font-weight: var(--peso-forte);
+}
+.btn-accedi:hover { background: var(--superficie-2); border-color: var(--baseline); }
+
+.ob-account { margin-top: var(--s2); }
+.ob-account .btn-accedi { min-height: 48px; padding: var(--s3) var(--s4); border-radius: var(--r-2); box-shadow: var(--e2); }
+.ob-account-nota { font-size: var(--f-nota); color: var(--inchiostro-muto); margin-top: var(--s2); max-width: 30em; }
+.ob-account-in {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--f-voce); color: var(--inchiostro-2); font-weight: var(--peso-forte);
+  background: color-mix(in srgb, var(--ok) 10%, var(--superficie-1));
+  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
+  border-radius: var(--r-tondo); padding: var(--s2) var(--s4);
+}
+.ob-account-in .ico { color: var(--ok-testo); }
+
+/* ---------- semplificazione layout v3 ---------- */
+
+/* eroe essenziale */
+
+
+
+/* schede-sezione dentro una pagina (progressive disclosure) */
+/* Il margine sopra lo dà la testa, non questa riga: due margini che si
+   toccano collassano in un contenitore a blocchi (20) e si sommano in uno
+   flex (38), ed è per questo che la riga delle sezioni stava a venti pixel
+   dal titolo su ogni pagina e a trentotto su «Oggi». Uno solo dei due lati
+   mette lo spazio, e allora la distanza è quella che c'è scritta. */
+.sez-nav { margin: 0 0 var(--s4); }
+
+/* ---------- la riga in cima a ogni schermata ----------
+   Tiene due cose che non c'entrano niente l'una con l'altra, e le tiene
+   lontane apposta: a sinistra le sezioni di questa porta (dove si va), a
+   destra l'ingranaggio (dove si cambiano le regole del gioco). Sono agli
+   estremi opposti della riga perché toccare l'una per l'altra non deve
+   succedere mai — e perché l'angolo in alto a destra, il più scomodo da
+   raggiungere col pollice, è il posto giusto per una porta che si apre una
+   volta al mese. */
+.testa-porta { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s4); }
+.testa-porta > .sez-nav { margin: 0; min-width: 0; }
+/* con solo l'ingranaggio dentro, la riga non è una barra: è un angolo */
+.testa-porta-sola { margin-bottom: var(--s2); }
+/* sul desktop l'ingranaggio non c'è: sta in fondo alla colonna, che è lo
+   stesso ragionamento (le cose rare stanno lontano dalle mani). Quindi una
+   riga che tiene solo lui non deve nemmeno occupare spazio. */
+@media (min-width: 861px) { .testa-porta-sola { display: none; } }
+/* senza bordo e senza fondo: accanto alla fila delle sezioni, un riquadro
+   bianco con un bordo sembrerebbe la quarta linguetta — cioè una quarta
+   destinazione. Questo non è un posto dove andare, è un comando. */
+.btn-tu {
+  margin-left: auto; flex: none;
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; color: var(--inchiostro-muto);
+  border-radius: var(--r-2);
+  transition: color var(--t-veloce), background var(--t-veloce);
+}
+.btn-tu:hover { color: var(--inchiostro-1); background: var(--superficie-2); }
+@media (min-width: 861px) { .btn-tu { display: none; } }
+/* e il blocco che viene dopo non aggiunge il suo: il giunto verso il corpo lo
+   mette solo questa riga. Senza, il primo blocco portava il proprio margine
+   (l'etichetta di gruppo dei Rituali, per esempio, 24px) e il giunto valeva
+   16, 18, 20, 24 o 40 a seconda della pagina e del contenitore. */
+/* con l'id perché deve vincere: `.sez-nav + *` ha la stessa forza di
+   `.rit-eti`, e a pari forza vince la regola scritta più in basso */
+#vista > .sez-nav + *, #vista > .testa-porta + * { margin-top: 0; }
+@media (max-width: 860px) {
+  /* `flex: 1 1 0` e non `width: 100%`: la riga adesso tiene anche
+     l'ingranaggio a destra, e una larghezza piena avrebbe fatto sbordare
+     l'intera barra di quaranta pixel */
+  .testa-porta > .sez-nav { flex: 1 1 0; }
+  .sez-nav { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .sez-nav::-webkit-scrollbar { display: none; }
+  .sez-nav button, .sez-nav > a { flex: 1; justify-content: center; white-space: nowrap; }
+}
+
+/* testata card con controllo a destra */
+.card-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); flex-wrap: wrap; margin-bottom: var(--s1); }
+.card-testa h2 { margin: 0; }
+.mini-seg { padding: var(--s1); }
+/* il numero sulla linguetta sta DENTRO l'etichetta, non accanto: come pastiglia
+   a sé finiva a capo e la linguetta diventava alta due righe. La forma è quella
+   dei contatori delle etichette di gruppo — stessa regola, sotto —: un secondo
+   disegno per lo stesso numero sarebbe stato un secondo disegno da misurare. */
+.seg-n { display: inline-block; margin-left: var(--s1); vertical-align: 1px; }
+button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: var(--accento-testo); }
+.mini-seg button { padding: 0 var(--s3); }
+/* Il gradino SOTTO la riga delle sezioni: sceglie cosa mostrare dentro la
+   sezione (la scala del tempo nella «Giornata», la vista in «Andamento»).
+
+   Le icone ci sono, tutte: un segno si trova prima di una parola, e togliergliele
+   per distinguere i due gradini era pagare il prezzo sbagliato. E nemmeno la
+   misura può distinguerli, perché sul tocco entrambe le righe hanno il
+   pavimento dei 44px e finivano a due pixel di distanza — che si legge come
+   uno sbaglio. Quindi la differenza è la CORNICE: sopra un gruppo di pastiglie
+   in un riquadro, con la voce attiva rialzata in bianco; qui una fila piatta,
+   senza riquadro, con la voce attiva tinta d'accento. Stessa famiglia, due
+   pesi, e nessuna icona sacrificata. */
+.sotto-seg {
+  /* il giunto verso il corpo è lo stesso della riga di sezione sopra: erano
+     16 e 14, cioè due valori per la stessa distanza a due righe di stacco */
+  margin: 0 0 var(--s4); background: none; border: 0; padding: 0; gap: var(--s1);
+}
+.sotto-seg .seg-ico { display: inline-flex; }
+.sotto-seg > button { gap: var(--s2); color: var(--inchiostro-muto); box-shadow: none; }
+.sotto-seg > button:hover { background: color-mix(in srgb, var(--inchiostro-1) 5%, transparent); }
+.sotto-seg > button.attivo {
+  background: color-mix(in srgb, var(--accento) 13%, var(--superficie-1));
+  color: var(--accento-testo); box-shadow: none;
+}
+.sotto-seg > button.attivo .seg-ico { color: var(--accento-testo); }
+@media (max-width: 860px) {
+  .sotto-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  .sotto-seg > button {
+    /* 11px è il minimo che l'app si è data (la parità con la barra di iOS):
+       a 10.5 la parola c'era ma sotto misura */
+    flex-direction: column; gap: var(--s0); padding: var(--s1) var(--s0);
+    font-size: var(--f-micro); line-height: var(--i-display); font-weight: var(--peso-titolo);
+  }
+  .sotto-seg .seg-eti { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* metriche compatte nelle card area */
+.area-metriche { display: flex; gap: var(--s4); margin-top: var(--s0); }
+.area-metriche > div { display: flex; flex-direction: column; }
+.area-metriche b { font-size: var(--f-sezione); font-weight: var(--peso-display); letter-spacing: var(--l-titolo); font-variant-numeric: tabular-nums; }
+.area-metriche span, .area-periodo { font-size: var(--f-micro); color: var(--inchiostro-muto); }
+.area-periodo { margin: var(--s1) 0 0; }
+
+/* Focus: gerarchia dei comandi (una azione dominante, resto recessivo) */
+.focus-primaria { margin-top: var(--s2); width: 100%; display: flex; justify-content: center; }
+/* larga quanto basta a non essere un tasto fra i tasti: sul piano del cuore
+   è l'unica cosa piena, e si vede da lontano che è quella da premere */
+.focus-primaria .btn-grande { width: 100%; max-width: 320px; }
+.focus-secondarie { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; justify-content: center; margin-top: var(--s2); }
+
+
+/* Cattura: FAB solo su mobile (su desktop c'è il pulsante in sidebar) */
+
+/* ---------- rifiniture mobile ---------- */
+@media (max-width: 860px) {
+  .main { padding-bottom: 120px; }
+  /* aree in due colonne compatte: meno scroll, colpo d'occhio piu rapido */
+  .griglia-aree { grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
+  .card-area { padding: var(--s3); gap: var(--s2); }
+  .card-area .testata { font-size: var(--f-voce); gap: var(--s2); }
+  .card-area .testata .icona-area { width: 26px; height: 26px; border-radius: var(--r-1); }
+  .card-area .sistema-nota { display: none; }
+  .card-area .area-metriche { gap: var(--s3); }
+  .card-area .area-metriche b { font-size: var(--f-nome); }
+  /* eroe: statistiche in griglia 2x2 leggibile */
+  .eroe-statistiche { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s2); width: 100%; }
+  .stat { padding: 0; border-left: none; }
+  /* sul telefono la testa respira un filo meno, ma resta un passo della
+     scala: 18 non era un valore, era un numero */
+  .topbar { margin-bottom: var(--s4); }
+}
+
+/* ---------- diario / storico ---------- */
+
+.diario-giorno { display: grid; grid-template-columns: 96px 1fr; gap: var(--s4); padding: var(--s4) 0; border-top: 1px solid var(--griglia); }
+.diario-giorno:first-child { border-top: none; padding-top: 0; }
+.diario-data { font-size: var(--f-voce); font-weight: var(--peso-titolo); color: var(--inchiostro-2); letter-spacing: 0; }
+.diario-eventi { display: flex; flex-direction: column; gap: var(--s2); min-width: 0; }
+.diario-evento { display: flex; align-items: flex-start; gap: var(--s2); font-size: var(--f-voce); }
+.diario-ico { flex: none; width: 27px; height: 27px; border-radius: var(--r-1); display: inline-flex; align-items: center; justify-content: center; background: var(--superficie-2); color: var(--inchiostro-2); }
+.diario-ico.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok-testo); }
+.diario-testo { flex: 1; min-width: 0; line-height: var(--i-testo); }
+/* il testo si ferma a 52 caratteri: quello che viene dopo va a destra, se no su
+   uno schermo largo ogni ora finiva in una colonna sua */
+.diario-testo + * { margin-left: auto; }
+.diario-testo b { font-weight: var(--peso-forte); }
+.diario-sec { color: var(--inchiostro-2); }
+.diario-area { display: inline-flex; vertical-align: -2px; margin: 0 var(--s0); }
+.diario-evento .tag-mit { vertical-align: 1px; }
+.diario-ora { flex: none; font-size: var(--f-nota); color: var(--inchiostro-muto); font-variant-numeric: tabular-nums; margin-top: var(--s2); }
+.diario-ico.minore { background: transparent; border: 1px dashed var(--bordo-forte); color: var(--inchiostro-muto); }
+.diario-evento.minore { font-size: var(--f-voce); }
+.diario-evento.minore .diario-testo { color: var(--inchiostro-muto); }
+.diario-log { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .diario-giorno { grid-template-columns: 1fr; gap: var(--s2); }
+  .diario-data { position: static; }
+}
+
+/* stati sincronizzazione cloud */
+.imp-nota.sync-errore { color: var(--critico-testo); }
+.imp-nota.sync-ok .ico { color: var(--ok); }
+
+/* Lo stato del salvataggio è un pulsante: "Salvataggio…" senza una
+   spiegazione a portata di dito è solo un'ansia in più. */
+.sync-chip {
+  font: inherit; font-size: var(--f-micro); font-weight: var(--peso-forte); text-align: left;
+  display: inline-flex; align-items: center; gap: var(--s1);
+  padding: var(--s0) var(--s1); margin: var(--s0) calc(-1 * var(--s1)) 0; border: 0; border-radius: var(--r-1);
+  background: transparent; color: var(--inchiostro-muto); cursor: pointer;
+  min-height: 0; box-shadow: none; width: auto; max-width: 100%;
+  transition: background-color var(--t-veloce), color var(--t-veloce);
+}
+.sync-chip:hover { background-color: var(--superficie-3); color: var(--inchiostro-1); }
+.sync-chip .ico { flex: none; }
+.fondo-account-testo .sync-chip { white-space: nowrap; }
+.sync-chip.sync-ok .ico { color: var(--ok-testo); }
+.sync-chip.sync-attesa { color: var(--inchiostro-2); }
+.sync-chip.sync-errore { color: var(--critico-testo); }
+.sync-chip.sync-errore .ico { color: var(--critico); }
+.sync-chip-largo { font-size: var(--f-voce); width: 100%; padding: var(--s2) var(--s3); margin: var(--s2) 0 0; background-color: var(--superficie-2); }
+.sync-chip-largo .ico:last-child { margin-left: auto; opacity: .6; }
+@media (pointer: coarse) {
+  .sync-chip { min-height: 32px; padding: var(--s1) var(--s2); }
+  .sync-chip-largo { min-height: 44px; }
+}
+
+/* ---------- registro diagnostico ---------- */
+
+.diag-stato {
+  display: flex; flex-direction: column; gap: var(--s1);
+  padding: var(--s3) var(--s4); border-radius: var(--r-2); margin-bottom: var(--s3);
+  border: 1px solid var(--bordo-forte); background-color: var(--superficie-2);
+  border-left: 2px solid var(--inchiostro-muto);
+}
+.diag-stato b { font-size: var(--f-testo); font-weight: var(--peso-titolo); }
+.diag-stato span { font-size: var(--f-voce); color: var(--inchiostro-2); line-height: var(--i-testo); }
+.diag-stato.diag-ok { border-left-color: var(--ok); }
+/* la diagnostica è tecnica: qui un guasto può essere della ruggine, ma «in
+   corso» e «in attesa» sono solo grigi */
+.diag-stato.diag-corso, .diag-stato.diag-attesa { border-left-color: var(--linea-controllo); }
+.diag-stato.diag-guasto { border-left-color: var(--critico); }
+.diag-stato.diag-guasto b { color: var(--critico-testo); }
+
+.diag-barra { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s3); }
+/* i pulsanti non vanno mai a capo dentro sé stessi */
+.diag-barra .btn { white-space: nowrap; }
+.diag-filtro { margin-bottom: var(--s2); }
+.diag-nota { margin-top: 0; }
+
+/* la cornice non scorre: il bordo di un supercerchio è uno pseudo-elemento
+   assoluto, e dentro una cosa che scorre scorre col contenuto */
+.diag-cornice {
+  border: 1px solid var(--bordo-forte); border-radius: var(--r-2);
+  background-color: var(--superficie-2); overflow: hidden;
+}
+.diag-console {
+  max-height: min(46vh, 380px); overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: var(--s1);
+}
+.diag-console:focus-visible { outline: 2px solid var(--accento); outline-offset: -2px; }
+/* tutti i dispositivi insieme (src/registro/rapporto.ts), sopra il registro dal vivo */
+.diag-rapporto {
+  max-height: min(40vh, 340px); overflow: auto; overscroll-behavior: contain;
+  margin: 0 0 var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-1);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  font-size: var(--f-micro); line-height: var(--i-testo); white-space: pre-wrap; word-break: break-word;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+.diag-rapporto pre { margin: 0; font: inherit; white-space: inherit; word-break: inherit; }
+/* Righe che scorrono come una console vera: ora, canale e messaggio sullo
+   stesso filo. Le colonne rigide sprecavano metà dello schermo del telefono
+   e mandavano a capo anche l'orario. */
+.diag-riga {
+  padding: var(--s1) var(--s2); border-radius: var(--r-1);
+  font-size: var(--f-nota); line-height: var(--i-testo);
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+.diag-riga + .diag-riga { border-top: 1px solid var(--bordo); }
+.diag-ora { color: var(--inchiostro-muto); font-variant-numeric: tabular-nums; white-space: nowrap; margin-right: var(--s2); }
+.diag-can { color: var(--accento-testo); font-weight: var(--peso-forte); white-space: nowrap; margin-right: var(--s2); }
+.diag-msg { color: var(--inchiostro-1); overflow-wrap: anywhere; }
+.diag-msg i { display: block; color: var(--inchiostro-muto); font-style: normal; }
+@media (min-width: 560px) {
+  /* sullo schermo largo lo spazio c'è: le colonne allineate si leggono meglio */
+  .diag-riga { display: grid; grid-template-columns: 84px 74px 1fr; gap: var(--s2); }
+  .diag-ora, .diag-can { margin-right: 0; }
+  .diag-can { overflow: hidden; text-overflow: ellipsis; }
+}
+.diag-riga.liv-avviso { background-color: var(--superficie-2); }
+.diag-riga.liv-errore { background-color: color-mix(in srgb, var(--critico) 10%, transparent); }
+.diag-riga.liv-errore .diag-msg { color: var(--critico-testo); }
+/* su una riga tinta il grigio "muto" scenderebbe sotto AA: si schiarisce di un passo */
+.diag-riga.liv-avviso .diag-ora, .diag-riga.liv-errore .diag-ora,
+.diag-riga.liv-avviso .diag-msg i, .diag-riga.liv-errore .diag-msg i { color: var(--inchiostro-2); }
+.diag-nuova { animation: diagIn .22s var(--ease-out); }
+@keyframes diagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.diag-vuoto { padding: var(--s4) var(--s3); text-align: center; font-size: var(--f-voce); color: var(--inchiostro-muto); }
+
+/* ripiego quando il browser non concede gli appunti: testo già selezionato */
+.diag-testo { display: none; }
+.diag-testo.mostra {
+  display: block; width: 100%; height: 130px; margin-top: var(--s3);
+  font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--f-micro);
+}
+
+@media (prefers-reduced-motion: reduce) { .diag-nuova { animation: none; } }
+
+/* ---------- selettore area compatto (cambio categoria) ---------- */
+
+.sel-area-azione {
+  font: inherit; font-size: var(--f-voce); font-weight: var(--peso-forte); line-height: var(--i-titolo);
+  padding: var(--s1) var(--s5) var(--s1) var(--s2); border-radius: var(--r-1);
+  border: 1px solid var(--bordo-forte); background-color: var(--superficie-1);
+  color: var(--inchiostro-1); box-shadow: none; width: auto; min-height: 0; max-width: 100%;
+  appearance: none; -webkit-appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23898781' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 6px center; background-size: 12px;
+}
+.sel-area-azione:hover { border-color: color-mix(in srgb, var(--accento) 40%, var(--bordo-forte)); }
+.sel-area-azione.mini { font-size: var(--f-nota); padding: var(--s0) var(--s5) var(--s0) var(--s2); }
+
+.diario-cambia { display: inline-block; vertical-align: middle; margin-left: var(--s1); }
+/* «Annulla» su una riga del diario: si vede che c'è, senza gridare. Sta prima
+   dell'ora perché è dell'evento, non del momento. */
+.diario-annulla {
+  /* `position: relative` sta QUI dentro e non altrove: l'area del dito qui
+     sotto è una percentuale del primo antenato posizionato, e due volte in
+     questo progetto una ripulitura di CSS morto se l'ha portata via
+     trasformandola in un buco invisibile grande come tutta la scheda. */
+  position: relative;
+  flex: none; display: inline-flex; align-items: center; gap: var(--s1);
+  /* in cima come il segno di sinistra e l'ora: su una riga di tre righe di
+     testo, stare in mezzo lo faceva galleggiare */
+  align-self: flex-start;
+  font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--inchiostro-2);
+  background: var(--superficie-2); border: 1px solid var(--bordo);
+  border-radius: var(--r-tondo); padding: var(--s0) var(--s2); cursor: pointer;
+  transition: color var(--t-veloce), border-color var(--t-veloce);
+}
+.diario-annulla:hover { color: var(--accento-testo); border-color: color-mix(in srgb, var(--accento) 45%, var(--bordo-forte)); }
+.diario-annulla .ico { color: var(--inchiostro-muto); }
+.diario-annulla:hover .ico { color: var(--accento-testo); }
+/* col dito 40 pixel pieni: l'area del dito non può venire da uno pseudo-elemento
+   che sporge, perché il ritaglio della forma lo taglia (vedi il blocco
+   «pointer: coarse» più sotto) */
+@media (pointer: coarse) { .diario-annulla { min-height: 44px; min-width: 44px; padding: var(--s0) var(--s3); justify-content: center; } }
+/* Sul telefono resta il solo segno. Con l'annulla su ogni riga la pillola
+   con la parola si prendeva una cinquantina di pixel di colonna del testo, e
+   le righe andavano a capo tre volte: il diario diventava una colonna di
+   tasti con le frasi spezzate intorno. Il nome resta nel titolo e
+   nell'aria-label, dove lo trovano il dito lungo e il lettore di schermo. */
+@media (max-width: 520px) {
+  .diario-annulla { padding: var(--s1); width: 34px; justify-content: center; }
+  .diario-annulla .da-eti { display: none; }
+}

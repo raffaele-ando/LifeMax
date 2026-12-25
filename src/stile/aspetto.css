@@ -1,0 +1,360 @@
+/* ============================================================
+   SECONDA PELLE — movimento e forme (il colore è passato in token.css).
+   ============================================================ */
+
+/* --- il colore non sta più qui: c'era un indaco «che vince perché sta in
+   fondo». Adesso i colori hanno un file loro, token.css --- */
+/* il movimento: tre curve, e basta — uscita, andata-e-ritorno, molla */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017 19.4%, 1.067 22.5%, 1.089 26%, 1.085 30.5%, 1.024 43.8%, 1.004 53.8%, .997 66.5%, 1);
+  --t-veloce: .18s var(--ease-out);
+  --t-media: .3s var(--ease-in-out);
+  --t-molla: .55s var(--ease-spring);
+}
+
+/* --- le forme: l'angolo continuo dove il browser lo sa fare --- */
+@supports (corner-shape: squircle) {
+  .card, .btn, .lista, .sheet, input, textarea, select, .rit-gruppo, .casa-passo, .casa-rito,
+  .casa-cuore, .focus-cuore, .segmenti, .segmenti button, .tabbar, .toast, .prof-avatar, .casa-avatar,
+  .q-chip, .som-g i, .ck-scala button { corner-shape: squircle; }
+}
+
+/* --- i campi: l'anello del fuoco, uguale dappertutto --- */
+:where(input[type="text"], input[type="url"], input[type="time"], input[type="date"], input[type="number"], textarea, select):focus {
+  border-color: var(--accento); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accento) 18%, transparent);
+}
+
+/* --- il movimento --- */
+/* cambiare pagina o sezione è una dissolvenza corta del contenuto: la
+   testa e la riga delle sezioni stanno ferme, niente arriva a scaglioni,
+   niente scivola di lato */
+.vista-enter .griglia > *, .sez-enter .griglia > *, .sez-enter-dx .griglia > *, .sez-enter-sx .griglia > *,
+.anim-b.vista-enter .griglia > *, .anim-b.sez-enter .griglia > * { animation: none !important; }
+@keyframes pagina-a { from { opacity: 0; } }
+@keyframes pagina-b { from { opacity: 0; } }
+.anim-a.vista-enter > *, .anim-a.sez-enter > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-a.sez-enter-dx > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-a.sez-enter-sx > *:not(.topbar):not(.testa-porta):not(.porta-nav) {
+  animation: pagina-a .22s var(--ease-out) both !important; animation-delay: 0s !important;
+}
+.anim-b.vista-enter > *, .anim-b.sez-enter > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-b.sez-enter-dx > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-b.sez-enter-sx > *:not(.topbar):not(.testa-porta):not(.porta-nav) {
+  animation: pagina-b .22s var(--ease-out) both !important; animation-delay: 0s !important;
+}
+.sez-enter > .porta-nav, .sez-enter-dx > .porta-nav, .sez-enter-sx > .porta-nav { animation: none !important; }
+/* i grafici non si ridisegnano animati a ogni tocco */
+.hm-cella, .bil-barra i, [class*="cella"], [class*="barra"] i { animation: none !important; }
+/* il fondo sta fermo, e niente sfocature a tutto schermo: sono loro lo scatto */
+.sheet-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--velo-colore); }
+/* il tocco: si abbassa appena e torna su con la molla */
+.btn, .lista-riga, .lista-apri, .rit-riga, .casa-rito, .tabbar button, .segmenti button, .q-chip, .spunta, .casa-avatar {
+  transition: transform var(--t-molla), background-color var(--t-veloce), color var(--t-veloce), box-shadow var(--t-veloce), opacity var(--t-veloce);
+}
+.btn:active, .casa-rito:active, .q-chip:active, .casa-avatar:active { transform: scale(.96); transition-duration: .08s; opacity: 1; }
+.tabbar button .tab-ico { transition: transform var(--t-molla); }
+.sheet-entra { animation: sheetSu .42s var(--ease-out) both; }
+/* la spunta che si accende */
+@keyframes spunta-su { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.fatta .spunta, .rit-stato.fatto .ico { animation: spunta-su .5s var(--ease-spring); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* --- i coriandoli --- */
+.festa { position: fixed; left: 50%; top: 42%; width: 0; height: 0; z-index: 400; pointer-events: none; }
+.festa i {
+  position: absolute; width: 9px; height: 14px; border-radius: calc(3px * var(--sq)); opacity: 0;
+  animation: coriandolo 1.25s var(--ease-out) var(--d) both;
+}
+@keyframes coriandolo {
+  0% { transform: translate(0, 0) rotate(0) scale(.4); opacity: 1; }
+  60% { opacity: 1; }
+  100% { transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)) scale(1); opacity: 0; }
+}
+
+/* --- l'interruttore --- */
+.int-riga { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 56px; }
+.interr {
+  flex: none; position: relative; width: 52px; height: 32px; border-radius: var(--r-tondo); border: 0; padding: 0;
+  /* SPENTO SI VEDE: un binario col contorno e il pomello del colore dei
+     controlli, tutti e due a 3:1 sulla superficie. Era un grigio chiaro su
+     un grigio chiaro (1,05:1) con un pomello bianco: lo salvava solo l'ombra */
+  background: transparent; box-shadow: inset 0 0 0 2px var(--interruttore-spento);
+  transition: background-color var(--t-media), box-shadow var(--t-media);
+}
+.interr i {
+  position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--interruttore-spento);
+  transition: transform var(--t-molla), background-color var(--t-media);
+}
+.interr.on { background: var(--interruttore-acceso); box-shadow: none; }
+.interr.on i { background: var(--pomello); }
+.interr.on i { transform: translateX(20px); }
+.interr::after { content: ''; position: absolute; inset: -6px 0; }
+
+/* --- il check-in in tre tocchi --- */
+.ck { display: flex; flex-direction: column; gap: var(--s5); padding: var(--s2) 0 var(--s4); }
+.ck-riga { display: block; }
+.ck-eti { display: block; font-size: var(--f-titolo); font-weight: var(--peso-titolo); margin-bottom: var(--s3); }
+.ck-scala { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--s2); }
+.ck-scala button {
+  height: 56px; border: 0; border-radius: var(--r-3); background: var(--superficie-2); font-size: var(--f-grande); line-height: 1;
+  transition: transform var(--t-molla), background-color var(--t-veloce), opacity var(--t-veloce), filter var(--t-veloce);
+}
+.ck-scala.scelta button:not(.sel) { opacity: .45; filter: grayscale(1); }
+.ck-scala button.sel { background: color-mix(in srgb, var(--accento) 18%, var(--superficie-1)); transform: scale(1.08); }
+
+/* --- la Home: data, titolo, serie e tu --- */
+.casa-testa { align-items: flex-end; margin: var(--s1) var(--s0) var(--s4); }
+.casa-data { font-size: var(--f-voce); font-weight: var(--peso-titolo); letter-spacing: var(--l-maiusc); text-transform: uppercase; color: var(--inchiostro-2); margin: 0 0 var(--s0); }
+.casa-saluto { font-size: var(--f-display); }
+.casa-destra { display: flex; align-items: center; gap: var(--s2); }
+.casa-serie { display: inline-flex; align-items: center; gap: var(--s1); height: 44px; padding: 0 var(--s3); border-radius: var(--r-tondo); }
+.casa-avatar {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; text-decoration: none;
+  background: var(--azione-tenue); color: var(--azione-testo); font-size: var(--f-titolo); font-weight: var(--peso-titolo);
+}
+.casa-barra i { background: var(--ok); }
+
+/* --- il Profilo: i numeri in una riga, non in tre riquadri --- */
+.prof-avatar { background: var(--azione-tenue); color: var(--azione-testo); }
+.prof-numeri { display: flex; justify-content: center; gap: var(--s5); margin: 0 0 var(--s5); }
+.prof-numero { display: inline-flex; flex-direction: row; align-items: center; gap: var(--s1); padding: 0; background: none; box-shadow: none; border-radius: 0; }
+.prof-numero b { font-size: var(--f-titolo); }
+
+/* --- l'Andamento: la serie e la settimana --- */
+.som-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); }
+.som-fiamma { flex: none; display: inline-flex; align-items: center; gap: var(--s2); }
+.som-fiamma b { font-size: var(--f-display); font-weight: var(--peso-titolo); letter-spacing: var(--l-display); line-height: 1; font-variant-numeric: tabular-nums; }
+.som-quota { display: flex; flex-direction: column; align-items: flex-end; }
+.som-quota b { font-size: var(--f-sezione); font-weight: var(--peso-titolo); font-variant-numeric: tabular-nums; }
+.som-quota small { font-size: var(--f-voce); color: var(--inchiostro-2); text-align: right; text-wrap: balance; }
+.som-sett { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--s1); margin-top: var(--s1); }
+.som-g { display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+.som-g i { width: min(36px, 100%); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--superficie-2); color: var(--testo-su-pieno); }
+.som-g.fatto i { background: var(--spunta-fatta); }
+.som-g.oggi i { outline: 2px solid var(--accento); outline-offset: 2px; }
+.som-g small { font-size: var(--f-nota); font-weight: var(--peso-titolo); color: var(--inchiostro-2); }
+.som-g.oggi small { color: var(--accento-testo); }
+
+/* --- i Rituali: righe più alte, il corpo che si apre sul posto --- */
+.rit-gruppo { border: 0; border-radius: var(--r-3); }
+.rit-riga { min-height: 60px; }
+.rit-ico { width: 36px; height: 36px; border-radius: var(--r-2); }
+.rit-nome { font-size: var(--f-nome); }
+
+/* ============================================================
+   UNA FORMA SOLA, NIENTE SCATOLE NELLE SCATOLE, NIENTE RIGHE DI COLORE
+   ============================================================ */
+/* l'angolo continuo su tutto quello che ha un angolo; restano tondi solo
+   l'interruttore e i puntini */
+@supports (corner-shape: squircle) {
+  *, *::before, *::after { corner-shape: squircle; }
+  .interr, .interr i, .nav-badge, .punto-vivo, .casa-barra, .casa-barra i, .bil-barra, .bil-barra i { corner-shape: round; }
+  /* QUELLO CHE È UN CERCHIO RESTA UN CERCHIO. La regola qui sopra prende
+     tutto, e un raggio del 50% con l'angolo continuo diventa un quadrato
+     smussato: l'anello del timer, i puntini del mese, il puntino «c'è
+     qualcosa» sui Rituali. Solo su Chrome: su iPhone erano già tondi. */
+  .conc-anello, .conc-anello::before, .timer-anello, .timer-interno, .conc-esci,
+  .att-badge-punto, .me-punti i, .me-pallino, .se-pallino, .bv-ant-punto, .ico-pallino, .chip .pallino,
+  .fr-pips i, .gio-so-ora, .diario-annulla { corner-shape: round; }
+}
+/* una scala sola di raggi: 12 i comandi, 16 le righe e i campi, 22 le schede */
+.btn, .q-chip, .segmenti button, .lista-azione, .rit-vai, .tag-mit, .som-g i { border-radius: var(--r-2); }
+.btn-grande, .segmenti, input[type="text"], input[type="url"], input[type="time"], input[type="date"],
+input[type="number"], textarea, select, .rit-ico, .casa-rito-ico { border-radius: var(--r-2); }
+.card, .lista, .rit-gruppo, .casa-rito, .casa-cuore, .focus-cuore, .tabbar, .toast { border-radius: var(--r-3); }
+.casa-serie, .casa-avatar, .prof-avatar, .prof-mod { border-radius: var(--r-2); }
+
+/* una scheda dentro una scheda non è una scheda: è contenuto */
+.card .card, .rit-corpo .card, .rit-corpo > .card, .sheet .card, .lista .card {
+  background: none; box-shadow: none; border: 0; padding: 0; margin: 0 0 var(--s4); border-radius: 0;
+}
+.rit-corpo { background: none; border: 0; padding: var(--s1) var(--s4) var(--s4); }
+.rit-blocco.aperto > .rit-riga { background: none; }
+.rit-gruppo > .rit-blocco + .rit-blocco { border-top: 1px solid var(--bordo); }
+.rit-eti { margin: var(--s4) var(--s1) var(--s2); }
+.rituale-intro { display: none; }
+
+/* nessuna riga di colore sul fianco: il colore sta nel fondo o nell'icona */
+.rit-blocco.ora::after, .nav-item.attivo::before { content: none; }
+.rit-blocco.ora > .rit-riga { padding-left: var(--s4); }
+.tl-blk-att, .tl-blk-att.fatta, .scienza-card .uso, .diag-stato, .me-pill, [class*="pill"] { border-left-width: 0; }
+.tl-blk-att { border: 0; background: color-mix(in srgb, var(--c-area) 22%, var(--superficie-1)); }
+.scienza-card .uso { border-radius: var(--r-2); }
+
+/* --- la Home: una riga in testa, poi la cosa da fare --- */
+.casa-testa { align-items: center; margin: 0 var(--s0) var(--s4); }
+.casa-chi { flex: 1; min-width: 0; }
+.casa-data { font-size: var(--f-sezione); font-weight: var(--peso-titolo); letter-spacing: var(--l-titolo); text-transform: none; color: var(--inchiostro-1); margin: 0; }
+.casa-data::first-letter { text-transform: uppercase; }
+.casa-passo { display: flex; align-items: center; gap: var(--s2); background: none; box-shadow: none; padding: 0; margin: var(--s2) 0 0; border-radius: 0; max-width: 220px; }
+.casa-passo .casa-barra { flex: 1; height: 8px; }
+.casa-passo b { font-size: var(--f-voce); font-weight: var(--peso-titolo); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
+.casa-rito { min-height: 56px; margin-bottom: var(--s4); padding: var(--s2) var(--s4); box-shadow: none; background: var(--superficie-1); }
+
+/* --- il check-in già fatto --- */
+.ck-fatto { display: flex; align-items: center; gap: var(--s4); padding: var(--s1) 0; flex-wrap: wrap; }
+.ck-fatto-v { display: inline-flex; flex-direction: column; align-items: center; gap: var(--s1); font-size: var(--f-nota); color: var(--inchiostro-2); }
+.ck-fatto-v i { font-style: normal; font-size: var(--f-grande); line-height: 1; }
+.ck-fatto .btn { margin-left: auto; }
+
+/* --- il Profilo --- */
+.prof-testa {
+  flex-direction: row; align-items: center; text-align: left; gap: var(--s4); padding: var(--s4);
+  background: var(--superficie-1); border-radius: var(--r-3); box-shadow: var(--e1); margin-bottom: var(--s4);
+}
+.prof-avatar { flex: none; width: 64px; height: 64px; font-size: var(--f-grande); font-weight: var(--peso-titolo); display: grid; place-items: center; border-radius: var(--r-3); }
+.prof-chi { flex: 1; min-width: 0; }
+.prof-nome { font-size: var(--f-sezione); margin: 0; }
+.prof-visione { font-size: var(--f-testo); line-height: var(--i-titolo); margin: var(--s1) 0 0; }
+.prof-mod { flex: none; width: 44px; height: 44px; border: 0; display: grid; place-items: center; background: var(--superficie-2); color: var(--inchiostro-2); }
+.prof-form { max-width: none; flex: 1; }
+.prof-numeri {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 var(--s5); padding: var(--s3) 0;
+  background: var(--superficie-1); border-radius: var(--r-3); box-shadow: var(--e1);
+}
+.prof-numero { display: flex; flex-direction: row; align-items: baseline; justify-content: center; gap: var(--s1); }
+.prof-numero + .prof-numero { border-left: 1px solid var(--bordo); }
+.prof-numero b { font-size: var(--f-sezione); }
+.prof-numero span { font-size: var(--f-voce); color: var(--inchiostro-2); }
+
+/* DIETRO «SCRIVI UN PENSIERO» LA PAGINA SI SFOCA — e si sfoca la pagina,
+   non il vetro davanti. Il vetro sfocato (`backdrop-filter`) sfoca quello
+   che c'è dietro al rettangolo del velo, e sul telefono quel rettangolo
+   cambia sotto le dita: si apre la tastiera, la barra del browser sale e
+   scende, e il velo restava sfocato a metà. Sfocare direttamente l'app (la
+   pagina, la barra in basso, la banda) copre sempre tutto, qualunque cosa
+   faccia la tastiera. */
+.overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: color-mix(in srgb, var(--velo-colore) 60%, transparent); }
+body > .app, body > #nav-tab, body > #banda-demo { transition: filter .18s var(--ease-out, ease-out); }
+body.cattura-su > .app, body.cattura-su > #nav-tab, body.cattura-su > #banda-demo { filter: blur(12px) saturate(.9); }
+:root[data-effetti="minimi"] body.cattura-su > .app, :root[data-effetti="minimi"] body.cattura-su > #nav-tab { filter: none; }
+.rit-gruppo { margin-top: var(--s2); }
+
+/* --- sonno e pasti nella Giornata: righe basse, un pasto per riga --- */
+.gio-sonno { border: 0; border-radius: var(--r-3); }
+.gio-sonno-corpo { padding: 0 var(--s3) var(--s1); }
+.gio-sonno-corpo input, .gio-sonno-corpo select {
+  height: 36px; min-height: 0; padding: 0 var(--s2); font-size: var(--f-nome); border-radius: var(--r-1); min-width: 0; max-width: none; width: 100%;
+}
+.gio-sonno-corpo input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+.sp-sonno { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto; grid-auto-flow: row; align-items: center; gap: var(--s2); margin: 0 0 var(--s2); }
+.sp-lab { font-size: var(--f-voce); }
+.sp-dorm, .sp-riga .sp-ico { display: none; }
+.sp-pasti { gap: var(--s1); }
+.sp-riga { display: grid; grid-template-columns: minmax(0, 1fr) 84px 76px 36px; grid-template-areas: none; align-items: center; gap: var(--s1); flex-wrap: nowrap; }
+.sp-riga .sp-nome, .sp-riga input.tl-time, .sp-riga select.tl-dur, .sp-riga .icona-btn { grid-area: auto; }
+.sp-riga .sp-nome { border-color: transparent; background: none; padding-left: 0; font-weight: var(--peso-forte); }
+.sp-riga .icona-btn { width: 36px; height: 36px; border: 0; background: none; }
+.sp-piede { display: flex; gap: var(--s4); margin-top: var(--s1); }
+.sp-link {
+  display: inline-flex; align-items: center; gap: var(--s1); min-height: 44px; padding: 0; border: 0; background: none;
+  font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--accento-testo);
+}
+.sp-link:active { opacity: .5; }
+.prof-mod:active { transform: scale(.94); }
+/* la presa nel calendario si vede: il blocco si alza */
+.sto-prendendo { opacity: 1; transform: scale(1.03); box-shadow: var(--e3); z-index: 5; }
+
+/* --- controlli compatti: niente bottoni che vanno a capo, niente frasi sotto --- */
+/* le tre scelte di «Da sistemare»: una riga di tre comandi, non tre riquadri */
+.sm-porta { flex-direction: row; align-items: center; justify-content: center; gap: var(--s2); min-height: 48px; padding: 0 var(--s2); }
+.sm-porta-nota { display: none; }
+/* la notte: «Come sempre» su una riga, senza la precisione */
+#notte-solito { min-height: 48px; }
+#notte-solito small { flex-basis: auto; font-size: var(--f-voce); }
+.sc-riga:has(#notte-prec) { display: none; }
+/* i pasti del registro: nome a sinistra, sì/no e l'ora sulla stessa riga */
+.sc-riga-alta[data-pasto] { flex-wrap: nowrap; align-items: center; gap: var(--s2); }
+.sc-riga-alta[data-pasto] .sc-eti { flex: 1; min-width: 0; }
+.sc-riga-alta[data-pasto] .sc-val { flex: none; flex-wrap: nowrap; gap: var(--s1); }
+.sc-riga-alta[data-pasto] .rec-solito, .rec-alt-eti { display: none; }
+.sc-riga-alta[data-pasto] .rec-ora { width: 84px; }
+.sc-riga-alta[data-pasto] .rec-ora::-webkit-calendar-picker-indicator { display: none; }
+/* la cattura: il piede non ha più una frase, resta «Chiudi» a destra */
+.overlay .piede span:empty { display: none; }
+.overlay .piede { justify-content: flex-end; }
+.sp-sonno input.tl-time { min-width: 0; }
+.sp-riga { grid-template-columns: minmax(0, 1fr) 92px 72px 36px; }
+/* la review della sera: un'area per riga, il voto accanto al nome */
+.voto-area { display: flex; flex-direction: row; align-items: center; flex-wrap: nowrap; gap: var(--s2); padding: var(--s1) 0; border: 0; }
+.voto-area .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--f-testo); }
+.voto-area .stelline { flex: none; display: flex; gap: var(--s1); }
+.voto-area .stelline button { width: 36px; height: 36px; min-width: 0; padding: 0; border-radius: var(--r-1); font-size: var(--f-testo); }
+.voto-area .stelline button::after { content: ''; position: absolute; inset: -4px; }
+.voto-area .stelline button { position: relative; }
+/* le scelte del giorno nella scheda: una riga che scorre, non due righe */
+.sc-quando { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--s4)); padding-inline: var(--s4); }
+.sc-quando::-webkit-scrollbar { display: none; }
+.sc-quando > * { flex: none; }
+#notte-solito { flex-wrap: nowrap; gap: var(--s2); }
+.rit-riga:focus-visible { outline: none; background: var(--superficie-2); }
+.rit-corpo textarea { min-height: 48px; height: 48px; }
+.rit-corpo .eroe-statistiche { display: grid; grid-template-columns: repeat(3, auto); gap: var(--s4); justify-content: start; }
+
+.vuoto b { font-size: var(--f-sezione); }
+
+/* sul desktop la Home è una colonna sola, larga quanto la scheda */
+@media (min-width: 861px) {
+  #vista > .casa, .forma-poi .casa-sez { max-width: 560px; margin-inline: auto; width: 100%; }
+  .prof-testa, .prof-numeri { max-width: 640px; margin-inline: auto; }
+}
+
+/* in fondo a tutto: chi ha chiesto meno movimento non ne riceve. Stessa
+   forza della dissolvenza di pagina, che è l'unica dichiarata `!important` */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .00001s !important; animation-delay: 0s !important; transition-duration: .00001s !important; }
+  .anim-a.vista-enter > *, .anim-b.vista-enter > *,
+  .anim-a.sez-enter > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-a.sez-enter-dx > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-a.sez-enter-sx > *:not(.topbar):not(.testa-porta):not(.porta-nav),
+  .anim-b.sez-enter > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-b.sez-enter-dx > *:not(.topbar):not(.testa-porta):not(.porta-nav), .anim-b.sez-enter-sx > *:not(.topbar):not(.testa-porta):not(.porta-nav) { animation: none !important; }
+}
+:root[data-effetti="minimi"] .anim-a.vista-enter > *, :root[data-effetti="minimi"] .anim-b.vista-enter > *,
+:root[data-effetti="minimi"] [class*="sez-enter"] > * { animation: none !important; }
+
+
+/* ============================================================
+   L'ANGOLO CONTINUO SI VEDE. Con `corner-shape: squircle` lo stesso numero
+   di raggio dà una curva che sta più stretta nell'angolo: 22px sembrano 13.
+   Dove il browser lo sa fare, ogni raggio dell'app cresce di `--sq`, e la
+   curva torna quella che si vede sulle icone di un telefono.
+   ============================================================ */
+:root { --sq: 1; }
+@supports (corner-shape: squircle) { :root { --sq: 1.75; } }
+
+/* --- i campi dell'ora: il valore si vede sempre --- */
+input[type="time"], input[type="date"] { -webkit-appearance: none; appearance: none; color: var(--inchiostro-1); line-height: var(--i-titolo); min-width: 5.5em; }
+input[type="time"]::-webkit-date-and-time-value, input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.25em; margin: 0; }
+input[type="time"]::-webkit-datetime-edit { padding: 0; color: var(--inchiostro-1); }
+.gio-sonno-corpo input[type="time"] { padding: 0 var(--s2); }
+.sp-riga { grid-template-columns: minmax(0, 1fr) 96px 76px 36px; }
+.sc-riga-alta[data-pasto] .rec-ora { width: 96px; }
+
+/* --- il velo del foglio: un elemento, cambia solo l'opacità --- */
+.sheet-overlay::before { content: none; }
+.sheet-overlay { background: none; }
+.sheet-velo { position: absolute; inset: 0; z-index: 0; background: var(--velo-colore); pointer-events: none; will-change: opacity; }
+/* il foglio sta su un suo strato: salire e seguire il dito costa solo uno spostamento */
+.sheet { contain: layout paint; box-shadow: none; }
+.sheet-entra { animation: sheetSu .28s var(--ease-out) both; }
+.sheet-molla { transition: transform .28s var(--ease-out); }
+.sheet-via { transition: transform .22s var(--ease-in-out); }
+
+/* --- gli avvisi: si prendono e si mandano via in su --- */
+.toast { pointer-events: auto; touch-action: none; transition: transform var(--t-veloce), opacity var(--t-veloce); }
+
+/* --- tu, in cima a ogni pagina --- */
+.testa-porta { display: flex; align-items: center; gap: var(--s2); }
+.testa-porta > .segmenti, .testa-porta > nav { flex: 1; min-width: 0; }
+.nav-avatar { flex: none; }
+.testa-porta.testa-porta-sola { justify-content: flex-end; }
+
+/* --- la maniglia dei blocchi del calendario si vede --- */
+.tl-blk .manico { opacity: 1; color: var(--inchiostro-2); width: 24px; left: 0; top: 0; bottom: 0; display: grid; place-items: center; }
+.tl-blk:has(.manico) .tl-blk-t, .tl-blk:has(.manico) .tl-blk-ora { padding-left: 24px; }
+.trasc-fantasma { background: var(--superficie-1); color: var(--inchiostro-1); border: 0; box-shadow: var(--e3); }
+[data-drag-az] { -webkit-user-drag: none; -webkit-tap-highlight-color: transparent; }
+#notte-solito small { display: none; }
+.tl-blk .manico { color: var(--inchiostro-1); background: color-mix(in srgb, var(--c-area, var(--accento)) 30%, transparent); border-radius: 0; }
+.tl-blk .manico .ico { width: 15px; height: 15px; }
+
+[data-drag-ab] { cursor: grab; -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.tl-grid-mini [data-drag-ab][data-manico] { touch-action: none; }

@@ -21,7 +21,7 @@ src/
   registro/         il registro tecnico
   grafica/          icone, angoli, grafici, illustrazioni
   gesti/            animazioni, scorrimento, trascinamento
-  stile/            token.css (i valori), app.css (l'app), lab.css
+  stile/            token.css (colori), indice.css (l'app: 18 file in ordine), lab.css
   lab/              il laboratorio del design, caricato solo se serve
 server/
   sentinella/       il Worker di Cloudflare: calendari e accesso con Google

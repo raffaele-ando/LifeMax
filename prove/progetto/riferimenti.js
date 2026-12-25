@@ -144,7 +144,7 @@ const GANCI = [
 console.log('\nUNA CLASSE NEL MARKUP HA UNA REGOLA NEL FOGLIO');
 {
   const senzaCommenti = (t) => t.replace(/\/\*[\s\S]*?\*\//g, '');
-  const foglio = senzaCommenti(leggi('src/stile/app.css') + leggi('src/stile/lab.css'));
+  const foglio = senzaCommenti(require('../comune/dove').foglioDiStile() + leggi('src/stile/lab.css'));
   const nelFoglio = new Set((foglio.match(/\.(-?[a-zA-Z_][\w-]*)/g) || []).map((x) => x.slice(1)));
   const scritte = new Map();
   const giro = (dir) => {

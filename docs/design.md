@@ -57,7 +57,7 @@ messi in fila, sembrano fratelli? Togliendone uno, manca?
 
 ## Le misure
 
-Stanno in cima ad `app.css`, una volta sola, e `prove/design/misure.js` legge il
+Stanno in `src/stile/base.css`, una volta sola, e `prove/design/misure.js` legge il
 foglio e si ferma su quello che è fuori.
 
     spazi      2 · 4 · 8 · 12 · 16 · 24 · 32 · 40        --s0 … --s7

@@ -1,0 +1,208 @@
+/* ---------- overlay cattura ---------- */
+
+.overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: color-mix(in srgb, var(--pagina) 40%, var(--velo-colore));
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 13vh var(--s4) var(--s4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: sfuma .18s var(--ease-out);
+}
+@keyframes sfuma { from { opacity: 0; } }
+.overlay[hidden] { display: none; }
+
+.pannello-cattura {
+  width: 100%; max-width: 640px;
+  background: var(--superficie-1);
+  border-radius: var(--r-3); box-shadow: var(--e3);
+  padding: var(--s2);
+  position: relative;
+  animation: entra .3s var(--ease-spring);
+}
+.pannello-cattura::before {
+  content: ''; position: absolute; inset: 0; border-radius: var(--r-3); padding: var(--s0);
+  background: var(--bordo-forte);
+  -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none; opacity: .8;
+}
+@keyframes entra { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+.pannello-cattura .corpo-cattura { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3) var(--s2) var(--s4); }
+.pannello-cattura .corpo-cattura > .ico { color: var(--accento); }
+.pannello-cattura input[type="text"] {
+  flex: 1; min-width: 0;
+  font-size: var(--f-titolo); padding: var(--s3) var(--s3); border: none; background: transparent; box-shadow: none; font-weight: var(--peso-forte);
+}
+.pannello-cattura input[type="text"]:focus { box-shadow: none; border: none; }
+.pannello-cattura .piede {
+  display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap;
+  border-top: 1px solid var(--griglia);
+  padding: var(--s3) var(--s4); margin-top: 0;
+  font-size: var(--f-nota); color: var(--inchiostro-muto);
+}
+.pannello-cattura .piede span { min-width: 0; }
+.cattura-chiudi {
+  position: relative;
+  margin-left: auto; flex: none;
+  font-size: var(--f-nota); font-weight: var(--peso-titolo); color: var(--accento-testo);
+  background: none; border: 0; padding: 0; cursor: pointer;
+}
+.cattura-chiudi:hover { text-decoration: underline; }
+
+
+/* ---------- toast & particelle ---------- */
+
+/* in alto al centro, sotto la barra di stato: con viewport-fit=cover e
+   l'app aggiunta alla schermata home, 16px finivano dentro il notch */
+/* da bordo a bordo e centrata coi margini: con `left: 50%` un elemento fisso ha
+   a disposizione solo la metà destra dello schermo, e sul telefono «Timer
+   finito. 25 minuti registrati.» andava a capo quattro volte */
+.toast-zona { position: fixed; top: calc(16px + env(safe-area-inset-top)); left: 16px; right: 16px; margin: 0 auto; z-index: 200; display: flex; flex-direction: column; gap: var(--s2); pointer-events: none; align-items: center; max-width: 460px; }
+.toast {
+  display: flex; align-items: center; gap: var(--s2);
+  background: var(--testo-1);
+  color: var(--pagina);
+  border-radius: var(--r-2); padding: var(--s3) var(--s4);
+  font-weight: var(--peso-forte); font-size: var(--f-voce);
+  box-shadow: var(--e3);
+  animation: toastIn .38s var(--ease-spring), toastOut .3s ease-in 2.5s forwards;
+}
+/* sul telefono sta in basso, sopra la barra e vicino al pollice (vedi
+   `inBasso` in app.ts); con la tastiera aperta, sopra la tastiera */
+@media (max-width: 860px) {
+  .toast-zona { top: auto; bottom: max(calc(var(--tabbar-h, 76px) + env(safe-area-inset-bottom, 0px) + 16px), calc(var(--tastiera, 0px) + 12px)); --toast-da: 12px; }
+}
+/* con l'annulla il messaggio si tocca, e resta il tempo di accorgersene */
+.toast-lungo { pointer-events: auto; animation: toastIn .38s var(--ease-spring), toastOut .3s ease-in 6.5s forwards; }
+.toast-azione {
+  margin-left: var(--s1); padding: 0 var(--s3); min-height: 32px; border-radius: var(--r-tondo);
+  background: color-mix(in srgb, var(--pagina) 22%, transparent); color: inherit;
+  font-weight: var(--peso-display); font-size: var(--f-voce); white-space: nowrap;
+}
+.toast-azione:hover { background: color-mix(in srgb, var(--pagina) 34%, transparent); }
+@media (pointer: coarse) { .toast-azione { min-height: 44px; padding: 0 var(--s4); } }
+.toast .ico { color: var(--oro); }
+.toast .xp {
+  /* oro, il colore della ricompensa: il blu delle parole sul fondo scuro del
+     messaggio faceva 2,2:1 */
+  color: var(--oro); white-space: nowrap;
+  font-weight: var(--peso-display); font-variant-numeric: tabular-nums;
+}
+:root[data-mode="dark"] .toast { background: var(--superficie-3); color: var(--inchiostro-1); border: 1px solid var(--bordo-forte); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(var(--toast-da, -10px)) scale(.92); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(var(--toast-da, -8px)) scale(.96); } }
+
+/* i coriandoli non sono piu' elementi: si disegnano sulla tela qui sotto */
+
+/* La PIOGGIA sta su una TELA, non su trentaquattro elementi. Trentaquattro
+   animazioni di trasformazione sono trentaquattro strati nuovi sulla scheda
+   grafica creati nello stesso istante — e quell'istante e' quello in cui hai
+   appena finito qualcosa, cioe' il momento in cui l'app deve sembrare svelta.
+   Su un telefono si vedeva come un blocco lunghissimo, e una festa in ritardo
+   non e' una festa. Una tela sola e' uno strato. */
+.tela-festa {
+  position: fixed; inset: 0; z-index: 400; pointer-events: none;
+  display: none; width: 100%; height: 100%;
+}
+
+/* ============================================================
+   CONCENTRAZIONE — lo schermo che non ha niente da dire
+
+   Mentre il timer gira, tutto il resto dell'app e' una distrazione con le
+   credenziali in regola: le altre cose di oggi, i contatori, la barra in
+   basso che porta altrove. Sono proprio le vie d'uscita legittime dalla cosa
+   che stai facendo. Qui restano tre cose: che cosa stai facendo, quanto
+   manca, e due comandi.
+   Fondo quasi nero e nessun vetro: meno luce vuol dire meno roba che chiede
+   attenzione, e di sera anche meno luce addosso mentre lavori. È la stanza
+   «concentrazione» del sistema Kubo: il suo visore, blu notte, anche nel
+   tema chiaro — i colori stanno in token.css sotto `--timer-*`. Le cifre sono
+   tabulari perche' un numero che cambia larghezza a ogni secondo e' un
+   movimento nel campo visivo, e un movimento chiama l'occhio.
+   ============================================================ */
+.concentra {
+  position: fixed; inset: 0; z-index: 500;
+  /* `safe`: centrato finché ci sta. Su uno schermo basso (o con lo zoom al
+     200%) il centro spingeva titolo e anello sopra al bordo, dove non si
+     arriva nemmeno scorrendo */
+  display: none; align-items: safe center; justify-content: center; overflow-y: auto;
+  padding: 24px calc(24px + env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));
+  background: var(--timer-fondo);
+  color: var(--timer-testo-1);
+  animation: sfuma .22s var(--ease-out);
+}
+body.in-concentrazione .concentra { display: flex; }
+body.in-concentrazione { overflow: hidden; }
+.conc-esci {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px;
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-tondo); background: var(--timer-tasto); color: var(--timer-testo-2);
+  border: none; cursor: pointer;
+}
+.conc-esci:hover { background: var(--timer-tasto-hover); color: var(--timer-testo-1); }
+.conc-dentro { display: flex; flex-direction: column; align-items: center; gap: var(--s5); width: 100%; max-width: 420px; text-align: center; }
+.conc-tipo {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--f-nota); font-weight: var(--peso-titolo); color: var(--timer-testo-3);
+}
+.conc-cosa { font-size: var(--f-sezione); font-weight: var(--peso-titolo); line-height: var(--i-titolo); margin: 0; overflow-wrap: anywhere; color: var(--timer-testo-1); }
+.conc-anello {
+  --p: 0;
+  width: min(64vw, 260px); aspect-ratio: 1;
+  /* 50% E NON `--r-tondo`. `--r-tondo` vale 99px: abbastanza per qualunque
+     pastiglia, e su un cerchio da 250 pixel serve almeno 125. Sotto quella
+     misura non è più un cerchio ma un rettangolo con gli angoli molto tondi,
+     e forma.js — che guarda il raggio, non le intenzioni — gli dava la curva
+     continua al raggio più grande che ci sta: veniva fuori un supercerchio,
+     con la fetta di avanzamento del gradiente conico che sporgeva in cima
+     come una linguetta squadrata. `50%` è un cerchio a qualunque misura, e
+     nessuno deve ricordarsi di alzare un numero quando un elemento cresce. */
+  border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s1);
+  /* un gradiente conico comincia già a ore 12, come un orologio. Qui c'era
+     `from -90deg`, scritto pensando che cominciasse a ore 3: lo faceva
+     partire da ore 9, e a metà tempo l'anello sembrava a tre quarti. */
+  background:
+    conic-gradient(var(--timer-anello) calc(var(--p) * 360deg), var(--timer-traccia) 0),
+    var(--timer-fondo);
+  -webkit-mask: radial-gradient(circle, transparent 0 61%, black 61.6%);
+  mask: radial-gradient(circle, transparent 0 61%, black 61.6%);
+  position: relative;
+}
+/* le cifre stanno DENTRO al buco della maschera: la maschera si applica solo
+   allo sfondo dell'anello, quindi il contenuto va rimesso sopra a parte */
+.conc-anello { -webkit-mask: none; mask: none; }
+.conc-anello::before {
+  content: ''; position: absolute; inset: 13px;
+  border-radius: 50%; background: var(--timer-fondo);
+}
+.conc-cifre {
+  position: relative; z-index: 1;
+  font-size: clamp(40px, 15vw, 62px); font-weight: var(--peso-display); letter-spacing: var(--l-display);
+  font-variant-numeric: tabular-nums;
+}
+.conc-eti { position: relative; z-index: 1; font-size: var(--f-voce); color: var(--timer-testo-3); font-weight: var(--peso-forte); }
+/* IN PAUSA L'ANELLO È GRIGIO. Era verde, e il verde in quest'app vuol dire
+   «fatto»: un tempo fermo a metà si leggeva come un tempo finito */
+.conc-anello.in-pausa { background: conic-gradient(var(--timer-anello-pausa) calc(var(--p) * 360deg), var(--timer-traccia) 0), var(--timer-fondo); }
+
+.conc-tasti { display: flex; flex-direction: column; gap: var(--s3); width: 100%; align-items: stretch; }
+.conc-tasti .btn-grande { width: 100%; }
+.conc-tasti .btn-ghost { color: var(--timer-testo-2); }
+.conc-tasti .btn-ghost:hover { color: var(--timer-testo-1); background: var(--timer-tasto); }
+/* la riga di scelta del timer: il segno a sinistra come in tutte le liste */
+.timer-scelta .ts-ico { color: var(--accento); }
+/* GLI XP SONO D'ORO, non del blu dell'azione: sono la ricompensa, e una
+   ricompensa del colore del tasto non si distingueva dal tasto. L'oro sulla
+   carta non si legge da solo (1,45:1), quindi vola su una pastiglia d'oro
+   con l'inchiostro sopra (10,2:1). */
+.vola-xp {
+  position: fixed; z-index: 400; pointer-events: none;
+  font-weight: var(--peso-display); font-size: var(--f-testo);
+  color: var(--xp-testo); background: var(--xp-fondo);
+  padding: var(--s0) var(--s2); border-radius: var(--r-tondo);
+  animation: volaXp .85s var(--ease-out) forwards;
+  font-variant-numeric: tabular-nums;
+}
+@keyframes volaXp { to { transform: translateY(-52px); opacity: 0; } }

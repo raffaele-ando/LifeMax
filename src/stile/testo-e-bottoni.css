@@ -1,0 +1,297 @@
+/* ---------- componenti base ---------- */
+
+/* UNA SCHEDA NON GALLEGGIA. `--e2` è l'ombra di una cosa staccata dalla
+   pagina — un pannello, un menù, una cosa che si è aperta sopra al resto — e
+   metterla sotto a ogni scheda voleva dire che tutto galleggiava allo stesso
+   modo, cioè che niente galleggiava. È il «kit di schede SaaS»: contenuto
+   tagliato in riquadri identici, stesso raggio su tutto, stessa ombra grigia
+   sotto a ognuno.
+   Una scheda sta SULLA pagina: la separa un filo, non un'ombra. L'ombra resta
+   dov'è un'informazione — questa cosa sta sopra a quell'altra, e sotto ci
+   torni. */
+.card {
+  position: relative;
+  background: var(--superficie-1);
+  border: 1px solid var(--bordo);
+  border-radius: var(--r-3);
+  padding: var(--s4);
+  box-shadow: var(--e1);
+  transition: box-shadow var(--t-media), transform var(--t-media), border-color var(--t-media);
+}
+:root[data-mode="dark"] .card { box-shadow: var(--e2), inset 0 1px 0 color-mix(in srgb, var(--bianco) 4%, transparent); }
+/* TIPOGRAFIA — una scala sola.
+   Prima i titoli di sezione erano 15.5, 16.5, 18, 18 e 20px con quattro pesi
+   diversi, e i testi secondari 11.5, 12, 12.5 con due colori: la stessa
+   informazione cambiava aspetto da una pagina all'altra.
+     titolo di pagina  29/800        titolo di sezione 17/750
+     corpo             13.5/450      secondario        12.5/450 inchiostro-2
+     etichetta         11/800 maiuscoletto, lettere spaziate */
+.card h2, .exp-testa h2, .sheet-testa h2, .ob-step h2 {
+  font-size: var(--f-titolo); font-weight: var(--peso-titolo); letter-spacing: var(--l-titolo);
+}
+.card h2 { margin-bottom: var(--s1); display: flex; align-items: center; gap: var(--s2); }
+.card h2 .ico { color: var(--inchiostro-muto); }
+.card .sotto { font-size: var(--f-voce); color: var(--inchiostro-2); margin-bottom: var(--s3); }
+/* ============================================================
+   COME VA A CAPO LA PROSA
+
+   Due cose misurate sulle quaranta schermate, in chiaro e in scuro, su
+   telefono e su desktop (prove/strumenti/rapporto-design.js).
+
+   SESSANTA ULTIME RIGHE CON UNA PAROLA SOLA. Non contate: misurate, cioè
+   l'ultima riga larga meno di un quinto della più larga. «…l'azione.» a 44px
+   sotto una riga da 290. Una parola lasciata sola in fondo fa sembrare finito
+   male un paragrafo che è scritto bene, e sui blocchi di spiegazione — la
+   Scienza, le Impostazioni, i Primi passi — capitava quasi sempre.
+   `text-wrap: pretty` lo dice al browser: tira indietro una parola dalla riga
+   sopra invece di lasciarne una sola in fondo. Dove non è supportato non
+   succede niente, quindi non c'è niente da perdere.
+
+   E SUI TITOLI `balance`, che è l'altra metà: un titolo su due righe le
+   divide a metà invece di riempire la prima e lasciare due parole sotto.
+
+   TRE RIGHE TROPPO LUNGHE, tutte a 1280px: la peggiore in Scienza a ~156
+   caratteri per riga. L'occhio, per ritrovare l'inizio della riga dopo, sopra
+   i settantacinque caratteri comincia a perdere il segno — ed è il motivo per
+   cui un giornale ha le colonne strette. Sul telefono il problema non c'è:
+   ci pensa lo schermo. Quindi il limite si mette in `ch`, che è la larghezza
+   di un carattere di QUEL testo, e vale da sé a tutte le larghezze.
+   ============================================================ */
+/* Si eredita, e tocca soltanto l'ultima riga di un blocco che va a capo: su
+   un testo corto non fa niente. Elencando i selettori uno per uno ne
+   restavano quattordici, tutte dentro <span> che non erano nell'elenco —
+   e l'elenco sarebbe invecchiato al primo nome nuovo. */
+body { text-wrap: pretty; }
+h1, h2, h3, .lista-tit, .card-tit, .topbar h1 { text-wrap: balance; }
+/* La misura. `ch` è la larghezza dello zero, che è più largo della lettera
+   media. Quanto più largo dipende dal font, quindi il numero si è trovato
+   misurando invece che a occhio, due volte: 64ch tenevano 84 caratteri e 58
+   ne tenevano ancora 84 (lo zero qui è largo il 45% più della lettera media).
+   52ch ne tengono settantasei — che è il punto
+   oltre il quale l'occhio comincia a non ritrovare l'inizio della riga dopo.
+   Misurato prima: 156 caratteri per riga sulla Scienza a 1280px. */
+p, .sotto, .imp-nota, .lista-nota, .diario-testo, .lista-sub { max-width: 52ch; }
+
+/* <b> e <strong> nascono a 700, che non è un gradino della scala: il browser
+   se lo porta dietro dal suo foglio di stile, e in mezzo alla prosa era
+   l'unico peso fuori sistema rimasto. */
+b, strong { font-weight: var(--peso-titolo); }
+
+.sotto, .imp-nota, .riga-inbox .quando, .eroe2-sub, .strip-sotto, .topbar .sottotitolo {
+  font-size: var(--f-voce); color: var(--inchiostro-2);
+}
+
+.card-hover:hover { transform: translateY(-3px); box-shadow: var(--e3); border-color: var(--bordo-forte); }
+
+.griglia { display: grid; gap: var(--s4); }
+.griglia-2 { grid-template-columns: repeat(2, 1fr); }
+.griglia-3 { grid-template-columns: repeat(3, 1fr); }
+.griglia-aree { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+@media (max-width: 860px) { .griglia-2, .griglia-3 { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   BOTTONI — una famiglia sola.
+   L'inventario di prima trovava 46 varianti: diciannove altezze, dieci
+   raggi, diciassette riempimenti, sette corpi di carattere e sette pesi.
+   La stessa azione era disegnata in modo diverso a seconda della card in
+   cui capitava. Adesso c'è una forma (angolo r-2), un peso (700), tre
+   taglie (s/m/l) e tre ruoli: pieno = l'azione principale, contorno =
+   tutto il resto, muto = quello che si può ignorare.
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  padding: 0 var(--s4); border-radius: var(--r-2);
+  font-weight: var(--peso-titolo); font-size: var(--f-testo); letter-spacing: 0;
+  background: var(--superficie-1); color: var(--inchiostro-1);
+  border: 1px solid var(--bordo-forte);
+  box-shadow: var(--e1);
+  transition: transform var(--t-veloce), box-shadow var(--t-media), background var(--t-veloce), border-color var(--t-veloce);
+  min-height: var(--h-btn-m);
+}
+/* l'hover si VEDE: un gradino di superficie, non solo un'ombra che cresce
+   (che misurata in foto era identica a riposo); il premuto cambia colore
+   oltre a rimpicciolire */
+.btn:hover { transform: translateY(-1px); box-shadow: var(--e2); background: var(--superficie-2); border-color: var(--linea-controllo); }
+.btn:active { transform: translateY(0) scale(.97); background: var(--superficie-3); }
+
+/* PIENO: il gradiente del marchio esiste per questo, e solo per questo.
+   Prima lo portavano anche i numeretti della barra, le spunte, l'icona dei
+   rituali, la card dei punti e le pastiglie: diciannove gradienti in giro,
+   e quello sul pulsante non voleva più dire «premi qui». */
+/* IL PIENO E IL SUO INCHIOSTRO VANNO IN COPPIA, e qui non andavano.
+   Questo tasto scriveva `color: #fff` fisso sopra `var(--grad-brand)`, che è
+   l'accento. Nel tema chiaro l'accento è petrolio scuro e il bianco ci sta
+   a 13:1. Nel tema scuro l'accento si ribalta — #d7e6e9, quasi bianco — e
+   il bianco sopra faceva 1,28:1: OGNI tasto principale dell'app, e il `+`
+   della cattura, erano bianco su bianco. Il gettone giusto c'era già
+   (`--accento-ink`, che in scuro è #10222b) ed era usato in sedici posti;
+   mancava nei due più importanti.
+   Nessuna prova lo vedeva perché `prove/design/colori.js` aveva un'esenzione
+   scritta apposta per questi tasti, nata quando il marchio era una
+   sfumatura viola-ciano su cui il bianco non passava. Il marchio è
+   cambiato, l'esenzione è rimasta, ed è diventata una coperta. Tolta.
+   Oggi il pieno è il blu di Kubo, identico nei due temi, col bianco sopra a
+   6,4:1; l'hover e il premuto sono due gradini più scuri (7,9 e 9,3:1). */
+.btn-primario { background: var(--primario-fondo); color: var(--primario-testo); border-color: transparent; box-shadow: var(--e1); }
+.btn-primario:hover { background: var(--primario-hover); box-shadow: var(--e2); }
+.btn-primario:active { background: var(--primario-premuto); }
+.btn-primario small { color: var(--luce); }
+
+/* IL SALVATAGGIO DI UN BLOCCO, che non è l'azione della schermata.
+
+   Su «Rituali» l'audit ha trovato QUATTRO tasti pieni visibili insieme: «Come
+   sempre a letto 23:30», «Salva», «Ho finito», «Concludi la giornata».
+   Quattro tasti pieni vogliono dire che nessuno è IL tasto: per capire cosa
+   stai facendo lì devi leggerli tutti e quattro, e quella schermata la apri
+   la sera, stanco. Su tutte le altre trentotto ce n'era uno solo, quindi non
+   era il sistema: erano quelle due schermate.
+
+   La regola, in una riga: pieno è quello che CHIUDE il rituale; i blocchi
+   dentro si salvano in tonale. Stessa forma, stessa misura, stesso posto —
+   cambia solo quanto alza la voce. */
+.btn-tonale {
+  /* si regge da sé: chiedere anche `btn-primario` vorrebbe dire dichiararsi
+     l'azione principale della schermata e poi non esserlo */
+  background: var(--azione-tenue);
+  color: var(--azione-testo);
+  border-color: transparent;
+  box-shadow: none;
+}
+.btn-tonale:hover { background: var(--azione-tenue-hover); }
+.btn-tonale small { color: inherit; opacity: .8; }
+
+/* «FATTO» NON È VERDE PRIMA DI ESSERE PREMUTO. Era un pieno verde accanto
+   al pieno del marchio: due «premi qui» nella stessa scheda. È il tasto
+   principale della scheda, quindi ha il pieno del tasto principale; il verde
+   arriva DOPO, sulla spunta, come conferma sul posto (rapporto Kubo §8.2). */
+.btn-ok { background: var(--primario-fondo); color: var(--primario-testo); border-color: transparent; box-shadow: var(--e1); }
+.btn-ok:hover { background: var(--primario-hover); box-shadow: var(--e2); }
+.btn-ok:active { background: var(--primario-premuto); }
+.btn-ok small { color: var(--luce); }
+
+/* Il gradino in mezzo fra il pieno e il trasparente: si vede che è un tasto
+   senza pesare come l'azione principale. Serve dove il tasto sta DENTRO a un
+   altro comando — il «Aggiungi» dentro la cornice del campo — e la scheda ha
+   già il suo pieno da un'altra parte: due pieni nello stesso riquadro sono
+   due «premi qui» e non si capisce quale. */
+.btn-tinta {
+  background: var(--azione-tenue);
+  color: var(--azione-testo); border-color: transparent; box-shadow: none;
+}
+.btn-tinta:hover { background: var(--azione-tenue-hover); box-shadow: none; }
+.btn-ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--inchiostro-2); }
+.btn-ghost:hover { background: var(--premuto); color: var(--inchiostro-1); box-shadow: none; }
+.btn-grande { padding: 0 var(--s5); font-size: var(--f-nome); min-height: var(--h-btn-l); }
+.btn-mini { padding: 0 var(--s3); min-height: var(--h-btn-s); font-size: var(--f-voce); }
+
+/* chip */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s2);
+  font-size: var(--f-voce); font-weight: var(--peso-titolo);
+  padding: var(--s1) var(--s3); border-radius: var(--r-tondo);
+  background: var(--superficie-1); color: var(--inchiostro-2);
+  border: 1px solid var(--bordo); box-shadow: var(--e1);
+}
+.chip .pallino { width: 8px; height: 8px; border-radius: var(--r-tondo); display: inline-block; flex: none; }
+.chip b { color: var(--inchiostro-1); font-variant-numeric: tabular-nums; }
+
+/* input */
+/* I CAMPI DELL'ORA E DELLA DATA SONO CAMPI COME GLI ALTRI.
+   Questa regola elencava solo testo, url, area e tendina: ora e data restavano
+   fuori, quindi arrivavano vestiti dal browser — cornice grigia sottile,
+   angoli quadri, fondo bianco fisso anche col tema scuro. E siccome non
+   assomigliavano a niente, ogni punto dell'app che ne aveva bisogno se n'è
+   inventato uno suo: quattro misure diverse dello stesso campo, e nella scheda
+   di un'abitudine il campo «Nome» grande e quello dell'ora minuscolo, uno
+   sotto l'altro. Adesso il vestito è uno solo e sta scritto in un posto solo;
+   chi ha bisogno di una misura più stretta la chiede, e si vede che è lo
+   stesso campo più stretto. */
+input[type="text"], input[type="url"], input[type="time"], input[type="date"],
+input[type="number"], textarea, select {
+  width: 100%; padding: var(--s3) var(--s4);
+  /* UN'ORA NON DIVENTA UNO STRISCIONE. Dentro un `1fr` un campo largo il cento
+     per cento prende tutta la colonna: «11:30 PM» finiva scritto in un
+     riquadro largo trecento pixel con duecentocinquanta di vuoto a destra, e
+     accanto la parola «A letto» sembrava l'etichetta di un titolo. Un'ora e
+     una data hanno una larghezza NATURALE, ed è quella: oltre non serve. Chi
+     ne vuole uno più stretto continua a chiederlo, e resta lo stesso campo. */
+  /* IL BORDO DEL CAMPO È UN CONTROLLO, non una decorazione: deve stare a
+     3:1 sulla superficie (SC 1.4.11). Era a 1,36:1 — il campo c'era e non
+     si vedeva dove cominciava. */
+  border: 1px solid var(--campo-bordo); border-radius: var(--r-2);
+  background: var(--superficie-1);
+  /* il colore del bordo NON si anima: `forma.ts` lo spegne (lo ridisegna lui
+     come filo) e a ogni nuova misura lo riaccende per rileggerlo. Con la
+     transizione, il bordo vero ripartiva a sfumare ogni volta e per un
+     attimo si vedevano due bordi uno sopra l'altro (prove/design/bordi.js, «dipinto
+     due volte»). Prima nei fogli il bordo era trasparente e non succedeva */
+  transition: box-shadow var(--t-veloce);
+  box-shadow: var(--e1);
+}
+/* il segnaposto ha un colore suo: lasciato al browser era `#757575`, che
+   sulle superfici grigie dei fogli e nello scuro stava sotto 4,5:1 */
+::placeholder { color: var(--campo-segnaposto); opacity: 1; }
+input[type="time"], input[type="date"] { max-width: 190px; }
+input[type="text"]:hover, input[type="url"]:hover, input[type="time"]:hover,
+input[type="date"]:hover, input[type="number"]:hover, textarea:hover, select:hover { border-color: var(--campo-bordo-hover); }
+/* L’ALONE DEL FUOCO È SFUMATO, E NON PER GUSTO.
+   Un’ombra con lo spread e la sfocatura a zero non è un alone: è un secondo
+   contorno, e un contorno segue il `border-radius` — che è un ARCO DI CERCHIO.
+   Quello che si vede dell’elemento invece lo decide il ritaglio, che è la
+   curva di Apple e passa diversamente: sui lati dritti i due combaciano, sui
+   quarantacinque gradi l’arco sporge. Con tre pixel e mezzo di spread e un
+   viola pieno, negli angoli si vedeva un alone squadrato attorno a una cosa
+   che squadrata non è — è la fotografia del campo «Cosa hai fatto».
+   Mezza sfocatura e la fascia sfuma prima di arrivare all’angolo: la
+   differenza fra le due curve finisce dentro il gradiente e non si vede più.
+   Vale la stessa regola dell’ombra dura usata come bordo, ed è controllata
+   in prove/design/bordi.js. */
+input[type="text"]:focus, input[type="url"]:focus, input[type="time"]:focus,
+input[type="date"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accento);
+  box-shadow: 0 0 4px 2.5px color-mix(in srgb, var(--accento) 26%, transparent);
+}
+textarea { resize: vertical; min-height: 68px; }
+/* l'etichetta sta attaccata al suo campo e staccata da quello di sopra:
+   se i due spazi sono uguali non si capisce a chi appartiene */
+label.campo { display: block; margin: var(--s4) 0 var(--s2); }
+
+/* segmenti */
+/* `flex` con `width: fit-content`, non `inline-flex`: si stringe sul suo
+   contenuto come prima, ma non sta più su una riga di testo. Da inline, sotto
+   la pastiglia restava lo spazio della riga — quattro o sei pixel di discesa
+   del carattere — e ogni distanza dopo una barra a segmenti valeva quattro in
+   più di quello che c'era scritto nel margine: 16 diventava 20, 22, 24. Era la
+   ragione principale per cui i numeri della griglia non tornavano mai. */
+.segmenti {
+  display: flex; width: fit-content; background: var(--superficie-2);
+  border: 1px solid var(--bordo); border-radius: var(--r-tondo); padding: var(--s1); gap: var(--s0); flex-wrap: wrap;
+}
+/* i figli possono essere pulsanti o link: le sezioni di una porta sono
+   indirizzi veri (si aprono in una scheda nuova, si copiano), quelle dentro
+   una pagina sono pannelli — ma si guardano e si toccano allo stesso modo */
+.segmenti button, .segmenti > a {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: var(--h-btn-s); padding: 0 var(--s4); border-radius: var(--r-tondo);
+  font-weight: var(--peso-titolo); font-size: var(--f-voce); color: var(--inchiostro-2);
+  transition: background var(--t-veloce), color var(--t-veloce), box-shadow var(--t-media);
+}
+.segmenti button:hover, .segmenti > a:hover { color: var(--inchiostro-1); }
+.segmenti button.attivo, .segmenti > a.attivo { background: var(--superficie-1); color: var(--inchiostro-1); box-shadow: var(--e2); }
+
+/* scala 1-5 */
+.scala { display: flex; gap: var(--s2); }
+.scala button {
+  flex: 1; min-height: 50px; border-radius: var(--r-2);
+  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
+  font-weight: var(--peso-titolo); font-size: var(--f-nome); color: var(--inchiostro-2);
+  font-variant-numeric: tabular-nums; box-shadow: var(--e1);
+  transition: all var(--t-veloce);
+}
+.scala button:hover { transform: translateY(-2px); box-shadow: var(--e2); border-color: var(--linea-controllo); }
+/* SCELTO È TONALE (token.css, «selezionato»): un voto scelto non pesa come
+   il tasto che lo salva */
+.scala button.sel {
+  background: var(--selezione-fondo); color: var(--selezione-testo); border-color: var(--selezione-bordo);
+  transform: translateY(-2px) scale(1.06); box-shadow: var(--e2);
+}
