@@ -4,7 +4,7 @@
    proprietà, uno per uno, perché finché convivevano i due disegni della
    stessa schermata quello era il modo di non buttare il lavoro fatto in
    vanilla. Il gemello adesso non c'è più — di `pezzi.js` sono rimaste
-   quattro funzioni di stringa in `pezzi/stringhe.ts`, quelle che `app.ts`
+   quattro funzioni di stringa in `componenti/stringhe.ts`, quelle che `app/`
    usa per costruire HTML — e questi sono i pezzi, non «i pezzi di React».
 
    Le classi CSS restano quelle di `src/stile/`. `tipo` resta il RUOLO e mai il
@@ -206,7 +206,7 @@ export function Riga({ mestiere = 'fa', eti, titolo, sotto, ico, valore, id, piu
 
 
 /* ------------------------------------------------------------------ LA TESTA
-   La riga in cima a una schermata, identica a `topbar()` di `app.ts`.
+   La riga in cima a una schermata, identica a `topbar()` di `app/`.
 
    Tre forme, e la differenza conta perché cambia l'albero:
      · se il nome sta già nella navigazione e non c'è altro, esce SOLO un

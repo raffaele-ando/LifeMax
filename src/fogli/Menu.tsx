@@ -10,8 +10,11 @@
    modo di aprire la stessa porta. */
 import { Segno, Disegno } from '../componenti/componenti';
 import { GOOGLE_G } from '../grafica/icone';
-import { vociMenu, statoSync, apriDiagnostica, chiudiSheet, toast } from '../app/app';
-import type { Vista } from '../app/app';
+import { vociMenu, apriDiagnostica } from '../app/viste/impostazioni';
+import { statoSync } from '../app/account';
+import { chiudiSheet } from '../app/fogli';
+import { toast } from '../app/messaggi';
+import type { Vista } from '../app/navigazione';
 
 function Voce({ v }: { v: Vista }) {
   const liv = v.livello || 'quotidiana';

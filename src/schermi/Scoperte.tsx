@@ -2,7 +2,7 @@
    gli esperimenti.
 
    React possiede la struttura, lo stato (quale sezione) e i comandi. Il CORPO
-   di ciascuna sezione lo disegna ancora `disegnaScoperte()` di `app.ts`.
+   di ciascuna sezione lo disegna ancora `disegnaScoperte()` di `app/`.
 
    Non è una scorciatoia: è la stessa regola delle righe di «Da fare». Quel
    corpo è fatto di forme che esistono già — le schede degli esperimenti, il
@@ -14,7 +14,9 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
-import { schermo, disegnaScoperte, giroDiDisegno, render } from '../app/app';
+import { schermo } from '../app/stato';
+import { disegnaScoperte } from '../app/viste/scoperte';
+import { giroDiDisegno, render } from '../app/app';
 
 function Linguetta({ id, ico, eti, quanti, attiva, onScegli }: {
   id: string; ico: string; eti: ReactNode; quanti: number | null;

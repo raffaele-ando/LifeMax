@@ -185,7 +185,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     });
   }
   /* LA SOGLIA SI LEGGE DAL FILE CHE LA CONTIENE, e adesso è `scorri.ts`:
-     il gesto è uscito da `app.ts`, e questa riga lo ha scoperto da sé — ha
+     il gesto è uscito da `app/`, e questa riga lo ha scoperto da sé — ha
      detto «soglia NaNpx», che è esattamente quello che deve dire quando non
      trova più il numero invece di lasciar passare il confronto. */
   const fileGesto = path.join(RAMO, 'src', 'gesti', 'scorri.ts');

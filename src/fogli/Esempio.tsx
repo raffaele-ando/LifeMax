@@ -5,7 +5,10 @@
 import { useState } from 'react';
 import { Tasto } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { chiudiSheet, render, senzaSpazio, toast } from '../app/app';
+import { chiudiSheet } from '../app/fogli';
+import { render } from '../app/app';
+import { senzaSpazio } from '../app/viste/impostazioni';
+import { toast } from '../app/messaggi';
 
 export default function Esempio() {
   /* fermo a quando si è aperto: l'elenco non cambia sotto le dita */

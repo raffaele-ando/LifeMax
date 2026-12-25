@@ -53,7 +53,7 @@ const SCHERMATE = ['oggi', 'giornata', 'inbox', 'rituali', 'plancia', 'esperimen
    silenzio — un pannello che nessuno guarda è un pannello che si rompe senza
    che nessuno lo sappia.
    Ci sono anche i due pannelli che React non disegna — «Impostazioni» e
-   «Promemoria», che restano stringhe in `app.ts`: l'impronta è utile a
+   «Promemoria», che restano stringhe in `app/`: l'impronta è utile a
    quelli come agli altri. */
 const APERTURE = {
   filtri: { titolo: 'Mostra solo', vai: 'inbox', tab: 1, apri: (p) => p.evaluate(() => {

@@ -1,6 +1,6 @@
 /* IL MOVIMENTO, E LA TELA SU CUI SUCCEDE.
 
-   Questo file è uscito da `app.ts` per primo perché è il pezzo che non
+   Questo file è uscito da `app/` per primo perché è il pezzo che non
    chiede niente a nessuno: sa contare, sa far cadere dei coriandoli, e non
    ha mai bisogno di sapere che schermata è aperta o cosa c'è nei dati. Un
    pezzo così, dentro a un file di ottomila righe, è quello che si legge per
@@ -12,8 +12,8 @@
    scrive una nuova la trova sotto gli occhi. Fuori di qui non la guarda
    nessuno.
 
-   L'unica strada è in una direzione sola: `app.ts` importa da qui, qui non
-   si importa niente da `app.ts`. È la condizione per cui questa divisione
+   L'unica strada è in una direzione sola: `app/` importa da qui, qui non
+   si importa niente da `app/`. È la condizione per cui questa divisione
    non crea un anello — e la ragione per cui è cominciata da questo blocco. */
 
 /* le opzioni della festa: da dove partono i pezzi, quanti, e (per lo
@@ -48,7 +48,7 @@ export function countUp(el: HTMLElement, to: number, opzioni?: OpzContatore): vo
 
 /* I COLORI DELLA FESTA SI LEGGONO DAI TOKEN, ed è una tavolozza sola.
    Qui c'era il vecchio gradiente «Momentum» (viola, blu, ciano) più un
-   verde, un'ambra e un rosa; in `app.ts` ce n'era un'altra, tutta diversa.
+   verde, un'ambra e un rosa; in `app/` ce n'era un'altra, tutta diversa.
    Adesso le due feste chiedono qui: oro, il blu di Kubo e il suo corpo
    bianco — le sue scintille, il suo colore — nelle proporzioni del sistema,
    60 / 25 / 15. Niente verde (è «fatto») e niente rosso (è l'errore).

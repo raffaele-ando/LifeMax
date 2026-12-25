@@ -12,7 +12,9 @@ import { useEffect } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { vistaFocus, wireFuoco, testaCasa, wireRigaAggiunta, render, areaNuova } from '../app/app';
+import { vistaFocus, wireFuoco, testaCasa } from '../app/viste/adesso';
+import { wireRigaAggiunta, areaNuova } from '../app/righe';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 export default function Adesso() {

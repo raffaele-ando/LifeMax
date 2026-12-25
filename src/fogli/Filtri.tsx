@@ -5,7 +5,9 @@
 import type { CSSProperties } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { schermo, areaById, chiudiSheet } from '../app/app';
+import { schermo } from '../app/stato';
+import { areaById } from '../app/righe';
+import { chiudiSheet } from '../app/fogli';
 
 /* `--c-area` è il colore dell'area: una proprietà personalizzata, che nel
    tipo di `style` non c'è perché davvero non è CSS standard */
@@ -61,7 +63,7 @@ export default function Filtri({ dopo }: { dopo?: (() => void) | undefined }) {
           {nProg ? v('progetti', 'rocket', 'Con passi', nProg) : null}
         </div>
       </> : null}
-      {/* `etichetta('Per area', 'aree')` di `app.ts`, scritta qui: l'icona e
+      {/* `etichetta('Per area', 'aree')` di `app/`, scritta qui: l'icona e
           poi il testo, senza niente in mezzo */}
       <div className="lista-eti"><Segno nome="aree" dim={11} />Per area</div>
       <div className="lista">

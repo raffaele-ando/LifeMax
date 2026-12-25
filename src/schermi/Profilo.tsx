@@ -6,7 +6,9 @@ import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { htmlImpostazioni, nomeMio, wireAspettoDati, render } from '../app/app';
+import { htmlImpostazioni, wireAspettoDati } from '../app/viste/impostazioni';
+import { nomeMio } from '../app/account';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 export default function Profilo() {

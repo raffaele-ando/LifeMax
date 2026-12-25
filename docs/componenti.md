@@ -51,7 +51,7 @@ stringa di HTML (`PZ.tasto({…})`) e uno in JSX — perché finché convivevano
 due disegni della stessa schermata quello era il modo di non buttare il lavoro
 fatto in vanilla. Adesso il gemello in stringa non c'è più: di `pezzi.js` sono
 rimaste quattro funzioni in `src/componenti/stringhe.ts` — `esc`, `att`, `classi`,
-`riga` — quelle che `app.ts` usa dove costruisce ancora HTML.
+`riga` — quelle che `src/app/` usa dove costruisce ancora HTML.
 
 **Le proprietà dicono il RUOLO, mai l'aspetto.** `tipo="pieno"` e non
 `tipo="blu"`: così la regola di `docs/design.md` — uno pieno per schermata — vive

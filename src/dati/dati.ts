@@ -2145,7 +2145,7 @@ function creaLM() {
     return true;
   }
 
-  /* PER I MESSAGGINI «Annulla» E «Rimetti» (app.ts): una foto di adesso,
+  /* PER I MESSAGGINI «Annulla» E «Rimetti» (app/messaggi.ts): una foto di adesso,
      poi la differenza fra la foto e lo stato dopo il gesto. Annullare
      disfa quella differenza e basta, come un punto. */
   function fotografa(): string { return JSON.stringify(load()); }

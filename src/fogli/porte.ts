@@ -12,12 +12,12 @@
    `props` viene preteso della forma giusta per QUEL pannello, con i nomi
    dei campi che quel pannello legge davvero.
 
-   PERCHÉ STA IN UN FILE SUO, e non in `app.ts` né nel registro.
-   `app.ts` ne ha bisogno per dichiarare `apriFoglio`, ma non deve conoscere
+   PERCHÉ STA IN UN FILE SUO, e non in `app/` né nel registro.
+   `app/` ne ha bisogno per dichiarare `apriFoglio`, ma non deve conoscere
    i pannelli — se li conoscesse tornerebbe l'anello che il registro degli
    schermi esiste per rompere. Le righe qui sotto sono `import type`, che
    il compilatore cancella: a tempo d'esecuzione questo file non esiste, e
-   `app.ts` non importa un bel niente da nessun pannello.
+   `app/` non importa un bel niente da nessun pannello.
    ============================================================ */
 import type { PropTimer } from './Timer';
 import type { PropMancata } from './Mancata';

@@ -492,7 +492,7 @@ export interface Timer {
   ciclo: number;
   inPausa: boolean;
   fermatoA: number;
-  /* DUE CAMPI CHE MANCAVANO, e li scrive `app.ts`.
+  /* DUE CAMPI CHE MANCAVANO, e li scrive `app/`.
      `pausaFine` è quando finisce la pausa del pomodoro: senza, un timer in
      pausa non sapeva quando ripartire. `daAvvio` dice che il timer è nato
      come «cinque minuti per cominciare» e poi è andato avanti da sé — e in
@@ -507,7 +507,7 @@ export interface Timer {
   /* SE ERI DENTRO, CI TORNI. Lo schermo della concentrazione è aperto o no, e
      la risposta sta nei dati: chiudendo il telefono mentre stai lavorando, al
      ritorno lo si ritrova aperto invece di essere riportati indietro alla
-     schermata da cui si era usciti apposta. Terzo campo che `app.ts` scriveva
+     schermata da cui si era usciti apposta. Terzo campo che `app/` scriveva
      e che il tipo non conosceva. */
   concentrato?: boolean;
   /* chi lo fa andare: registra i minuti solo lui, se no due telefoni

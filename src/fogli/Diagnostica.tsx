@@ -17,7 +17,9 @@ import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { esc } from '../componenti/stringhe';
 import { presa } from '../tipi/presa';
-import { schermo, statoSalvataggioSpiegato, righeLogHtml, toast } from '../app/app';
+import { schermo } from '../app/stato';
+import { statoSalvataggioSpiegato, righeLogHtml } from '../app/viste/impostazioni';
+import { toast } from '../app/messaggi';
 import { html } from '../componenti/grezzo';
 
 /* LA RIGA DI STATO SI RIFÀ DA SÉ, ed è un pezzo suo per questo.

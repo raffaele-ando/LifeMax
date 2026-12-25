@@ -28,7 +28,7 @@ import { flushSync } from 'react-dom';
 import { StrictMode, createElement } from 'react';
 import type { ComponentType } from 'react';
 
-import { registraSchermo, registraFoglio, ganci } from './app';
+import { registraSchermo, registraFoglio, ganci } from './iscrizioni';
 import type { PropDiFoglio, NomeFoglio } from '../fogli/porte';
 
 import Attivita, { lingueAttivita } from '../schermi/Attivita';

@@ -2,8 +2,8 @@
    nessun comando. Serve a rodare il metodo prima delle schermate difficili. */
 import type { CSSProperties } from 'react';
 import { Segno, Testa } from '../componenti/componenti';
-import { PRINCIPI } from '../app/app';
-import type { Principio } from '../app/app';
+import { PRINCIPI } from '../app/viste/scienza';
+import type { Principio } from '../app/viste/scienza';
 import { html } from '../componenti/grezzo';
 
 const CLASSE: Record<Principio['evidenza'], string> = {

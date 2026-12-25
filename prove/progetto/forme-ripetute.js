@@ -75,7 +75,7 @@ ok('e in tutto non sono aumentate', totale <= tetto, totale + ' su un tetto di '
    chiamava `PZ.tasto(…)`, `PZ.riga(…)`: quindici forme che uscivano come
    stringhe di HTML. Di quel file sono rimaste quattro funzioni — `esc`,
    `att`, `classi`, `riga` — in `src/componenti/stringhe.ts`, e sono le sole che
-   `app.ts` usa ancora, perché `app.ts` costruisce ancora HTML come stringa
+   `app/` usa ancora, perché `app/` costruisce ancora HTML come stringa
    in una decina di punti. Le altre undici sono componenti, e un componente
    non si prova qui: si prova in pagina, ed è quello che fanno
    `prove/design/impronte.js` e `prove/schermate/clic.js`.
@@ -83,7 +83,7 @@ ok('e in tutto non sono aumentate', totale <= tetto, totale + ' su un tetto di '
    LO SCAPPAMENTO SI PROVA ANCORA, E VALE PIÙ DI PRIMA. In JSX il testo che
    arriva da fuori è scappato per costruzione — è la ragione per cui JSX
    esiste. In una stringa di HTML no: `esc` è l'unica cosa fra il nome che
-   uno scrive e un `<img onerror=…>` dentro alla pagina. Finché `app.ts`
+   uno scrive e un `<img onerror=…>` dentro alla pagina. Finché `app/`
    scrive stringhe, questa è la prova che conta.
 
    Il modulo è TypeScript, quindi si passa da esbuild — che c'è già fra le

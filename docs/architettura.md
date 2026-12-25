@@ -8,7 +8,12 @@ TypeScript, React e Vite. Il build scrive il sito nella radice del ramo.
 src/
   main.tsx          l'avvio: l'ordine in cui i pezzi entrano
   index.html        lo scheletro della pagina
-  app/              il motore: navigazione, pannelli, messaggi, timer, viste
+  app/              il motore
+    app.ts          avvio, disegno, ascoltatori: si importa per primo
+    iscrizioni.ts   il registro di schermate e pannelli
+    stato.ts        che cosa si sta guardando
+    …               navigazione, fogli, messaggi, campi, account, suoni…
+    viste/          una per argomento: adesso, giornata, diario, rituali, timer…
   schermi/          le schermate (React)
   fogli/            i pannelli (React); porte.ts è il contratto delle loro proprietà
   componenti/       i pezzi dell'interfaccia: docs/componenti.md
@@ -41,7 +46,13 @@ controlla solo le pagine al suo livello o sotto.
 
 ## Le dipendenze
 
-- `app.ts` non importa React. Le schermate si iscrivono in
+- I file di `app/` si chiamano a vicenda: `render` chiama una vista, la vista
+  chiama `render`. Va bene finché lo fanno dentro alle funzioni; **mai nel corpo
+  del file**, che gira quando gli altri possono non esserci ancora. Gli
+  ascoltatori stanno in una funzione `avvia…()` che `app.ts` chiama in ordine.
+- Una variabile si scrive solo nel file che la dichiara; da fuori si usa la sua
+  funzione `metti…()`.
+- Niente in `app/` importa React. Le schermate si iscrivono in
   `app/registro-schermi.tsx`, il solo modulo che conosce tutti e due.
 - Il laboratorio e il cloud si caricano dopo: `prove/progetto/pacco.js`
   controlla che restino pezzi separati.

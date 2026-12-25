@@ -1,4 +1,4 @@
-/* GREZZO — l'HTML che arriva già scritto da `app.ts`, dato a React.
+/* GREZZO — l'HTML che arriva già scritto da `app/`, dato a React.
 
    Serve un oggetto `{ dangerouslySetInnerHTML: { __html } }`, e scriverlo a
    mano dentro al JSX sembra la cosa più innocua del mondo. Non lo è.

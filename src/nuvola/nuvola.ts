@@ -390,7 +390,7 @@ function eRete(e: unknown): boolean {
    dice quando i dati di qui sono stati riconciliati col cloud — subito se
    il dispositivo non è di un account o non c'è rete, se no al primo giro
    finito (riuscito o no) — e chi chiede ci mette un tetto suo (due secondi,
-   vedi `forseChiedere` in app.ts). Tornando sull'app dopo un po' si
+   vedi `forseChiedere` in app/viste/rituali.ts). Tornando sull'app dopo un po' si
    riallinea da capo. */
 let allineato = false;
 let attesaAllineamento: (() => void)[] = [];

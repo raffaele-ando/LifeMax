@@ -11,8 +11,10 @@
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
-import { schermo, GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale, disegnaCorpiRituali, giroDiDisegno, render } from '../app/app';
-import type { Rituale } from '../app/app';
+import { schermo } from '../app/stato';
+import { GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale, disegnaCorpiRituali } from '../app/viste/rituali';
+import { giroDiDisegno, render } from '../app/app';
+import type { Rituale } from '../app/viste/rituali';
 
 function Riga({ r, adesso, aperto, onApri }: {
   r: Rituale; adesso: string; aperto: boolean;

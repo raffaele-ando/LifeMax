@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Musica as MusicaDati } from '../tipi/stato';
-import { areeAttive, apriMusica, toast } from '../app/app';
+import { areeAttive } from '../app/righe';
+import { apriMusica } from '../app/viste/timer';
+import { toast } from '../app/messaggi';
 import { Segno } from '../componenti/componenti';
 
 function buono(u: string): boolean { return /^https?:\/\/\S+$/i.test(u.trim()); }

@@ -2,7 +2,7 @@
 
    React possiede la struttura, quale sezione è aperta e i comandi. L'eroe e
    il corpo delle sezioni li disegnano `eroePlancia()` e `disegnaSezione()`
-   di `app.ts`: sono le stesse schede, non copie che le somigliano.
+   di `app/`: sono le stesse schede, non copie che le somigliano.
 
    `wireEroePlancia()` va chiamata DOPO, quando gli elementi sono in pagina:
    il numero che sale da zero e la linea dell'andamento hanno bisogno del loro
@@ -10,7 +10,9 @@
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
-import { schermo, eroePlancia, wireEroePlancia, disegnaSezione, render } from '../app/app';
+import { schermo } from '../app/stato';
+import { eroePlancia, wireEroePlancia, disegnaSezione } from '../app/viste/andamento';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 

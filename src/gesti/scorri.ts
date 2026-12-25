@@ -1,9 +1,9 @@
-/* SCORRERE DI LATO PER CAMBIARE SCHERMATA — fuori da `app.ts`.
+/* SCORRERE DI LATO PER CAMBIARE SCHERMATA — fuori da `app/`.
 
    Il gesto non conosce nessuna schermata, e adesso non conosce nemmeno
    l'app. L'unica cosa che gli serviva da fuori era saper rispondere a «c'è
    qualcosa aperto sopra?» — un pannello, un avviso, l'onboarding — e quella
-   risposta gliela passa `app.ts` all'avvio, invece di andarsela a prendere.
+   risposta gliela passa `app/` all'avvio, invece di andarsela a prendere.
    È la differenza fra un pezzo che si può leggere da solo e un pezzo che
    per capirlo bisogna avere in mente tutto il resto.
 
@@ -13,7 +13,7 @@
 import { LM } from '../dati/dati';
 import { presa } from '../tipi/presa';
 
-/* c'è qualcosa aperto sopra la pagina? lo sa `app.ts`, che ce lo passa */
+/* c'è qualcosa aperto sopra la pagina? lo sa `app/`, che ce lo passa */
 let cSopra: () => boolean = function () { return false; };
 /* una volta sola: chiamarla due volte attaccherebbe due volte tutto */
 let attaccati = false;

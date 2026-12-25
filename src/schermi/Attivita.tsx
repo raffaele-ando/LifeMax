@@ -1,7 +1,7 @@
 /* ATTIVITÀ — la schermata dei due lavori: svuotare la coda delle note appena
    catturate, e scegliere cosa fare da una lista.
 
-   Dove il markup lo produce un aiutante di `app.ts` — la riga di un'attività,
+   Dove il markup lo produce un aiutante di `app/` — la riga di un'attività,
    il selettore delle aree, l'etichetta di gruppo — si usa quello invece di
    riscriverlo: riscriverlo vorrebbe dire avere due sorgenti per la stessa
    forma, che è esattamente il problema da cui viene tutto questo lavoro. */
@@ -15,14 +15,15 @@ import { presa } from '../tipi/presa';
 import type { Stato, Nota, Abitudine, Attivita } from '../tipi/stato';
 import { esc, riga } from '../componenti/stringhe';
 import { ora as comeOra } from '../tipi/stato';
-import {
-  schermo, MURO,
-  attRigaHtml, opzDaFare, wireAggiunta, areaFiltro, passaFiltro, nomeFiltro,
-  areeAttive, aggiornaNav, animaIngresso, toast, conAnnulla, apriFoglio,
-  apriScheda, apriDettaglioAbitudine, feedbackSpunta,
-  opzioniNuovaAbitudine, toccaGiornoNuovo, riepilogoGiorni, leggiGiorni, wireRigaAggiunta,
-  render, areaById, areaNuova
-} from '../app/app';
+import { schermo } from '../app/stato';
+import { MURO, attRigaHtml, opzDaFare, wireAggiunta, areaFiltro, passaFiltro, nomeFiltro, apriScheda } from '../app/viste/attivita';
+import { areeAttive, wireRigaAggiunta, areaById, areaNuova } from '../app/righe';
+import { aggiornaNav } from '../app/navigazione';
+import { animaIngresso } from '../app/fogli';
+import { toast, conAnnulla, feedbackSpunta } from '../app/messaggi';
+import { apriFoglio } from '../app/iscrizioni';
+import { apriDettaglioAbitudine, opzioniNuovaAbitudine, toccaGiornoNuovo, riepilogoGiorni, leggiGiorni } from '../app/viste/abitudini';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 import { illoInbox, illoSettimana, illoLente, vuoto } from '../grafica/illustrazioni';
 import { progetto, proposte, rispondi } from '../ponte/ponte';
@@ -233,10 +234,10 @@ function listaHtml(st: Stato, query: string): string {
       : '') + completateHtml();
 }
 
-/* LA RIGA PER AGGIUNGERE. Qui e non in `app.ts` perché `rigaAggiunta()`
+/* LA RIGA PER AGGIUNGERE. Qui e non in `app/` perché `rigaAggiunta()`
    restituisce già il suo <form>: avvolgerlo aggiungeva un livello
    all'albero. Le opzioni dentro (le pastiglie del quando, la scelta
-   dell'area) restano quelle di `app.ts` — sono un modulo a sé — e i fili li
+   dell'area) restano quelle di `app/` — sono un modulo a sé — e i fili li
    attacca ancora `wireAggiunta`. */
 function Aggiunta({ id, segnaposto, opzioni }: { id: string; segnaposto: string; opzioni?: string }) {
   return (

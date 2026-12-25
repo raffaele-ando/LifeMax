@@ -35,7 +35,7 @@
      2. SEMANTICI — il mestiere: `--azione`, `--testo-2`, `--successo`.
         Sono gli unici che cambiano fra chiaro e scuro, e per questo sono
         gli unici che compaiono due volte: una in `:root`, una in
-        `:root[data-mode="dark"]`. Il tema lo mette `app.ts` (`applicaTema`)
+        `:root[data-mode="dark"]`. Il tema lo mette `app/aspetto.ts` (`applicaTema`)
         sull'elemento radice, come prima: lo scuro è un attributo, non una
         media query, perché si sceglie anche a mano dal Profilo.
      3. COMPONENTI — le scelte di un pezzo dell'interfaccia: di che colore
@@ -321,7 +321,7 @@
   --timer-tasto-hover: color-mix(in srgb, var(--bianco) 14%, transparent);
   --timer-fine: var(--oro);
 
-  /* la festa: una palette sola, letta da qui da moto.ts e da app.ts.
+  /* la festa: una palette sola, letta da qui da animazioni.ts e da app/suoni.ts.
      Oro 60%, blu 25%, il corpo di Kubo 15%. Niente verde, niente rosso,
      niente arcobaleno */
   --festa-1: var(--kubo-scintilla);

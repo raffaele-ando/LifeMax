@@ -7,7 +7,12 @@ import { useRef } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
-import { chipsGiorni, leggiGiorni, DURATE, chiudiSheet, aggiornaNav, toast, render } from '../app/app';
+import { chipsGiorni, leggiGiorni } from '../app/viste/abitudini';
+import { DURATE } from '../app/viste/giornata';
+import { chiudiSheet } from '../app/fogli';
+import { aggiornaNav } from '../app/navigazione';
+import { toast } from '../app/messaggi';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 export default function DaAbitudine({ id }: { id: string }) {

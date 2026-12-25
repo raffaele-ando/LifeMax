@@ -9,8 +9,9 @@
    Il minutaggio del blocco lo porta la cosa stessa — la durata che le hai dato
    trascinandola nella Giornata; dove non c'è, venticinque. */
 import { Segno } from '../componenti/componenti';
-import { tipiTimer, avviaTimer, chiudiSheet } from '../app/app';
-import type { NomeTimer } from '../app/app';
+import { tipiTimer, avviaTimer } from '../app/viste/timer';
+import { chiudiSheet } from '../app/fogli';
+import type { NomeTimer } from '../app/viste/timer';
 
 const QUALI: NomeTimer[] = ['avvio', 'blocco', 'pomodoro', 'libero'];
 

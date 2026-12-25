@@ -4,7 +4,7 @@
    Il laboratorio si disegna da sé: `LM_LAB.montaIn(radice)` riempie un
    contenitore, e qui dentro non c'è una riga del suo markup. Restava quindi
    l'ultima schermata scritta a mano — `dove.innerHTML = …` dentro a
-   `app.ts` — e quello era un difetto, non una semplificazione: `#vista` lo
+   `app/` — e quello era un difetto, non una semplificazione: `#vista` lo
    possiede la radice di React, e scriverci sopra con `innerHTML` gli porta
    via nodi che lui crede ancora di avere. Tornando su una schermata
    qualunque, React provava a togliere un figlio da un padre in cui non
@@ -20,7 +20,7 @@
    quella roba in un pezzo a parte. */
 import { useEffect, useRef } from 'react';
 import { Testa } from '../componenti/componenti';
-import { caricaLab } from '../app/app';
+import { caricaLab } from '../app/laboratorio';
 
 export default function Lab() {
   const radice = useRef<HTMLDivElement>(null);

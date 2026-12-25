@@ -9,8 +9,10 @@
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
-import { schermo, setOrizzonte, disegnaOrizzonte, render } from '../app/app';
-import type { Orizzonte } from '../app/app';
+import { schermo } from '../app/stato';
+import { setOrizzonte, disegnaOrizzonte } from '../app/viste/giornata';
+import { render } from '../app/app';
+import type { Orizzonte } from '../app/stato';
 
 const SCALE: { id: Orizzonte; ico: string; eti: string }[] = [
   { id: 'giorno', ico: 'unGiorno', eti: 'Giorno' },

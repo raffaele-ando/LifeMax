@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react';
 import type { Provenienza, AccountCalendario } from '../tipi/stato';
 import { Tasto } from '../componenti/componenti';
 import { usaLM } from '../componenti/usaLM';
-import { areeAttive } from '../app/app';
+import { areeAttive } from '../app/righe';
 import { ISTRUZIONI } from '../calendari/config';
 import {
   FORNITORI, conf, statoQui, collega, ricollega, scollega, scegli, scegliDestinazione,

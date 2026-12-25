@@ -9,7 +9,11 @@ import type { ReactNode } from 'react';
 import { Segno } from '../componenti/componenti';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
-import { schermo, selectAreeOpz, ridisegnaLezioni, chiudiSheet, conAnnulla, render } from '../app/app';
+import { schermo } from '../app/stato';
+import { selectAreeOpz, ridisegnaLezioni } from '../app/viste/scoperte';
+import { chiudiSheet } from '../app/fogli';
+import { conAnnulla } from '../app/messaggi';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 function RigaSc({ eti, cls, children }: { eti: ReactNode; cls?: string; children?: ReactNode }) {

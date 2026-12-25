@@ -17,7 +17,7 @@
    I tre della nuvola — `LM_AUTH`, `LM_SYNC`, `LMCloud` — stanno qui per una
    ragione diversa e più forte: la nuvola SI CARICA A PARTE, con un
    `import()`, perché va a prendere l'SDK di Firebase dalla rete e l'app deve
-   funzionare anche senza. Se `app.ts` la importasse per leggere chi è
+   funzionare anche senza. Se `app/` la importasse per leggere chi è
    entrato, Vite la metterebbe nel pezzo principale — cioè esattamente quello
    che il caricamento a parte esiste per evitare. Chi c'è lo si chiede a
    `window`, e chi non c'è non risponde: è la stessa cosa detta dal

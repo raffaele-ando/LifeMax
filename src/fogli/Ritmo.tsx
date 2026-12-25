@@ -13,7 +13,11 @@ import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import type { Ora, Pasto, Chiedi, PatchChiedi } from '../tipi/stato';
 import { presa } from '../tipi/presa';
-import { DURATE, fmtOre, chiudiSheet, render, toast } from '../app/app';
+import { DURATE } from '../app/viste/giornata';
+import { fmtOre } from '../app/tempo';
+import { chiudiSheet } from '../app/fogli';
+import { render } from '../app/app';
+import { toast } from '../app/messaggi';
 
 function minuti(x: string): number {
   const q = String(x).split(':');

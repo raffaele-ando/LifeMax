@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { ImpostazioniTimer, NomeTimerDati } from '../tipi/stato';
-import { TIPI_TIMER } from '../app/app';
+import { TIPI_TIMER } from '../app/viste/timer';
 
 const MINUTI = [1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120];
 

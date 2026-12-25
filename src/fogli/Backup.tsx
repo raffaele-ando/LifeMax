@@ -12,7 +12,11 @@ import type { ReactNode } from 'react';
 import { Segno, Tasto } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import type { CopiaNelCloud } from '../nuvola/nuvola';
-import { avviso, chiudiSheet, applicaTema, render, toast, senzaSpazio } from '../app/app';
+import { avviso, toast } from '../app/messaggi';
+import { chiudiSheet } from '../app/fogli';
+import { applicaTema } from '../app/aspetto';
+import { render } from '../app/app';
+import { senzaSpazio } from '../app/viste/impostazioni';
 
 const MOTIVI: Record<string, string> = {
   'prima-azzeramento': 'prima di eliminare tutti i dati',

@@ -15,12 +15,12 @@ import { LM } from '../dati/dati';
 import { giorno as comeGiorno, ora as comeOra } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
 import { presa } from '../tipi/presa';
-import {
-  GIORNI_ORD, GIORNI_LAB, DURATE, chipsGiorni, riepilogoGiorni, leggiGiorni,
-  statoAbitudineOggi, giorniAbitudine, areeAttive, feedbackSpunta,
-  conAnnulla, chiudiSheet, toast, titoloSheetModificabile
-} from '../app/app';
-import type { CasellaCatena } from '../app/app';
+import { GIORNI_ORD, GIORNI_LAB, chipsGiorni, riepilogoGiorni, leggiGiorni, statoAbitudineOggi, giorniAbitudine } from '../app/viste/abitudini';
+import { DURATE } from '../app/viste/giornata';
+import { areeAttive } from '../app/righe';
+import { feedbackSpunta, conAnnulla, toast } from '../app/messaggi';
+import { chiudiSheet, titoloSheetModificabile } from '../app/fogli';
+import type { CasellaCatena } from '../app/viste/abitudini';
 import { html } from '../componenti/grezzo';
 
 /* «29 lug 2026», come il resto dell'app, invece del formato del sistema */

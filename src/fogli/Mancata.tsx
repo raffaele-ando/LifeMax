@@ -12,7 +12,11 @@
 import { useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { chiudiSheet, scordaFuoco, festeggia, render, toast } from '../app/app';
+import { chiudiSheet } from '../app/fogli';
+import { scordaFuoco } from '../app/viste/adesso';
+import { festeggia } from '../app/suoni';
+import { render } from '../app/app';
+import { toast } from '../app/messaggi';
 
 function Chips({ id, voci, attributo, scelto, onScegli }: {
   id: string;

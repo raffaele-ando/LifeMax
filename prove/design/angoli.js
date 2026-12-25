@@ -352,7 +352,7 @@ const CONTORNO = `(function (b64, R, dritto) {
     const avvio = fs.readFileSync(path.join(RAMO, 'src', 'main.tsx'), 'utf8');
     const iForma = avvio.indexOf("'./forma/forma'");
     const iApp = avvio.indexOf("'./app/app'");
-    ok('forma.ts entra, e prima di app.ts', iForma > 0 && iForma < iApp,
+    ok('angoli.ts entra, e prima di app.ts', iForma > 0 && iForma < iApp,
       'se arrivasse dopo, il primo disegno della pagina avrebbe gli angoli tondi normali');
 
     /* le costanti non possono divergere da strumenti/segni/apple.mjs: sono la stessa

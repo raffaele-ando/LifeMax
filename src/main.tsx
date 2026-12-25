@@ -36,8 +36,13 @@ import './dati/dati';
 import './nuvola/trasloco';
 import { LM_PROMEMORIA as P } from './promemoria/promemoria';
 import './grafica/grafici';
+/* il motore prima di chi ci si iscrive: i file di app/ si chiamano a vicenda, e
+   partendo da qui il corpo di app.ts gira per ultimo, quando gli altri ci sono */
+import './app/app';
 import './app/registro-schermi';
-import { avvia, apriFoglio, conAnnulla } from './app/app';
+import { avvia } from './app/app';
+import { apriFoglio } from './app/iscrizioni';
+import { conAnnulla } from './app/messaggi';
 import { avviaCalendari, CALENDARI } from './calendari/sincronia';
 import { avviaPonte } from './ponte/ponte';
 import { blocchi, festeggiato } from './ponte/archivio';

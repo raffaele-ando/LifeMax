@@ -18,7 +18,9 @@ import { Segno } from '../componenti/componenti';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import type { Area } from '../tipi/stato';
-import { ICONE_AREA, apriAree, avviso, render, toast } from '../app/app';
+import { ICONE_AREA, apriAree } from '../app/viste/impostazioni';
+import { avviso, toast } from '../app/messaggi';
+import { render } from '../app/app';
 
 type StileArea = CSSProperties & { '--c-area': string };
 

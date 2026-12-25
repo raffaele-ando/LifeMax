@@ -80,7 +80,7 @@ select.tl-dur { flex: none; width: auto; min-width: 136px; }
 .tl-piede .btn { width: 100%; flex-wrap: wrap; row-gap: 1px; padding: 8px 14px; }
 .tl-piede .btn small { flex-basis: 100%; font-weight: var(--peso-forte); opacity: .7; font-size: var(--f-nota); }
 /* le riunioni che «rimanda» non sposta da solo: una carta per ognuna, il
-   perché in una riga, tre risposte (src/app/app.ts, `riunioniAperte`) */
+   perché in una riga, tre risposte (src/app/viste/giornata.ts, `riunioniAperte`) */
 .tl-riunioni { margin-top: var(--s3); display: flex; flex-direction: column; gap: 8px; }
 .tl-riunioni-eti { font-size: var(--f-nota); color: var(--inchiostro-muto); }
 .tl-riu { padding: 10px 12px; border-radius: var(--r-2); background: var(--superficie-2); border: 1px solid var(--griglia); display: flex; flex-direction: column; gap: 8px; }

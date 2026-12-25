@@ -21,11 +21,14 @@ import { progetti, progetto } from '../ponte/ponte';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo as UnPasso } from '../tipi/stato';
-import {
-  selectAree, scadInfo, etichettaGiorno, etichettaQuanto,
-  apriQuandoPasso, apriDaAbitudine, chiediMancata, conAnnulla,
-  chiudiSheet, aggiornaNav, toast, render
-} from '../app/app';
+import { selectAree } from '../app/righe';
+import { scadInfo } from '../app/viste/diario';
+import { etichettaGiorno } from '../app/tempo';
+import { etichettaQuanto, apriQuandoPasso, apriDaAbitudine, chiediMancata } from '../app/viste/attivita';
+import { conAnnulla, toast } from '../app/messaggi';
+import { chiudiSheet } from '../app/fogli';
+import { aggiornaNav } from '../app/navigazione';
+import { render } from '../app/app';
 import { html } from '../componenti/grezzo';
 
 /* una riga per attributo, valore a destra: è la forma degli elenchi di iOS, e

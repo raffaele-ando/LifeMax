@@ -69,7 +69,7 @@
   animation: toastIn .38s var(--ease-spring), toastOut .3s ease-in 2.5s forwards;
 }
 /* sul telefono sta in basso, sopra la barra e vicino al pollice (vedi
-   `inBasso` in app.ts); con la tastiera aperta, sopra la tastiera */
+   `inBasso` in src/app/messaggi.ts); con la tastiera aperta, sopra la tastiera */
 @media (max-width: 860px) {
   .toast-zona { top: auto; bottom: max(calc(var(--tabbar-h, 76px) + env(safe-area-inset-bottom, 0px) + 16px), calc(var(--tastiera, 0px) + 12px)); --toast-da: 12px; }
 }

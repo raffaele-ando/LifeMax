@@ -16,7 +16,7 @@ import type { ApiLM } from '../dati/dati';
 /* SOLO `lm:change`, e MAI mentre si scrive.
 
    `lm:remote` — la modifica arrivata da un altro dispositivo — non si ascolta
-   qui: la ascolta `app.ts`, che sa già cosa farne. La sua regola è «mentre
+   qui: la ascolta `app/`, che sa già cosa farne. La sua regola è «mentre
    scrivi non si ridisegna, ma non si dimentica»: si tiene da parte e si fa
    appena il campo perde il fuoco. Ridisegnare sotto le dita butterebbe via
    quello che stai scrivendo, e prima quel ridisegno si perdeva e basta — la

@@ -1,6 +1,6 @@
 /* IL TRASCINAMENTO — mouse, dito e penna, con lo stesso codice.
 
-   Fuori da `app.ts` perché è un pezzo che non sa niente dell'app: non legge i
+   Fuori da `app/` perché è un pezzo che non sa niente dell'app: non legge i
    dati, non disegna schermate, non sa che cosa sta spostando. Sa che c'è un
    elemento sotto il dito, che c'è un bersaglio da qualche parte, e chiama
    una funzione dicendo «questo è finito là». Chi lo chiama decide cosa vuol

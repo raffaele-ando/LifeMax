@@ -1,6 +1,6 @@
 /* L'OROLOGIO SCRITTO IN ITALIANO — quattro funzioni, e nient'altro.
 
-   Sono uscite da `app.ts` insieme al trascinamento, e per causa sua: quel
+   Sono uscite da `app/` insieme al trascinamento, e per causa sua: quel
    pezzo doveva dire «spostata a domani, alle 14:30» e per dirlo aveva
    bisogno di queste. Tenerle di là avrebbe voluto dire un anello — il
    trascinamento che importa l'app che importa il trascinamento — e un
@@ -11,7 +11,7 @@
    che giorno è oggi.
 
    `fmtOre` e `etichettaGiorno` le importano anche i pezzi React, che le
-   chiedono a `app.ts`: da là escono ancora, ri-esportate, così nessuno dei
+   chiedono a `app/`: da là escono ancora, ri-esportate, così nessuno dei
    ventisette punti che le chiamano deve cambiare riga. */
 import { LM } from '../dati/dati';
 import type { Giorno } from '../tipi/stato';

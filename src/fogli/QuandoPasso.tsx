@@ -9,7 +9,11 @@ import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo } from '../tipi/stato';
-import { etichettaGiorno, chiudiSheet, aggiornaNav, toast, render } from '../app/app';
+import { etichettaGiorno } from '../app/tempo';
+import { chiudiSheet } from '../app/fogli';
+import { aggiornaNav } from '../app/navigazione';
+import { toast } from '../app/messaggi';
+import { render } from '../app/app';
 
 export interface PropQuandoPasso { prog: Attivita; passo: Passo }
 

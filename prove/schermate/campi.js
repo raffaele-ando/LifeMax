@@ -202,7 +202,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
   {
     /* TUTTO src, non un file: da quando le schermate sono componenti, un
        campo dell'ora sta anche in `fogli/Ritmo.tsx` e in `fogli/Scheda.tsx`.
-       Guardare solo `app.ts` vorrebbe dire dire «a posto» avendo controllato
+       Guardare solo `app/` vorrebbe dire dire «a posto» avendo controllato
        il posto da cui la cosa è già stata tolta. */
     const vivo = require('../comune/dove').codiceVivo();
     /* col mouse sì, e in un posto solo: un clic sulla data senza iconcina

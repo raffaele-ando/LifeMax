@@ -10,7 +10,7 @@
    esattamente il «due posti dove una regola può essere diversa» che il resto
    di questa riscrittura serve a togliere.
 
-   Restano queste quattro, e per un motivo preciso: dentro `app.ts` ci sono
+   Restano queste quattro, e per un motivo preciso: dentro `app/` ci sono
    ancora dei costruttori di HTML — il pannello delle impostazioni, il corpo
    dei rituali, le righe di Attività — che React chiama e infila con
    `dangerouslySetInnerHTML`. Finché esistono, `esc` deve esistere: il testo

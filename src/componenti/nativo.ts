@@ -11,7 +11,7 @@
 
    Quindi per quei campi l'ascoltatore vero si attacca a mano, e resta quello
    del browser. Vale anche per il markup che non è di React (un <select> messo
-   in pagina da un aiutante di `app.ts`): là dentro non ci sono i suoi eventi. */
+   in pagina da un aiutante di `app/`): là dentro non ci sono i suoi eventi. */
 import { useEffect } from 'react';
 import type { RefObject, DependencyList } from 'react';
 

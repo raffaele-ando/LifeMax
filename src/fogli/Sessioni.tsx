@@ -7,7 +7,8 @@
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
-import { areaById, areeAttive, etichettaGiorno, fmtOre } from '../app/app';
+import { areaById, areeAttive } from '../app/righe';
+import { etichettaGiorno, fmtOre } from '../app/tempo';
 import { Segno } from '../componenti/componenti';
 import { html } from '../componenti/grezzo';
 import { illoTimer, vuoto } from '../grafica/illustrazioni';
