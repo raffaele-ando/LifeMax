@@ -42,3 +42,20 @@ export function oraDi(ts: number): string {
   var d = new Date(ts);
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
+
+/* conto alla rovescia leggibile di una scadenza (ADHD: rende visibile il
+   tempo che passa, senza allarmismi) */
+/* quanti giorni mancano, come si dice, e la classe del colore. `d` c'era e
+   non lo leggeva nessuno: quattro rami lo mettevano nell'oggetto e nessuno
+   dei nove chiamanti lo guardava. */
+/* `d` sono i giorni che mancano, negativi se è passata: il testo da solo
+   non basta a chi lo legge — «ieri» va scritto «scaduta ieri» e «domani»
+   «entro domani», e la differenza la dice il segno. */
+export interface Scadenza { d: number; testo: string; cls: string }
+export function scadInfo(scad: Giorno): Scadenza {
+  const d = LM.daysBetween(LM.todayKey(), scad);
+  if (d < 0) return { d: d, testo: d === -1 ? 'ieri' : (-d) + ' giorni fa', cls: 'scad-ritardo' };
+  if (d === 0) return { d: 0, testo: 'oggi', cls: 'scad-oggi' };
+  if (d === 1) return { d: 1, testo: 'domani', cls: 'scad-vicina' };
+  return { d: d, testo: 'tra ' + d + ' giorni', cls: d <= 3 ? 'scad-vicina' : 'scad-lontana' };
+}

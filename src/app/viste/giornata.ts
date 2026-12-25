@@ -15,7 +15,6 @@ import { schermo } from '../stato';
 import type { Disposto, NodiDelGiorno, Nodo, OpzGriglia, Orizzonte } from '../stato';
 import { etichettaGiorno, fmtMin, fmtOre } from '../tempo';
 import { apriDettaglioAbitudine } from './abitudini';
-import { mettiDiarioCerca, mettiDiarioDa, mettiDiarioGiorni, mettiDiarioTutto } from './diario';
 import { montaAnno, montaMese, montaSettimana } from './settimana-mese-anno';
 
 /* ============================================================
@@ -830,7 +829,7 @@ function shiftKey(k: Giorno, orizz: Orizzonte, n: number): Giorno {
 export function wireOrizzNav(container: HTMLElement, orizz: Orizzonte): void {
   container.querySelectorAll<HTMLElement>('[data-nel-diario]').forEach(function (b) {
     b.addEventListener('click', function () {
-      mettiDiarioDa(b.getAttribute('data-nel-diario') || ''); mettiDiarioCerca(''); mettiDiarioTutto(true); mettiDiarioGiorni(21);
+      schermo.diario = { da: b.getAttribute('data-nel-diario') || '', cerca: '', tutto: true, giorni: 21 };
       schermo.sezPlancia = 'diario'; location.hash = '#/plancia'; window.scrollTo(0, 0);
     });
   });

@@ -9,7 +9,6 @@ import { apriFoglio } from '../iscrizioni';
 import { feedbackSpunta, toast } from '../messaggi';
 import { campo, esc } from '../nodi';
 import { areaById, areaNuova, rigaAggiunta, segnoArea, selectAree, wireRigaAggiunta } from '../righe';
-import { nienteQui } from './scoperte';
 
 /* ---------- Attività → Abitudini ---------- */
 
@@ -216,7 +215,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
       ? '<div class="lista-eti">Oggi</div><div class="lista">' +
         oggi.map(function (h) { return rigaAbitudine(h, true); }).join('') + '</div>'
       : (s.abitudini.length
-        ? nienteQui('Per oggi non è prevista nessuna abitudine.')
+        ? '<div class="vuoto">Per oggi non è prevista nessuna abitudine.</div>'
         : vuoto(illoSettimana(), 'Nessuna abitudine.', 'Aggiungi un’abitudine semplice. Compare nei giorni che scegli.'))) +
     (altre.length
       ? '<div class="lista-eti">Le altre</div><div class="lista">' +

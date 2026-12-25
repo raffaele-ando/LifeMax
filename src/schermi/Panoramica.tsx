@@ -1,78 +1,44 @@
-/* PANORAMICA — l'eroe che risponde a una domanda sola, e quattro sezioni.
-
-   React possiede la struttura, quale sezione è aperta e i comandi. L'eroe e
-   il corpo delle sezioni li disegnano `eroePlancia()` e `disegnaSezione()`
-   di `app/`: sono le stesse schede, non copie che le somigliano.
-
-   `wireEroePlancia()` va chiamata DOPO, quando gli elementi sono in pagina:
-   il numero che sale da zero e la linea dell'andamento hanno bisogno del loro
-   contenitore già attaccato. */
+/* ANDAMENTO — la scheda che risponde a una domanda sola, e quattro sezioni. */
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
 import { schermo } from '../app/stato';
-import { eroePlancia, wireEroePlancia, disegnaSezione } from '../app/viste/andamento';
+import { animaIngresso } from '../app/fogli';
 import { render } from '../app/app';
-import { html } from '../componenti/grezzo';
+import { Eroe } from './andamento/Eroe';
+import { Riepilogo } from './andamento/Riepilogo';
+import { Aree } from './andamento/Aree';
+import { Tendenze } from './andamento/Tendenze';
+import { Diario } from './andamento/Diario';
 
+const TITOLO: Record<string, string> = { aree: 'Aree', diario: 'Diario', andamento: 'Grafici' };
+
+/* l'ultima sezione mostrata, anche fra una visita e l'altra: l'ingresso si anima
+   solo quando cambia */
+let mostrata = '';
 
 export default function Panoramica() {
   usaLM();
-  const quale = schermo.sezPlancia;
-  const eroe = eroePlancia();
-  const vistaPrima = useRef<string | null>(null);
-
-  /* si ricabla a ogni disegno, ed è giusto così: quando i numeri cambiano
-     davvero, l'HTML dell'eroe cambia, React riscrive il nodo e cancella il
-     valore animato — se non si ripassasse resterebbe lo `0` del markup.
-     Che il nodo NON venga riscritto quando non è cambiato niente lo garantisce
-     `html()` di `pezzi/grezzo`: è là che sta la ragione, e vale la pena
-     leggerla, perché per un po' quel numero è ripartito da zero a ogni
-     salvataggio. */
-  useEffect(() => { wireEroePlancia(); });
-  /* come per «La giornata»: il corpo si chiede al primo montaggio e a ogni
-     cambio di sezione, non a ogni ridisegno — `disegnaSezione` anima solo
-     quando la sezione cambia, e chiamarla sempre le toglierebbe l'occasione */
+  const quale = schermo.sezPlancia, corpo = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (vistaPrima.current !== quale) { disegnaSezione(); vistaPrima.current = quale; }
-  });
-
-  /* i comandi «vai a…» dentro alle schede: erano un ascoltatore per ognuno,
-     qui è uno solo sulla schermata */
-  useEffect(() => {
-    const v = document.getElementById('vista');
-    if (!v) return undefined;
-    const vai = (e: Event) => {
-      const t = e.target;
-      if (!(t instanceof Element)) return;
-      const b = t.closest('[data-vai]');
-      if (b) location.hash = '#/' + b.getAttribute('data-vai');
-    };
-    v.addEventListener('click', vai);
-    return () => v.removeEventListener('click', vai);
-  }, []);
-
-  /* LE LINGUETTE STANNO SOPRA A QUELLO CHE COMANDANO, e l'eroe è del
-     Riepilogo. Prima l'ordine era eroe → linguette → sezione, e l'eroe
-     restava in cima a tutte e quattro: su un telefono occupava i primi
-     quattrocento pixel, quindi aprendo «Diario», «Aree» o «Grafici» si
-     vedeva di nuovo il 65% e la sezione scelta cominciava sotto la piega.
-     La stessa scheda ripetuta quattro volte non è un'intestazione, è un
-     ostacolo — e un selettore a segmenti messo in mezzo alla pagina non si
-     capisce più di cosa sia il selettore. Adesso è come in «La giornata»:
-     le linguette in cima, e sotto solo quello che la linguetta dice. */
+    if (mostrata !== quale) animaIngresso(corpo.current);
+    mostrata = quale;
+  }, [quale]);
+  const indietro = () => {
+    schermo.sezPlancia = 'riepilogo';
+    if (quale === 'diario') location.hash = '#/profilo'; else render();
+  };
+  /* LE LINGUETTE STANNO SOPRA A QUELLO CHE COMANDANO, e la scheda in cima è del
+     Riepilogo: ripetuta su tutte e quattro occupava i primi quattrocento pixel, e
+     la sezione scelta cominciava sotto la piega. */
   return (<>
     <Testa titolo="Andamento" piu="t-plancia" giaNellaNav />
-    {quale !== 'riepilogo' ? (<>
-      <button className="rit-indietro" onClick={() => {
-        if (quale === 'diario') { schermo.sezPlancia = 'riepilogo'; location.hash = '#/profilo'; return; }
-        schermo.sezPlancia = 'riepilogo'; render();
-      }}>
-        <Segno nome="chevronGiu" /> {quale === 'diario' ? 'Profilo' : 'Andamento'}
-      </button>
-      <h1 className="rit-titolo">{quale === 'aree' ? 'Aree' : quale === 'diario' ? 'Diario' : 'Grafici'}</h1>
-    </>) : null}
-    {quale === 'riepilogo' ? <div className={eroe.classi} {...html(eroe.dentro)} /> : null}
-    <div id="sez-corpo" />
+    {quale === 'riepilogo' ? <Eroe /> : <>
+      <button className="rit-indietro" onClick={indietro}><Segno nome="chevronGiu" /> {quale === 'diario' ? 'Profilo' : 'Andamento'}</button>
+      <h1 className="rit-titolo">{TITOLO[quale] || 'Grafici'}</h1>
+    </>}
+    <div id="sez-corpo" ref={corpo}>
+      {quale === 'riepilogo' ? <Riepilogo /> : quale === 'diario' ? <Diario /> : quale === 'aree' ? <Aree /> : <Tendenze />}
+    </div>
   </>);
 }

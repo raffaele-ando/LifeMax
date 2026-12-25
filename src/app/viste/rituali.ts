@@ -1,7 +1,7 @@
 /* I RITUALI: mattina, sonno e pasti, check-in, sera, settimana, e le bozze. */
 import { LM } from '../../dati/dati';
 import { coloriFesta, flyXp } from '../../gesti/animazioni';
-import { LMCharts } from '../../grafica/grafici';
+import { trend } from '../../grafica/grafico-rituali';
 import { ICO } from '../../grafica/icone';
 import { presa } from '../../tipi/presa';
 import { ora as comeOra } from '../../tipi/stato';
@@ -823,7 +823,7 @@ function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
     render();
   });
 
-  LMCharts.trend(perId('mini-trend'), [
+  trend(perId('mini-trend'), [
     { nome: 'Energia', colore: 'var(--dato-1)', punti: LM.serieCheckin('energia', 14) },
     { nome: 'Concentrazione', colore: 'var(--dato-2)', punti: LM.serieCheckin('focus', 14) },
     { nome: 'Umore',   colore: 'var(--dato-3)', punti: LM.serieCheckin('umore', 14) }

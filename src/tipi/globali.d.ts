@@ -105,3 +105,9 @@ declare global {
     'lm:copia-non-scritta': CustomEvent<string>;
   }
 }
+
+/* LE VARIABILI DEL FOGLIO DI STILE dentro a `style={{ … }}`: React le accetta,
+   ma i suoi tipi no. Qui si dice una volta che `--qualcosa` va bene. */
+declare module 'react' {
+  interface CSSProperties { [nome: `--${string}`]: string | number | undefined }
+}

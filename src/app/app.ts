@@ -5,7 +5,7 @@
    file di questa cartella sono già pronti quando il suo corpo gira. */
 import { LM } from '../dati/dati';
 import { avviaScorrimento } from '../gesti/scorri';
-import { LMCharts } from '../grafica/grafici';
+import { nascondiSuggerimento } from '../grafica/suggerimento';
 import { ICO, LOGO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
 import { avviaAccount, bandaDemo, footerSidebar, nomeMio, wireFooterSidebar } from './account';
@@ -211,7 +211,7 @@ export function render() {
     return;
   }
   perId('onboarding-root').innerHTML = '';
-  LMCharts.hideTip();
+  nascondiSuggerimento();
   aggiornaNav();
   bandaDemo();
   var v = vistaCorrente();

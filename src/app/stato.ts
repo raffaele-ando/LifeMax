@@ -244,6 +244,12 @@ export interface StatoSchermo {
   /* Panoramica e Scoperte: quale sezione si guarda */
   sezPlancia: string;
   sezScoperte: string;
+  /* il Diario: da che giorno si guarda ('' = da oggi), che cosa si cerca, se si
+     vede tutto o solo le cose importanti, quanti giorni alla volta */
+  diario: { da: string; cerca: string; tutto: boolean; giorni: number };
+  /* i grafici di Andamento: su quanti giorni, quanti periodi indietro, e se le
+     attività non completate si vedono tutte */
+  andamento: { periodo: number; indietro: number; mancateTutte: boolean };
   /* Rituali: quali blocchi sono aperti — ognuno per conto suo, aprirne uno
      non chiude gli altri — e quale aprire arrivandoci da un collegamento
      («vai alle abitudini» da Oggi), che si consuma al primo disegno. */
@@ -263,6 +269,8 @@ export const schermo: StatoSchermo = {
   giornataOrizzonte: 'giorno',
   sezPlancia: 'riepilogo',
   sezScoperte: 'registro',
+  diario: { da: '', cerca: '', tutto: false, giorni: 21 },
+  andamento: { periodo: 14, indietro: 0, mancateTutte: false },
   ritualiAperti: null,
   sottoRituale: null,
   lezDaProvare: null,

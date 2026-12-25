@@ -35,7 +35,6 @@ import './dati/dati';
 /* il trasloco dal vecchio indirizzo (github.io): niente Firebase dentro, quindi può stare qui */
 import './nuvola/trasloco';
 import { LM_PROMEMORIA as P } from './promemoria/promemoria';
-import './grafica/grafici';
 /* il motore prima di chi ci si iscrive: i file di app/ si chiamano a vicenda, e
    partendo da qui il corpo di app.ts gira per ultimo, quando gli altri ci sono */
 import './app/app';

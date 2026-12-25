@@ -14,7 +14,7 @@ import { areaById, areaNuova, segnoArea, selectAree, wireRigaAggiunta } from '..
 import { schermo } from '../stato';
 import type { OpzRigaAtt } from '../stato';
 import { etichettaGiorno } from '../tempo';
-import { scadInfo } from './diario';
+import { scadInfo } from '../tempo';
 
 /* ============================================================
    L'ARCHIVIO DELLE REVIEW

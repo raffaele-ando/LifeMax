@@ -7,14 +7,12 @@
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Segno } from '../componenti/componenti';
-import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
-import { selectAreeOpz, ridisegnaLezioni } from '../app/viste/scoperte';
 import { chiudiSheet } from '../app/fogli';
 import { conAnnulla } from '../app/messaggi';
 import { render } from '../app/app';
-import { html } from '../componenti/grezzo';
+import { SceltaArea } from '../componenti/aree';
 
 function RigaSc({ eti, cls, children }: { eti: ReactNode; cls?: string; children?: ReactNode }) {
   return <div className={'lista-riga sc-riga' + (cls ? ' ' + cls : '')}>
@@ -26,16 +24,12 @@ export default function Lezione({ id }: { id: string }) {
   const [, bump] = useState(0);
   const l = LM.trovaLezione(id);
   const testo = useRef<HTMLTextAreaElement>(null);
-  const area = useRef<HTMLSpanElement>(null);
-  usaCambioNativo(area, (i) => {
-    LM.modificaLezione(id, { areaId: (i as HTMLSelectElement).value || null });
-    ridisegnaLezioni();
-  }, [id]);
 
   if (!l) { chiudiSheet(); render(); return null; }
   const riga = l;
   const esp = riga.espId ? LM.load().esperimenti.find((x) => x.id === riga.espId) : null;
-  const ridisegna = () => { bump((n) => n + 1); ridisegnaLezioni(); };
+  /* la schermata sotto si aggiorna da sé: ascolta i dati */
+  const ridisegna = () => { bump((n) => n + 1); };
 
   return (
     <div className="sc">
@@ -46,7 +40,7 @@ export default function Lezione({ id }: { id: string }) {
         onBlur={() => {
           const v = (testo.current ? testo.current.value : '').trim();
           const adesso = LM.trovaLezione(id);
-          if (v && adesso && v !== adesso.testo) { LM.modificaLezione(id, { testo: v }); ridisegnaLezioni(); }
+          if (v && adesso && v !== adesso.testo) { LM.modificaLezione(id, { testo: v }); }
         }} />
 
       <div className="lista-eti"><Segno nome="confronto" dim={11} />Quanto è certa</div>
@@ -70,7 +64,7 @@ export default function Lezione({ id }: { id: string }) {
           </span>
         </RigaSc>
         <RigaSc eti="Area">
-          <span className="sc-val" ref={area} {...html(selectAreeOpz('lez-area', riga.areaId, 'sc-inline'))} />
+          <span className="sc-val"><SceltaArea id="lez-area" area={riga.areaId} nessuna piu="sc-inline" onScegli={(a) => { LM.modificaLezione(id, { areaId: a || null }); }} /></span>
         </RigaSc>
         {esp ? <RigaSc eti="Misurato con"><span className="sc-val">{esp.nome}</span></RigaSc> : null}
         <RigaSc eti="Aggiunta"><span className="sc-val">{LM.fmtShort(LM.dayKey(new Date(riga.creata)))}</span></RigaSc>
@@ -94,7 +88,7 @@ export default function Lezione({ id }: { id: string }) {
         </button>
         <button className="lista-riga sc-riga sc-tocca sc-pericolo" id="lez-del" onClick={() => {
           conAnnulla('Scoperta eliminata.', 'trash', () => { LM.rimuoviLezione(id); });
-          chiudiSheet(); ridisegnaLezioni();
+          chiudiSheet();
         }}>
           <span className="sc-eti"><Segno nome="trash" /> Elimina</span>
         </button>

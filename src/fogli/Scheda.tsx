@@ -22,7 +22,7 @@ import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo as UnPasso } from '../tipi/stato';
 import { selectAree } from '../app/righe';
-import { scadInfo } from '../app/viste/diario';
+import { scadInfo } from '../app/tempo';
 import { etichettaGiorno } from '../app/tempo';
 import { etichettaQuanto, apriQuandoPasso, apriDaAbitudine, chiediMancata } from '../app/viste/attivita';
 import { conAnnulla, toast } from '../app/messaggi';

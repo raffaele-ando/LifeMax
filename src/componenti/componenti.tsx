@@ -205,6 +205,13 @@ export function Riga({ mestiere = 'fa', eti, titolo, sotto, ico, valore, id, piu
    mancava in metà dei posti */
 
 
+/* L'ETICHETTA DI UN GRUPPO, col segno della cosa che nomina quando ne ha uno
+   suo. Dove un segno onesto non c'è non se ne inventa uno: una figura scelta per
+   riempire il posto è una cosa in più da decifrare. */
+export function Etichetta({ testo, ico, conta }: { testo: ReactNode; ico?: string; conta?: number | string }) {
+  return <div className="lista-eti">{ico ? <Segno nome={ico} dim={11} /> : null}{testo}{conta != null ? <> <span>{conta}</span></> : null}</div>;
+}
+
 /* ------------------------------------------------------------------ LA TESTA
    La riga in cima a una schermata, identica a `topbar()` di `app/`.
 

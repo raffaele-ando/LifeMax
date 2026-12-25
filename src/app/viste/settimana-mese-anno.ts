@@ -12,7 +12,7 @@ import { areaById, segnoArea } from '../righe';
 import { schermo } from '../stato';
 import { suona } from '../suoni';
 import { etichettaGiorno, fmtMin } from '../tempo';
-import { scadInfo } from './diario';
+import { scadInfo } from '../tempo';
 import { apriItemGiornata, disegnaOrizzonte, htmlTimeGrid, nodiGiorno, orizzNav, setOrizzonte, wireOrizzNav } from './giornata';
 
 /* --- Settimana: 7 colonne con blocchi (scroll orizzontale su mobile) --- */
