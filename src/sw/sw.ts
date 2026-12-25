@@ -1,6 +1,6 @@
 /* IL SERVICE WORKER — i promemoria, e l'app anche senza rete.
 
-   Il sorgente è questo; il build lo mette in `sw.js`, nella radice del sito, perché uno service worker può controllare solo le
+   Il sorgente è questo; il build lo mette in `sito/sw.js`, accanto alla pagina, perché uno service worker può controllare solo le
    pagine che stanno al suo livello o sotto. */
 
 import type { Spinta } from './tipi';

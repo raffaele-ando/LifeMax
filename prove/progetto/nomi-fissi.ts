@@ -12,11 +12,11 @@
    node prove/progetto/nomi-fissi.ts */
 import fs from 'fs';
 import path from 'path';
-import { RAMO } from '../comune/dove.ts';
+import { RAMO, SERVITO as SITO } from '../comune/dove.ts';
 let guai = 0;
 const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 const leggi = (f) => fs.readFileSync(path.join(RAMO, f), 'utf8');
-const pacco = fs.readdirSync(path.join(RAMO, 'pacco')).filter((f) => f.endsWith('.js')).map((f) => leggi('pacco/' + f)).join('\n');
+const pacco = fs.readdirSync(path.join(SITO, 'pacco')).filter((f) => f.endsWith('.js')).map((f) => leggi('sito/pacco/' + f)).join('\n');
 const ci = (testo, n) => ["'" + n + "'", '"' + n + '"', '`' + n + '`'].some((x) => testo.includes(x));
 
 const CHIAVI = ('lifemax.v2 lifemax.backups.v1 lifemax.generazione lifemax.annulla.v1 lifemax.annulla.p. lifemax.archivio. lifemax.diario. lifemax.daparte. lifemax.recupero. ' +
@@ -43,9 +43,9 @@ const server = fs.readdirSync(path.join(RAMO, path.dirname(main))).map((f) => le
 dice('le strade del server', ['/api/calendari/stato', '/__/auth/', '/__/firebase/'].filter((x) => !(server + pacco).includes(x)));
 dice('dove tornano Google e Microsoft', ['google', 'microsoft'].filter((p) => !new RegExp('/ritorno').test(server)));
 
-const man = JSON.parse(leggi('manifest.webmanifest'));
+const man = JSON.parse(leggi('sito/manifest.webmanifest'));
 ok('l’app installata parte da dove partiva', man.start_url === './index.html#/oggi' && man.scope === './', man.start_url);
-dice('gli indirizzi pubblici', ['index.html', 'info.html', 'privacy.html', 'sw.js', 'promemoria/chiavi.html', 'icone/icona-192.png', 'icone/icona-512.png', 'icone/icona-180.png', 'icone/badge-96.png'].filter((f) => !fs.existsSync(path.join(RAMO, f))));
+dice('gli indirizzi pubblici', ['index.html', 'info.html', 'privacy.html', 'sw.js', 'promemoria/chiavi.html', 'icone/icona-192.png', 'icone/icona-512.png', 'icone/icona-180.png', 'icone/badge-96.png'].filter((f) => !fs.existsSync(path.join(SITO, f))));
 ok('le viste hanno gli stessi indirizzi', ['oggi', 'giornata', 'inbox', 'rituali', 'plancia', 'esperimenti', 'scienza', 'profilo'].every((v) => ci(pacco, v)));
 console.log(guai ? '\n>>> ' + guai + ' PROBLEMI' : '\n>>> TUTTO A POSTO');
 process.exit(guai ? 1 : 0);

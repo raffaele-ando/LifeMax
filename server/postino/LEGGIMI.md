@@ -1,7 +1,7 @@
 # I promemoria — il postino
 
 *(la cartella si chiama `server/postino/` perché è così che il codice lo chiama da
-sempre. In radice è rimasta una `promemoria/` con dentro una cosa sola,
+sempre. In `public/` è rimasta una `promemoria/` con dentro una cosa sola,
 `chiavi.html`: quella è una pagina del SITO, la scrive il build, e ha tenuto
 il suo indirizzo perché è un link che si può avere salvato.)*
 
@@ -430,7 +430,7 @@ ed è quello che il pannello adesso ti scrive.
 
 | file | cosa fa |
 |---|---|
-| `src/sw/sw.ts` (il build ne mette una copia in radice) | il service worker: riceve la notifica, la mostra, mette il numero sull'icona |
+| `src/sw/sw.ts` (il build lo scrive in `sito/sw.js`) | il service worker: riceve la notifica, la mostra, mette il numero sull'icona |
 | `src/promemoria/promemoria.ts` | il lato app: registra il service worker, chiede il permesso quando lo chiedi tu, costruisce il piano e lo manda |
 | `server/postino/push.ts` | la cifratura (RFC 8291, `aes128gcm`) e la firma (RFC 8292, VAPID), con la sola WebCrypto |
 | `server/postino/piano.ts` | l'unica decisione del server: chi tocca adesso, nel fuso di chi riceve |

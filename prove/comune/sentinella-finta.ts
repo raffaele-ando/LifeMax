@@ -315,8 +315,8 @@ async function mondo(opz?: any) {
     SENTINELLA: ns,
     ASSETS: { fetch: async (req) => {
       let p = new URL(req.url).pathname; if (p === '/') p = '/index.html';
-      const f = path.join(opz.cartella || radice, p);
-      try { return new Response(fs.readFileSync(f), { status: 200 }); } catch { return new Response(fs.readFileSync(path.join(opz.cartella || radice, 'index.html')), { status: 200 }); }
+      const f = path.join(opz.cartella || path.join(radice, 'sito'), p);
+      try { return new Response(fs.readFileSync(f), { status: 200 }); } catch { return new Response(fs.readFileSync(path.join(opz.cartella || path.join(radice, 'sito'), 'index.html')), { status: 200 }); }
     } },
     GOOGLE_CLIENT_SECRET: 'segreto-google-finto',
     MICROSOFT_CLIENT_SECRET: 'segreto-microsoft-finto',

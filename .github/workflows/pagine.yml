@@ -35,14 +35,9 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Solo il sito
-        run: |
-          mkdir ../sito
-          cp -r index.html info.html privacy.html manifest.webmanifest sw.js _headers pacco icone info promemoria ../sito/
-          rm -f ../sito/pacco/*.map
-          mv ../sito ./_sito
+      - run: rm -f sito/pacco/*.map
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _sito
+          path: sito
       - id: d
         uses: actions/deploy-pages@v4

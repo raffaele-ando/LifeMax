@@ -28,7 +28,7 @@ dell'API dei dati si controllano: `LM.` seguito da una funzione che non c'è non
 pilotano un browser vero e interrogano il DOM da fuori: non sanno né gli
 importa chi ha scritto il markup, ed è per questo che sono sopravvissute
 intere al passaggio a TypeScript + React + Vite — cambiava il percorso.
-Adesso si serve la radice, dove esce il build, e quelle che leggono il
+Adesso si serve `sito/`, dove esce il build, e quelle che leggono il
 CODICE invece di guardare la pagina leggono `src/` tutto intero: prima
 avevano un elenco di file scritto a mano, e un elenco va aggiornato quando
 nasce un modulo — il giorno che qualcuno se ne dimentica, la prova continua a
@@ -623,7 +623,7 @@ genera le chiavi, in un browser vero).
   ogni scena in due versioni del sito e le confronta elemento per elemento: tag,
   classi, attributi, testi, dati salvati. Con `comandi` tocca un comando per ogni tipo
   che incontra e confronta di nuovo. Vuole una cartella con la versione di prima:
-  `node prove/strumenti/stessa-pagina.ts ../prima comandi '^giornata'`.
+  `node prove/strumenti/stessa-pagina.ts ../prima/sito comandi '^giornata'`.
 - **design/bordi.ts** — la stessa cosa, ma DAPPERTUTTO. Guarda ogni elemento di
   cinquantadue schermate, pannelli e stati (`prove/comune/scene.json`) per cinque
   combinazioni di larghezza e tema: 260 schermate, più di ventimila angoli.
@@ -780,10 +780,9 @@ genera le chiavi, in un browser vero).
   ha un solo modo di fare danni: qualcuno cambia il codice, prova col server
   di sviluppo, non ricostruisce, e in rete resta la versione di ieri. Non se
   ne accorge nessuno finché non lo usa qualcuno — e qui il rischio è vero, non
-  teorico: GitHub Pages serve il ramo così com'è, quindi `index.html` e
-  `pacco/` in radice **sono** il sito. Se sono vecchi, il sito è vecchio.
-  La prova ricostruisce con Vite in una cartella temporanea e confronta con la
-  radice, file per file e byte per byte. Il build è deterministico — il nome
+  teorico: in rete va `sito/` così com'è, quindi se è vecchio il sito è vecchio.
+  La prova ricostruisce con Vite in una cartella temporanea e confronta con
+  `sito/`, file per file e byte per byte. Il build è deterministico — il nome
   di ogni file porta dentro l'impronta del suo contenuto — quindi una
   differenza vuol dire che i sorgenti sono cambiati dopo l'ultimo build.
   Le mappe dei sorgenti restano fuori dal confronto, e non è una scorciatoia:

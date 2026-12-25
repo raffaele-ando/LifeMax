@@ -6,10 +6,7 @@
    cambiava era il percorso da cui servire i file.
 
    `SERVITO` è la cartella che il server delle prove pubblica, e `RAMO` la
-   radice del deposito: sono lo stesso posto, perché il build esce lì. Restano
-   due nomi perché dicono due cose diverse — «da dove si serve il sito» e «da
-   dove si legge il codice» — e il giorno che tornassero a essere due cartelle
-   diverse cambierebbe una riga qui invece di trenta file.
+   radice del deposito, da dove si legge il codice.
 
    Da provare va SEMPRE il costruito, non il sorgente. Un `npm run build:nuovo`
    prima di far girare le prove non è un passaggio in più: è quello che
@@ -18,10 +15,7 @@ import fs from 'fs';
 import path from 'path';
 
 const RAMO = path.join(import.meta.dirname, '..', '..');
-/* il sito si costruisce NELLA RADICE, perché Pages serve la radice e perché
-   un service worker controlla solo le pagine al suo livello o sotto: sono lo
-   stesso posto (vedi vite.config.mts) */
-const SERVITO = RAMO;
+const SERVITO = path.join(RAMO, 'sito');
 const SRC = path.join(RAMO, 'src');
 
 /* TUTTO IL CODICE DI SRC, IN UNA STRINGA. Le prove che leggono il codice

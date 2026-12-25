@@ -25,8 +25,8 @@ design. In pratica:
   una stringa. Che cosa resta diverso, e perché, sta in `docs/architettura.md`.
 - Chiavi del browser, nomi del database, indirizzi e classe del Worker **non si
   rinominano mai**: `prove/progetto/nomi-fissi.ts`.
-- La cartella `pacco/` e `index.html` sono costruiti (`npm run build:nuovo`) e
-  stanno nel repository: vanno nel commit.
+- `sito/` è costruito (`npm run build:nuovo`) e sta nel repository: va nel
+  commit. In rete va solo quello.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
   (`prove/LEGGIMI.md`), al massimo tre insieme.
 

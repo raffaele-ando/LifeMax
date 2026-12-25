@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "comment-prove": "`npm run prove` le gira tutte (prove/tutte.ts si prende i file .ts di quella cartella, in ordine: non c'e' nessun elenco da tenere aggiornato). Quasi tutte pilotano un Chromium vero, e per questo playwright sta fra le dipendenze: senza, su una macchina appena clonata le prove non partono. I browser si prendono con `npx playwright install chromium`, oppure si indica quello che c'e' gia' con CHROMIUM=/percorso/di/chrome.",
-  "description": "TypeScript + React + Vite. `npm run build:nuovo` controlla i tipi e scrive il sito nella radice (index.html + pacco/), che e' quello che GitHub Pages serve — il ramo cosi' com'e', senza nessun passaggio di build. Per questo il costruito e' committato, e prove/progetto/pacco.ts controlla che non sia piu' vecchio dei sorgenti.",
+  "description": "TypeScript + React + Vite. `npm run build:nuovo` controlla i tipi e scrive il sito in sito/, che si committa: in rete va quello. prove/progetto/pacco.ts controlla che non sia più vecchio dei sorgenti.",
   "scripts": {
     "dev": "vite",
     "tipi": "tsc --noEmit && tsc -p src/sw && tsc -p server && tsc -p prove",

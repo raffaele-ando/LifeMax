@@ -25,11 +25,12 @@
 import { foglioDiStile } from '../comune/dove.ts';
 import fs from 'fs';
 import path from 'path';
-import { RAMO } from '../comune/dove.ts';
+import { RAMO, SERVITO as SITO } from '../comune/dove.ts';
 
 let guai = 0;
 const ok = (nome, cond, det) => { if (!cond) guai++; console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : '')); };
-const c_e = (rel) => fs.existsSync(path.join(RAMO, rel));
+/* un percorso scritto in una prova può essere del deposito o del sito */
+const c_e = (rel) => fs.existsSync(path.join(RAMO, rel)) || fs.existsSync(path.join(SITO, rel));
 const leggi = (rel) => fs.readFileSync(path.join(RAMO, rel), 'utf8');
 
 /* ============================================================
@@ -40,10 +41,10 @@ console.log('\nQUELLO CHE IL SITO NOMINA, IL SITO CE L’HA');
   const visti = new Map();
   const segna = (da, rif) => { if (!visti.has(rif)) visti.set(rif, new Set()); visti.get(rif).add(da); };
 
-  const html = fs.readFileSync(path.join(RAMO, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(SITO, 'index.html'), 'utf8');
   for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) segna('index.html', m[1]);
 
-  const man = JSON.parse(fs.readFileSync(path.join(RAMO, 'manifest.webmanifest'), 'utf8'));
+  const man = JSON.parse(fs.readFileSync(path.join(SITO, 'manifest.webmanifest'), 'utf8'));
   (man.icons || []).forEach((i) => segna('manifest', i.src));
   (man.shortcuts || []).forEach((s) => {
     segna('manifest', s.url);
@@ -51,7 +52,7 @@ console.log('\nQUELLO CHE IL SITO NOMINA, IL SITO CE L’HA');
   });
   if (man.start_url) segna('manifest', man.start_url);
 
-  const pacco = path.join(RAMO, 'pacco');
+  const pacco = path.join(SITO, 'pacco');
   for (const f of fs.readdirSync(pacco).filter((x) => x.endsWith('.css'))) {
     const css = fs.readFileSync(path.join(pacco, f), 'utf8');
     for (const m of css.matchAll(/url\((['"]?)([^)'"]+)\1\)/g)) segna('pacco/' + f, m[2]);
@@ -60,7 +61,7 @@ console.log('\nQUELLO CHE IL SITO NOMINA, IL SITO CE L’HA');
      notifiche, e quelle che l'app chiede al volo */
   const conCodice = ['sw.js'].concat(fs.readdirSync(pacco).filter((x) => x.endsWith('.js')).map((x) => 'pacco/' + x));
   for (const f of conCodice) {
-    const js = fs.readFileSync(path.join(RAMO, f), 'utf8');
+    const js = fs.readFileSync(path.join(SITO, f), 'utf8');
     for (const m of js.matchAll(/["'`](icone\/[A-Za-z0-9_.-]+)["'`]/g)) segna(f, m[1]);
   }
 
@@ -71,7 +72,7 @@ console.log('\nQUELLO CHE IL SITO NOMINA, IL SITO CE L’HA');
     const pulito = rif.split('#')[0].split('?')[0].replace(/^\.\//, '');
     if (!pulito) continue;
     quanti++;
-    if (!c_e(pulito)) mancanti.push(pulito + ' (da ' + [...da].join(', ') + ')');
+    if (!fs.existsSync(path.join(SITO, pulito))) mancanti.push(pulito + ' (da ' + [...da].join(', ') + ')');
   }
   ok('ogni indirizzo nominato dal sito esiste', mancanti.length === 0,
     mancanti.length ? mancanti.join('; ') : quanti + ' riferimenti');

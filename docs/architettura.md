@@ -1,6 +1,6 @@
 # Come è fatto LifeMax
 
-TypeScript, React e Vite. Il build scrive il sito nella radice del ramo.
+TypeScript, React e Vite. Il build scrive il sito in `sito/`.
 
 **Che cosa è scritto come, e perché.** Tutto quello che si vede è React; tutto il
 codice è TypeScript. Restano fuori apposta:
@@ -48,7 +48,7 @@ src/
   grafica/          icone, angoli, grafici, illustrazioni
   gesti/            animazioni, scorrimento, trascinamento
   stile/            token.css (colori), indice.css (l'app: 18 file in ordine), lab.css
-  sw/               il service worker: il build lo scrive in sw.js, in radice
+  sw/               il service worker: il build lo scrive in sito/sw.js
   lab/              il laboratorio del design, caricato solo se serve
 server/
   sentinella/       il Worker di Cloudflare: calendari e accesso con Google
@@ -59,12 +59,11 @@ public/             pagine e file del sito, copiati così come sono
 docs/               design, componenti, architettura, revisioni passate
 ```
 
-In radice c'è anche il sito costruito: `index.html`, `pacco/`, `info.html`,
-`privacy.html`, `icone/`, `info/`, `promemoria/`, `sw.js`,
-`manifest.webmanifest`, `_headers`. **Non si modificano a mano**: li riscrive
-`npm run build:nuovo`. Stanno lì perché il ramo si pubblica com'è in due posti,
-Cloudflare e il vecchio indirizzo su GitHub Pages, e perché un service worker
-controlla solo le pagine al suo livello o sotto.
+**`sito/`** è il sito costruito, e in rete va solo quello. **Non si modifica a
+mano**: lo riscrive `npm run build:nuovo`. È committato perché vada in linea
+esattamente quello che è stato provato. Lo pubblicano Cloudflare
+(`wrangler.jsonc`) e, per il vecchio indirizzo su GitHub Pages,
+`.github/workflows/pagine.yml`.
 
 ## Le dipendenze
 
@@ -113,21 +112,16 @@ TypeScript + React + Vite. Serve `npm install` una volta, e poi:
 
 ```bash
 npm run dev            # server di sviluppo, ricarica a caldo
-npm run build:nuovo    # tsc --noEmit && vite build → index.html + pacco/
+npm run build:nuovo    # tsc --noEmit && vite build → sito/
 npm run tipi           # solo il controllo dei tipi
 ```
 
-Il build esce **nella radice** — `index.html` più `pacco/` — perché è da lì
-che GitHub Pages serve il ramo, così com'è, senza nessun passaggio. Vuol dire
-che quei file vanno **committati**, e che se sono vecchi il sito è vecchio:
+Il build esce in **`sito/`**, che va **committato**: se è vecchio, il sito è vecchio.
 `node prove/progetto/pacco.ts` ricostruisce in una cartella temporanea e confronta,
 così quel «vecchio» si scopre lì invece che in rete.
 
-Per un giro il build usciva in `docs/`, e la radice era rimasta senza
-`index.html`: Pages, non trovandolo, mostrava il README come pagina del sito.
-C'è anche una seconda ragione per stare in radice, e vale a prescindere
-dall'ospite: **un service worker controlla solo le pagine al suo livello o
-sotto.** Da `docs/sw.js` i promemoria valgono per `/docs/…` e per nient'altro.
+`sw.js` sta accanto a `index.html`, e non più in giù: **un service worker controlla
+solo le pagine al suo livello o sotto.**
 
 ## Com'è fatto
 
@@ -398,7 +392,7 @@ sa esattamente quanto vale.
 
 Il passaggio a Cloudflare, se un giorno si fa, sono due cose: collegare il
 deposito senza comando di build (i file costruiti stanno già dentro, in
-la radice), e aggiungere il nuovo dominio ai **domini autorizzati** di Firebase,
+`sito/`), e aggiungere il nuovo dominio ai **domini autorizzati** di Firebase,
 se no l'accesso con Google smette di funzionare.
 
 `_headers` ha una regola sola, e ci sono due motivi per cui deve restarne una

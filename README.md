@@ -12,11 +12,11 @@ senza account e senza rete.
 ```bash
 npm install
 npm run dev            # sviluppo, ricarica da solo
-npm run build:nuovo    # controlla i tipi e costruisce il sito nella radice
+npm run build:nuovo    # controlla i tipi e costruisce il sito in sito/
 npm run prove          # tutte le prove; `node prove/tutte.ts timer` per una
 ```
 
-Il sito costruito (`index.html`, `pacco/`…) **si committa**: un push sul ramo di
+Il sito costruito (`sito/`) **si committa**: un push sul ramo di
 lavoro pubblica subito.
 
 ## Dove leggere

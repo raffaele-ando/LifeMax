@@ -487,7 +487,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
      ci va per conto suo. La pagina delle chiavi ha tenuto il suo indirizzo
      apposta — è un link che si può avere salvato.) */
   {
-    const su = fs.readFileSync(path.join(RAMO, 'promemoria', 'chiavi.html'), 'utf8');
+    const su = fs.readFileSync(path.join(RADICE, 'promemoria', 'chiavi.html'), 'utf8');
     const giu = fs.readFileSync(path.join(RAMO, 'public', 'promemoria', 'chiavi.html'), 'utf8');
     ok('e in public/ c’è la stessa pagina, non una più vecchia', su === giu,
       su === giu ? 'identiche' : 'la sorgente è public/promemoria/chiavi.html — `npm run build:nuovo`');

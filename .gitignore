@@ -1,11 +1,7 @@
 node_modules
 node_modules/
-# QUI NON C'È NIENTE DEL BUILD, ED È APPOSTA.
-# GitHub Pages serve il ramo così com'è, senza nessun passaggio di build:
-# `index.html` e `pacco/` in radice SONO il sito. Ignorarli vorrebbe dire che
-# il sito non esiste per nessuno. Si costruisce con `npm run build:nuovo` e si
-# committa insieme al codice che l'ha prodotto — `prove/progetto/pacco.ts` controlla
-# che i due non divergano.
+# `sito/` è il costruito e NON si ignora: in rete va quello, com'è (vedi
+# docs/architettura.md).
 
 # LE SKILL INSTALLATE DA `npx skills add` NON SONO DI QUESTO PROGETTO.
 # Sono undici megabyte di istruzioni di terze parti, scaricate per provare

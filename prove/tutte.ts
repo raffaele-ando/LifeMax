@@ -24,6 +24,7 @@
    una volta sola, dopo qualche secondo: se cade di nuovo, allora è un
    problema vero. */
 import { spawn } from 'child_process';
+import { SERVITO } from './comune/dove.ts';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
@@ -75,9 +76,9 @@ const ESITI = fs.mkdtempSync(path.join(os.tmpdir(), 'lifemax-prove-'));
 const pezzoPrincipale = () => {
   try {
     const m = /\.\/pacco\/(index-[A-Za-z0-9_-]+\.js)/.exec(
-      fs.readFileSync(path.join(QUI, '..', 'index.html'), 'utf8'));
+      fs.readFileSync(path.join(SERVITO, 'index.html'), 'utf8'));
     if (!m) return '(non trovato)';
-    const quando = fs.statSync(path.join(QUI, '..', 'pacco', m[1])).mtimeMs;
+    const quando = fs.statSync(path.join(SERVITO, 'pacco', m[1])).mtimeMs;
     return m[1] + ' scritto alle ' + new Date(quando).toLocaleTimeString('it-IT');
   } catch (e) { return '(index.html non leggibile)'; }
 };

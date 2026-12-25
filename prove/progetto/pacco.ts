@@ -45,7 +45,7 @@ function elenca(dir, base?: any) {
 const fresco = fs.mkdtempSync(path.join(os.tmpdir(), 'lifemax-pacco-'));
 
 try {
-  console.log('IL SITO IN RADICE È QUELLO CHE USCIREBBE ADESSO DAL BUILD');
+  console.log('IL SITO IN sito/ È QUELLO CHE USCIREBBE ADESSO DAL BUILD');
   try {
     execFileSync('npx', ['vite', 'build', '--outDir', fresco, '--emptyOutDir'],
       { cwd: RAMO, stdio: 'pipe' });
@@ -63,18 +63,13 @@ try {
         combacia — ma si legge lo stesso, perché un file scritto a metà ha
         ancora il nome giusto. */
   const mancanti = nuovi.filter((f) => !fs.existsSync(path.join(SERVITO, f)));
-  ok('ogni file del build sta in radice', mancanti.length === 0,
+  ok('ogni file del build sta in sito/', mancanti.length === 0,
     mancanti.length ? 'manca ' + mancanti.slice(0, 5).join(', ') + ' — `npm run build:nuovo`'
       : nuovi.length + ' file');
-  /* GLI AVANZI SI CERCANO SOLO IN `pacco/`, e non in tutta la radice.
-     Il build esce nella radice, che è anche il deposito: là dentro `src/`,
-     `prove/` e i tre LEGGIMI non sono avanzi di un build vecchio, sono il
-     progetto. `pacco/` invece la scrive solo Vite, quindi tutto quello che
-     c'è dentro e non esce dal build di adesso è roba di ieri — pesa nel
-     deposito e non la nomina più nessuna pagina. */
-  const suoi = new Set(nuovi.filter((f) => f.indexOf('pacco' + path.sep) === 0));
-  const avanzi = elenca(path.join(SERVITO, 'pacco')).filter((f) => !suoi.has(path.join('pacco', f)));
-  ok('e in pacco/ non restano pezzi di build vecchi', avanzi.length === 0,
+  /* gli avanzi: `sito/` la scrive solo il build, quindi quello che non esce adesso è
+     roba di ieri — o un file messo lì a mano, che andrebbe in rete */
+  const avanzi = elenca(SERVITO).filter((f) => !nuovi.includes(f));
+  ok('e non restano pezzi di build vecchi', avanzi.length === 0,
     avanzi.slice(0, 6).join(', ') || 'nessuno');
 
   /* LE MAPPE NON SI CONFRONTANO, e non è una scorciatoia: dentro a una
