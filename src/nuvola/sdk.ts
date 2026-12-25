@@ -36,7 +36,7 @@ export interface UtenteFirebase {
   displayName: string | null;
   photoURL: string | null;
   /* il «gettone» firmato da Google che dice chi sei: lo controlla la
-     sentinella dei calendari (server/sentinella/identita.mjs). Firebase lo tiene e
+     sentinella dei calendari (server/sentinella/identita.ts). Firebase lo tiene e
      lo rinnova da sé; `true` lo fa rinnovare subito. */
   getIdToken?(forza?: boolean): Promise<string>;
 }

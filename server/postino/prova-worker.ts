@@ -2,15 +2,15 @@
    Un KV finto (una Map) e un servizio push finto (fetch intercettato): così
    si vede davvero il giro intero — l'app deposita il piano, passa il tempo,
    partono le notifiche, e non partono due volte.
-     node server/postino/prova-worker.mjs   */
+     node server/postino/prova-worker.ts   */
 /* Si prova il Worker vero E il file unico da incollare in Cloudflare: quello
    è generato dai tre moduli, e senza girarci sopra le prove potrebbe restare
    verde mentre il file che finisce davvero online dice un'altra cosa.
-     node server/postino/prova-worker.mjs            i moduli
-     node server/postino/prova-worker.mjs --unico    il file da incollare */
+     node server/postino/prova-worker.ts            i moduli
+     node server/postino/prova-worker.ts --unico    il file da incollare */
 const UNICO = process.argv.includes('--unico');
-const worker = (await import(UNICO ? './worker-unico.js' : './worker.js')).default;
-const { base64url: B } = await import('./push.js');
+const worker = (await import(UNICO ? './worker-unico.js' : './worker.ts')).default;
+const { base64url: B } = await import('./push.ts');
 
 let fail = 0;
 const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
@@ -369,10 +369,10 @@ if (!UNICO) {
   const url = new URL('./worker-unico.js', import.meta.url);
   const prima = fs.readFileSync(url, 'utf8');
   const { execFileSync } = await import('node:child_process');
-  execFileSync(process.execPath, [new URL('./impacchetta.mjs', import.meta.url).pathname], { stdio: 'ignore' });
+  execFileSync(process.execPath, [new URL('./impacchetta.ts', import.meta.url).pathname], { stdio: 'ignore' });
   const dopo = fs.readFileSync(url, 'utf8');
   ok('rifacendolo viene identico', prima === dopo,
-    prima === dopo ? '' : 'lancia: node server/postino/impacchetta.mjs');
+    prima === dopo ? '' : 'lancia: node server/postino/impacchetta.ts');
 }
 
 console.log(fail ? '\n>>> ' + fail + ' PROBLEMI' : '\n>>> TUTTO A POSTO' + (UNICO ? ' (file unico)' : ' (moduli)'));

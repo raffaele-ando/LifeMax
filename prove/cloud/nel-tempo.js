@@ -337,7 +337,7 @@ function genera(giorni) {
     {
       const w = fs.readFileSync(path.join(RAMO, 'wrangler.jsonc'), 'utf8');
       ok('iPhone: il Worker riceve /__/auth/* prima dei file', /run_worker_first"\s*:\s*\[[^\]]*"\/__\/auth\/\*"/.test(w));
-      const mod = await import(path.join(RAMO, 'server', 'sentinella', 'worker.mjs'));
+      const mod = await import(path.join(RAMO, 'server', 'sentinella', 'worker.ts'));
       const vere = global.fetch; let chiesto = null;
       global.fetch = async (u, o) => { chiesto = { u: String(u), metodo: o && o.method }; return new Response('<html>handler</html>', { status: 200, headers: { 'content-type': 'text/html' } }); };
       const r = await mod.default.fetch(new Request('https://lifemax.theproject.world/__/auth/handler?apiKey=x&mode=signIn'), {});

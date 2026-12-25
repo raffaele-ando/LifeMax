@@ -164,7 +164,7 @@ export type VoceProm = 'mattina' | 'checkin' | 'mit' | 'sera' | 'abitudini';
    `/prova` — perché `spiegaProva` le legge insieme: la salute dice se il
    Worker ha le chiavi, la prova dice cosa ne ha fatto il servizio push, e
    la diagnosi utile nasce dal confronto fra le due. Tutto opzionale: sono
-   campi che il Worker aggiunge quando li ha (vedi `server/postino/worker.js`).
+   campi che il Worker aggiunge quando li ha (vedi `server/postino/worker.ts`).
    `stato` e `detto` sono il numero e il testo che ha risposto il servizio
    push; `dove` compare solo quando il Worker non è nemmeno arrivato a
    parlargli, e allora vale `'firma'`. */

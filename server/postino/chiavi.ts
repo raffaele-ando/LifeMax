@@ -3,7 +3,7 @@
    stesso mittente. Sono una coppia: la pubblica finisce nell'app e la vedono
    tutti, la privata resta un segreto del Worker.
 
-     node server/postino/chiavi.mjs
+     node server/postino/chiavi.ts
 
    Non serve installare niente: usa la crittografia che Node ha già dentro.
 

@@ -6,13 +6,14 @@
   "description": "TypeScript + React + Vite. `npm run build:nuovo` controlla i tipi e scrive il sito nella radice (index.html + pacco/), che e' quello che GitHub Pages serve — il ramo cosi' com'e', senza nessun passaggio di build. Per questo il costruito e' committato, e prove/progetto/pacco.js controlla che non sia piu' vecchio dei sorgenti.",
   "scripts": {
     "dev": "vite",
-    "tipi": "tsc --noEmit",
-    "build:nuovo": "tsc --noEmit && vite build",
+    "tipi": "tsc --noEmit && tsc -p src/sw && tsc -p server",
+    "build:nuovo": "npm run -s tipi && vite build",
     "prove": "node prove/tutte.js",
     "prove:svelte": "node prove/tutte.js progetto parole icone misure",
     "test": "node prove/tutte.js"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/node": "^26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

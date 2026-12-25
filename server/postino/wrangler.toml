@@ -3,7 +3,7 @@
 # Le istruzioni per intero, coi comandi da copiare: LEGGIMI.md
 
 name = "lifemax-promemoria"
-main = "worker.js"
+main = "worker.ts"
 compatibility_date = "2025-01-01"
 
 # Ogni cinque minuti. Basta: i promemoria sono ancorati a orari «umani»

@@ -33,5 +33,7 @@
     "allowJs": false,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "vite.config.mts"]
+  "include": ["src", "vite.config.mts"],
+  /* il service worker non ha la finestra: ha i suoi tipi (src/sw/tsconfig.json) */
+  "exclude": ["src/sw"]
 }

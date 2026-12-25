@@ -403,7 +403,7 @@ Con la sentinella attiva e l'accesso a LifeMax fatto, i limiti di prima
 - **Oltre i 13 mesi** la Giornata non mostra gli eventi del calendario.
 - **I promemoria push** prima di una riunione non partono ancora dalla
   sentinella: il posto dove agganciarli c'è (`dopoNovita` in
-  `server/sentinella/sentinella.mjs`), va deciso quando e quali.
+  `server/sentinella/sentinella.ts`), va deciso quando e quali.
 - **Outlook si rilegge intero** a ogni giro (Microsoft non dà un «solo i
   cambiamenti» affidabile per un calendario scelto): con calendari enormi
   costa qualche richiesta in più, ma non cambia niente per chi usa l'app.
@@ -429,9 +429,9 @@ Con la sentinella attiva e l'accesso a LifeMax fatto, i limiti di prima
 | `src/calendari/microsoft.ts` | Authorization Code + PKCE scritto a mano + Microsoft Graph; nel commento in cima il perché niente MSAL |
 | `src/calendari/sincronia.ts` | l'algoritmo: chi ha ragione, le cancellazioni, quando girare; i «fantasmi» oltre i sessanta giorni |
 | `src/calendari/server.ts` | il fornitore che parla con la sentinella: lo specchio, la coda, il collegamento |
-| `server/sentinella/worker.mjs` | il Worker: il sito come prima, più `/api/calendari/…` |
-| `server/sentinella/sentinella.mjs` | il Durable Object di ogni utente: permessi cifrati, specchio, coda, sveglia ogni 10 minuti |
-| `server/sentinella/fornitori.mjs`, `identita.mjs`, `cifra.mjs`, `config.mjs` | Google e Microsoft dal server, il gettone di Firebase, la cifratura, i segreti |
+| `server/sentinella/worker.ts` | il Worker: il sito come prima, più `/api/calendari/…` |
+| `server/sentinella/sentinella.ts` | il Durable Object di ogni utente: permessi cifrati, specchio, coda, sveglia ogni 10 minuti |
+| `server/sentinella/fornitori.ts`, `identita.mjs`, `cifra.mjs`, `config.mjs` | Google e Microsoft dal server, il gettone di Firebase, la cifratura, i segreti |
 | `src/fogli/Calendari.tsx` | il pannello |
 | `prove/calendari/google-e-outlook.js` | la prova della strada nel browser, con un Google e un Microsoft finti |
 | `prove/calendari/sentinella.js` | la sentinella da sola: sicurezza, cifratura, rinnovo, sveglia, coda |

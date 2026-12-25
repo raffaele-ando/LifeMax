@@ -9,11 +9,11 @@
    stesso database di quelli di un altro.
 
    Cosa tiene, tabella per tabella:
-     conti    i due permessi (Google, Microsoft), CIFRATI (vedi cifra.mjs),
+     conti    i due permessi (Google, Microsoft), CIFRATI (vedi cifra.ts),
               e l'email dell'account
      cal      i calendari dell'account, quali sono accesi, il syncToken
      ev       LO SPECCHIO: gli eventi dei calendari accesi, da 7 giorni fa a
-              400 giorni avanti, nella forma neutra di fornitori.mjs. Ogni
+              400 giorni avanti, nella forma neutra di fornitori.ts. Ogni
               cambiamento prende un numero (`seq`) che cresce: l'app chiede
               «cosa è cambiato dopo il numero tale» e riceve solo quello.
      coda     le modifiche fatte in LifeMax da riportare nel calendario,
@@ -31,9 +31,10 @@
    le sue cose qui, e l'app le prende quando si apre. Le attività le crea e
    le cambia sempre l'app, con le regole di sempre (src/calendari/sincronia.ts).
    ============================================================ */
-import { config, attivo, redirect, PROVENIENZE } from './config.mjs';
-import { FORNITORI, Errore, giaScritta } from './fornitori.mjs';
-import { cifra, decifra, caso, sfidaPkce } from './cifra.mjs';
+import type { Calendario, Collegabile, Config, Corpo, Env, Esito, Evento, Operazione, Pagina, Permesso, Provenienza, RigaAttesa, RigaCal, RigaCoda, RigaConto, RigaEv, RigaPendente, Scrittura } from './tipi.ts';
+import { config, attivo, redirect, PROVENIENZE } from './config.ts';
+import { FORNITORI, Errore, giaScritta } from './fornitori.ts';
+import { cifra, decifra, caso, sfidaPkce } from './cifra.ts';
 
 export const GIRO_MS = 10 * 60000;          /* ogni quanto si guarda il calendario */
 const PRIMA_MS = 7 * 86400000;              /* lo specchio guarda indietro una settimana */
@@ -44,12 +45,19 @@ const ATTESA_MS = 10 * 60000;               /* un collegamento iniziato vale die
 const FALLITO_MS = 10 * 60000;              /* un rifiuto definitivo si ricorda dieci minuti, poi si può riprovare */
 const LAPIDI_MS = 30 * 86400000;            /* i «cancellato» si ricordano un mese */
 
-function json(o, stato) {
+function json(o: unknown, stato?: number): Response {
   return new Response(JSON.stringify(o), { status: stato || 200, headers: { 'Content-Type': 'application/json' } });
 }
 
 export class Sentinella {
-  constructor(state, env) {
+  declare state: DurableObjectState;
+  declare env: Env;
+  declare sql: SqlStorage;
+  declare cfg: Config;
+  declare pronto: boolean;
+  declare inVolo: Map<string, Promise<Esito>>;
+  declare rinnovi: Map<string, Promise<string>>;
+  constructor(state: DurableObjectState, env: Env) {
     this.state = state;
     this.env = env;
     this.sql = state.storage.sql;
@@ -60,9 +68,9 @@ export class Sentinella {
   }
 
   /* ----------------------------------------------------------- il database */
-  q(s, ...a) { return this.sql.exec(s, ...a.map(function (x) { return x === undefined ? null : (typeof x === 'boolean' ? (x ? 1 : 0) : x); })).toArray(); }
-  uno(s, ...a) { return this.q(s, ...a)[0] || null; }
-  schema() {
+  q<R>(s: string, ...a: unknown[]): R[] { return this.sql.exec(s, ...a.map(function (x) { return x === undefined ? null : (typeof x === 'boolean' ? (x ? 1 : 0) : x); })).toArray() as R[]; }
+  uno<R>(s: string, ...a: unknown[]): R | null { return this.q<R>(s, ...a)[0] || null; }
+  schema(): void {
     if (this.pronto) return;
     this.sql.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS conti (p TEXT PRIMARY KEY, email TEXT, rt TEXT, at TEXT, at_scade INTEGER, stato TEXT, dal INTEGER)');
@@ -78,18 +86,18 @@ export class Sentinella {
     this.sql.exec('CREATE TABLE IF NOT EXISTS pendenti (p TEXT PRIMARY KEY, segreto TEXT, rt TEXT, at TEXT, at_scade INTEGER, email TEXT, cal TEXT, scade INTEGER)');
     this.pronto = true;
   }
-  meta(k) { const r = this.uno('SELECT v FROM meta WHERE k = ?', k); return r ? r.v : ''; }
-  setMeta(k, v) { this.q('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
+  meta(k: string): string { const r = this.uno<{ v: string }>('SELECT v FROM meta WHERE k = ?', k); return r ? r.v : ''; }
+  setMeta(k: string, v: string | number): void { this.q('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, String(v)); }
 
   /* ------------------------------------------------------------- l'ingresso
      Il Worker chiama qui con l'uid già controllato nell'intestazione
      `x-lm-uid`. Il Durable Object non si raggiunge da fuori: solo il Worker
      può parlargli. */
-  async fetch(req) {
+  async fetch(req: Request): Promise<Response> {
     this.schema();
     const az = new URL(req.url).pathname.replace(/^\/+/, '');
-    let corpo = {};
-    try { corpo = await req.json(); } catch { corpo = {}; }
+    let corpo = {} as Corpo;
+    try { corpo = await req.json() as Corpo; } catch { corpo = {} as Corpo; }
     const uid = req.headers.get('x-lm-uid') || '';
     try {
       if (az === 'ritorno') return json(await this.ritorno(corpo));
@@ -97,7 +105,7 @@ export class Sentinella {
       if (az === 'sveglia') { await this.sveglia(); return json({ ok: true }); }
       if (az === 'elenco/registra') { this.q('INSERT OR IGNORE INTO elenco (h) VALUES (?)', String(corpo.h || '')); return json({ ok: true }); }
       if (az === 'elenco/togli') { this.q('DELETE FROM elenco WHERE h = ?', String(corpo.h || '')); return json({ ok: true }); }
-      if (az === 'elenco/lista') return json({ h: this.q('SELECT h FROM elenco').map(function (r) { return r.h; }) });
+      if (az === 'elenco/lista') return json({ h: this.q<{ h: string }>('SELECT h FROM elenco').map(function (r) { return r.h; }) });
       if (!uid) return json({ errore: 'chi?' }, 401);
       const mio = this.meta('uid');
       if (!mio) this.setMeta('uid', uid);
@@ -118,13 +126,13 @@ export class Sentinella {
     }
   }
 
-  async alarm() {
+  async alarm(): Promise<void> {
     this.schema();
     this.q('DELETE FROM pendenti WHERE scade < ?', Date.now());
     /* il second brain non ha un calendario da guardare */
-    const conti = this.q("SELECT p, stato FROM conti WHERE p != 'project'");
+    const conti = this.q<Pick<RigaConto, 'p' | 'stato'>>("SELECT p, stato FROM conti WHERE p != 'project'");
     if (!conti.length) return;
-    const cambiati = [];
+    const cambiati: Evento[] = [];
     for (const c of conti) {
       /* «illeggibile» si riprova a ogni giro: se la chiave è tornata quella
          giusta, il conto torna «ok» da solo (vedi `gettone`) */
@@ -139,8 +147,8 @@ export class Sentinella {
        permesso ritirato o scaduto. Con un «Ricollega» il conto torna «ok» e
        la sveglia si rimette (vedi `conferma`); una modifica in coda ne
        rimette una da sé (vedi `scrivi`). */
-    const vivi = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
-    const inCoda = this.uno('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
+    const vivi = this.uno<{ n: number }>("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
+    const inCoda = this.uno<{ n: number }>('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
     if ((!vivi || !vivi.n) && (!inCoda || !inCoda.n)) return;
     await this.state.storage.setAlarm(Date.now() + GIRO_MS + Math.floor(Math.random() * 60000));
   }
@@ -149,23 +157,23 @@ export class Sentinella {
      trovati mentre l'app era chiusa. È il posto giusto per chiedere al
      postino (server/postino/) di mandare un promemoria push prima di una riunione
      — oggi non lo fa: serve decidere con chi usa l'app quando e quali. */
-  dopoNovita(_cambiati) { /* per ora niente */ }
+  dopoNovita(_cambiati: Evento[]): void { /* per ora niente */ }
 
-  async sveglia() {
-    const n = this.uno("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
+  async sveglia(): Promise<void> {
+    const n = this.uno<{ n: number }>("SELECT COUNT(*) AS n FROM conti WHERE p != 'project' AND stato IN ('ok', 'illeggibile')");
     if (!n || !n.n) return;
     const s = await this.state.storage.getAlarm();
     if (s === null || s === undefined) await this.state.storage.setAlarm(Date.now() + 1000);
   }
 
-  elenco(az) {
-    const ns = this.env.SENTINELLA;
+  elenco(az: string): Promise<Response> {
+    const ns = this.env.SENTINELLA!;
     const stub = ns.get(ns.idFromName('__elenco'));
     return stub.fetch(new Request('https://sentinella.interno/elenco/' + az, { method: 'POST', body: JSON.stringify({ h: this.state.id.toString() }) }));
   }
 
   /* ============================================================ COLLEGARE */
-  async inizia(o) {
+  async inizia(o: Corpo) {
     const p = o.p;
     if (!attivo(this.cfg, this.env, p)) return { errore: 'non-configurato' };
     /* si torna SOLO a uno degli indirizzi dell'app, scelto da qui: un
@@ -189,16 +197,16 @@ export class Sentinella {
      indirizzo vero di LifeMax — e se tu lo apri e dici sì a Google, il
      biscotto ce l'hai TU, quindi il ritorno passa. Il permesso che torna NON
      si usa: resta «da confermare» (vedi `ritorno` e `conferma`). */
-  async vai(o) {
-    const riga = this.uno('SELECT * FROM attese WHERE s = ? AND p = ?', String(o.stato || ''), String(o.p || ''));
+  async vai(o: Corpo) {
+    const riga = this.uno<RigaAttesa>('SELECT * FROM attese WHERE s = ? AND p = ?', String(o.stato || ''), String(o.p || ''));
     if (!riga || riga.partito || riga.scade < Date.now() || !attivo(this.cfg, this.env, riga.p)) return { errore: 'scaduto' };
     this.q('UPDATE attese SET partito = 1 WHERE s = ?', riga.s);
     return { url: FORNITORI[riga.p].autorizza(this.cfg[riga.p], riga.s, await sfidaPkce(riga.ver), redirect(this.cfg, riga.p)), legame: riga.legame };
   }
 
-  async ritorno(o) {
+  async ritorno(o: Corpo) {
     const p = o.p;
-    const riga = this.uno('SELECT * FROM attese WHERE s = ? AND p = ?', String(o.stato || ''), String(p || ''));
+    const riga = this.uno<RigaAttesa>('SELECT * FROM attese WHERE s = ? AND p = ?', String(o.stato || ''), String(p || ''));
     /* UNA VOLTA SOLA: la si toglie prima di fare qualunque altra cosa */
     this.q('DELETE FROM attese WHERE s = ?', String(o.stato || ''));
     if (!riga) return { esito: 'scaduto', ritorno: this.cfg.ritorni[0] };
@@ -244,25 +252,25 @@ export class Sentinella {
      account: il Worker porta qui solo il proprietario) e col biscotto lasciato
      al ritorno (quindi dal browser che è tornato da Google). Solo così il
      permesso in sospeso diventa un collegamento. */
-  async conferma(o) {
+  async conferma(o: Corpo) {
     const p = o.p;
     const pz = String(o.biscotto || '').split('.');
-    const riga = this.uno('SELECT * FROM pendenti WHERE p = ?', String(p || ''));
+    const riga = this.uno<RigaPendente>('SELECT * FROM pendenti WHERE p = ?', String(p || ''));
     if (!riga || riga.scade < Date.now()) { this.q('DELETE FROM pendenti WHERE p = ?', String(p || '')); return { errore: 'scaduto' }; }
     if (pz.length !== 2 || pz[0] !== this.state.id.toString() || !pz[1] || pz[1] !== riga.segreto) return { errore: 'altro-browser' };
     this.q('DELETE FROM pendenti WHERE p = ?', p);
     this.q('INSERT INTO conti (p, email, rt, at, at_scade, stato, dal) VALUES (?, ?, ?, ?, ?, ?, ?) ' +
       'ON CONFLICT(p) DO UPDATE SET email = excluded.email, rt = excluded.rt, at = excluded.at, at_scade = excluded.at_scade, stato = excluded.stato',
       p, riga.email || '', riga.rt, riga.at, riga.at_scade, 'ok', Date.now());
-    let elenco = [];
-    try { elenco = JSON.parse(riga.cal || '[]'); } catch { elenco = []; }
+    let elenco: Calendario[] = [];
+    try { elenco = JSON.parse(riga.cal || '[]') as Calendario[]; } catch { elenco = []; }
     this.salvaCalendari(p, elenco);
     try { await this.elenco('registra'); } catch { /* il cron serve solo da riserva */ }
     await this.state.storage.setAlarm(Date.now() + GIRO_MS);
     return { ok: true, email: riga.email || '' };
   }
 
-  async salvaConto(p, t) {
+  async salvaConto(p: Collegabile, t: Permesso): Promise<void> {
     const uid = this.meta('uid');
     const rt = await cifra(this.cfg.chiave, t.rt, uid + '|' + p + '|rt');
     const at = await cifra(this.cfg.chiave, t.at, uid + '|' + p + '|at');
@@ -271,7 +279,7 @@ export class Sentinella {
       p, '', rt, at, t.scade, 'ok', Date.now());
   }
 
-  salvaCalendari(p, elenco) {
+  salvaCalendari(p: Collegabile, elenco: Calendario[]): void {
     for (const c of elenco) {
       this.q('INSERT INTO cal (p, c, nome, lettura, principale, acceso, token, pieno) VALUES (?, ?, ?, ?, ?, 0, NULL, 0) ' +
         'ON CONFLICT(p, c) DO UPDATE SET nome = excluded.nome, lettura = excluded.lettura, principale = excluded.principale',
@@ -281,8 +289,8 @@ export class Sentinella {
 
   /* IL PERMESSO DI ADESSO. Quello breve se vale ancora, se no uno nuovo dal
      refresh token: è qui che il problema dell'«ora sola» di Google sparisce. */
-  async gettone(p, forza) {
-    const riga = this.uno('SELECT * FROM conti WHERE p = ?', p);
+  async gettone(p: Collegabile, forza: boolean): Promise<string> {
+    const riga = this.uno<RigaConto>('SELECT * FROM conti WHERE p = ?', p);
     if (!riga) throw new Errore('token', 'non collegato');
     if (riga.stato === 'revocato') throw new Errore('revocato', 'permesso ritirato');
     const uid = this.meta('uid');
@@ -293,8 +301,8 @@ export class Sentinella {
        chiave era sbagliata per qualche minuto e poi è stata rimessa, il
        permesso c'è ancora. Allora lo stato è «illeggibile» — l'app lo vede
        come ritirato — e a ogni tentativo si riprova: decifrato, torna «ok». */
-    const apri = async (scatola, aad) => {
-      let v;
+    const apri = async (scatola: string, aad: string): Promise<string> => {
+      let v: string;
       try { v = await decifra(this.cfg.chiave, scatola, aad); }
       catch {
         this.q('UPDATE conti SET stato = ? WHERE p = ?', 'illeggibile', p);
@@ -304,10 +312,10 @@ export class Sentinella {
       return v;
     };
     if (!forza && riga.at && riga.at_scade > Date.now() + 60000) return apri(riga.at, uid + '|' + p + '|at');
-    if (this.rinnovi.has(p)) return this.rinnovi.get(p);
+    if (this.rinnovi.has(p)) return this.rinnovi.get(p)!;
     const lavoro = (async () => {
       const rt = await apri(riga.rt, uid + '|' + p + '|rt');
-      let t;
+      let t: Permesso;
       try { t = await FORNITORI[p].rinnova(this.cfg[p], rt); }
       catch (e) {
         if (e instanceof Errore && e.tipo === 'revocato') this.q('UPDATE conti SET stato = ? WHERE p = ?', 'revocato', p);
@@ -327,7 +335,7 @@ export class Sentinella {
   }
   /* una chiamata con il permesso; se il fornitore lo rifiuta (401), uno
      nuovo e si riprova una volta */
-  async con(p, fai) {
+  async con<T>(p: Collegabile, fai: (at: string) => Promise<T>): Promise<T> {
     try { return await fai(await this.gettone(p, false)); }
     catch (e) {
       if (!(e instanceof Errore && e.tipo === 'token')) throw e;
@@ -337,12 +345,12 @@ export class Sentinella {
 
   /* ============================================================ LO SPECCHIO */
   finestra() { const ora = Date.now(); return { da: ora - PRIMA_MS, a: ora + DOPO_MS }; }
-  dentro(n) { const w = this.finestra(); return n.f >= w.da && n.i <= w.a; }
-  prossimo() { const s = (+this.meta('seq') || 0) + 1; this.setMeta('seq', s); return s; }
+  dentro(n: Evento): boolean { const w = this.finestra(); return n.f! >= w.da && n.i! <= w.a; }
+  prossimo(): number { const s = (+this.meta('seq') || 0) + 1; this.setMeta('seq', s); return s; }
   /* scrive un evento SOLO se è cambiato: così `seq` racconta solo novità vere */
-  metti(p, c, n) {
+  metti(p: string, c: string, n: Evento): boolean {
     const j = JSON.stringify(n);
-    const gia = this.uno('SELECT j FROM ev WHERE p = ? AND c = ? AND id = ?', p, c, n.id);
+    const gia = this.uno<Pick<RigaEv, 'j'>>('SELECT j FROM ev WHERE p = ? AND c = ? AND id = ?', p, c, n.id);
     if (gia && gia.j === j) return false;
     if (!gia && (n.via || n.fuori)) return false;
     this.q('INSERT INTO ev (p, c, id, j, seq, agg) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(p, c, id) DO UPDATE SET j = excluded.j, seq = excluded.seq, agg = excluded.agg',
@@ -351,7 +359,7 @@ export class Sentinella {
   }
   /* un evento visto per altre vie (una scrittura, una lettura singola):
      nello specchio se sta nella finestra; se è uscito, si segna «fuori» */
-  vedi(p, c, n) {
+  vedi(p: string, c: string, n: Evento | null): void {
     if (!n) return;
     if (n.via) { this.metti(p, c, { id: n.id, via: true }); return; }
     if (this.dentro(n)) this.metti(p, c, n);
@@ -364,19 +372,19 @@ export class Sentinella {
      completa non restituisce più non è dato per cancellato: è «fuori» —
      potrebbe essere stato spostato lontano. L'app, per una riga collegata,
      chiede quell'evento uno per uno prima di toglierla. */
-  async leggi(p, c, pieno) {
+  async leggi(p: Collegabile, c: string, pieno: boolean): Promise<Evento[]> {
     const F = FORNITORI[p];
-    const cr = this.uno('SELECT * FROM cal WHERE p = ? AND c = ?', p, c);
+    const cr = this.uno<RigaCal>('SELECT * FROM cal WHERE p = ? AND c = ?', p, c);
     if (!cr) return [];
     const w = this.finestra();
     const incrementale = !pieno && p === 'google' && !!cr.token && Date.now() - (cr.pieno || 0) < PIENO_MS;
-    const visti = new Set();
-    const cambiati = [];
+    const visti = new Set<string>();
+    const cambiati: Evento[] = [];
     let pagina = '', nuovoToken = '';
     for (let giro = 0; giro < 25; giro++) {
-      let r;
+      let r: Pagina;
       try {
-        r = await this.con(p, function (at) { return F.pagina(at, c, { da: w.da, a: w.a, gettone: incrementale ? cr.token : '', pagina: pagina }); });
+        r = await this.con(p, function (at) { return F.pagina(at, c, { da: w.da, a: w.a, gettone: incrementale ? cr.token! : '', pagina: pagina }); });
       } catch (e) {
         /* 410: il syncToken è troppo vecchio. Si ricomincia da capo */
         if (incrementale && e instanceof Errore && e.tipo === 'sparito') { this.q('UPDATE cal SET token = NULL WHERE p = ? AND c = ?', p, c); return this.leggi(p, c, true); }
@@ -384,8 +392,8 @@ export class Sentinella {
       }
       for (const n of r.eventi) {
         visti.add(n.id);
-        const prima = this.uno('SELECT seq FROM ev WHERE p = ? AND c = ? AND id = ?', p, c, n.id);
-        let cambiato;
+        const prima = this.uno<Pick<RigaEv, 'seq'>>('SELECT seq FROM ev WHERE p = ? AND c = ? AND id = ?', p, c, n.id);
+        let cambiato: boolean;
         if (n.via) cambiato = this.metti(p, c, { id: n.id, via: true });
         else if (this.dentro(n)) cambiato = this.metti(p, c, n);
         else cambiato = prima ? this.metti(p, c, { id: n.id, fuori: true }) : false;
@@ -396,9 +404,9 @@ export class Sentinella {
       if (!pagina) break;
     }
     if (!incrementale) {
-      for (const riga of this.q('SELECT id, j FROM ev WHERE p = ? AND c = ?', p, c)) {
+      for (const riga of this.q<Pick<RigaEv, 'id' | 'j'>>('SELECT id, j FROM ev WHERE p = ? AND c = ?', p, c)) {
         if (visti.has(riga.id)) continue;
-        const n = JSON.parse(riga.j);
+        const n = JSON.parse(riga.j) as Evento;
         if (!n.via && !n.fuori) this.metti(p, c, { id: riga.id, fuori: true });
       }
       this.q('UPDATE cal SET token = ?, pieno = ? WHERE p = ? AND c = ?', nuovoToken || null, Date.now(), p, c);
@@ -408,21 +416,21 @@ export class Sentinella {
     return cambiati;
   }
 
-  async giro(p) {
-    const cambiati = [];
+  async giro(p: Collegabile): Promise<Evento[]> {
+    const cambiati: Evento[] = [];
     this.setMeta('giro_' + p, Date.now());
-    for (const cr of this.q('SELECT c FROM cal WHERE p = ? AND acceso = 1', p)) {
+    for (const cr of this.q<Pick<RigaCal, 'c'>>('SELECT c FROM cal WHERE p = ? AND acceso = 1', p)) {
       try { cambiati.push(...(await this.leggi(p, cr.c, false))); }
       catch (e) { if (e instanceof Errore && (e.tipo === 'revocato' || e.tipo === 'token')) throw e; /* un calendario che non risponde non ferma gli altri */ }
     }
     return cambiati;
   }
 
-  pota() {
+  pota(): void {
     const soglia = Date.now() - LAPIDI_MS;
     let potato = +this.meta('potato') || 0;
-    for (const r of this.q('SELECT p, c, id, j, seq FROM ev WHERE agg < ?', soglia)) {
-      const n = JSON.parse(r.j);
+    for (const r of this.q<RigaEv>('SELECT p, c, id, j, seq FROM ev WHERE agg < ?', soglia)) {
+      const n = JSON.parse(r.j) as Evento;
       if (!n.via && !n.fuori) continue;
       if (r.seq > potato) potato = r.seq;
       this.q('DELETE FROM ev WHERE p = ? AND c = ? AND id = ?', r.p, r.c, r.id);
@@ -434,15 +442,15 @@ export class Sentinella {
   }
 
   stato() {
-    const out = {};
+    const out = {} as Record<Provenienza, { servizio: boolean; collegato: boolean; revocato: boolean; email: string; calendari: Calendario[] }>;
     for (const p of PROVENIENZE) {
-      const c = this.uno('SELECT p, email, stato FROM conti WHERE p = ?', p);
+      const c = this.uno<Pick<RigaConto, 'p' | 'email' | 'stato'>>('SELECT p, email, stato FROM conti WHERE p = ?', p);
       out[p] = {
         servizio: attivo(this.cfg, this.env, p),
         collegato: !!c,
         revocato: !!c && (c.stato === 'revocato' || c.stato === 'illeggibile'),
         email: c ? c.email || '' : '',
-        calendari: c ? this.q('SELECT c, nome, lettura, principale FROM cal WHERE p = ?', p)
+        calendari: c ? this.q<RigaCal>('SELECT c, nome, lettura, principale FROM cal WHERE p = ?', p)
           .map(function (r) { return { id: r.c, nome: r.nome, lettura: !!r.lettura, principale: !!r.principale }; }) : []
       };
     }
@@ -452,14 +460,14 @@ export class Sentinella {
   /* L'APP SI È APERTA: «cosa è cambiato dopo il numero tale?». Prima, se
      l'app ha acceso o spento un calendario, lo specchio si adegua; e se
      l'ultima lettura è di più di due minuti fa, si rilegge adesso. */
-  async cambi(o) {
+  async cambi(o: Corpo) {
     const accesi = o.accesi || {};
     for (const p of PROVENIENZE) {
-      const conto = this.uno('SELECT stato FROM conti WHERE p = ?', p);
+      const conto = this.uno<Pick<RigaConto, 'stato'>>('SELECT stato FROM conti WHERE p = ?', p);
       if (!conto) continue;
       if (Array.isArray(accesi[p])) {
-        const voluti = new Set(accesi[p].map(String));
-        for (const cr of this.q('SELECT c, acceso FROM cal WHERE p = ?', p)) {
+        const voluti = new Set(accesi[p]!.map(String));
+        for (const cr of this.q<Pick<RigaCal, 'c' | 'acceso'>>('SELECT c, acceso FROM cal WHERE p = ?', p)) {
           const on = voluti.has(cr.c);
           if (on && !cr.acceso) this.q('UPDATE cal SET acceso = 1, token = NULL, pieno = 0 WHERE p = ? AND c = ?', p, cr.c);
           if (!on && cr.acceso) {
@@ -469,18 +477,18 @@ export class Sentinella {
         }
       }
       if ((conto.stato !== 'ok' && conto.stato !== 'illeggibile') || !attivo(this.cfg, this.env, p)) continue;
-      const nuovi = this.q('SELECT c FROM cal WHERE p = ? AND acceso = 1 AND pieno = 0', p).length;
+      const nuovi = this.q<Pick<RigaCal, 'c'>>('SELECT c FROM cal WHERE p = ? AND acceso = 1 AND pieno = 0', p).length;
       if (nuovi || Date.now() - (+this.meta('giro_' + p) || 0) > FRESCO_MS) {
         try { await this.giro(p); } catch { /* lo specchio di prima resta buono */ }
       }
     }
-    const dopo = Math.max(0, +o.dopo || 0);
+    const dopo = Math.max(0, +o.dopo! || 0);
     const potato = +this.meta('potato') || 0;
     const completo = !dopo || dopo < potato;
-    const righe = completo ? this.q('SELECT p, c, j, seq FROM ev') : this.q('SELECT p, c, j, seq FROM ev WHERE seq > ?', dopo);
-    const eventi = [];
+    const righe = completo ? this.q<RigaEv>('SELECT p, c, j, seq FROM ev') : this.q<RigaEv>('SELECT p, c, j, seq FROM ev WHERE seq > ?', dopo);
+    const eventi: Evento[] = [];
     for (const r of righe) {
-      const n = JSON.parse(r.j);
+      const n = JSON.parse(r.j) as Evento;
       if (completo && (n.via || n.fuori)) continue;
       n.p = r.p; n.c = r.c;
       eventi.push(n);
@@ -488,14 +496,14 @@ export class Sentinella {
     return { seq: +this.meta('seq') || 0, completo: completo, eventi: eventi, conti: this.stato(), finestra: DOPO_MS };
   }
 
-  async calendari(o) {
+  async calendari(o: Corpo) {
     const p = o.p;
     const elenco = await this.con(p, function (at) { return FORNITORI[p].calendari(at); });
     this.salvaCalendari(p, elenco);
     return { calendari: elenco };
   }
 
-  async evento(o) {
+  async evento(o: Corpo) {
     const p = o.p, c = String(o.c || ''), id = String(o.id || '');
     const n = await this.con(p, function (at) { return FORNITORI[p].evento(at, c, id); });
     if (n) this.vedi(p, c, n);
@@ -508,21 +516,21 @@ export class Sentinella {
      La stessa modifica mandata due volte — dall'app che si chiude e poi dal
      giro normale, o da due dispositivi — si fa una volta sola, e la seconda
      riceve la risposta della prima. */
-  async scrivi(o) {
-    const esiti = {};
+  async scrivi(o: Corpo) {
+    const esiti: Record<string, Esito> = {};
     const ops = Array.isArray(o.ops) ? o.ops.slice(0, 60) : [];
     for (const op of ops) {
       if (!op || typeof op.k !== 'string' || op.k.length > 300 || PROVENIENZE.indexOf(op.p) < 0) continue;
       esiti[op.k] = await this.esegui(op);
     }
-    const resta = this.uno('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
+    const resta = this.uno<{ n: number }>('SELECT COUNT(*) AS n FROM coda WHERE stato = ?', 'attesa');
     if (resta && resta.n) { const s = await this.state.storage.getAlarm(); if (s === null || s === undefined) await this.state.storage.setAlarm(Date.now() + 60000); }
     return { esiti: esiti };
   }
 
-  async esegui(op) {
-    const riga = this.uno('SELECT stato, esito, ts FROM coda WHERE k = ?', op.k);
-    if (riga && riga.stato === 'fatto') return JSON.parse(riga.esito);
+  async esegui(op: Operazione): Promise<Esito> {
+    const riga = this.uno<Pick<RigaCoda, 'stato' | 'esito' | 'ts'>>('SELECT stato, esito, ts FROM coda WHERE k = ?', op.k);
+    if (riga && riga.stato === 'fatto') return JSON.parse(riga.esito) as Esito;
     /* UN RIFIUTO NON È PER SEMPRE (verifica 2, G2). Prima un fallimento
        definitivo si ricordava come «fatto» per sette giorni: chi riprovava la
        stessa modifica riceveva lo stesso no, e nell'app quel no fermava tutto
@@ -530,17 +538,17 @@ export class Sentinella {
        riprova subito non martella il calendario), poi la modifica si può
        riprovare: un no di una volta sola non diventa per sempre. */
     if (riga && riga.stato === 'fallito') {
-      if ((riga.ts || 0) > Date.now() - FALLITO_MS) return JSON.parse(riga.esito);
+      if ((riga.ts || 0) > Date.now() - FALLITO_MS) return JSON.parse(riga.esito) as Esito;
       this.q('UPDATE coda SET stato = ?, tent = 0, prossimo = 0, j = ? WHERE k = ?', 'attesa', JSON.stringify(op), op.k);
     }
-    if (this.inVolo.has(op.k)) return this.inVolo.get(op.k);
+    if (this.inVolo.has(op.k)) return this.inVolo.get(op.k)!;
     if (!riga) this.q('INSERT INTO coda (k, p, j, stato, tent, prossimo, esito, ts) VALUES (?, ?, ?, ?, 0, 0, NULL, ?)', op.k, op.p, JSON.stringify(op), 'attesa', Date.now());
     const lavoro = this.fai(op).finally(() => { this.inVolo.delete(op.k); });
     this.inVolo.set(op.k, lavoro);
     return lavoro;
   }
 
-  async fai(op) {
+  async fai(op: Operazione): Promise<Esito> {
     try {
       const esito = await this.operazione(op);
       this.q('UPDATE coda SET stato = ?, esito = ?, ts = ? WHERE k = ?', 'fatto', JSON.stringify(esito), Date.now(), op.k);
@@ -549,7 +557,7 @@ export class Sentinella {
       const tipo = e instanceof Errore ? e.tipo : 'altro';
       if (tipo === 'rete' || tipo === 'token' || tipo === 'revocato') {
         /* da riprovare: 2, 4, 8… minuti, fino a sei ore, per una ventina di volte */
-        const r = this.uno('SELECT tent FROM coda WHERE k = ?', op.k);
+        const r = this.uno<Pick<RigaCoda, 'tent'>>('SELECT tent FROM coda WHERE k = ?', op.k);
         const tent = (r ? r.tent : 0) + 1;
         if (tent >= 20) {
           const esito = { ok: false, tipo: 'altro', definitivo: true };
@@ -567,12 +575,12 @@ export class Sentinella {
     }
   }
 
-  async operazione(op) {
+  async operazione(op: Operazione): Promise<Esito> {
     const p = op.p, c = String(op.c || ''), F = FORNITORI[p];
     if (!attivo(this.cfg, this.env, p)) throw new Errore('rete', 'servizio spento');
     if (op.tipo === 'aggiorna') {
       const id = String(op.id || ''), w = op.w || {};
-      const scrittura = {};
+      const scrittura: Scrittura = {};
       if (w.testo !== undefined) scrittura.testo = String(w.testo);
       if (w.tempo) scrittura.tempo = w.tempo;
       return this.con(p, async (at) => {
@@ -601,10 +609,10 @@ export class Sentinella {
     return { ok: false, tipo: 'altro' };
   }
 
-  async ritentaCoda() {
+  async ritentaCoda(): Promise<void> {
     const ora = Date.now();
-    for (const r of this.q('SELECT k, j FROM coda WHERE stato = ? AND prossimo <= ? LIMIT 20', 'attesa', ora)) {
-      await this.esegui(JSON.parse(r.j));
+    for (const r of this.q<Pick<RigaCoda, 'k' | 'j'>>('SELECT k, j FROM coda WHERE stato = ? AND prossimo <= ? LIMIT 20', 'attesa', ora)) {
+      await this.esegui(JSON.parse(r.j) as Operazione);
     }
   }
 
@@ -612,10 +620,10 @@ export class Sentinella {
      LifeMax e il second brain si dicono la situazione intera, ogni volta.
      Qui non resta niente: si aggiunge il permesso e si passa avanti, da
      Worker a Worker, senza uscire su internet. */
-  async ponte(o) {
+  async ponte(o: Corpo) {
     const corpo = { situazione: o.situazione || null };
     const r = await this.con('project', async (at) => {
-      const x = await this.env.SECOND_BRAIN.scambia(at, corpo);
+      const x = await this.env.SECOND_BRAIN!.scambia(at, corpo);
       if (x && x.errore === 'token') throw new Errore('token', 'permesso rifiutato');
       return x;
     });
@@ -627,9 +635,9 @@ export class Sentinella {
      Si ritira il permesso presso Google (Microsoft non ha un modo per uno
      solo: lo si dimentica) e si cancella TUTTO quello che riguarda quel
      calendario: permesso, elenco, specchio, coda. */
-  async scollega(o) {
+  async scollega(o: Corpo) {
     const p = o.p;
-    const c = this.uno('SELECT rt FROM conti WHERE p = ?', p);
+    const c = this.uno<Pick<RigaConto, 'rt'>>('SELECT rt FROM conti WHERE p = ?', p);
     if (c && c.rt) {
       try {
         const rt = await decifra(this.cfg.chiave, c.rt, this.meta('uid') + '|' + p + '|rt');
@@ -641,7 +649,7 @@ export class Sentinella {
     this.q('DELETE FROM ev WHERE p = ?', p);
     this.q('DELETE FROM coda WHERE p = ?', p);
     this.q('DELETE FROM attese WHERE p = ?', p);
-    if (!this.uno("SELECT p FROM conti WHERE p != 'project'")) {
+    if (!this.uno<Pick<RigaConto, 'p'>>("SELECT p FROM conti WHERE p != 'project'")) {
       await this.state.storage.deleteAlarm();
       try { await this.elenco('togli'); } catch { /* niente */ }
     }

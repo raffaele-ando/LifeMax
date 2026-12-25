@@ -288,7 +288,7 @@ L'unico caso che tocca il Worker è aggiungere un **campo nuovo** al pacchetto
 (oggi passano: titolo, corpo, dove andare, tag, tipo, il numero per l'icona).
 Il Worker controlla i campi uno per uno di proposito — così quello che arriva
 da fuori non può inventarsi cose — quindi un campo nuovo va aggiunto anche là,
-si rifà `impacchetta.mjs` e si reincolla. È l'unico caso, e non capita
+si rifà `impacchetta.ts` e si reincolla. È l'unico caso, e non capita
 cambiando idea su *quando* essere avvisati.
 
 ---
@@ -430,29 +430,29 @@ ed è quello che il pannello adesso ti scrive.
 
 | file | cosa fa |
 |---|---|
-| `public/sw.js` (il build ne mette una copia in radice) | il service worker: riceve la notifica, la mostra, mette il numero sull'icona |
+| `src/sw/sw.ts` (il build ne mette una copia in radice) | il service worker: riceve la notifica, la mostra, mette il numero sull'icona |
 | `src/promemoria/promemoria.ts` | il lato app: registra il service worker, chiede il permesso quando lo chiedi tu, costruisce il piano e lo manda |
-| `server/postino/push.js` | la cifratura (RFC 8291, `aes128gcm`) e la firma (RFC 8292, VAPID), con la sola WebCrypto |
-| `server/postino/piano.js` | l'unica decisione del server: chi tocca adesso, nel fuso di chi riceve |
-| `server/postino/worker.js` | il Worker: due porte e una sveglia |
+| `server/postino/push.ts` | la cifratura (RFC 8291, `aes128gcm`) e la firma (RFC 8292, VAPID), con la sola WebCrypto |
+| `server/postino/piano.ts` | l'unica decisione del server: chi tocca adesso, nel fuso di chi riceve |
+| `server/postino/worker.ts` | il Worker: due porte e una sveglia |
 | `server/postino/worker-unico.js` | **generato** — i tre di sopra in un file, per il pannello di Cloudflare |
-| `server/postino/impacchetta.mjs` | lo rifà: `node server/postino/impacchetta.mjs` |
+| `server/postino/impacchetta.ts` | lo rifà: `node server/postino/impacchetta.ts` |
 | `promemoria/chiavi.html` | genera la coppia VAPID nel browser, senza rete — si apre dall'app, in «Come ti avviso» |
 | `server/postino/wrangler.toml` | per chi preferisce il terminale a mano (`npx wrangler deploy`) |
 
 Le prove, senza installare niente e senza toccare Cloudflare:
 
 ```sh
-node server/postino/prova.mjs                  # la cifratura, byte per byte contro http_ece
-node server/postino/prova-piano.mjs            # chi tocca adesso: fusi, ora legale, ritardi
-node server/postino/prova-worker.mjs           # il giro intero, con un KV finto
-node server/postino/prova-worker.mjs --unico   # lo stesso, sul file da incollare
-node server/postino/prova-chiavi.mjs           # la pagina delle chiavi, in un browser vero
+node server/postino/prova.ts                  # la cifratura, byte per byte contro http_ece
+node server/postino/prova-piano.ts            # chi tocca adesso: fusi, ora legale, ritardi
+node server/postino/prova-worker.ts           # il giro intero, con un KV finto
+node server/postino/prova-worker.ts --unico   # lo stesso, sul file da incollare
+node server/postino/prova-chiavi.ts           # la pagina delle chiavi, in un browser vero
 node prove/schermate/promemoria.js                   # il lato app, in un browser vero
 ```
 
-`prova.mjs` ha bisogno di `npm i http_ece` (serve solo a confrontare, non al
-codice). Le altre no. `prova-worker.mjs` controlla anche che
+`prova.ts` ha bisogno di `npm i http_ece` (serve solo a confrontare, non al
+codice). Le altre no. `prova-worker.ts` controlla anche che
 `worker-unico.js` sia aggiornato: se qualcuno modifica un modulo e si dimentica
 di rifare il pacco, si ferma.
 

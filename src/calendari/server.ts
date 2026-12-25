@@ -29,7 +29,7 @@ import { ErroreCalendario, conOrario, istante, piuGiorni, SENZA_TITOLO, invitoDa
 import type { Provenienza, Giorno } from '../tipi/stato';
 import { giorno } from '../tipi/stato';
 
-/* un evento come lo tiene la sentinella (server/sentinella/fornitori.mjs) */
+/* un evento come lo tiene la sentinella (server/sentinella/fornitori.ts) */
 export interface Neutro {
   p: Provenienza; c: string; id: string;
   t?: string; tg?: boolean; di?: string; df?: string; i?: number; f?: number;

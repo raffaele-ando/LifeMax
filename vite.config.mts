@@ -12,7 +12,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
+import { transform } from 'esbuild';
 
 const QUI = dirname(fileURLToPath(import.meta.url));
 
@@ -45,11 +46,25 @@ const svuotaPacco = {
   }
 };
 
+/* IL SERVICE WORKER HA UN INDIRIZZO CHE NON PUÒ CAMBIARE: `sw.js`, nella radice.
+   I telefoni lo cercano lì, e controlla solo le pagine al suo livello o sotto. Per
+   questo non passa dal pacco (che mette l'impronta nel nome): si tolgono i tipi e
+   lo si scrive intero, coi suoi commenti. */
+const serviceWorker = {
+  name: 'lm-service-worker',
+  apply: 'build' as const,
+  async generateBundle(this: { emitFile(f: { type: 'asset'; fileName: string; source: string }): string }) {
+    const via = resolve(QUI, 'src', 'sw', 'sw.ts');
+    const { code } = await transform(readFileSync(via, 'utf8'), { loader: 'ts', target: 'es2019', charset: 'utf8' });
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: '/* GENERATO da src/sw/sw.ts */\n' + code });
+  }
+};
+
 export default defineConfig({
   root: resolve(QUI, 'src'),
   publicDir: resolve(QUI, 'public'),
   base: './',
-  plugins: [react(), svuotaPacco],
+  plugins: [react(), svuotaPacco, serviceWorker],
   build: {
     /* SI COSTRUISCE NELLA RADICE, e non in una cartella d'uscita.
        GitHub Pages serve il ramo così com'è, dalla radice: un `index.html`

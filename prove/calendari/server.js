@@ -1,5 +1,5 @@
 /* I CALENDARI ATTRAVERSO LA SENTINELLA — l'app vera, in un browser vero,
-   davanti al Worker vero (server/sentinella/worker.mjs) che gira qui accanto.
+   davanti al Worker vero (server/sentinella/worker.ts) che gira qui accanto.
 
    prove/calendari/google-e-outlook.js prova la strada di sempre, col permesso nel browser:
    deve restare identica, e resta lì. Questa prova la strada nuova: hai fatto

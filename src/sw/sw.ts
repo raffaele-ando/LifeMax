@@ -1,11 +1,16 @@
 /* IL SERVICE WORKER — i promemoria, e l'app anche senza rete.
 
-   Sta nella radice del sito perché uno service worker può controllare solo le
+   Il sorgente è questo; il build lo mette in `sw.js`, nella radice del sito, perché uno service worker può controllare solo le
    pagine che stanno al suo livello o sotto. */
+
+import type { Spinta } from './tipi';
+
+/* `self` qui è il service worker, non la finestra */
+declare const self: ServiceWorkerGlobalScope;
 
 /* appena installato prende servizio, senza aspettare la chiusura di tutte le
    schede: al primo caricamento vogliamo che i promemoria siano già attivi */
-self.addEventListener('install', (e) => self.skipWaiting());
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   /* le cache di una forma vecchia di questo file non servono più */
   const nomi = await caches.keys();
@@ -45,21 +50,21 @@ const CASSA = 'lifemax-app-1';
 const PAGINA = 'index.html';
 const ATTESA_PAGINA = 3500;
 
-function radice() { return new URL('./', self.registration.scope); }
-function relativo(u) { const r = radice().href; return u.indexOf(r) === 0 ? u.slice(r.length) : null; }
+function radice(): URL { return new URL('./', self.registration.scope); }
+function relativo(u: string): string | null { const r = radice().href; return u.indexOf(r) === 0 ? u.slice(r.length) : null; }
 
 /* i file del pacco che una pagina (o un file del pacco) nomina */
-function nominati(testo, base) {
-  const out = new Set();
+function nominati(testo: string, base?: string): Set<string> {
+  const out = new Set<string>();
   const re = base ? /["'`(]\.\/([\w.-]+\.(?:js|css))/g : /(pacco\/[\w.-]+\.(?:js|css))/g;
-  let m;
-  while ((m = re.exec(testo))) out.add(base ? base + m[1] : m[1]);
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(testo))) out.add(base ? base + m[1]! : m[1]!);
   return out;
 }
 
 /* una pagina nuova è arrivata: in cassa lei e tutti i suoi file, e via quelli
    che non servono più a nessuna delle due pagine più recenti */
-async function riempi(risposta) {
+async function riempi(risposta: Response): Promise<void> {
   try {
     const cassa = await caches.open(CASSA);
     const testo = await risposta.clone().text();
@@ -68,12 +73,12 @@ async function riempi(risposta) {
     if (vecchia) nominati(await vecchia.text()).forEach((x) => tieni.add(x));
     /* i file caricati dopo (import dinamici) li nomina il codice del pacco */
     const daGuardare = Array.from(nominati(testo));
-    const visti = new Set();
+    const visti = new Set<string>();
     while (daGuardare.length) {
-      const f = daGuardare.shift();
+      const f = daGuardare.shift()!;
       if (visti.has(f)) continue;
       visti.add(f);
-      let r = await cassa.match(f);
+      let r: Response | null | undefined = await cassa.match(f);
       if (!r) {
         r = await fetch(new URL(f, radice()), { credentials: 'same-origin' }).catch(() => null);
         if (!r || !r.ok) continue;
@@ -95,7 +100,7 @@ async function riempi(risposta) {
 self.addEventListener('fetch', (e) => {
   const q = e.request;
   if (q.method !== 'GET') return;
-  const k = relativo(q.url.split('#')[0].split('?')[0]);
+  const k = relativo(q.url.split('#')[0]!.split('?')[0]!);
   if (k === null || /^(api|__)\//.test(k)) return;
   if (q.mode === 'navigate' && (k === '' || k === PAGINA)) {
     /* LA RETE CHE FINGE DI ESSERCI (verifica 3, N8): in metro e in treno il
@@ -112,8 +117,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const inCassa = await caches.match(PAGINA, { cacheName: CASSA });
       if (!inCassa) return dallaRete;
-      let timer = null;
-      const tempo = new Promise((ok) => { timer = setTimeout(() => ok(null), ATTESA_PAGINA); });
+      let timer: ReturnType<typeof setTimeout> | null = null;
+      const tempo = new Promise<null>((ok) => { timer = setTimeout(() => ok(null), ATTESA_PAGINA); });
       try {
         const r = await Promise.race([dallaRete, tempo]);
         if (r) return r;
@@ -147,7 +152,7 @@ self.addEventListener('fetch', (e) => {
    stato dato (il numero si può impostare comunque, ma si vede solo con quel
    permesso). Zero vuol dire «hai finito», e allora si toglie del tutto:
    un'icona pulita è la ricompensa. */
-async function segnaNumero(n) {
+async function segnaNumero(n: unknown): Promise<void> {
   try {
     if (typeof n !== 'number' || n < 0) return;
     if (n === 0) { if (self.navigator.clearAppBadge) await self.navigator.clearAppBadge(); }
@@ -157,8 +162,8 @@ async function segnaNumero(n) {
 
 /* UNA NOTIFICA ARRIVATA DA FUORI */
 self.addEventListener('push', (e) => {
-  let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { corpo: e.data && e.data.text() }; }
+  let d: Spinta = {};
+  try { d = e.data ? e.data.json() as Spinta : {}; } catch (x) { d = { corpo: (e.data && e.data.text())! }; }
   e.waitUntil((async () => {
     await segnaNumero(d.numero);
     /* Il «tipo: stato» è la nota che resta lì.
@@ -198,7 +203,8 @@ self.addEventListener('push', (e) => {
       data: { vai: d.vai || '#/oggi', tipo: d.tipo || 'promemoria' },
       /* una notifica che si può usare senza aprire l'app */
       actions: d.azioni || []
-    });
+      /* `renotify` e `actions` esistono, ma i tipi del browser non li hanno */
+    } as NotificationOptions);
   })());
 });
 
@@ -210,7 +216,7 @@ self.addEventListener('notificationclick', (e) => {
   e.waitUntil((async () => {
     const aperte = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (aperte.length) {
-      const c = aperte[0];
+      const c = aperte[0]!;
       /* `focus` prima del messaggio: se la finestra è dietro, cambiare
          schermata senza portarla davanti non si vede */
       try { await c.focus(); } catch (x) {}

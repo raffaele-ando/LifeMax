@@ -1,0 +1,14 @@
+{
+  /* IL SERVER: i due Worker di Cloudflare. Stesse regole severe dell'app, ma con i
+     tipi di Cloudflare al posto di quelli del browser. `erasableSyntaxOnly`: Node
+     li esegue così come sono nelle prove, togliendo i tipi. */
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022"], "module": "ESNext", "moduleResolution": "bundler",
+    "types": ["@cloudflare/workers-types"],
+    "strict": true, "noImplicitOverride": true, "noFallthroughCasesInSwitch": true, "noUnusedLocals": true, "noUnusedParameters": true,
+    "verbatimModuleSyntax": true, "isolatedModules": true, "erasableSyntaxOnly": true, "allowImportingTsExtensions": true,
+    "skipLibCheck": true, "noEmit": true, "forceConsistentCasingInFileNames": true
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["postino/prova*.ts", "postino/impacchetta.ts", "postino/chiavi.ts"]
+}

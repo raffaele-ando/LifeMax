@@ -5,9 +5,9 @@
   // IL SITO, COME PRIMA: i file della radice, con il ritorno a index.html per
   // gli indirizzi che non esistono. `run_worker_first` passa al codice SOLO
   // /api/* e le pagine dell'accesso con Google (/__/auth/*, /__/firebase/*,
-  // prese da firebaseapp.com: vedi `accessoFirebase` in server/sentinella/worker.mjs):
+  // prese da firebaseapp.com: vedi `accessoFirebase` in server/sentinella/worker.ts):
   // tutto il resto non lo tocca, e _headers vale come sempre.
-  "main": "server/sentinella/worker.mjs",
+  "main": "server/sentinella/worker.ts",
   "assets": {
     "directory": ".",
     "binding": "ASSETS",

@@ -1,6 +1,6 @@
 /* LA SENTINELLA DEI CALENDARI, FATTA GIRARE QUI — con tutto il mondo finto.
 
-   Il Worker (server/sentinella/worker.mjs) si importa così com'è e gli si dà un
+   Il Worker (server/sentinella/worker.ts) si importa così com'è e gli si dà un
    `env` finto:
      · SENTINELLA, i Durable Object: ognuno con un SQLite vero (node:sqlite)
        e una sveglia che la prova fa suonare a mano;
@@ -309,7 +309,7 @@ async function mondo(opz) {
   const G = googleFinto(), M = microsoftFinto(), P = projectFinto();
   installaFetch(G, M, P);
   const radice = path.join(__dirname, '..', '..');
-  const mod = await import(path.join(radice, 'server', 'sentinella', 'worker.mjs'));
+  const mod = await import(path.join(radice, 'server', 'sentinella', 'worker.ts'));
   const envRef = { env: null };
   const ns = namespace(() => mod.Sentinella, envRef);
   const env = Object.assign({

@@ -2,8 +2,8 @@
    IL POSTINO DEI PROMEMORIA — un file solo, da incollare.
 
    QUESTO FILE È GENERATO. Non modificarlo: le modifiche vanno in
-   server/postino/push.js, server/postino/piano.js e server/postino/worker.js, e poi
-     node server/postino/impacchetta.mjs
+   server/postino/push.ts, server/postino/piano.ts e server/postino/worker.ts, e poi
+     node server/postino/impacchetta.ts
    lo rifà. Quello che c'è scritto qui sotto è la somma di quei tre.
 
    Serve al pannello di Cloudflare, che vuole del codice da incollare in una
@@ -11,7 +11,7 @@
    senza terminale, sono in server/postino/LEGGIMI.md.
    ============================================================ */
 
-/* ══════════ push.js ══════════ */
+/* ══════════ push.ts ══════════ */
 /* WEB PUSH, CIFRATURA E FIRMA — RFC 8291 (aes128gcm) e RFC 8292 (VAPID).
    Scritto con la sola WebCrypto, quindi gira dentro un Cloudflare Worker:
    il pacchetto `web-push` di npm dipende da Node e là non funziona.
@@ -22,7 +22,8 @@
    le notifiche arriverebbero su Android e non sull'iPhone.
 
    La cifratura è verificata byte per byte contro `http_ece`, la libreria che
-   usa `web-push`: vedi server/postino/prova.mjs. */
+   usa `web-push`: vedi server/postino/prova.ts. */
+
 
 const B = {
   /* base64url senza riempimento, nei due sensi */
@@ -156,10 +157,10 @@ async function manda(iscrizione, dati, vapid, opz = {}) {
 
 const base64url = B;
 
-/* ══════════ piano.js ══════════ */
+/* ══════════ piano.ts ══════════ */
 /* CHI TOCCA ADESSO — la sola decisione che prende il server.
    Niente rete, niente KV, niente orologio di sistema: dentro e fuori solo
-   dati. Così si può provare tutto senza far partire nulla (prova-piano.mjs).
+   dati. Così si può provare tutto senza far partire nulla (prova-piano.ts).
 
    Il problema che risolve non è «che ora è». È questo: il piano lo manda
    l'app, e l'app la apri tu. Se stasera non la apro, domani alle 8:30 il
@@ -170,6 +171,7 @@ const base64url = B;
    Per questo ogni voce dice se `ripete`. I tre momenti e le abitudini sì: se
    l'app è rimasta chiusa, per definizione non li hai fatti. La priorità del
    giorno no. */
+
 
 /* Più tardi di così non è un promemoria, è un rimprovero: se il telefono era
    spento alle 8:30 e si riaccende a mezzogiorno, «Cosa fai oggi» non serve
@@ -288,7 +290,7 @@ function endpointValido(url) {
   return SERVIZI.some((d) => u.hostname === d || u.hostname.endsWith('.' + d));
 }
 
-/* ══════════ worker.js ══════════ */
+/* ══════════ worker.ts ══════════ */
 /* IL POSTINO. Cloudflare Worker, piano gratuito.
    Fa due cose e nient'altro:
      POST   /piano        l'app deposita il piano di oggi
@@ -309,6 +311,7 @@ function endpointValido(url) {
    lettura di KV per dispositivo e una scrittura solo quando manda davvero.
    Il piano gratuito dà 100.000 richieste al giorno e 1.000 scritture: siamo
    a due ordini di grandezza sotto.  Istruzioni: server/postino/LEGGIMI.md */
+
 
 
 

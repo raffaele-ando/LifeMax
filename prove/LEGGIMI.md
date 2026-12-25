@@ -32,9 +32,9 @@ dire «tutto a posto» avendo guardato metà del codice.
 
 Le prove del postino stanno di là, in `server/postino/`, perché lì c'è anche
 la parte che gira sul server: `prova.mjs` (la cifratura, byte per byte contro
-`http_ece`), `prova-piano.mjs` (chi tocca adesso: fusi e ora legale),
-`prova-worker.mjs` (il giro intero con un KV finto, e il pacchetto decifrato
-per vedere che cosa è arrivato davvero) e `prova-chiavi.mjs` (la pagina che
+`http_ece`), `prova-piano.ts` (chi tocca adesso: fusi e ora legale),
+`prova-worker.ts` (il giro intero con un KV finto, e il pacchetto decifrato
+per vedere che cosa è arrivato davvero) e `prova-chiavi.ts` (la pagina che
 genera le chiavi, in un browser vero).
 
 - **schermate/clic.js** — dove finisce davvero il dito. Campiona una griglia di punti

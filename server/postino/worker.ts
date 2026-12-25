@@ -19,8 +19,9 @@
    Il piano gratuito dà 100.000 richieste al giorno e 1.000 scritture: siamo
    a due ordini di grandezza sotto.  Istruzioni: server/postino/LEGGIMI.md */
 
-import { manda } from './push.js';
-import { dovute, potaSegni, endpointValido, minutiDaOra } from './piano.js';
+import type { Env, Giro, Piano, Voce } from './tipi.ts';
+import { manda } from './push.ts';
+import { dovute, potaSegni, endpointValido, minutiDaOra } from './piano.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -28,20 +29,20 @@ const CORS = {
   'Access-Control-Allow-Headers': 'Content-Type',
   'Access-Control-Max-Age': '86400'
 };
-const risposta = (o, stato = 200) =>
+const risposta = (o: unknown, stato = 200): Response =>
   new Response(JSON.stringify(o), { status: stato, headers: { 'Content-Type': 'application/json', ...CORS } });
 
 /* Un id di dispositivo arriva da fuori e diventa una chiave: se ci passasse
    qualsiasi cosa, chiunque potrebbe scrivere sopra il record di un altro o
    riempire lo spazio di chiavi finte. */
-const idPulito = (s) => /^[A-Za-z0-9_-]{4,64}$/.test(String(s || '')) ? String(s) : null;
+const idPulito = (s: unknown): string | null => /^[A-Za-z0-9_-]{4,64}$/.test(String(s || '')) ? String(s) : null;
 
 /* Il testo che finisce dentro la notifica: corto, perché nessun servizio push
    accetta payload grandi e perché una notifica lunga non si legge comunque. */
-const taglia = (s, n) => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+const taglia = (s: any, n: number): string => { s = String(s == null ? '' : s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 
-async function riceviPiano(req, env) {
-  let b;
+async function riceviPiano(req: Request, env: Env): Promise<Response> {
+  let b: any;
   try { b = await req.json(); } catch (e) { return risposta({ errore: 'json' }, 400); }
 
   const id = idPulito(b && b.id);
@@ -69,14 +70,14 @@ async function riceviPiano(req, env) {
     /* il numero da mettere sull'icona: lo conta l'app, che sa che cosa hai
        ancora aperto oggi. Qui viaggia solo per essere rispedito. */
     numero: Number.isFinite(b.numero) && b.numero >= 0 && b.numero < 1000 ? Math.floor(b.numero) : null,
-    voci: b.voci.slice(0, 40).map((v) => ({
+    voci: b.voci.slice(0, 40).map((v: any) => ({
       id: taglia(v.id, 48), ora: taglia(v.ora, 5), ripete: !!v.ripete,
       /* «stato» è la nota fissa: arriva zitta e si riscrive al posto della
          precedente. Qualsiasi altra cosa è un promemoria normale. */
       tipo: v.tipo === 'stato' ? 'stato' : 'promemoria',
-      giorni: Array.isArray(v.giorni) ? v.giorni.filter((n) => n >= 0 && n <= 6).slice(0, 7) : [],
+      giorni: Array.isArray(v.giorni) ? v.giorni.filter((n: number) => n >= 0 && n <= 6).slice(0, 7) : [],
       titolo: taglia(v.titolo, 80), corpo: taglia(v.corpo, 160), vai: taglia(v.vai, 40)
-    })).filter((v) => v.id && v.titolo),
+    })).filter((v: Voce) => v.id && v.titolo),
     inviate: (vecchio && vecchio.inviate) || [],
     aggiornato: Date.now()
   };
@@ -84,12 +85,12 @@ async function riceviPiano(req, env) {
   return risposta({ ok: true, voci: rec.voci.length });
 }
 
-const leggi = async (env, id) => {
+const leggi = async (env: Env, id: string): Promise<Piano | null> => {
   try { return JSON.parse(await env.PROMEMORIA.get('d:' + id) || 'null'); } catch (e) { return null; }
 };
 
 /* IL GIRO. Una volta ogni cinque minuti: chi tocca adesso, e mandaglielo. */
-async function giro(env, adesso) {
+async function giro(env: Env, adesso: number): Promise<void> {
   const vapid = {
     pubblica: env.VAPID_PUBBLICA,
     privata: env.VAPID_PRIVATA,
@@ -97,7 +98,7 @@ async function giro(env, adesso) {
   };
   if (!vapid.pubblica || !vapid.privata) { console.log('manca la coppia VAPID'); return; }
 
-  let cursore, mandate = 0, viste = 0;
+  let cursore: string | null | undefined, mandate = 0, viste = 0;
   do {
     const l = await env.PROMEMORIA.list({ prefix: 'd:', cursor: cursore, limit: 200 });
     cursore = l.list_complete ? null : l.cursor;
@@ -108,7 +109,7 @@ async function giro(env, adesso) {
       const g = dovute(rec, adesso);
       if (!g.dovute.length) continue;
 
-      const riusciti = [];
+      const riusciti: string[] = [];
       for (const v of g.dovute) {
         let stato = 0, detto = '';
         try {
@@ -137,10 +138,10 @@ async function giro(env, adesso) {
   } while (cursore);
   console.log('giro:', viste, 'dispositivi,', mandate, 'notifiche');
 }
-const segnoDi = (g, v) => g.segni[g.dovute.indexOf(v)];
+const segnoDi = (g: Giro, v: Voce): string => g.segni[g.dovute.indexOf(v)];
 
 export default {
-  async fetch(req, env) {
+  async fetch(req: Request, env: Env): Promise<Response> {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (req.method === 'POST' && u.pathname === '/piano') return riceviPiano(req, env);
@@ -157,7 +158,7 @@ export default {
        l'iscrizione che c'è già in KV e ci manda una notifica sola. Se non c'è
        un piano per quell'id, non c'è nulla a cui mandarla. */
     if (req.method === 'POST' && u.pathname === '/prova') {
-      let b;
+      let b: any;
       try { b = await req.json(); } catch (e) { return risposta({ errore: 'json' }, 400); }
       const id = idPulito(b && b.id);
       if (!id) return risposta({ errore: 'id' }, 400);
@@ -174,7 +175,7 @@ export default {
           soggetto: env.VAPID_SOGGETTO || 'mailto:promemoria@lifemax.invalid'
         }, { ttl: 60, urgenza: 'high' });
         stato = esito.stato; detto = esito.detto;
-      } catch (e) {
+      } catch (e: any) {
         /* qui non si è nemmeno arrivati a parlare col servizio push: o la
            chiave privata non è una chiave (spazio, ritorno a capo, pezzo di
            testo incollato dentro), o l'iscrizione salvata è malformata */
@@ -209,7 +210,7 @@ export default {
     });
     return risposta({ errore: 'niente qui' }, 404);
   },
-  async scheduled(evento, env, ctx) {
+  async scheduled(evento: { scheduledTime: number }, env: Env, ctx: ExecutionContext): Promise<void> {
     ctx.waitUntil(giro(env, evento.scheduledTime || Date.now()));
   }
 };

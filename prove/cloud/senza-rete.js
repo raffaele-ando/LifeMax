@@ -4,7 +4,7 @@
    n09-apertura-offline.js): in metropolitana, toccando l'icona, compariva la
    pagina d'errore del browser — le tue cose tutte nel telefono, e l'app che
    non partiva. Il service worker adesso tiene la pagina e il pacco; questa
-   prova controlla le due promesse di public/sw.js:
+   prova controlla le due promesse di src/sw/sw.ts:
     1. già aperta una volta, senza rete si riapre, con tutti i suoi pezzi
        (anche quelli che si caricano dopo, come il cloud)
     2. con la rete si apre SEMPRE la versione appena pubblicata, mai quella di

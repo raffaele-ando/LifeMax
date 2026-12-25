@@ -1,7 +1,7 @@
 /* La prova della sola decisione che prende il server: chi tocca adesso.
    Non serve rete né Cloudflare — è tutta aritmetica su dati finti.
-     node server/postino/prova-piano.mjs   */
-import { dovute, potaSegni, oraLocale, minutiDaOra, endpointValido, inSilenzio, RITARDO_MAX, MAX_PER_VOLTA } from './piano.js';
+     node server/postino/prova-piano.ts   */
+import { dovute, potaSegni, oraLocale, minutiDaOra, endpointValido, inSilenzio, RITARDO_MAX, MAX_PER_VOLTA } from './piano.ts';
 
 let fail = 0;
 const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };

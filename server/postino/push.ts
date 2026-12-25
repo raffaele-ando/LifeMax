@@ -8,17 +8,19 @@
    le notifiche arriverebbero su Android e non sull'iPhone.
 
    La cifratura è verificata byte per byte contro `http_ece`, la libreria che
-   usa `web-push`: vedi server/postino/prova.mjs. */
+   usa `web-push`: vedi server/postino/prova.ts. */
+
+import type { Iscrizione, Opzioni, Vapid } from './tipi.ts';
 
 const B = {
   /* base64url senza riempimento, nei due sensi */
-  da(s) {
+  da(s: string): Uint8Array {
     const b = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'));
     const u = new Uint8Array(b.length);
     for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     return u;
   },
-  a(u) {
+  a(u: ArrayLike<number>): string {
     let s = '';
     const v = new Uint8Array(u);
     for (let i = 0; i < v.length; i++) s += String.fromCharCode(v[i]);
@@ -26,7 +28,7 @@ const B = {
   }
 };
 
-function unisci(pezzi) {
+function unisci(pezzi: Uint8Array[]): Uint8Array {
   let n = 0;
   for (const p of pezzi) n += p.length;
   const out = new Uint8Array(n);
@@ -34,37 +36,37 @@ function unisci(pezzi) {
   for (const p of pezzi) { out.set(p, i); i += p.length; }
   return out;
 }
-const testo = (s) => new TextEncoder().encode(s);
+const testo = (s: string): Uint8Array => new TextEncoder().encode(s);
 
 /* HKDF di WebCrypto fa estrazione ed espansione in un colpo, che è
    esattamente quello che chiede la specifica */
-async function hkdf(sale, ikm, info, byte) {
+async function hkdf(sale: Uint8Array, ikm: Uint8Array, info: Uint8Array, byte: number): Promise<Uint8Array> {
   const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
   return new Uint8Array(await crypto.subtle.deriveBits(
     { name: 'HKDF', hash: 'SHA-256', salt: sale, info: info }, k, byte * 8));
 }
 
 /* la chiave pubblica di una coppia P-256, nei 65 byte non compressi */
-async function pubblicaGrezza(coppia) {
-  return new Uint8Array(await crypto.subtle.exportKey('raw', coppia.publicKey));
+async function pubblicaGrezza(coppia: CryptoKeyPair): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.exportKey('raw', coppia.publicKey) as ArrayBuffer);
 }
 
 /* IL CORPO CIFRATO
    salt(16) | rs(4) | lunghezza chiave(1) | chiave pubblica nostra(65) | AES-GCM */
-export async function cifra(iscrizione, testoChiaro, opz = {}) {
+export async function cifra(iscrizione: Iscrizione, testoChiaro: Uint8Array, opz: Opzioni = {}): Promise<Uint8Array> {
   const uaPub = B.da(iscrizione.keys.p256dh);
   const auth = B.da(iscrizione.keys.auth);
   const sale = opz.sale || crypto.getRandomValues(new Uint8Array(16));
   const rs = opz.rs || 4096;
 
   const mia = opz.coppia || await crypto.subtle.generateKey(
-    { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+    { name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair;
   const asPub = await pubblicaGrezza(mia);
 
   const altrui = await crypto.subtle.importKey(
     'raw', uaPub, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const segreto = new Uint8Array(await crypto.subtle.deriveBits(
-    { name: 'ECDH', public: altrui }, mia.privateKey, 256));
+    { name: 'ECDH', public: altrui } as any, mia.privateKey, 256));
 
   /* «WebPush: info» lega la chiave alle DUE chiavi pubbliche: senza, lo stesso
      segreto potrebbe essere riusato altrove */
@@ -88,7 +90,7 @@ export async function cifra(iscrizione, testoChiaro, opz = {}) {
 }
 
 /* LA FIRMA (VAPID): un JWT ES256 che dice «sono io che mando» */
-export async function intestazioneVapid(endpoint, vapid) {
+export async function intestazioneVapid(endpoint: string, vapid: Vapid): Promise<{ Authorization: string }> {
   const aud = new URL(endpoint).origin;
   const testaJwt = B.a(testo(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
   const corpo = B.a(testo(JSON.stringify({
@@ -116,7 +118,7 @@ export async function intestazioneVapid(endpoint, vapid) {
 
 /* MANDA. Torna lo stato HTTP: 201 è consegnato al servizio push,
    404 e 410 vogliono dire «questa iscrizione non esiste più». */
-export async function manda(iscrizione, dati, vapid, opz = {}) {
+export async function manda(iscrizione: Iscrizione, dati: unknown, vapid: Vapid, opz: Opzioni = {}): Promise<{ stato: number; detto: string }> {
   const corpo = await cifra(iscrizione, testo(JSON.stringify(dati)), opz);
   const testa = await intestazioneVapid(iscrizione.endpoint, vapid);
   const r = await fetch(iscrizione.endpoint, {

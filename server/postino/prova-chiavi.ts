@@ -5,10 +5,10 @@
    Questa prova apre la pagina in un browser vero, preme il pulsante, prende le
    due chiavi e ci firma un JWT — poi verifica la firma con la pubblica.
 
-     node server/postino/prova-chiavi.mjs      (CHROMIUM=… se serve)  */
+     node server/postino/prova-chiavi.ts      (CHROMIUM=… se serve)  */
 import path from 'path';
 import { chromium } from 'playwright';
-import { intestazioneVapid, base64url as B } from './push.js';
+import { intestazioneVapid, base64url as B } from './push.ts';
 
 const QUI = path.dirname(new URL(import.meta.url).pathname);
 let fail = 0;

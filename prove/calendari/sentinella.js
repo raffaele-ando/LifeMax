@@ -64,7 +64,7 @@ const GIORNO = 86400000;
     const c = W.consenso(vai.r.headers.get('location'), o.consenso);
     const rit = await chiedi(new URL(c.url).pathname + new URL(c.url).search, undefined, { biscotto: o.senzaBiscotto ? '' : biscotto });
     /* tornata all'app, l'app CONFERMA: col suo gettone e col biscotto che il
-       ritorno ha lasciato in questo browser (vedi `conferma` in sentinella.mjs) */
+       ritorno ha lasciato in questo browser (vedi `conferma` in sentinella.ts) */
     const okB = (rit.r.headers.getSetCookie ? rit.r.headers.getSetCookie() : []).map((x) => x.split(';')[0]).find((x) => /^lmcal_ok_/.test(x) && !/=$/.test(x)) || '';
     let conf = null;
     if (!o.senzaConferma && /esito=da-confermare/.test(rit.r.headers.get('location') || '')) {

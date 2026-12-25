@@ -51,7 +51,7 @@ import type { Evento } from '../registro/rapporto';
    Su Safari, quando il popup di Google è bloccato, l'accesso passa da un
    redirect che deve tornare sullo STESSO indirizzo del sito: con
    `authDomain` su firebaseapp.com può non tornare. Il Worker serve già
-   `/__/auth/*` da lifemax.theproject.world (server/sentinella/worker.mjs), ma
+   `/__/auth/*` da lifemax.theproject.world (server/sentinella/worker.ts), ma
    accendere questo interruttore PRIMA di aver aggiunto
    https://lifemax.theproject.world/__/auth/handler fra gli indirizzi di
    ritorno del client OAuth di Google (e il dominio fra quelli autorizzati

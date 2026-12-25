@@ -17,22 +17,22 @@
    usa la sua impronta SHA-256. In tutti e due i casi resta segreta.
    ============================================================ */
 
-function b64(b) {
+function b64(b: Uint8Array): string {
   let s = '';
   for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
   return btoa(s);
 }
-function da64(s) {
+function da64(s: string): Uint8Array {
   const b = atob(s);
   const out = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i);
   return out;
 }
 
-const chiavi = new Map();
-async function chiave(segreto) {
-  if (chiavi.has(segreto)) return chiavi.get(segreto);
-  let grezza = null;
+const chiavi = new Map<string, CryptoKey>();
+async function chiave(segreto: string): Promise<CryptoKey> {
+  if (chiavi.has(segreto)) return chiavi.get(segreto)!;
+  let grezza: Uint8Array | null = null;
   try { const d = da64(segreto.trim()); if (d.length === 32) grezza = d; } catch { /* non è base64 */ }
   if (!grezza) grezza = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(segreto)));
   const k = await crypto.subtle.importKey('raw', grezza, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
@@ -41,18 +41,18 @@ async function chiave(segreto) {
 }
 
 /* la chiave c'è ed è abbastanza lunga? senza, la sentinella non parte */
-export function chiaveValida(segreto) {
+export function chiaveValida(segreto: unknown): boolean {
   return typeof segreto === 'string' && segreto.trim().length >= 32;
 }
 
-export async function cifra(segreto, testo, aad) {
+export async function cifra(segreto: string, testo: string, aad: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: new TextEncoder().encode(aad) },
     await chiave(segreto), new TextEncoder().encode(testo)));
   return 'v1.' + b64(iv) + '.' + b64(ct);
 }
 
-export async function decifra(segreto, scatola, aad) {
+export async function decifra(segreto: string, scatola: string, aad: string): Promise<string> {
   const p = String(scatola || '').split('.');
   if (p.length !== 3 || p[0] !== 'v1') throw new Error('scatola non valida');
   const chiaro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: da64(p[1]), additionalData: new TextEncoder().encode(aad) },
@@ -61,11 +61,11 @@ export async function decifra(segreto, scatola, aad) {
 }
 
 /* una stringa a caso, buona per `state` e per la sfida PKCE */
-export function caso(n) {
+export function caso(n: number): string {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return b64(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-export async function sfidaPkce(verificatore) {
+export async function sfidaPkce(verificatore: string): Promise<string> {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verificatore)));
   return b64(h).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
