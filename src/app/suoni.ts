@@ -1,6 +1,6 @@
 /* SUONI, VIBRAZIONE E FESTA. */
 import { LM } from '../dati/dati';
-import { burst, pioggiaCoriandoli } from '../gesti/animazioni';
+import { burst, coloriFesta, pioggiaCoriandoli } from '../gesti/animazioni';
 import { presa } from '../tipi/presa';
 
 /* ============================================================
@@ -136,6 +136,35 @@ export function festeggia(che: NomeFesta, x?: number, y?: number): void {
   suona('spunta');
   vibra('leggero');
 }
+
+/* LA FESTA: una manciata di coriandoli dal centro dello schermo. Sta su
+   quello che si chiude davvero — un rituale, la giornata — non su ogni tocco.
+   I colori sono gli stessi della pioggia di `moto.ts`, presi dallo stesso
+   posto (`coloriFesta`, che li legge da token.css): oro, il blu di Kubo e il
+   suo corpo bianco. Prima qui c'era una seconda tavolozza scritta a mano —
+   rosso, giallo, verde, blu, viola, rosa — diversa da quella della pioggia:
+   due feste con due arcobaleni, e dentro il verde di «fatto» e il rosso
+   dell'errore. */
+export function festa(): void {
+  if ((LM.load().profilo.effetti || 'pieni') === 'minimi') return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const strato = document.createElement('div');
+  strato.className = 'festa'; strato.setAttribute('aria-hidden', 'true');
+  const COL = coloriFesta();
+  for (let i = 0; i < 36; i++) {
+    const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.4, forza = 110 + Math.random() * 190, c = document.createElement('i');
+    c.style.setProperty('--x', Math.round(Math.cos(ang) * forza) + 'px');
+    c.style.setProperty('--y', Math.round(Math.sin(ang) * forza - 90) + 'px');
+    c.style.setProperty('--r', Math.round(Math.random() * 720 - 360) + 'deg');
+    c.style.setProperty('--d', Math.round(Math.random() * 120) + 'ms');
+    c.style.background = COL[i % COL.length] || '';
+    if (i % 3 === 0) c.style.borderRadius = '50%';
+    strato.appendChild(c);
+  }
+  document.body.appendChild(strato);
+  setTimeout(function () { strato.remove(); }, 1500);
+}
+
 
 /* ---------- gli ascoltatori di questo file: li mette app.ts ---------- */
 export function avviaSuoni(): void {

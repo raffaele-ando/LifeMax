@@ -51,6 +51,9 @@ export interface PropDiFoglio {
   calendari: Niente;
   'second-brain': Niente;
   esempio: Niente;
+  sonno: Niente;
+  pasti: Niente;
+  checkin: Niente;
 }
 
 export type NomeFoglio = keyof PropDiFoglio;

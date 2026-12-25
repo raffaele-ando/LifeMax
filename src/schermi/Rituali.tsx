@@ -5,22 +5,27 @@
    altre, perché la mattina si guarda il piano e la sera la review, e a volte
    tutte e due.
 
-   React possiede la struttura e quali sezioni sono aperte; il contenuto di
-   ognuna lo disegna `disegnaCorpiRituali()` — sono cinque schermate intere,
-   e devono essere le stesse. */
-import { useEffect, useRef } from 'react';
+   Il contenuto di ognuna sta in rituali/. */
+import type { ComponentType } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
 import { schermo } from '../app/stato';
-import { GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale, disegnaCorpiRituali } from '../app/viste/rituali';
-import { giroDiDisegno, render } from '../app/app';
+import { GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale } from '../app/viste/rituali';
+import { render } from '../app/app';
 import type { Rituale } from '../app/viste/rituali';
+import { Piano } from './rituali/Piano';
+import { Registro } from './rituali/Registro';
+import { Checkin } from './rituali/Checkin';
+import { FineGiornata } from './rituali/FineGiornata';
+import { Settimana } from './rituali/Settimana';
+
+const CORPI: Record<string, ComponentType> = { mattina: Piano, registro: Registro, checkin: Checkin, sera: FineGiornata, settimana: Settimana };
 
 function Riga({ r, adesso, aperto, onApri }: {
   r: Rituale; adesso: string; aperto: boolean;
   onApri: (id: string, bottone: HTMLElement) => void;
 }) {
-  const st = statoRituale(r.id);
+  const st = statoRituale(r.id), Corpo = CORPI[r.id];
   return (
     <section className={'rit-blocco' + (aperto ? ' aperto' : '') + (r.id === adesso ? ' ora' : '')} data-rit={r.id}>
       <button className="rit-riga" data-sub={r.id} aria-expanded={aperto}
@@ -36,7 +41,7 @@ function Riga({ r, adesso, aperto, onApri }: {
         </span>
         <span className={'rit-chevron' + (aperto ? ' aperta' : '')}><Segno nome="chevronGiu" /></span>
       </button>
-      {aperto ? <div className="rit-corpo" id={'corpo-rit-' + r.id} /> : null}
+      {aperto && Corpo ? <div className="rit-corpo" id={'corpo-rit-' + r.id}><Corpo /></div> : null}
     </section>
   );
 }
@@ -54,32 +59,6 @@ export default function Rituali() {
     schermo.sottoRituale = null;
   }
   const aperti = schermo.ritualiAperti;
-
-  /* I CORPI NON SI RIFANNO A OGNI RIDISEGNO, e questa riga è tutta la
-     differenza fra tenere quello che stai scrivendo e buttarlo via.
-
-     I corpi dei rituali li scrive `disegnaCorpiRituali` con `innerHTML`:
-     React quei nodi non li tocca — in JSX sono `div` vuoti — quindi
-     sopravvivono a un suo ridisegno da soli. Quello che li cancellava era
-     questo effetto, che girava a OGNI commit: bastava che `aggiungiLezione`
-     mandasse `lm:change` (il tasto «Salvala fra le Scoperte» sotto alla
-     review della sera) e la review appena scritta, non ancora salvata,
-     spariva dal campo.
-
-     Nel codice di prima non succedeva perché le due strade erano separate:
-     `render()` rifaceva la schermata, mentre l'ascoltatore di `lm:change`
-     aggiornava SOLO la colonna degli stati. Qui la colonna la disegna React
-     e si aggiorna da sé a ogni ridisegno; i corpi si rifanno quando cambia
-     il giro di `render()` o quando si apre o chiude una sezione — cioè
-     quando c'è un contenitore nuovo e vuoto da riempire.
-     `prove/schermate/scoperte.js` è la prova che lo pretende. */
-  const chiave = giroDiDisegno() + '|' + Object.keys(aperti).sort().join(',');
-  const disegnati = useRef('');
-  useEffect(() => {
-    if (disegnati.current === chiave) return;
-    disegnati.current = chiave;
-    disegnaCorpiRituali();
-  });
 
   const apri = (id: string, bottone: HTMLElement) => {
     /* la riga resta dove sta: si tiene la sua posizione, così aprire una

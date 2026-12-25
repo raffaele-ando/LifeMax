@@ -62,6 +62,7 @@ import Backup from '../fogli/Backup';
 import Calendari from '../fogli/Calendari';
 import SecondBrain from '../fogli/SecondBrain';
 import Esempio from '../fogli/Esempio';
+import { CheckinVeloce, Pasti, Sonno } from '../fogli/Chiede';
 
 /* ================================================================
    LE LINGUETTE, E PERCHÉ STANNO IN UN PORTALE
@@ -123,7 +124,8 @@ const FOGLI: Pannelli = {
   lezione: Lezione, diagnostica: Diagnostica, backup: Backup,
   sessioni: Sessioni, 'imp-timer': ImpTimer, musica: Musica,
   calendari: Calendari,
-  'second-brain': SecondBrain, esempio: Esempio
+  'second-brain': SecondBrain, esempio: Esempio,
+  sonno: Sonno, pasti: Pasti, checkin: CheckinVeloce
 };
 
 /* una radice per contenitore: React vuole tenersela fra un disegno e

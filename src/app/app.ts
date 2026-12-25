@@ -189,22 +189,8 @@ window.addEventListener('resize', function () { sottonavChiave = ''; });
 
 var vistaMostrata = '';
 
-/* QUANTE VOLTE SI È DISEGNATO DA CAPO, e a che cosa serve saperlo.
-
-   `render()` e un cambiamento dei dati non sono la stessa cosa, e una
-   schermata che li tratta uguali butta via quello che stai scrivendo.
-   Nel codice di prima la differenza era ovvia perché erano due strade
-   diverse: `render()` rifaceva la schermata, mentre l'ascoltatore di
-   `lm:change` sui Rituali aggiornava SOLO la colonna degli stati — apposta,
-   perché i corpi dei rituali contengono campi a metà.
-   Con React le due strade arrivano allo stesso posto: tutt'e due fanno
-   ridisegnare il componente. Questo contatore le distingue di nuovo — chi
-   deve rifare qualcosa di imperativo lo confronta col giro di prima. */
-let giriDiDisegno = 0;
-export function giroDiDisegno(): number { return giriDiDisegno; }
 
 export function render() {
-  giriDiDisegno++;
   var s = LM.load();
   if (!s.onboarded) {
     if (!perId('onboarding-root').innerHTML) onboarding();
