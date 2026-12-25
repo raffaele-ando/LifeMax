@@ -91,7 +91,7 @@ export interface Azione {
      Tutta la logica sta in src/calendari/sincronia.ts. */
   esterno?: Esterno | null;
   /* QUANDO LA RIGA È STATA TOCCATA DA FUORI. La scrive la sincronizzazione
-     dei calendari quando cambia un'attività, e `momentoRiga` in dati.ts la
+     dei calendari quando cambia un'attività, e `momentoRiga` in dati/fusione.ts la
      legge già: così, fra due dispositivi, vince la versione appena allineata
      al calendario invece di quella col `creata` più recente. */
   aggiornata?: number;
@@ -619,7 +619,7 @@ export interface Stato {
      per sapere CHI ha toccato per ultimo una cosa — compreso il caso in cui
      l'ultima cosa è stata toglierla, che prima non lasciava traccia e quindi
      tornava indietro alla prima fusione. Li scrive `save()` da sé
-     (`segnaOrologi` in dati.ts), come le lapidi. */
+     (`segnaOrologi` in dati/fusione.ts), come le lapidi. */
   orologi: Record<string, number>;
   /* I PUNTI, CONTATI DISPOSITIVO PER DISPOSITIVO. Per ogni giorno, e per
      ogni dispositivo, quanti punti ha dato [0] e quanti ne ha tolti [1].
@@ -627,7 +627,7 @@ export interface Stato {
      così due dispositivi che guadagnano punti nello stesso momento si
      sommano invece di prendersi il più grande, e una spunta tolta su un
      telefono toglie i punti anche sugli altri. `xp` e `xpPerGiorno` si
-     ricavano da qui (`ricalcolaXp` in dati.ts). La chiave `_` tiene i punti
+     ricavano da qui (`ricalcolaXp` in dati/xp.ts). La chiave `_` tiene i punti
      di prima che esistesse questo conto, senza un giorno. */
   xpConti: Record<string, Record<string, [number, number]>>;
 }

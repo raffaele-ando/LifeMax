@@ -94,8 +94,8 @@ const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  
     ok('  un’abitudine eliminata resta nei giorni in cui l’hai fatta', r.dopo); ok('  la ricerca trova anche il primo giorno', r.cerca === 1, String(r.cerca)); ok('  e si calcola in fretta (' + r.dt + ' ms, stato ' + r.kb + ' KB)', r.dt < 600, String(r.dt)); }
   /* il codice: l'archivio si salta in due posti soli (azzerare, togliere
      l'esempio), e nessuno taglia più il diario o l'archivio */
-  { const t = fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'dati', 'dati.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    ok('nel codice: l’archivio si salta solo azzerando o togliendo l’esempio', (t.match(/senzaArchivio\+\+/g) || []).length === 2 && (t.match(/buttaDiario\(\);/g) || []).length === 3, 'senzaArchivio ×' + (t.match(/senzaArchivio\+\+/g) || []).length + ', buttaDiario ×' + (t.match(/buttaDiario\(\);/g) || []).length);
+  { const t = fs.readdirSync(path.join(__dirname, '..', '..', 'src', 'dati')).filter((f) => f.endsWith('.ts')).map((f) => fs.readFileSync(path.join(__dirname, '..', '..', 'src', 'dati', f), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    ok('nel codice: l’archivio si salta solo azzerando o togliendo l’esempio', (t.match(/mettiSenzaArchivio\(senzaArchivio \+ 1\)/g) || []).length === 2 && (t.match(/buttaDiario\(\);/g) || []).length === 3, 'senzaArchivio ×' + (t.match(/mettiSenzaArchivio\(senzaArchivio \+ 1\)/g) || []).length + ', buttaDiario ×' + (t.match(/buttaDiario\(\);/g) || []).length);
     ok('  e nessuno accorcia il diario', !/(registro|archivio)\s*=\s*[^;]*\.slice\(/.test(t) && !/(registro|archivio)\.(splice|shift|pop)\(/.test(t)); }
   ok('nessun errore in pagina', !err.length, err.slice(0, 2).join(' · '));
   await b.close(); srv.close(); console.log(guai ? '\n>>> ' + guai + ' PROBLEMI' : '\n>>> TUTTO A POSTO'); process.exit(guai ? 1 : 0);

@@ -1,6 +1,6 @@
 /* QUANDO LO SPAZIO FINISCE — la scala che nessuno aveva mai salito.
 
-   `save()` in `dati.ts` ha una scala di emergenza per il giorno in cui
+   `save()` in `src/dati/stato.ts` ha una scala di emergenza per il giorno in cui
    `localStorage` dice basta. Quattro gradini, in quest'ordine:
 
      1. si butta quello che si può rifare: i punti a cui tornare, che sono

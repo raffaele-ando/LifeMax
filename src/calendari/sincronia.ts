@@ -25,13 +25,13 @@
    lo stesso evento ognuno per conto suo. Se l'attività avesse un id a caso,
    dopo la fusione nel cloud ce ne sarebbero due. L'id invece NASCE
    DALL'EVENTO (`idAzione`): stessa provenienza, stesso calendario, stesso
-   evento → stesso id, e la fusione di dati.ts ne fa una riga sola.
+   evento → stesso id, e la fusione di dati/fusione.ts ne fa una riga sola.
 
    LE CANCELLAZIONI, NEI DUE SENSI.
      · sparito là (cancellato, o rifiutato da te) → si toglie qui. Se era già
        fatta resta, staccata: è storia tua, non dell'agenda.
      · tolto qui A MANO → si cancella là. «A mano» vuol dire `tolti` nel
-       profilo, che scrive dati.ts solo quando elimini un'attività o la
+       profilo, che scrive dati/attivita.ts solo quando elimini un'attività o la
        rimetti fra le cose da fare. Le lapidi non bastano e sarebbero
        pericolose: le lascia anche «Azzera tutto», e nessuno vuole che
        azzerare LifeMax svuoti il calendario di lavoro.

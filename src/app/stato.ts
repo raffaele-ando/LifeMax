@@ -127,7 +127,7 @@ export type Orizzonte = 'giorno' | 'settimana' | 'mese' | 'anno';
 export interface StatoRit { fatto: boolean; testo: string; dett?: string }
 
 /* ------------------------------------------------------- il diario
-   la forma la dichiara `dati.ts`, che è dove il diario si costruisce: qui si
+   la forma la dichiara `dati/`, che è dove il diario si costruisce: qui si
    usa quella, invece di una copia che le somiglia */
 export type GiornoDiario = GiornoDiDiario;
 
@@ -135,7 +135,7 @@ export type GiornoDiario = GiornoDiDiario;
 /* UNA VOCE DI «DA FARE» come la impagina questa schermata: l'attività e il
    perché sta dove sta (`i`, da `importanzaBacklog`). Il tipo si scrive qui e
    non nei dati perché è la forma che `backlogPerImportanza` restituisce, e
-   `dati.ts` la deduce da sé: qui serve un nome per passarla a `gruppo`. */
+   `dati/` la deduce da sé: qui serve un nome per passarla a `gruppo`. */
 export type VocePesata = ReturnType<typeof LM.backlogPerImportanza>['ora'][number];
 
 export interface OpzRigaAtt {

@@ -33,7 +33,8 @@ LifeMax è anche un diario: chi la usa vuole poter tornare al primo giorno e
 ritrovare **tutto**. Nessun tetto, nessuna finestra che nasconde il passato senza
 una strada per arrivarci, nessuna funzione che butta via.
 - Quello che sparisce dagli elenchi o viene riscritto finisce da sé in
-  `archivio` (`archivia` in `src/dati/dati.ts`, chiamata da `save()`). Chi toglie
+  `archivio` (`archivia` in `src/dati/archivio.ts`, chiamata da `save()` in
+  `src/dati/stato.ts`). Chi toglie
   passa da `save()` e, se può, dice il perché con `motivoArchivio`.
 - Un campo nuovo dello stato vuole il suo campione in `prove/dati/campi-dello-stato.js`.
 - Elimina davvero solo «Elimina tutti i dati».

@@ -17,7 +17,10 @@ src/
   schermi/          le schermate (React)
   fogli/            i pannelli (React); porte.ts è il contratto delle loro proprietà
   componenti/       i pezzi dell'interfaccia: docs/componenti.md
-  dati/             la verità: fusione, backup, archivio, dati di esempio
+  dati/             la verità; da fuori si importa solo `LM` da dati.ts
+    stato.ts        leggere, normalizzare, `save()`
+    fusione.ts      unire due copie; archivio.ts, annulla.ts, backup.ts, spazio.ts
+    …               attività, da-fare, abitudini, timer, diario, statistiche…
   tipi/             la forma dei dati, e COME_UNIRE
   nuvola/           account, sincronizzazione, trasloco dal vecchio indirizzo
   calendari/        Google e Outlook (LEGGIMI.md lì dentro)
@@ -56,7 +59,8 @@ controlla solo le pagine al suo livello o sotto.
   `app/registro-schermi.tsx`, il solo modulo che conosce tutti e due.
 - Il laboratorio e il cloud si caricano dopo: `prove/progetto/pacco.js`
   controlla che restino pezzi separati.
-- `dati/` non conosce l'interfaccia. Ogni modifica passa da `LM.save()`.
+- `dati/` non conosce l'interfaccia, e segue la stessa regola di `app/`: nel corpo
+  di un file niente chiamate agli altri; l'avvio sta in `dati.ts`. Ogni modifica passa da `LM.save()`.
 
 ## I nomi che non si cambiano
 

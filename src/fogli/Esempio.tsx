@@ -1,6 +1,6 @@
 /* I DATI DI ESEMPIO, PRIMA DI TOGLIERLI: ogni cosa che se ne va, col giorno.
    Si guarda e basta, niente da scegliere: qui c'è solo quello che coincide con
-   l'esempio (`trovaEsempio` in dati.ts). Chiedere «vuoi tenerlo?» di una cosa
+   l'esempio (`trovaEsempio` in dati/esempio.ts). Chiedere «vuoi tenerlo?» di una cosa
    inventata faceva solo venire il dubbio che non lo fosse. */
 import { useState } from 'react';
 import { Tasto } from '../componenti/componenti';

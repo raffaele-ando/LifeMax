@@ -52,7 +52,7 @@ const T0 = Date.now();
    l'ora, il dispositivo (lo stesso id dei dati e un nome che si legge), la
    sessione, la versione, un codice di tipo e i numeri che servono; le
    fusioni e i salvataggi dicono COSA è cambiato (vedi `cambiDa` in
-   dati.ts). Gli eventi stanno in un IndexedDB a giro (`MAX_EVENTI`, qualche
+   dati/stato.ts). Gli eventi stanno in un IndexedDB a giro (`MAX_EVENTI`, qualche
    MB, mai in localStorage), salgono nel cloud dell'utente a lotti (vedi
    `caricaRegistro` in nuvola.ts) e da lì li legge qualunque dispositivo:
    «Copia per assistenza» mette insieme tutti (src/registro/rapporto.ts).
@@ -61,7 +61,7 @@ const T0 = Date.now();
    gettoni, chiavi, codici di accesso, biscotti. E i corpi delle richieste
    di Firestore restano fuori comunque (vedi `taglia`). */
 function idDispositivo(): string {
-  /* lo stesso di dati.ts (`idDispositivo`): il registro parte prima */
+  /* lo stesso di dati/orologio.ts (`idDispositivo`): il registro parte prima */
   try {
     let v = localStorage.getItem('lm-dispositivo');
     if (!v) { v = 'd' + Math.random().toString(36).slice(2, 10); localStorage.setItem('lm-dispositivo', v); }

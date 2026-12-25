@@ -35,7 +35,7 @@
    · I dati appartengono a UN account: al cambio d'account, alla sessione
      chiusa da Firebase, a «Esci» in un'altra scheda, il dispositivo si
      svuota — e quello che non era ancora nel cloud resta da parte per
-     quell'account soltanto (vedi `mettiDaParte` in dati.ts).
+     quell'account soltanto (vedi `mettiDaParte` in dati/account.ts).
    ============================================================ */
 import type { Stato } from '../tipi/stato';
 import type {
@@ -118,7 +118,7 @@ const COPIE_DA_TENERE = 30;
 const COPIE_PRIMA_DI = 10;
 const COPIA_OGNI_MS = 20 * 3600 * 1000;
 /* oltre questo, un dispositivo che torna è «assente da molto» (vedi
-   `assenzaLunga` in dati.ts): le lapidi durano due anni */
+   `assenzaLunga` in dati/stato.ts): le lapidi durano due anni */
 const ASSENZA_LUNGA_MS = 600 * 24 * 3600 * 1000;
 
 /* ------------------------------------------------------- quello che si vede */
@@ -225,7 +225,7 @@ let attesaSync = 0;
 let modifiche = 0;
 let sporco = false;
 /* finché la prima unione di questo dispositivo con l'account non è riuscita:
-   «mai unito» (vedi `nuovo` in dati.ts) */
+   «mai unito» (vedi `nuovo` in dati/fusione.ts) */
 let primaFusione: { nuovo: boolean } | null = null;
 /* l'uscita è stata chiesta (non è Firebase che ha chiuso la sessione) */
 let uscitaVoluta = false;
@@ -866,7 +866,7 @@ async function completaUscita(u: UtenteFirebase): Promise<void> {
 }
 
 /* «Esci» in UN'ALTRA scheda: anche questa esce. Il dispositivo l'ha già
-   svuotato l'altra (e dati.ts rilegge da sé: vedi GEN_KEY). */
+   svuotato l'altra (e dati/stato.ts rilegge da sé: vedi GEN_KEY). */
 window.addEventListener('storage', function (ev) {
   if (ev.key !== CHI) return;
   if (!currentUser || ev.newValue === currentUser.uid) return;
@@ -883,7 +883,7 @@ window.addEventListener('storage', function (ev) {
 /* ------------------------------------------------ l'orologio del server
    Un documento piccolo per dispositivo (`users/{uid}/dispositivi/{id}`):
    si scrive l'ora del server, si rilegge, e la differenza con l'orologio di
-   qui è lo scarto da correggere (vedi `adesso` in dati.ts). Senza, un
+   qui è lo scarto da correggere (vedi `adesso` in dati/orologio.ts). Senza, un
    dispositivo con l'orologio indietro faceva risorgere le cose cancellate. */
 async function misuraOrologio(uid: string): Promise<void> {
   if (!FSM || !db) return;
@@ -2137,7 +2137,7 @@ window.addEventListener('pagehide', function () {
    pagina muore prima della risposta. Ha però il tempo di mandare UNA
    richiesta, che il browser porta a termine anche a pagina chiusa
    (`keepalive`). Si manda quello che è cambiato dall'ultimo giro riuscito
-   (`cambiateDopo` in dati.ts), piccolo, dentro al documento principale,
+   (`cambiateDopo` in dati/account.ts), piccolo, dentro al documento principale,
    nel campo `posta.<dispositivo>` — senza toccare nient'altro di quel
    documento. Il primo giro di qualunque dispositivo la unisce e la toglie.
    Se non parte (pagina troppo carica, gettone scaduto, un browser che non
