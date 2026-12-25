@@ -189,7 +189,7 @@ export default function Calendari() {
 
         {/* SOLO SE QUI C'È UN PERMESSO. Senza, «Sincronizza ora» non avrebbe
             niente da fare se non chiedere il permesso — cioè sarebbe un
-            secondo «Collega anche qui», con un altro nome (prove/design/doppioni.js) */}
+            secondo «Collega anche qui», con un altro nome (prove/design/doppioni.ts) */}
         {collegati.some((p) => FORNITORI[p].pronto()) ? (
           <Tasto testo={qui.inCorso ? 'Sincronizzazione in corso…' : 'Sincronizza ora'} tipo="pieno" misura="grande" piu="gr-salva"
             id="cal-sincronizza" spento={qui.inCorso} onClick={() => { void sincronizzaOra(); }} />

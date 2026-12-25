@@ -13,7 +13,7 @@ const worker = (await import(UNICO ? './worker-unico.js' : './worker.ts')).defau
 const { base64url: B } = await import('./push.ts');
 
 let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
+const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 const T = (iso) => new Date(iso).getTime();
 
 /* ---- il KV finto: quello vero ha proprio questi quattro metodi ---- */
@@ -24,7 +24,7 @@ function kvFinto() {
     async get(k) { return m.has(k) ? m.get(k) : null; },
     async put(k, v) { m.set(k, v); },
     async delete(k) { m.delete(k); },
-    async list({ prefix = '', cursor, limit = 1000 } = {}) {
+    async list({ prefix = '', cursor, limit = 1000 }: any = {}) {
       const tutte = [...m.keys()].filter((k) => k.startsWith(prefix)).sort();
       const da = cursor ? Number(cursor) : 0;
       const fetta = tutte.slice(da, da + limit);

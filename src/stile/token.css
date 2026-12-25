@@ -13,7 +13,7 @@
    fiamma, quattro marroni per lo stesso «in ritardo».
 
    Da qui in avanti un colore si scrive QUI e da nessun'altra parte. Lo
-   controlla `prove/design/colori.js`, che cerca esadecimali e `rgb()` in tutto
+   controlla `prove/design/colori.ts`, che cerca esadecimali e `rgb()` in tutto
    `src/` e cade se ne trova uno fuori da questo file (le eccezioni, poche,
    sono scritte lì con il perché).
 

@@ -77,7 +77,7 @@ const corpo = pezzi.map((f) =>
 /* SI PUÒ DIRE DOVE SCRIVERE, e serve a una prova.
    Senza argomenti fa quello che ha sempre fatto: riscrive
    `server/postino/worker-unico.js`. Con un percorso scrive là, e così
-   `prove/progetto/postino.js` può rifare il file in una cartella temporanea e
+   `prove/progetto/postino.ts` può rifare il file in una cartella temporanea e
    confrontarlo con quello committato — cioè chiedere «è ancora la somma dei
    tre?» senza toccare il ramo. */
 const dove = process.argv[2] ? path.resolve(process.argv[2]) : path.join(QUI, 'worker-unico.js');

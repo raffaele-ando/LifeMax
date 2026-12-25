@@ -23,7 +23,7 @@
 const NUOVO = 'https://lifemax.theproject.world';
 const VECCHIO = 'https://raffaele-ando.github.io';
 
-/* le prove (prove/cloud/nel-tempo.js) fanno finta che due indirizzi locali
+/* le prove (prove/cloud/nel-tempo.ts) fanno finta che due indirizzi locali
    siano questi due: è l'unico modo di provarlo senza pubblicare */
 interface Indirizzi { nuovo: string; vecchio: string }
 function indirizzi(): Indirizzi {

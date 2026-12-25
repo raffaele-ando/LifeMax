@@ -1,0 +1,16 @@
+{
+  /* LE PROVE E GLI STRUMENTI. Regole meno severe dell'app, apposta: qui si guarda il
+     sito da fuori, e quasi tutto quello che si legge (la pagina, i dati salvati, le
+     risposte finte) non ha una forma dichiarata. Node li esegue così come sono:
+     `node prove/dati/archivio.ts`. */
+  "compilerOptions": {
+    "target": "ES2023", "lib": ["ES2023", "DOM", "DOM.Iterable"], "module": "ESNext", "moduleResolution": "bundler",
+    "types": ["node", "vite/client"], "strict": false, "noImplicitAny": false,
+    "erasableSyntaxOnly": true, "allowImportingTsExtensions": true, "isolatedModules": true, "jsx": "react-jsx", "resolveJsonModule": true,
+    "skipLibCheck": true, "noEmit": true, "forceConsistentCasingInFileNames": true
+  },
+  /* le prove del postino (server/postino/prova*.ts) restano fuori: importano il Worker,
+     che ha i tipi di Cloudflare e non quelli del browser */
+  "include": ["**/*.ts", "../strumenti/**/*.ts", "../server/postino/impacchetta.ts", "../server/postino/chiavi.ts"],
+  "exclude": [".emulatore", "comune/versioni"]
+}

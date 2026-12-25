@@ -20,7 +20,7 @@
        con il permesso. Microsoft lo documenta per le «single-page
        application» e accetta lo scambio direttamente dal browser.
    La terza è la più semplice, non aggiunge niente al pacco, e si prova
-   tutta con una rete finta (prove/calendari/google-e-outlook.js). Quello che MSAL avrebbe
+   tutta con una rete finta (prove/calendari/google-e-outlook.ts). Quello che MSAL avrebbe
    fatto in più — il rinnovo con un iframe nascosto — oggi i browser lo
    bloccano comunque (cookie di terze parti), e MSAL stesso ripiega sul
    «refresh token», che è esattamente quello che si fa qui.

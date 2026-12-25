@@ -1,7 +1,7 @@
 # Cosa NON pubblicare. In rete va solo il sito costruito: index.html, info.html,
 # privacy.html, pacco/, icone/, info/, promemoria/, sw.js, manifest, _headers.
 # Una voce nuova in radice va qui o fra quelle del sito: lo controlla
-# prove/progetto/radice.js.
+# prove/progetto/radice.ts.
 .git
 .github
 .gitattributes

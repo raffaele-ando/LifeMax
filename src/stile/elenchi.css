@@ -269,7 +269,7 @@ select.sm-area-sel {
 /* la porta consigliata */
 /* PIENA, MA NON DI SFUMATURA. La sfumatura di marca sul suo ramo chiaro dà
    2.3:1 col bianco sopra: è un difetto noto, tollerato sui tre comandi che ce
-   l'hanno da sempre (prove/design/colori.js lo scrive), e non si sparge su un quarto.
+   l'hanno da sempre (prove/design/colori.ts lo scrive), e non si sparge su un quarto.
    Qui il pieno è l'accento, e sopra ci va l'inchiostro dell'accento — quello
    definito per tema apposta, bianco sul chiaro e quasi-nero sullo scuro, che
    sta sopra il 6:1 in tutti e due. */
@@ -327,7 +327,7 @@ textarea.sm-titolo:focus { box-shadow: none; outline: 2px solid var(--accento); 
    po' trascurato — l'etichetta attaccata al suo campo, «a che ora» e
    «quanto dura» sulla stessa riga con la tendina a capo, la nota
    schiacciata contro il tasto. Nessuna prova guarda se una classe scritta
-   nel markup ha una regola che la riguarda; adesso `prove/progetto/riferimenti.js`
+   nel markup ha una regola che la riguarda; adesso `prove/progetto/riferimenti.ts`
    sì.
    La forma è quella di un modulo di iOS: l'etichetta a sinistra, il
    controllo a destra, la riga alta quanto un dito. Un campo di testo
@@ -665,7 +665,7 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
 /* il filo appartiene alla SEZIONE, non al tasto della riga. Messo sullo
    pseudo-elemento del tasto, l'area che il tasto riceve si allungava a tutta
    l'altezza del blocco aperto — ottocento pixel — e rubava i clic di tutto
-   quello che ci stava dentro. Lo dice prove/schermate/clic.js. */
+   quello che ci stava dentro. Lo dice prove/schermate/clic.ts. */
 .rit-blocco.ora::after {
   content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
   pointer-events: none;

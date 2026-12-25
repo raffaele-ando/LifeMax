@@ -29,3 +29,5 @@ console.log('    npx wrangler secret put VAPID_PUBBLICA   → incolla la pubblic
 console.log('    npx wrangler secret put VAPID_PRIVATA    → incolla la privata');
 console.log('    npx wrangler secret put VAPID_SOGGETTO   → mailto:la-tua@mail');
 console.log('');
+
+export {};

@@ -8,11 +8,14 @@
    node server/postino/prova.ts      (serve: npm i http_ece web-push)  */
 import { cifra, intestazioneVapid, base64url as B } from './push.ts';
 import crypto32 from 'node:crypto';
+/* non sono fra le dipendenze: si installano solo per lanciare questa prova */
+// @ts-ignore
 import ece from 'http_ece';
+// @ts-ignore
 import webpush from 'web-push';
 
 let guai = 0;
-const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
+const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* un'iscrizione finta ma con chiavi vere: è come quella che manda il telefono */
 const cliente = crypto32.createECDH('prime256v1'); cliente.generateKeys();

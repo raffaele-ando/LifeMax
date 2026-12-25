@@ -55,7 +55,7 @@ export default function Mancata({ id, testo, dopo }: PropMancata) {
      momento. Uno stato di React invece si vede al disegno DOPO, e chi preme le
      due cose una in fila all'altra — un dito veloce, o una prova che clicca —
      può arrivare al tasto prima che il disegno sia stato rifatto: il tasto
-     legge ancora la scelta di prima, cioè nessuna. `prove/schermate/timer.js` l'ha
+     legge ancora la scelta di prima, cioè nessuna. `prove/schermate/timer.ts` l'ha
      preso: «quello che hai fatto viene registrato → niente».
      Lo stato serve per accendere la pastiglia, il riferimento per rispondere
      alla domanda «cos'hai scelto» adesso. */

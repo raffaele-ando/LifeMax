@@ -12,7 +12,7 @@
    etichette (occhio che salta, schermo piccolo, fretta) resta senza appoggio.
 
    Il significato di ognuno sta scritto in `SENSO`, in fondo al file, e non è
-   un commento: `prove/design/icone.js` lo legge, controlla che nessun segno sia
+   un commento: `prove/design/icone.ts` lo legge, controlla che nessun segno sia
    senza significato e che nessun significato sia scritto due volte, e conta
    con quante etichette diverse ogni segno compare nell'app. Un segno preciso
    che si ritrova accanto a cinque frasi diverse ha ricominciato a voler dire
@@ -41,14 +41,14 @@
    strumenti/segni/LICENZA-lucide.txt): stessa griglia, stesso tratto, stessa idea di
    disegno, e accanto a ognuno c'è scritto da quale segno del pacco arriva.
    Il pacco intero — 1776 segni — sta in segni/, e nel browser non arriva
-   mai: si cerca con `node strumenti/segni/cerca.mjs <parola>` e si porta dentro con
-   `node strumenti/segni/prendi.mjs <nome-lucide> <nomeNostro> "che cosa vuol dire"`.
+   mai: si cerca con `node strumenti/segni/cerca.ts <parola>` e si porta dentro con
+   `node strumenti/segni/prendi.ts <nome-lucide> <nomeNostro> "che cosa vuol dire"`.
    Così quando serve un significato nuovo la risposta è prenderne uno nuovo,
    che costa mezzo minuto, invece di riusare quello che sembra più vicino.
    ============================================================ */
 import { presa } from '../tipi/presa';
 
-/* I TRACCIATI SONO DATI, non codice: li scrive `strumenti/segni/prendi.mjs`. Il nome
+/* I TRACCIATI SONO DATI, non codice: li scrive `strumenti/segni/prendi.ts`. Il nome
    però è un tipo (`NomeSegno`): un segno che non esiste non compila. */
 const PATHS = {
   /* navigazione */
@@ -209,7 +209,7 @@ export type NomeSegno = keyof typeof PATHS;
 
 /* ---------- CHE COSA VUOL DIRE OGNUNO ----------
    Una riga per segno, e la riga è unica: se due segni finissero per dire la
-   stessa cosa, uno dei due è di troppo. `prove/design/icone.js` lo verifica.
+   stessa cosa, uno dei due è di troppo. `prove/design/icone.ts` lo verifica.
 
    `generico` sono le poche figure che per natura compaiono accanto a molte
    frasi diverse restando una cosa sola: la spunta sta accanto a ogni cosa

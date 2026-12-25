@@ -46,28 +46,12 @@ Un set solo, in `src/componenti/componenti.tsx`:
    <Tasto testo="Salva" ico="save" tipo="pieno" />
 ```
 
-Erano due gemelli con le stesse identiche proprietà — uno che usciva come
-stringa di HTML (`PZ.tasto({…})`) e uno in JSX — perché finché convivevano i
-due disegni della stessa schermata quello era il modo di non buttare il lavoro
-fatto in vanilla. Adesso il gemello in stringa non c'è più: di `pezzi.js` sono
-rimaste quattro funzioni in `src/componenti/stringhe.ts` — `esc`, `att`, `classi`,
-`riga` — quelle che `src/app/` usa dove costruisce ancora HTML.
-
 **Le proprietà dicono il RUOLO, mai l'aspetto.** `tipo="pieno"` e non
 `tipo="blu"`: così la regola di `docs/design.md` — uno pieno per schermata — vive
 nel codice invece che nelle teste di chi lo scrive.
 
-`prove/progetto/forme-ripetute.js` sono **due cricchetti**, e dicono la stessa cosa da due lati:
-quante volte una forma è scritta a mano (230, tetto 230) e quali pezzi
-esistono e non li chiama nessuno (13 su 19). Non sono due problemi, è uno — le
-schermate scrivono il markup invece di chiedere il pezzo. Nessuno dei due
-numeri deve salire; ogni volta che scendono si abbassa il tetto.
-
-**Da qui in avanti il lavoro è quello.** L'elenco dei tredici pezzi fermi sta
-in cima a `prove/progetto/forme-ripetute.js`, ed è la lista di cosa resta da fare: si porta un
-pezzo per volta, perché la riga del pezzo e quella scritta a mano non hanno lo
-stesso albero e `prove/design/impronte.js` lo dice subito — cioè ogni passaggio è una
-decisione di disegno da prendere, non una sostituzione meccanica.
+`prove/progetto/forme-ripetute.ts` conta quante volte una forma è scritta a mano. Il
+numero può solo scendere: ogni volta che scende si abbassa il tetto.
 
 ---
 
@@ -76,19 +60,13 @@ decisione di disegno da prendere, non una sostituzione meccanica.
 ### `Segno` — un'icona accanto a del testo
 Assorbe: `seg-ico` `diario-ico` `sm-porta-ico` `rev-ico` `fs-ico` `lista-azione`
 
-    nome    quale disegno (segni.ts)
+    nome    quale disegno (grafica/icone.ts)
     dim     11 · 13 · 15 · 18 · 26   — la scala, e non altri numeri
 
-### `Disegno` — un SVG che non viene da `segni.ts`
-Il marchio di Google, per dirne uno.
+Il nome è un tipo (`NomeSegno`): un'icona che non esiste non compila. Un nome che
+arriva dai dati, come l'icona di un'area, passa da `segnoNoto`.
 
-    svg     il markup, così com'è
-
-In vanilla non fa niente: restituisce la stringa che le dai, perché di là il
-markup si infila e basta. Esiste per il gemello in React, dove non è banale —
-là il markup grezzo ha bisogno di un elemento che lo contenga, e uno `<span>`
-in più cambia l'albero. Quindi il gemello smonta l'SVG e ne ridisegna uno vero
-con gli stessi attributi: fuori esce lo stesso elemento, senza involucro.
+### `Google`, `Marchio` — i due loghi (`grafica/Marchi.tsx`)
 
 ### `Etichetta` — il nome di una cosa, dentro a una riga
 Assorbe: `sc-eti` `lista-eti` `imp-eti` `agg-eti` `stat-eti` `som-eti` `seg-eti` `conc-eti`
@@ -156,12 +134,12 @@ Assorbe: `q-chip` `chip` `agg-area` `q-chip-data`
 
 ### `Segmenti` — una scelta che vale subito
     Come Pastiglie, ma dice ANCHE quale scelta è in vigore. La seconda metà si
-    dimenticava a mano: prove/schermate/clic.js la pretende.
+    dimenticava a mano: prove/schermate/clic.ts la pretende.
 
 ### `Statistica`
     valore · eti · ico
 
-### `Niente` — lo stato vuoto
+### `Vuoto` — lo stato vuoto (`componenti/Vuoto.tsx`)
 Assorbe: `vuoto` `som-vuoto` `som-vuota`
 
     titolo · dice · azione
@@ -195,7 +173,7 @@ Assorbe: `fs-barra` `bil-barra` `ab-prog-barra`
 ### `Sezioni` — le linguette dentro a una porta
     voci · quale
     Tutte le barre di sezione hanno la stessa forma e la stessa altezza:
-    prove/schermate/sezioni.js lo pretende.
+    prove/schermate/sezioni.ts lo pretende.
 
 ### `Avviso` — il messaggio che passa
     dice · azione (l'annulla) · durata
@@ -212,6 +190,3 @@ di più, che è anche quello che rende di più:
     3. Scheda       35            8. Segmenti     14
     4. Elenco       31            9. Statistica    6
     5. Campo        30           10. Niente        9
-
-Ogni forma che passa ai pezzi in vanilla è **una forma già pronta per React**,
-perché le proprietà sono le stesse. Il lavoro non si fa due volte.

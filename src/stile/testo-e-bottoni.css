@@ -36,7 +36,7 @@
    COME VA A CAPO LA PROSA
 
    Due cose misurate sulle quaranta schermate, in chiaro e in scuro, su
-   telefono e su desktop (prove/strumenti/rapporto-design.js).
+   telefono e su desktop (prove/strumenti/rapporto-design.ts).
 
    SESSANTA ULTIME RIGHE CON UNA PAROLA SOLA. Non contate: misurate, cioè
    l'ultima riga larga meno di un quinto della più larga. «…l'azione.» a 44px
@@ -126,7 +126,7 @@ b, strong { font-weight: var(--peso-titolo); }
    della cattura, erano bianco su bianco. Il gettone giusto c'era già
    (`--accento-ink`, che in scuro è #10222b) ed era usato in sedici posti;
    mancava nei due più importanti.
-   Nessuna prova lo vedeva perché `prove/design/colori.js` aveva un'esenzione
+   Nessuna prova lo vedeva perché `prove/design/colori.ts` aveva un'esenzione
    scritta apposta per questi tasti, nata quando il marchio era una
    sfumatura viola-ciano su cui il bianco non passava. Il marchio è
    cambiato, l'esenzione è rimasta, ed è diventata una coperta. Tolta.
@@ -223,7 +223,7 @@ input[type="number"], textarea, select {
   /* il colore del bordo NON si anima: `forma.ts` lo spegne (lo ridisegna lui
      come filo) e a ogni nuova misura lo riaccende per rileggerlo. Con la
      transizione, il bordo vero ripartiva a sfumare ogni volta e per un
-     attimo si vedevano due bordi uno sopra l'altro (prove/design/bordi.js, «dipinto
+     attimo si vedevano due bordi uno sopra l'altro (prove/design/bordi.ts, «dipinto
      due volte»). Prima nei fogli il bordo era trasparente e non succedeva */
   transition: box-shadow var(--t-veloce);
   box-shadow: var(--e1);
@@ -245,7 +245,7 @@ input[type="date"]:hover, input[type="number"]:hover, textarea:hover, select:hov
    Mezza sfocatura e la fascia sfuma prima di arrivare all’angolo: la
    differenza fra le due curve finisce dentro il gradiente e non si vede più.
    Vale la stessa regola dell’ombra dura usata come bordo, ed è controllata
-   in prove/design/bordi.js. */
+   in prove/design/bordi.ts. */
 input[type="text"]:focus, input[type="url"]:focus, input[type="time"]:focus,
 input[type="date"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
   outline: none; border-color: var(--accento);

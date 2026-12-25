@@ -154,7 +154,7 @@ export function setRitmoGiorno(k: Giorno, patch: Partial<RegistroGiorno>) {
   var s = load();
   if (!s.ritmoGiorno) s.ritmoGiorno = {};
   var cur = s.ritmoGiorno[k];
-  if (!cur) { var b = ritmoDi(k); cur = { sveglia: b.sveglia, sonno: b.sonno, pasti: JSON.parse(JSON.stringify(b.pasti)) }; }
+  if (!cur) { var b = ritmoDi(k); cur = { sveglia: b.sveglia, sonno: b.sonno, pasti: JSON.parse(JSON.stringify(b.pasti)) } as RegistroGiorno; }
   if (patch.sveglia != null) cur.sveglia = patch.sveglia;
   if (patch.sonno != null) cur.sonno = patch.sonno;
   if (Array.isArray(patch.pasti)) cur.pasti = patch.pasti;

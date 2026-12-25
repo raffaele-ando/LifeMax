@@ -101,7 +101,7 @@
   /* L'AREA DEL DITO NON PUÒ PIÙ VENIRE DA UNO PSEUDO-ELEMENTO dove la forma è
      un ritaglio: un ritaglio taglia anche il tocco, e quei 44px sporgevano dal
      riquadro. La prima volta si erano salvate due caselle su sei; le altre le
-     ha trovate prove/design/bordi.js, che guarda tutto quello che sporge in
+     ha trovate prove/design/bordi.ts, che guarda tutto quello che sporge in
      duecentodieci schermate: `.lista-azione` perdeva undici pixel per lato e
      `.diario-annulla` sedici. Allora si fanno grandi DAVVERO.
      Quaranta e non ventisei: le righe sono già alte più di così, quindi non si
@@ -112,7 +112,7 @@
   .riga-azione .spunta, .tl-check, .lista-azione { width: 44px; height: 44px; }
   /* QUARANTAQUATTRO, NON QUARANTA. Il pavimento di questa app era 40px, con
      tre comandi ammessi a quella misura: una scelta presa una volta e tenuta
-     ferma da `prove/schermate/tocco.js`. Le linee guida di Apple dicono 44pt, e la
+     ferma da `prove/schermate/tocco.ts`. Le linee guida di Apple dicono 44pt, e la
      differenza non è di gusto — sotto i 44 il dito comincia a mancare il
      bersaglio una volta ogni tante, che è il genere di difetto che non dà
      errore e non si vede in nessuno scatto. Le righe che ospitano queste

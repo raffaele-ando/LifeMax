@@ -24,7 +24,7 @@ import type { ApiLM } from '../dati/dati';
    Ascoltandolo anche di qua, React ridisegnava lo stesso e la regola saltava.
 
    Lo stesso vale per `lm:change`: se arriva mentre un campo ha il fuoco si
-   segna e si aspetta. `prove/cloud/firebase-finto.js` è la prova che lo pretende. */
+   segna e si aspetta. `prove/cloud/firebase-finto.ts` è la prova che lo pretende. */
 
 function staDigitando(): boolean {
   const e = document.activeElement;

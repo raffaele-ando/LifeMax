@@ -433,6 +433,6 @@ Con la sentinella attiva e l'accesso a LifeMax fatto, i limiti di prima
 | `server/sentinella/sentinella.ts` | il Durable Object di ogni utente: permessi cifrati, specchio, coda, sveglia ogni 10 minuti |
 | `server/sentinella/fornitori.ts`, `identita.mjs`, `cifra.mjs`, `config.mjs` | Google e Microsoft dal server, il gettone di Firebase, la cifratura, i segreti |
 | `src/fogli/Calendari.tsx` | il pannello |
-| `prove/calendari/google-e-outlook.js` | la prova della strada nel browser, con un Google e un Microsoft finti |
-| `prove/calendari/sentinella.js` | la sentinella da sola: sicurezza, cifratura, rinnovo, sveglia, coda |
-| `prove/calendari/server.js` | l'app vera davanti alla sentinella: collegare, fantasmi, app chiusa, la sera |
+| `prove/calendari/google-e-outlook.ts` | la prova della strada nel browser, con un Google e un Microsoft finti |
+| `prove/calendari/sentinella.ts` | la sentinella da sola: sicurezza, cifratura, rinnovo, sveglia, coda |
+| `prove/calendari/server.ts` | l'app vera davanti alla sentinella: collegare, fantasmi, app chiusa, la sera |

@@ -142,4 +142,4 @@ export async function manda(iscrizione: Iscrizione, dati: unknown, vapid: Vapid,
   return { stato: r.status, detto: detto };
 }
 
-export const base64url = B;
+export const base64url: any = B;

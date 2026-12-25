@@ -22,9 +22,9 @@ la più breve.
 Cercare, per parola (le parole del pacco sono in inglese):
 
 ```sh
-node strumenti/segni/cerca.mjs orologio        # niente: prova in inglese
-node strumenti/segni/cerca.mjs clock
-node strumenti/segni/cerca.mjs deadline calendar
+node strumenti/segni/cerca.ts orologio        # niente: prova in inglese
+node strumenti/segni/cerca.ts clock
+node strumenti/segni/cerca.ts deadline calendar
 ```
 
 Per ogni candidato dice se è **già preso** e con che significato: così non
@@ -33,18 +33,18 @@ si sceglie due volte la stessa figura per due cose diverse.
 Portarne uno dentro l'app:
 
 ```sh
-node strumenti/segni/prendi.mjs calendar-clock scadenza "una data entro cui"
+node strumenti/segni/prendi.ts calendar-clock scadenza "una data entro cui"
 ```
 
 Scrive il tracciato in `src/grafica/icone.ts`, in fondo, con accanto da dove
 viene e che cosa vuol dire. Quel commento non è decorazione: `cerca.mjs` lo
-legge per dire «già preso», e `prove/design/icone.js` per controllare che ogni
+legge per dire «già preso», e `prove/design/icone.ts` per controllare che ogni
 segno abbia un significato e che nessun significato sia scritto due volte.
 
 Dopo, sempre:
 
 ```sh
-node prove/design/icone.js
+node prove/design/icone.ts
 ```
 
 ## Cosa NON fare
@@ -59,7 +59,7 @@ node prove/design/icone.js
 
 ```sh
 npm pack lucide-static && tar xzf lucide-static-*.tgz
-node strumenti/segni/aggiorna.mjs ./package
+node strumenti/segni/aggiorna.ts ./package
 ```
 
 I segni già presi restano dove sono: `src/grafica/icone.ts` è un file a sé e non
@@ -78,7 +78,7 @@ che non c'entra con i segni ma vive di formule come loro.
   rientrato per il bordo, e il tracciato SVG per il logo e le icone.
   Serve al logo, alle icone e alle prove: nell'app la stessa geometria vive in
   `src/grafica/angoli.ts`, scritta una seconda volta perché quella deve girare nel
-  browser senza moduli. Le costanti sono le stesse e `prove/design/angoli.js`
+  browser senza moduli. Le costanti sono le stesse e `prove/design/angoli.ts`
   controlla che non divergano.
 - ~~`squircle.mjs`~~ e ~~`misure.mjs`~~ **sono in pensione**, e con loro
   `misure.json`. Generavano trecentoquattordici kilobyte di `clip-path:
@@ -92,7 +92,7 @@ che non c'entra con i segni ma vive di formule come loro.
   Non si tocca più niente qui quando si cambia un raggio: si cambia il
   `border-radius` nel foglio di stile e basta.
 - **`scene.json`** — le cinquantadue schermate, pannelli e stati su cui girano
-  `prove/design/bordi.js` e `prove/schermate/stati.js`: le pagine, i pannelli delle
+  `prove/design/bordi.ts` e `prove/schermate/stati.ts`: le pagine, i pannelli delle
   impostazioni, la *Giornata* nei suoi quattro orizzonti, le due sezioni di
   *Scoperte*, la review della sera, la barra della ricerca, un avviso di
   conferma, il menu «Altro», il timer avviato, il toast con l'annulla, e le
@@ -106,10 +106,10 @@ che non c'entra con i segni ma vive di formule come loro.
   misurare la pagina sbagliata. Per coprire uno stato in più si aggiunge una
   scena qui, col suo `prova`.
 - **`icone.mjs`** — rifà l'icona dell'app, il logo dentro `icons.js` e tutte le
-  PNG. `node strumenti/segni/icone.mjs`.
+  PNG. `node strumenti/segni/icone.ts`.
 
-Non c'è più nessun ordine da rispettare: `node prove/design/bordi.js` e
-`node prove/design/angoli.js` si lanciano quando si vuole, e non c'è niente da
+Non c'è più nessun ordine da rispettare: `node prove/design/bordi.ts` e
+`node prove/design/angoli.ts` si lanciano quando si vuole, e non c'è niente da
 rigenerare prima.
 
 ### Che cos'è, esattamente
@@ -341,7 +341,7 @@ bordo c'è in tutte e ventiquattro le direzioni, con la stessa luminanza.
    ritaglio diventa `none`, l'elemento resta a spigoli e l'anello, senza più
    ritaglio, dipinge un rettangolo pieno di colore sopra tutta la scheda. Il
    controllo va fatto sul valore ARROTONDATO: 0.02px non è zero, ma stampato
-   diventa «0». Adesso `prove/design/angoli.js` passa ogni tracciato generato a
+   diventa «0». Adesso `prove/design/angoli.ts` passa ogni tracciato generato a
    `CSS.supports`.
 3. La corrispondenza fra la lista di punti dell'angolo e gli assi del box
    cambia da angolo a angolo, perché girando in senso orario si entra da un
@@ -363,10 +363,10 @@ bordo c'è in tutte e ventiquattro le direzioni, con la stessa luminanza.
    il filo sembrava disegnato a mano. Adesso i due contorni sono la stessa
    curva a raggi diversi, campionata NEGLI STESSI PUNTI: sbagliano nella stessa
    direzione e la fascia resta fra 0.98 e 1.00. Si vedeva a occhio prima che una prova lo misurasse —
-   adesso `prove/design/angoli.js` confronta quanto è scuro il bordo sul fianco e
+   adesso `prove/design/angoli.ts` confronta quanto è scuro il bordo sul fianco e
    sulla curva e pretende che combacino entro 12 valori su 255.
 
-Gli ultimi quattro li ha trovati una prova sola, `prove/design/bordi.js`, che guarda
+Gli ultimi quattro li ha trovati una prova sola, `prove/design/bordi.ts`, che guarda
 OGNI bordo in cinquanta schermate per cinque combinazioni di larghezza e
 tema. A occhio se ne erano visti tre o quattro; lei ne ha contati settanta.
 
@@ -403,7 +403,7 @@ tema. A occhio se ne erano visti tre o quattro; lei ne ha contati settanta.
     quarantadue hanno smesso di aprire il pannello: il clic finiva nel vuoto e
     la scena misurava la pagina che c'era sotto. Otto misure identiche della
     stessa schermata, e nessun errore da nessuna parte — il generatore ha
-    continuato a dire che andava tutto bene, `prove/design/bordi.js` a passare, e le
+    continuato a dire che andava tutto bene, `prove/design/bordi.ts` a passare, e le
     pastiglie di Impostazioni, Backup, Primi passi, Sonno e pasti, Aree,
     Promemoria, Registro tecnico e Scienza sono rimaste archi di cerchio
     finché non le ha viste un occhio. Adesso ogni scena porta un `prova`: un
@@ -439,7 +439,7 @@ tema. A occhio se ne erano visti tre o quattro; lei ne ha contati settanta.
     gira nello stesso verso del rettangolone (le mappe degli altri tre
     scambiano o specchiano gli assi) e va percorso al rovescio; nell'anello va
     al rovescio il contorno interno. La forma sui pixel è identica, misurata.
-    E `prove/design/angoli.js` adesso raccoglie i pezzi di sintassi che i tracciati
+    E `prove/design/angoli.ts` adesso raccoglie i pezzi di sintassi che i tracciati
     usano davvero e pretende che la condizione del `@supports` li nomini tutti:
     una rete che non prova quello che protegge non è una rete.
 14. **Una scena che misurava a seconda dell'ora del giorno.** La scena della
@@ -469,7 +469,7 @@ tema. A occhio se ne erano visti tre o quattro; lei ne ha contati settanta.
     Non si cura con un'altra regola di stile: si cura facendo scorrere un
     FIGLIO. Adesso il pannello sta fermo — maniglia e testata comprese — e
     scorre `.sheet-corpo`; la console del registro tecnico ha preso una
-    cornice sua, che non si muove. `prove/design/bordi.js` lo cerca dappertutto
+    cornice sua, che non si muove. `prove/design/bordi.ts` lo cerca dappertutto
     (controllo 11), e la seconda volta che è girato ne ha trovato uno che
     l'occhio non aveva visto.
 17. **Un `box-shadow` con lo spread non è un'ombra: è un bordo travestito.**
@@ -483,7 +483,7 @@ tema. A occhio se ne erano visti tre o quattro; lei ne ha contati settanta.
     non dà nessun difetto: la fessura c'è lo stesso ma la sfocatura la copre,
     ed è per questo che le elevazioni dell'app non si sono mai viste. La cura
     è dichiarare un bordo vero e lasciare che l'anello lo ridisegni; il
-    controllo 10 di `prove/design/bordi.js` cerca solo le ombre a sfocatura zero.
+    controllo 10 di `prove/design/bordi.ts` cerca solo le ombre a sfocatura zero.
 18. **Il contorno del fuoco su un contenitore che il fuoco se lo vede dare.**
     Il pannello ha `tabindex="-1"` e riceve `focus()` da codice quando si
     apre, per portarci dentro la tastiera e il lettore di schermo. Il browser

@@ -66,7 +66,7 @@ var SCORRI = {
      il tocco ancora un tocco, e dopo `touchend` sintetizza un clic su
      quello che c'era sotto il dito: sfogliando sopra al tasto «Fatto» si
      cambierebbe schermata E si spunterebbe la cosa. Misurato su Chromium
-     (`prove/schermate/scorri.js`): il clic arriva fino a 12px di spostamento e a 20
+     (`prove/schermate/scorri.ts`): il clic arriva fino a 12px di spostamento e a 20
      non arriva piu'. Stando sopra quella soglia il problema non esiste e
      non serve nessuno che ingoi i clic — c'era, e non serviva a niente. */
   colpo: 25,      /* px, se e' un colpo secco */

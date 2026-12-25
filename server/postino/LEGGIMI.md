@@ -448,7 +448,7 @@ node server/postino/prova-piano.ts            # chi tocca adesso: fusi, ora lega
 node server/postino/prova-worker.ts           # il giro intero, con un KV finto
 node server/postino/prova-worker.ts --unico   # lo stesso, sul file da incollare
 node server/postino/prova-chiavi.ts           # la pagina delle chiavi, in un browser vero
-node prove/schermate/promemoria.js                   # il lato app, in un browser vero
+node prove/schermate/promemoria.ts                   # il lato app, in un browser vero
 ```
 
 `prova.ts` ha bisogno di `npm i http_ece` (serve solo a confrontare, non al
@@ -476,5 +476,5 @@ La copia buona è questa. Si cambia qui, e si ricopia:
 
     cp promemoria/chiavi.html public/promemoria/chiavi.html
 
-`prove/schermate/promemoria.js` controlla che le due siano la stessa: se divergono, il
+`prove/schermate/promemoria.ts` controlla che le due siano la stessa: se divergono, il
 link apre una pagina che non è quella che è stata scritta.

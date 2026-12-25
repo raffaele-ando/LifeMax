@@ -130,7 +130,7 @@
 /* il terzo esito segue la barra: centrato sulla stessa colonna */
 .fuoco-fascia { max-width: 588px; margin-inline: auto; }
 /* IL PAVIMENTO DEI BERSAGLI VALE ANCHE QUI: 44px, come in tutta l'app
-   (`prove/schermate/tocco.js`). Era 34 — smorzato nel colore, e smorzato anche nella
+   (`prove/schermate/tocco.ts`). Era 34 — smorzato nel colore, e smorzato anche nella
    misura, che è un'altra cosa: un comando che si vuole disponibile ma non
    invitante si spegne col colore, non rimpicciolendo il punto dove va il
    dito. */

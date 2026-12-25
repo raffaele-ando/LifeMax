@@ -13,7 +13,7 @@ senza account e senza rete.
 npm install
 npm run dev            # sviluppo, ricarica da solo
 npm run build:nuovo    # controlla i tipi e costruisce il sito nella radice
-npm run prove          # tutte le prove; `node prove/tutte.js timer` per una
+npm run prove          # tutte le prove; `node prove/tutte.ts timer` per una
 ```
 
 Il sito costruito (`index.html`, `pacco/`…) **si committa**: un push sul ramo di

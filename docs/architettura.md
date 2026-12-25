@@ -2,6 +2,22 @@
 
 TypeScript, React e Vite. Il build scrive il sito nella radice del ramo.
 
+**Che cosa è scritto come, e perché.** Tutto quello che si vede è React; tutto il
+codice è TypeScript. Restano fuori apposta:
+
+- i dati, la sincronizzazione, i calendari, i promemoria e il registro: TypeScript
+  senza React, perché non disegnano niente;
+- trascinamento, scorrimento, coriandoli e forma degli angoli: TypeScript senza
+  React, perché lavorano a ogni fotogramma;
+- lo stile: CSS, che il browser legge da sé;
+- `/info` e `/privacy`: HTML, perché si leggono anche senza JavaScript;
+- i tracciati delle icone (`grafica/icone.ts`): dati generati, che solo `Segno`
+  mette in pagina;
+- `server/postino/worker-unico.js`: generato, si incolla nel pannello di Cloudflare.
+
+HTML scritto dentro a una stringa non ce n'è: `prove/progetto/forme-ripetute.ts`
+diventa rossa se ne torna una.
+
 ## Dove sta cosa
 
 ```
@@ -13,8 +29,10 @@ src/
     iscrizioni.ts   il registro di schermate e pannelli
     stato.ts        che cosa si sta guardando
     …               navigazione, fogli, messaggi, campi, account, suoni…
-    viste/          una per argomento: adesso, giornata, diario, rituali, timer…
-  schermi/          le schermate (React)
+    viste/          i conti di ogni schermata, senza disegno: adesso, giornata, timer…
+  cornice/          quello che sta attorno a ogni pagina (React): colonna, barra,
+                    linguette, messaggi, avvisi, testa dei pannelli, nota rapida
+  schermi/          le schermate (React), una cartella per quelle in più pezzi
   fogli/            i pannelli (React); porte.ts è il contratto delle loro proprietà
   componenti/       i pezzi dell'interfaccia: docs/componenti.md
   dati/             la verità; da fuori si importa solo `LM` da dati.ts
@@ -30,6 +48,7 @@ src/
   grafica/          icone, angoli, grafici, illustrazioni
   gesti/            animazioni, scorrimento, trascinamento
   stile/            token.css (colori), indice.css (l'app: 18 file in ordine), lab.css
+  sw/               il service worker: il build lo scrive in sw.js, in radice
   lab/              il laboratorio del design, caricato solo se serve
 server/
   sentinella/       il Worker di Cloudflare: calendari e accesso con Google
@@ -55,9 +74,13 @@ controlla solo le pagine al suo livello o sotto.
   ascoltatori stanno in una funzione `avvia…()` che `app.ts` chiama in ordine.
 - Una variabile si scrive solo nel file che la dichiara; da fuori si usa la sua
   funzione `metti…()`.
-- Niente in `app/` importa React. Le schermate si iscrivono in
+- Niente in `app/` importa React. Schermate, pannelli e cornice si iscrivono in
   `app/registro-schermi.tsx`, il solo modulo che conosce tutti e due.
-- Il laboratorio e il cloud si caricano dopo: `prove/progetto/pacco.js`
+- Un campo con il fuoco sospende i ridisegni (`usaLM`): chi cambia un dato mentre
+  si scrive chiama `render()`.
+- Quattro controlli di tipi (`npm run tipi`): l'app, il service worker, il server e
+  le prove, ognuno con le regole e i tipi del posto dove gira.
+- Il laboratorio e il cloud si caricano dopo: `prove/progetto/pacco.ts`
   controlla che restino pezzi separati.
 - `dati/` non conosce l'interfaccia, e segue la stessa regola di `app/`: nel corpo
   di un file niente chiamate agli altri; l'avvio sta in `dati.ts`. Ogni modifica passa da `LM.save()`.
@@ -66,7 +89,7 @@ controlla solo le pagine al suo livello o sotto.
 
 Chiavi del browser, nomi nel database, indirizzi, classe del Worker: li
 conoscono i dati già scritti e altri servizi. L'elenco e il perché stanno in
-`prove/progetto/nomi-fissi.js`, che diventa rossa se uno sparisce.
+`prove/progetto/nomi-fissi.ts`, che diventa rossa se uno sparisce.
 
 ---
 
@@ -97,7 +120,7 @@ npm run tipi           # solo il controllo dei tipi
 Il build esce **nella radice** — `index.html` più `pacco/` — perché è da lì
 che GitHub Pages serve il ramo, così com'è, senza nessun passaggio. Vuol dire
 che quei file vanno **committati**, e che se sono vecchi il sito è vecchio:
-`node prove/progetto/pacco.js` ricostruisce in una cartella temporanea e confronta,
+`node prove/progetto/pacco.ts` ricostruisce in una cartella temporanea e confronta,
 così quel «vecchio» si scopre lì invece che in rete.
 
 Per un giro il build usciva in `docs/`, e la radice era rimasta senza
@@ -113,23 +136,6 @@ Prima erano due build — esbuild per il sito e Vite in modalità libreria per
 l'isola React — e due motori vogliono dire due posti dove una regola può
 essere diversa: infatti per un giro intero l'isola è finita nel pacco in
 versione di sviluppo senza che nessuno lo notasse.
-
-```
-src/
-  main.tsx            l'avvio: l'ordine in cui i pezzi entrano, e perché
-  index.html          lo scheletro (un solo <script type="module">)
-  app/app.ts          il motore: router, navigazione, fogli, toast, timer,
-                      gesti, e i pezzi di corpo che i componenti chiamano
-  app/registro-schermi.tsx   il solo modulo che conosce React e app.ts insieme
-  schermi/*.tsx       le sette schermate
-  fogli/*.tsx         i quindici pannelli, più fogli/porte.ts (il contratto
-                      delle loro proprietà)
-  pezzi/              i pezzi dell'interfaccia, usaLM, e le quattro funzioni
-                      di stringa che restano
-  dati/dati.ts        la verità: fusione, lapidi, backup — non si tocca
-  tipi/stato.ts       la forma dei dati, e COME_UNIRE
-  segni/ grafici/ forma/ nuvola/ promemoria/ registro/ lab/
-```
 
 ### Il registro degli schermi, e perché il pacco non si divideva
 
@@ -176,7 +182,7 @@ Due cose si caricano da sé quando servono, e non prima:
   funziona lo stesso senza — solo su questo dispositivo — e farle aspettare la
   rete vorrebbe dire uno schermo bianco a chi non ce l'ha.
 
-`node prove/progetto/pacco.js` tiene ferme tutte e due, perché un `import` messo in
+`node prove/progetto/pacco.ts` tiene ferme tutte e due, perché un `import` messo in
 cima al file le rimetterebbe dentro al pezzo principale senza che Vite si
 lamenti.
 
@@ -228,12 +234,8 @@ Ogni pezzo dice il **ruolo** e mai l'aspetto — `tipo="pieno"` e non
 `tipo="blu"` — così la regola di `docs/design.md` («uno pieno per schermata») vive
 nel codice invece che nelle teste.
 
-`prove/progetto/forme-ripetute.js` sono **due cricchetti**, e dicono la stessa cosa da due lati:
-quante volte una forma è scritta a mano (230, tetto 230) e quali pezzi
-esistono e non li chiama nessuno (13 su 19). Non sono due problemi, è uno — le
-schermate scrivono il markup invece di chiedere il pezzo. Nessuno dei due
-numeri può salire; ogni volta che scendono si abbassa il tetto. Il debito si
-paga a rate.
+`prove/progetto/forme-ripetute.ts` conta quante volte una forma è scritta a mano:
+il numero può solo scendere, e quando scende si abbassa il tetto.
 
 Il cricchetto leggeva solo `app.js` mentre le stesse forme le scrivevano anche
 i componenti: **misurava mezzo codice.** Adesso legge tutto `src/`, `class` e
@@ -256,7 +258,7 @@ per elemento — tag, classi, testo, id e i `data-` da cui dipendono i comandi:
 
 Adesso il codice di prima non c'è più, quindi non c'è più nessun posto a cui
 tornare, e un interruttore che porta dove non c'è niente è peggio che non
-averlo. Quelle due prove sono diventate `prove/design/impronte.js`: la stessa
+averlo. Quelle due prove sono diventate `prove/design/impronte.ts`: la stessa
 macchina, un'altra domanda — l'albero è ancora quello di ieri? Le impronte
 stanno in `prove/design/impronte.json` e si aggiornano con `--aggiorna`, così una
 differenza voluta si vede nel diff accanto al codice che l'ha causata.
@@ -276,7 +278,7 @@ tengono l'ascoltatore vero del browser, e la ragione sta in
 `#sheet-corpo` a ogni ridisegno, quindi il campo era un elemento nuovo e
 ripartiva da quello che dicono i dati; React invece riusa il nodo che sta
 nella stessa posizione. Togliendo la scadenza di un'attività, il campo
-continuava a mostrare la data appena tolta. L'ha visto `prove/schermate/campi.js`. La
+continuava a mostrare la data appena tolta. L'ha visto `prove/schermate/campi.ts`. La
 cura è una `key` che cambia: il nodo rinasce, che è esattamente quello che
 succedeva prima.
 
@@ -288,7 +290,7 @@ legge il campo, lo trova diverso dal testo della nota, e lo **salva**: la nota
 nuova viene ribattezzata col nome di quella appena smistata. Una coda di
 cinque note diventa cinque copie della prima, e i testi originali non tornano
 più. Nessuna prova lo poteva vedere: guardano **uno schermo**, disegnato una
-volta. Da qui `prove/schermate/note-da-sistemare.js`, che conta la **sequenza** — smisti, la coda
+volta. Da qui `prove/schermate/note-da-sistemare.ts`, che conta la **sequenza** — smisti, la coda
 avanza, e la domanda è se quello che vedi adesso è la nota di adesso, gesto
 per gesto fino a svuotarla.
 
@@ -298,20 +300,15 @@ cambiava, e il tasto «Segna e vai avanti» leggeva il valore di quel momento.
 Con uno stato, chi preme le due cose una in fila all'altra arriva al tasto
 prima che il disegno sia stato rifatto, e il tasto legge ancora «nessuna
 scelta»: quello che avevi fatto non veniva registrato e non valeva i suoi
-punti. L'ha preso `prove/schermate/timer.js`. La cura è la traduzione fedele — un
+punti. L'ha preso `prove/schermate/timer.ts`. La cura è la traduzione fedele — un
 riferimento accanto allo stato, dove lo stato accende la pastiglia e il
 riferimento risponde a «cos'hai scelto» adesso — e dove il codice di prima
 leggeva i CAMPI (il ritmo di base, il nome di una nuova area) li rilegge anche
 questo. Leggere i campi è l'unica risposta che non può essere in ritardo.
 
-**E una cosa dei moduli, non di React.** `sottoNav()` **sposta** il nodo delle
-linguette della vista dentro a una riga nuova, dopo che la pagina si è
-disegnata. Per il codice di prima è una furbizia che funziona; per React è un
-figlio portato via dall'albero, e al ridisegno dopo `insertBefore` lo cerca in
-un padre in cui non c'è più. La soluzione è un **portale**: il contenitore
-delle linguette lo crea il registro a mano come figlio diretto di `#vista`, e
-React ci disegna dentro — il nodo può finire dove vuole, di un portale gli
-importa il contenitore e non dove sta appeso.
+**Un gesto che non è di React si aggancia una volta per nodo.** React tiene lo
+stesso elemento fra un disegno e l'altro: riagganciare il trascinamento a ogni giro
+vorrebbe dire spostare la stessa cosa dieci volte. Vedi `gesti/trascina.ts`.
 
 **Portare in React non è ridisegnare.** Una schermata entrava fra le
 convertite solo quando era *identica* a quella di prima. È un cambio di
@@ -366,7 +363,7 @@ Adesso ci sono due cose, e sono cose diverse:
   copia al posto di tutto. Il secondo è la sola cosa nell'app che toglie, e
   quindi prende una copia locale prima di farlo.
 
-`prove/cloud/firebase-finto.js` tiene tutt'e due le strade, con un Firebase finto che adesso
+`prove/cloud/firebase-finto.ts` tiene tutt'e due le strade, con un Firebase finto che adesso
 si ricorda anche le copie di sicurezza — prima le buttava via, e la rete di
 sicurezza dell'accesso non la guardava nessuno.
 
@@ -406,7 +403,7 @@ se no l'accesso con Google smette di funzionare.
 
 `_headers` ha una regola sola, e ci sono due motivi per cui deve restarne una
 sola — tutti e due irreparabili dal lato del server. `node
-prove/progetto/intestazioni.js` li tiene fermi; stanno scritti dentro il file.
+prove/progetto/intestazioni.ts` li tiene fermi; stanno scritti dentro il file.
 
 Tutto persiste in `localStorage` del browser. Al primo avvio parte l'onboarding
 (3 passi, <2 minuti) con l'opzione **"Parti con 8 settimane di dati demo"** per
@@ -543,7 +540,7 @@ disegna l'ombra e il contorno di messa a fuoco, e un ritaglio pieno li portava v
 tutti e due — l'app non aveva più nemmeno un'ombra in centoventi punti che ne
 dichiaravano una, e il fuoco da tastiera si spostava senza lasciare traccia. Il
 dettaglio sta in `strumenti/segni/LEGGIMI.md`; le prove che lo tengono in piedi sono
-`prove/design/angoli.js` (i pixel), `prove/design/bordi.js` (250 schermate) e `prove/schermate/stati.js`
+`prove/design/angoli.ts` (i pixel), `prove/design/bordi.ts` (250 schermate) e `prove/schermate/stati.ts`
 (l'app mentre reagisce).
 
 ## Perché è fatto così (sintesi — la vista Scienza cita tutto)
@@ -646,47 +643,6 @@ Il registro fa parte dello stato, quindi si salva e si sincronizza come il resto
 
 Nota sugli XP: completare una cosa dà XP; se **togli la spunta** (l'avevi messa per
 errore) gli XP vengono **restituiti**, così il conteggio resta corretto.
-
-## Struttura
-
-```
-src/index.html      lo scheletro (nav, overlay cattura, toast) e un <script>
-src/main.tsx        l'avvio: l'ordine in cui i pezzi entrano, e perché
-src/app/app.ts      router, navigazione, fogli, toast, timer, gesti, onboarding,
-                    e i pezzi di corpo che i componenti chiamano
-src/app/registro-schermi.tsx   chi disegna che cosa: il solo modulo che
-                    conosce React e app.ts insieme
-src/schermi/*.tsx   le sette schermate
-src/fogli/*.tsx     i quindici pannelli
-src/fogli/porte.ts  che proprietà vuole ciascuno: un contratto, non un elenco
-src/componenti/          i pezzi, usaLM (il ponte coi dati), le funzioni di stringa
-src/dati/dati.ts    stato, XP/serie/esperimenti, fusione, lapidi, seed demo
-src/tipi/stato.ts   la forma dei dati, e COME_UNIRE
-src/grafica/icone.ts  iconografia SVG proprietaria + logo Google
-src/grafica/        micro-libreria SVG: sparkline, trend, heatmap, barre, anello, A/B
-src/grafica/          la curva di Apple applicata al DOM vero, a runtime
-src/nuvola/         Firebase: accesso Google + sync Firestore
-src/calendari/      Google Calendar e Outlook nei due sensi, e il LEGGIMI per attivarli
-src/promemoria/     le notifiche: il pezzo che parla col Worker postino
-src/registro/       il registro tecnico
-src/stile/app.css   design system: token, 2 skin, chiaro/scuro, mobile
-public/             icone, manifest, sw.js, _headers: copiati così come sono
-index.html pacco/   ← il sito costruito, committato: è quello che Pages serve
-prove/              un file, un controllo — `npm run prove` li gira tutti
-prove/comune/       quello che le prove si passano (dove servire il sito)
-firestore.rules     regole di sicurezza (accesso limitato ai propri dati)
-server/postino/            il Worker su Cloudflare, con le sue prove
-segni/              gli strumenti che riempiono src/grafica/icone.ts (Node)
-promemoria/         solo chiavi.html, generata: la pagina che fa le chiavi VAPID
-```
-
-**Cosa non c'è più.** `costruisci.mjs` e `assets/` (il build a esbuild e i
-nove file che serviva), `index.sorgente.html` con `index.html` generato,
-`react/` (l'isola e il suo Vite in modalità libreria), `assets/pezzi.js` (le
-quindici forme come stringhe: ne restano quattro in `src/componenti/stringhe.ts`,
-che `app.ts` usa dove costruisce ancora HTML). E le dieci finestre globali —
-`LM_APP`, `LM_REACT`, `LM_PACCO`, `PZ` — che erano il modo di avere un
-confine senza avere i moduli.
 
 ### Grafici
 

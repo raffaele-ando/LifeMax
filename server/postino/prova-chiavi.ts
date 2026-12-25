@@ -12,7 +12,7 @@ import { intestazioneVapid, base64url as B } from './push.ts';
 
 const QUI = path.dirname(new URL(import.meta.url).pathname);
 let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
+const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined });
 const p = await b.newPage();

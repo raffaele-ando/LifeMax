@@ -12,15 +12,19 @@ problemi veri.
 | `schermate/` | quello che si tocca: Oggi, giornata, scoperte, timer, promemoria, gesti |
 | `design/` | misure, colori, angoli, parole, impronte delle schermate |
 | `progetto/` | il sito costruito, i file nominati, i nomi che non si cambiano |
-| `strumenti/` | `foto` e `rapporto-design`: si guardano, non dicono sì o no da soli |
+| `strumenti/` | `foto`, `rapporto-design` e `stessa-pagina`: si guardano, non dicono sì o no da soli |
 | `comune/` | quello che le prove si passano: browser, emulatore, scene, dati vecchi |
 
 Le tre che proteggono i dati di chi usa l'app, da non saltare mai:
-`dati/versioni.js` (i dati e i backup di cinque versioni vere di prima),
-`cloud/due-versioni.js` (app vecchia e nuova sullo stesso account) e
-`progetto/nomi-fissi.js` (chiavi, database e indirizzi).
+`dati/versioni.ts` (i dati e i backup di cinque versioni vere di prima),
+`cloud/due-versioni.ts` (app vecchia e nuova sullo stesso account) e
+`progetto/nomi-fissi.ts` (chiavi, database e indirizzi).
 
-**DA DOVE SI SERVE IL SITO lo dice `comune/dove.js`, in un posto solo.** Le prove
+Sono in TypeScript, e Node le esegue così come sono (serve Node 22.18 o più nuovo). Le
+regole sui tipi sono meno severe di quelle dell'app (`prove/tsconfig.json`), ma i nomi
+dell'API dei dati si controllano: `LM.` seguito da una funzione che non c'è non compila.
+
+**DA DOVE SI SERVE IL SITO lo dice `comune/dove.ts`, in un posto solo.** Le prove
 pilotano un browser vero e interrogano il DOM da fuori: non sanno né gli
 importa chi ha scritto il markup, ed è per questo che sono sopravvissute
 intere al passaggio a TypeScript + React + Vite — cambiava il percorso.
@@ -31,13 +35,13 @@ nasce un modulo — il giorno che qualcuno se ne dimentica, la prova continua a
 dire «tutto a posto» avendo guardato metà del codice.
 
 Le prove del postino stanno di là, in `server/postino/`, perché lì c'è anche
-la parte che gira sul server: `prova.mjs` (la cifratura, byte per byte contro
+la parte che gira sul server: `prova.ts` (la cifratura, byte per byte contro
 `http_ece`), `prova-piano.ts` (chi tocca adesso: fusi e ora legale),
 `prova-worker.ts` (il giro intero con un KV finto, e il pacchetto decifrato
 per vedere che cosa è arrivato davvero) e `prova-chiavi.ts` (la pagina che
 genera le chiavi, in un browser vero).
 
-- **schermate/clic.js** — dove finisce davvero il dito. Campiona una griglia di punti
+- **schermate/clic.ts** — dove finisce davvero il dito. Campiona una griglia di punti
   su tutta la pagina, scorrendola per intero, e chiede al browser chi
   riceve il clic in ognuno. Controlla due cose opposte: che nessun
   elemento si prenda punti molto oltre il proprio rettangolo (un'area
@@ -57,7 +61,7 @@ genera le chiavi, in un browser vero).
   prima. Chi guarda non pensa «manca un aggiornamento»: pensa di aver toccato
   male, e tocca di nuovo. La prova tocca ogni voce di ogni segmento di ogni
   pannello e pretende che l'accesa sia quella toccata.
-- **schermate/modalita.js** — apre tutti i pannelli da tutte le loro strade e li
+- **schermate/modalita.ts** — apre tutti i pannelli da tutte le loro strade e li
   chiude in tutti i modi (la x, Esc, toccando fuori). Dopo ogni
   combinazione controlla che niente sia rimasto `inert`, che lo
   scorrimento sia tornato e che la barra in basso riceva i clic. Un
@@ -66,7 +70,7 @@ genera le chiavi, in un browser vero).
   cinque pannelli che si aprono da dentro «Impostazioni» devono avere un tasto
   che porta scritto il nome del posto da cui vieni e che ti riporta lì — non
   che chiude tutto. Prima non c'era: si chiudeva e si riapriva.
-- **design/icone.js** — un segno, una cosa. Non guarda i pixel: legge il codice.
+- **design/icone.ts** — un segno, una cosa. Non guarda i pixel: legge il codice.
   Nessun disegno esiste sotto due nomi; nessun segno è invocato senza
   esistere né disegnato senza servire; un'icona delle aree non è mai anche
   un comando (altrimenti la stessa figura dice «la tua area» e due righe
@@ -84,7 +88,7 @@ genera le chiavi, in un browser vero).
   `<`, cioè essere davvero un tracciato. Senza quel controllo un taglio
   sbagliato le faceva confrontare i *significati* invece dei disegni, e
   passava dicendo «nessun disegno sotto due nomi» — vero, e senza senso.
-- **design/doppioni.js** — due comandi che fanno la stessa cosa nella stessa
+- **design/doppioni.ts** — due comandi che fanno la stessa cosa nella stessa
   schermata. Non guarda i nomi né le classi: clicca. Per ogni comando
   visibile parte da uno stato identico, lo preme, e registra cosa lascia —
   dove sei finito, com'è cambiato il salvataggio, che pannello si è
@@ -99,7 +103,7 @@ genera le chiavi, in un browser vero).
   che fanno le stesse cose». Ci mette qualche minuto: apre una pagina pulita
   per ogni comando.
 
-- **schermate/sezioni.js** — cambiare sezione non è ricaricare la pagina. Dentro la
+- **schermate/sezioni.ts** — cambiare sezione non è ricaricare la pagina. Dentro la
   stessa porta si anima solo il corpo (titolo e riga di linguette restano
   immobili), cambiando porta si anima tutto, e quello che sta FUORI dalla
   vista — barra in basso, colonna, banda — non viene ricostruito né quando
@@ -112,7 +116,7 @@ genera le chiavi, in un browser vero).
   nessuno, e basta che qualcuno rimetta un `<script>` nel sorgente HTML per
   tornare a scaricarli a ogni avvio senza che se ne accorga nessuno.
 
-- **dati/annulla.js** — annullare dal diario, anche quello di mesi fa. Quasi ogni
+- **dati/annulla.ts** — annullare dal diario, anche quello di mesi fa. Quasi ogni
   riga del diario è un dato salvato (una spunta, un check-in, una review, una
   nota) e si disfa togliendo quel dato: vale a qualunque distanza di tempo e
   non tocca nient'altro. Le righe di registro raccontano un cambiamento senza
@@ -127,18 +131,18 @@ genera le chiavi, in un browser vero).
   ogni cosa» e da «non è retroattivo rispetto a quelli che ho già messo nel
   passato».
 
-- **dati/campi-dello-stato.js** — ogni campo dello stato riempito e ritrovato dopo
+- **dati/campi-dello-stato.ts** — ogni campo dello stato riempito e ritrovato dopo
   ricaricamento, backup, file, cloud a pezzi e fusione; le sessioni del timer
   rimaste nelle copie; le bozze delle riflessioni; il diario senza tetto (6000
   righe, due finestre, memoria piena, uscita dall’account). Un campo
   nuovo senza campione la fa diventare rossa.
-- **dati/archivio.js** — niente si cancella: ogni gesto che toglie o riscrive lascia
+- **dati/archivio.ts** — niente si cancella: ogni gesto che toglie o riscrive lascia
   la cosa intera in archivio, si può rimettere, e lo saltano solo «Azzera
   tutto» e l'esempio.
-- **design/misure.js** — la scala delle misure letta nel foglio: caratteri, pesi,
+- **design/misure.ts** — la scala delle misure letta nel foglio: caratteri, pesi,
   spazi, raggi, cornici e interlinee sono token definiti una volta sola, e chi
   ne esce porta scritto il motivo. Non apre l'app.
-- **design/colori.js** — il contrasto del testo, su tutta l'app e nei due temi. Per
+- **design/colori.ts** — il contrasto del testo, su tutta l'app e nei due temi. Per
   ogni schermata legge il colore calcolato di ogni testo visibile e il fondo
   davvero dipinto sotto di lui — alfa composte e sfumature comprese, prendendo
   la fermata peggiore — e pretende il minimo di WCAG AA: 4.5:1, o 3:1 per il
@@ -164,7 +168,7 @@ genera le chiavi, in un browser vero).
   (`index.html`, manifest) vale `--pagina`. Le eccezioni, scritte nella prova
   col perché: il Design lab, i quattro colori del logo Google.
 
-- **design/distanze.js** — gli spazi fra gli elementi, misurati come una griglia. Per
+- **design/distanze.ts** — gli spazi fra gli elementi, misurati come una griglia. Per
   ogni schermata e a quattro larghezze prende la distanza fra due elementi
   incolonnati e pretende che stia sulla scala 0/4/8/12/16/24/32/40; che il
   contenuto cominci alla stessa altezza su tutte le pagine (la riga delle
@@ -178,7 +182,7 @@ genera le chiavi, in un browser vero).
   dal collasso di due margini indipendenti, e cambiavano da soli quando un
   contenitore diventava flex.
 
-- **schermate/promemoria.js** — le notifiche, dal lato app. Il service worker si
+- **schermate/promemoria.ts** — le notifiche, dal lato app. Il service worker si
   registra da sé; il permesso NON si chiede all'apertura (chiederlo appena
   apri è il modo più sicuro di farselo negare, e negato è senza appello); il
   piano di oggi perde le cose appena le fai e non contiene le abitudini senza
@@ -191,7 +195,7 @@ genera le chiavi, in un browser vero).
   aperti a `piano()` mentre `piano()` chiedeva a `restano()` il testo della
   nota. Con la nota spenta non si vedeva; accendendola l'app si fermava con lo
   stack pieno e la schermata restava a metà.
-- **design/angoli.js** — gli angoli sono quelli **continui di Apple**, non archi di
+- **design/angoli.ts** — gli angoli sono quelli **continui di Apple**, non archi di
   cerchio e nemmeno superellissi. Non guarda il CSS: guarda i pixel.
   La misura che separa le tre forme senza ambiguità è l'**area che l'angolo
   toglie** al quadrato, in unità di r² — non dipende da come si campiona e i
@@ -217,7 +221,7 @@ genera le chiavi, in un browser vero).
   sia sparito da `app.css`, che nessuna regola scritta a mano dia una forma
   col ritaglio, che in `src/main.tsx` la forma sia importata prima dell'app
   (se arrivasse dopo, il primo disegno della pagina avrebbe gli angoli tondi
-  normali) e che le sue costanti non siano divergute da `strumenti/segni/apple.mjs`.
+  normali) e che le sue costanti non siano divergute da `strumenti/segni/apple.ts`.
   Poi — ed è la prova che l'utente ha chiesto guardando una fotografia
   ingrandita, «non sono veri squircle di Apple» — **la curva che esce davvero**,
   misurata sui pixel di un elemento vero disegnato da `forma.js` nell'app: la
@@ -234,7 +238,7 @@ genera le chiavi, in un browser vero).
   loro, non col numero teorico, perché l'ultimo tratto della curva di Apple
   rientra di meno di un sesto di pixel — meno di quanto uno scatto a sei volte
   la risoluzione possa vedere.
-  Poi l'**icona**, che deve avere esattamente il tracciato di `strumenti/segni/apple.mjs`,
+  Poi l'**icona**, che deve avere esattamente il tracciato di `strumenti/segni/apple.ts`,
   e le PNG che iOS e Android mascherano da sé, che devono restare piene fino al
   bordo.
   Le trappole che ha corretto su sé stessa: il riquadro di prova troppo piccolo
@@ -245,7 +249,7 @@ genera le chiavi, in un browser vero).
   doppie di un `url("data:...")` dentro un attributo `style`, che chiudevano
   l'attributo; e il giro delle schermate che lasciava la pagina sull'ultima,
   dove l'elemento da misurare non c'è.
-- **schermate/adesso.js** — «adesso o dopo», la domanda a cui la schermata *Oggi* deve
+- **schermate/adesso.ts** — «adesso o dopo», la domanda a cui la schermata *Oggi* deve
   rispondere. Nasce da «mi sono confuso: l'attività che c'era mi sembrava
   quella dopo, per come era scritta», ed erano due difetti insieme: la scheda
   aveva lo stesso aspetto per «questa è di adesso» e «questa è la prossima, fra
@@ -260,7 +264,7 @@ genera le chiavi, in un browser vero).
   un'abitudine, che al posto di «Più tardi» ci sia «Salta oggi», che «Fatto» la
   spunti davvero — e che il timer non perda i suoi minuti (cercando l'azione
   per id non la troverebbe, e i minuti sparirebbero).
-- **schermate/giornata.js** — il resoconto della giornata: la notte, i pasti, le cose
+- **schermate/giornata.ts** — il resoconto della giornata: la notte, i pasti, le cose
   fatte senza scriverle. Tre famiglie di cose che si possono sbagliare.
   QUANDO SI CHIEDE: al mattino la notte, dalle 19 la giornata, una volta sola,
   mai sopra un pannello già aperto, mai alla primissima visita, e — la regola
@@ -276,7 +280,7 @@ genera le chiavi, in un browser vero).
   una cosa scritta dopo nasce già fatta, con gli XP e col segno `dopo`.
   E il pop-up chiuso vale «non adesso»: ricaricando non torna, ma la domanda
   si trova ancora nei Rituali — la promessa scritta nella nota è verificata.
-- **design/larghezze.js** — dieci larghezze, dal telefono piccolo al tablet. Le altre
+- **design/larghezze.ts** — dieci larghezze, dal telefono piccolo al tablet. Le altre
   prove ne guardano tre — 320, 390 e 1280 — e in mezzo c'è tutta la fascia dei
   tablet (768, 810, 834, 1024, 1180) che non guardava nessuno. È la fascia dove
   le cose si rompono in modo silenzioso: se la pagina diventa più larga del
@@ -291,7 +295,7 @@ genera le chiavi, in un browser vero).
   separare il riquadro visibile da quello d'impianto, quindi si prova il
   MECCANISMO — che il fondo della barra passi da `--vv-giu`, e che quel numero
   ci sia davvero qualcuno che lo scrive.
-- **schermate/adesso.js** ha una sezione nuova, «SI GUARDA, NON SI LEGGE». Nasce da
+- **schermate/adesso.ts** ha una sezione nuova, «SI GUARDA, NON SI LEGGE». Nasce da
   «migliora la ux della card nella pagina adesso: non ci deve essere scritto
   cosa è, devo guardarlo e capirlo subito». Prima l'unica differenza fra
   «questa è per adesso» e «questa comincia fra cinque ore» era una parola in
@@ -322,7 +326,7 @@ genera le chiavi, in un browser vero).
   rispetto a prima, dove «quando vuoi» non aveva nessuna barra: l'assenza però
   non è un segno — sembrava solo una scheda con meno roba, e a parità di tutto
   il resto le due schede erano identiche.
-- **schermate/campi.js** — i campi che si aprono col tocco: l'ora di un pasto, la
+- **schermate/campi.ts** — i campi che si aprono col tocco: l'ora di un pasto, la
   scadenza di un'attività. Nasce da «non funziona il pulsante "a un'altra ora"
   quando indico i pasti della giornata in Rituali», ed è finita in tre puntate,
   che raccontano tutte la stessa cosa.
@@ -360,7 +364,7 @@ genera le chiavi, in un browser vero).
   disegna, nemmeno con uno schermo vero sotto: provato — e allora quella parte
   la prova la legge nel codice: chiedere l'orologio A MANO è la strada che si è
   rotta due volte, e l'app non la prende più da nessuna parte.
-- **schermate/scoperte.js** — «cosa funziona per me»: le righe che si scrivono senza fare un
+- **schermate/scoperte.ts** — «cosa funziona per me»: le righe che si scrivono senza fare un
   esperimento. Il pericolo di una funzione così è che diventi un cimitero — si
   scrivono dieci righe, non le rivede nessuno, e fra un mese non sono né dati né
   ricordi — quindi la prova non guarda solo che il campo salvi: guarda i punti in
@@ -377,7 +381,7 @@ genera le chiavi, in un browser vero).
   dell'account o un aggiornamento dal cloud — chi aveva scritto mezza domanda se
   la vedeva sparire senza aver toccato niente. Adesso quello che c'è scritto
   sopravvive al ridisegno, e la prova lo verifica forzando l'evento vero.
-- **dati/niente-va-perso.js** — NIENTE VA PERSO, MAI. Nasce dal registro delle Scoperte di un
+- **dati/niente-va-perso.ts** — NIENTE VA PERSO, MAI. Nasce dal registro delle Scoperte di un
   utente che si è svuotato da solo. La parte che conta non è il controllo: è
   che non si possa dimenticare. Quasi tutti i controlli sono GENERICI sulla
   forma dei dati — girano su `LM.statoVuoto()` invece di nominare i campi —
@@ -399,7 +403,7 @@ genera le chiavi, in un browser vero).
   eccome, se no il controllo sarebbe verde perché la fusione non unisce
   niente.
 
-- **cloud/firebase-finto.js** — LA SINCRONIZZAZIONE, PROVATA CON UN FIREBASE FINTO. Firebase
+- **cloud/firebase-finto.ts** — LA SINCRONIZZAZIONE, PROVATA CON UN FIREBASE FINTO. Firebase
   qui non c'è e non deve esserci: una prova che dipende dalla rete non è una
   prova. Le tre librerie vengono intercettate e servite da noi, e il finto sa
   fare tre cose — dire che c'è un utente, consegnare un documento, e ROMPERSI
@@ -420,20 +424,20 @@ genera le chiavi, in un browser vero).
   Le due controprove: rimettendo l'ascolto che non si riattacca diventano rosse
   quattro righe; rimettendo il documento che sostituisce invece di unire, una
   riga sola e dice tutto — «le scoperte che stavano solo qui: 9 → 0».
-- **cloud/fusione.js**, **cloud/account.js**, **cloud/nel-tempo.js** — LA
+- **cloud/fusione.ts**, **cloud/account.ts**, **cloud/nel-tempo.ts** — LA
   SINCRONIZZAZIONE CON IL CLOUD VERO, IN PICCOLO. Sono i riproduttori della
   verifica del cloud del 24 novembre 2026 (`docs/revisioni/cloud/RAPPORTO.md`)
-  diventati prove che restano. A differenza di `cloud/firebase-finto.js` qui Firebase non è
+  diventati prove che restano. A differenza di `cloud/firebase-finto.ts` qui Firebase non è
   finto: è la stessa libreria che il sito scarica da gstatic, collegata
   all'**emulatore ufficiale di Firebase** (Auth + Firestore) con le regole vere
   di `firestore.rules`. Ogni «dispositivo» è un Chromium separato coi suoi
   dati e il suo orologio, che si può spostare avanti e indietro. Il banco sta
-  in `comune/emulatore.js`, e lì è spiegato anche cosa serve: l'emulatore non
+  in `comune/emulatore.ts`, e lì è spiegato anche cosa serve: l'emulatore non
   sta nel ramo (sono 450 MB e vuole Java), si installa una volta con
   `npm i --prefix prove/.emulatore firebase-tools@15 firebase@12.16.0`. Senza,
   le tre prove si fermano e FALLISCONO dicendo cosa manca: una prova saltata
   che risulta verde mente.
-  · `cloud/fusione.js` — più dispositivi sullo stesso account: il PC sempre
+  · `cloud/fusione.ts` — più dispositivi sullo stesso account: il PC sempre
     aperto che riceve quello che il telefono ha scritto in metro (e non lo
     cancella dal cloud alla scrittura dopo), un dispositivo nuovo o l'altro
     indirizzo del sito che NON azzera il profilo, una spunta tolta (coi suoi
@@ -444,7 +448,7 @@ genera le chiavi, in un browser vero).
     tutto» che toglie anche aree e diario; e i tre sospetti del rapporto
     provati uno per uno (oltre tremila righe azzerate, un dispositivo fermo
     più a lungo delle lapidi, un check-in modificato).
-  · `cloud/account.js` — i dati di un account restano di quell'account:
+  · `cloud/account.ts` — i dati di un account restano di quell'account:
     la sessione chiusa da Firebase (account disabilitato, dati del browser
     cancellati) che viene DETTA e svuota il dispositivo, «Esci» in una scheda
     che fa uscire anche l'altra, Luigi che entra sullo stesso computer e non
@@ -452,7 +456,7 @@ genera le chiavi, in un browser vero).
     modifica (parte appena torna la rete, anche ad app chiusa e riaperta); i
     messaggi d'errore scritti per chi usa l'app; due schede che scrivono
     insieme senza perdere niente.
-  · `cloud/nel-tempo.js` — il cloud nel tempo: più di un anno di storia (oltre
+  · `cloud/nel-tempo.ts` — il cloud nel tempo: più di un anno di storia (oltre
     1 MB) che si sincronizza senza che nessun documento si avvicini al limite
     di Firestore; il documento della versione di prima che passa da solo alla
     forma nuova, con una copia presa PRIMA, e una scheda con la versione
@@ -463,7 +467,7 @@ genera le chiavi, in un browser vero).
     di adesso senza fasce né app sbiadita; il profilo azzerato ripreso da una copia (anche della versione di prima); il
     vecchio indirizzo github.io che accompagna al nuovo senza lasciare
     indietro niente; il Worker che serve `/__/auth/*` per l'accesso da iPhone.
-  · `cloud/silenzio.js` — LA SINCRONIZZAZIONE CHE NON SI FA NOTARE (dicembre 2026,
+  · `cloud/silenzio.ts` — LA SINCRONIZZAZIONE CHE NON SI FA NOTARE (dicembre 2026,
     «apro l'app e trovo venti notifiche che mi dicono che sta parlando col
     cloud»). Tre dispositivi, una rete da telefono (150 ms in più a
     richiesta), e su ognuno un registratore di tutto quello che compare:
@@ -477,10 +481,10 @@ genera le chiavi, in un browser vero).
     dispositivo); il timer avviato o fermato sul computer compare sul
     telefono aperto in meno di due secondi; e il telefono che si apre passa
     dai suoi dati a quelli di adesso, timer compreso, in un passo solo.
-  · `design/parole.js` — I TESTI DELL'APP seguono «Le parole» di docs/design.md: niente
+  · `design/parole.ts` — I TESTI DELL'APP seguono «Le parole» di docs/design.md: niente
     prima persona, niente gergo, un nome solo per ogni cosa, puntini solo per
     quello che è in corso. Legge i sorgenti, non apre il browser.
-  · `dati/memoria-limite.js` — LA MEMORIA DEL BROWSER PIENA E IL REGISTRO CHE
+  · `dati/memoria-limite.ts` — LA MEMORIA DEL BROWSER PIENA E IL REGISTRO CHE
     PARLAVA TROPPO (dicembre 2026, un registro tecnico vero: «5013 KB di
     LifeMax», e dentro il corpo di una richiesta di Firestore). Una vita
     normale — mesi di dati, un calendario con tanti eventi, copie, punti
@@ -492,7 +496,7 @@ genera le chiavi, in un browser vero).
     elementi», una perdita vera sì; la fusione arrivata da fuori non torna su
     come eco; e il cloud muto con la rete «accesa», quando torna, riparte da
     solo in pochi secondi. Porte 83xx.
-  · `dati/registro.js` — IL REGISTRO DI TUTTI I DISPOSITIVI IN UNA COPIA SOLA
+  · `dati/registro.ts` — IL REGISTRO DI TUTTI I DISPOSITIVI IN UNA COPIA SOLA
     (dicembre 2026: chi incolla il registro in una chat deve far capire
     tutto, su ogni dispositivo, senza che gli si chieda niente). Tre
     dispositivi i cui eventi, saliti nel cloud, diventano su uno qualunque
@@ -506,7 +510,7 @@ genera le chiavi, in un browser vero).
   Girano ognuna col suo emulatore, su porte sue (83xx, 84xx, 94xx, 97xx, 98xx, 99xx), e
   ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026 cadono
   quasi tutte le righe: è così che si sa che guardano le cose giuste.
-- **schermate/scorri.js** — SFOGLIARE DI LATO FRA LE SCHERMATE. Di un gesto così la
+- **schermate/scorri.ts** — SFOGLIARE DI LATO FRA LE SCHERMATE. Di un gesto così la
   parte facile è riconoscerlo; la parte che decide se l'app resta usabile è
   NON riconoscerlo quando non c'è. Un'app che cambia schermata mentre provi a
   scorrere in basso è inservibile, e chi la usa non pensa «ho fatto un gesto
@@ -529,7 +533,7 @@ genera le chiavi, in un browser vero).
   niente, perché a quelle distanze quel clic non arriva. Al suo posto adesso
   c'è una misura: si cerca dove Chromium smette di sintetizzare il clic (a 12
   px sì, a 20 no) e si pretende che la soglia del colpo secco stia sopra.
-- **schermate/timer.js** — IL TIMER CHE VA AVANTI QUANDO NON LO GUARDI. Nasce da «se
+- **schermate/timer.ts** — IL TIMER CHE VA AVANTI QUANDO NON LO GUARDI. Nasce da «se
   faccio partire un timer e chiudo il telefono deve continuare, e su
   qualsiasi dispositivo deve andare in tempo reale». Prima viveva in una
   variabile della pagina: chiudevi il telefono e non era mai esistito.
@@ -556,7 +560,7 @@ genera le chiavi, in un browser vero).
   E «quanto ne hai fatto davvero»: quattro gradini invece di due caselle, con
   gli XP in proporzione al pezzo fatto — dare zero a chi ha lavorato mezz'ora
   insegna che vale la pena solo finire.
-- **design/disegno.js** — QUANTO COSTA STARE FERMI. Nasce da «su android ci sono lag
+- **design/disegno.ts** — QUANTO COSTA STARE FERMI. Nasce da «su android ci sono lag
   e bug continui rispetto all'iPad» e dalle foto con rettangoli grigi o neri a
   spigolo vivo in mezzo alle schermate e ai pannelli: erano la stessa cosa. Il
   fondo di una volta — l'aurora, tre aloni che si muovevano piano — aveva il blur
@@ -599,23 +603,28 @@ genera le chiavi, in un browser vero).
   fra sopra e sotto e ogni lato restava sotto la tolleranza. Rimessi uno per
   volta: 18,1 fotogrammi al secondo col filtro, 1,13px di titolo tagliato con
   le tre righe fisse, 0,56px di sbordo in cima togliendo il `safe` al centro.
-  (La seconda metà di quella storia sta in **design/bordi.js**: i rettangoli grigi
+  (La seconda metà di quella storia sta in **design/bordi.ts**: i rettangoli grigi
   non erano solo l'aurora. Un `clip-path` è una maschera, cioè una texture
   grande quanto l'elemento per la densità dello schermo, e la scheda della
   Giornata su un telefono arrivava a 1074x4188 pixel veri — oltre il limite
   di 4096 di quasi tutte le schede grafiche dei telefoni. Sopra mezzo schermo
   di altezza il ritaglio non si mette più: le maschere di una schermata sono
-  passate da 40 MB a 8, e `design/bordi.js` adesso controlla l'esenzione nei due
+  passate da 40 MB a 8, e `design/bordi.ts` adesso controlla l'esenzione nei due
   versi e conta quanti elementi la usano, se no i due controlli sono muti.)
-- **strumenti/foto.js** — ogni schermata, ogni pannello e gli stati che di solito non
+- **strumenti/foto.ts** — ogni schermata, ogni pannello e gli stati che di solito non
   si guardano (primo avvio, messaggi, spia del cloud, timer a metà e finito,
   liste piene, testi lunghissimi), a 390, 320 e 1280 px. Misura con criteri
   che vengono da fuori — contrasto, 24×24, campi da 16px, nomi, pagina che non
   esce di lato — e fa un controllo suo dove si era rotto qualcosa: i voti della
   sera, la maniglia dei pannelli, le ore della settimana, il Tab nel timer.
   Con `FOTO=cartella` lascia anche gli screenshot. Le scene stanno in
-  `comune/scene-occhio.js`: una schermata nuova va aggiunta lì.
-- **design/bordi.js** — la stessa cosa, ma DAPPERTUTTO. Guarda ogni elemento di
+  `comune/scene-occhio.ts`: una schermata nuova va aggiunta lì.
+- **strumenti/stessa-pagina.ts** — per riscrivere una schermata senza cambiarla. Apre
+  ogni scena in due versioni del sito e le confronta elemento per elemento: tag,
+  classi, attributi, testi, dati salvati. Con `comandi` tocca un comando per ogni tipo
+  che incontra e confronta di nuovo. Vuole una cartella con la versione di prima:
+  `node prove/strumenti/stessa-pagina.ts ../prima comandi '^giornata'`.
+- **design/bordi.ts** — la stessa cosa, ma DAPPERTUTTO. Guarda ogni elemento di
   cinquantadue schermate, pannelli e stati (`prove/comune/scene.json`) per cinque
   combinazioni di larghezza e tema: 260 schermate, più di ventimila angoli.
   Nasce da «quelli sono solo alcuni, ce ne sono in varie sezioni e pagine»: i
@@ -719,7 +728,7 @@ genera le chiavi, in un browser vero).
   pastiglie di quei pannelli restavano archi di cerchio. Adesso la corsa si
   ferma e stampa quali scene non ci sono arrivate.
 
-- **schermate/stati.js** — l'app MENTRE REAGISCE: sopra col mouse, a fuoco da tastiera,
+- **schermate/stati.ts** — l'app MENTRE REAGISCE: sopra col mouse, a fuoco da tastiera,
   premuta. Le altre prove la guardano ferma, e c'era una famiglia di difetti
   che si vedeva solo tenendo premuto.
   Un `clip-path` taglia tutto il disegno dell'elemento, anche quello che sta
@@ -730,7 +739,7 @@ genera le chiavi, in un browser vero).
   piatta senza saperlo, e chi navigava col Tab vedeva il fuoco spostarsi senza
   nessun segno di dove fosse arrivato. Su «Chiaro · Auto · Scuro» quell'ombra
   era l'unica differenza fra la pastiglia scelta e le altre.
-  Nessuna prova poteva accorgersene: `design/bordi.js` controlla che il BORDO ci sia,
+  Nessuna prova poteva accorgersene: `design/bordi.ts` controlla che il BORDO ci sia,
   e il bordo c'era. Gli stati si accendono con `CSS.forcePseudoState` del
   protocollo di Chrome — `:hover` non si simula da JavaScript, e passare il
   mouse su duemila elementi uno per volta costerebbe mezz'ora per schermata.
@@ -739,7 +748,7 @@ genera le chiavi, in un browser vero).
   Nasce da «quando è selezionato o ci passo sopra col mouse non evidenzia tutto
   l'elemento, sembra tagliato o rettangolare» e da «in altri elementi ci
   dovrebbe essere un bordo che li circonda e non sembra esserci».
-- **schermate/gesto.js** — il foglio dal basso: il gesto, e che dopo si possa ancora
+- **schermate/gesto.ts** — il foglio dal basso: il gesto, e che dopo si possa ancora
   toccare. Prima di tutto campiona la SUPERFICIE del foglio aperto e pretende
   che ogni punto arrivi al foglio: nasce da una regressione in cui il velo
   dietro era diventato un pseudo-elemento assoluto e il foglio finiva sotto al
@@ -767,7 +776,7 @@ genera le chiavi, in un browser vero).
   Nasce da «c'è un bug con questi bottom sheet, si blocca tutto» e da «non si
   riesce a portare giù la tendina».
 
-- **progetto/pacco.js** — IL SITO SUL DISCO È QUELLO DEI SORGENTI DI ADESSO. Un build
+- **progetto/pacco.ts** — IL SITO SUL DISCO È QUELLO DEI SORGENTI DI ADESSO. Un build
   ha un solo modo di fare danni: qualcuno cambia il codice, prova col server
   di sviluppo, non ricostruisce, e in rete resta la versione di ieri. Non se
   ne accorge nessuno finché non lo usa qualcuno — e qui il rischio è vero, non
@@ -793,7 +802,7 @@ genera le chiavi, in un browser vero).
   prova che si lamenta di un'istruzione è una prova che si impara a ignorare.
   Non serve Chromium.
 
-- **progetto/intestazioni.js** — LE INTESTAZIONI DELLA CACHE, PRIMA CHE FACCIANO DANNI.
+- **progetto/intestazioni.ts** — LE INTESTAZIONI DELLA CACHE, PRIMA CHE FACCIANO DANNI.
   `_headers` è un file che non si prova aprendo il sito: se è sbagliato, il
   danno si vede fra un mese, su un telefono che non è il tuo, e da lì non si
   ripara — perché il modo di riparare sarebbe dire al browser di riscaricare,
@@ -817,7 +826,7 @@ genera le chiavi, in un browser vero).
 
 ## E uno che non è una prova
 
-- **strumenti/rapporto-design.js** — non dice sì o no, **stampa un rapporto**. Gira tutte le scene
+- **strumenti/rapporto-design.ts** — non dice sì o no, **stampa un rapporto**. Gira tutte le scene
   in chiaro e in scuro, su telefono e su desktop, e conta quanti valori
   diversi usa il sistema: corpi e pesi del testo, raggi, ombre, colori,
   superfici. Poi cerca le quattro cose che le prove non guardano — più di un
@@ -835,7 +844,7 @@ genera le chiavi, in un browser vero).
   riscrive il raggio al 99% perché l'arco resti dentro al ritaglio. **Un
   numero grosso non è una diagnosi.**
 
-- **progetto/forme-ripetute.js** — LE FORME SI SCRIVONO UNA VOLTA SOLA, e sono **due
+- **progetto/forme-ripetute.ts** — LE FORME SI SCRIVONO UNA VOLTA SOLA, e sono **due
   cricchetti** che dicono la stessa cosa da due lati.
   Nel markup dell'app ci sono 544 classi diverse e 1630 usi, e sotto ci sono
   molte meno forme di quante sembrino: sette nomi diversi per «una nota sotto
@@ -852,22 +861,17 @@ genera le chiavi, in un browser vero).
   Il secondo tiene un ELENCO e non un numero, apposta: un numero che scende di
   uno non dice quale, e portare i quindici punti di «Da fare» a `Riga` è un
   lavoro con dentro una decisione di disegno per ognuno — la riga del pezzo e
-  quella scritta a mano non hanno lo stesso albero, e `prove/design/impronte.js` lo
+  quella scritta a mano non hanno lo stesso albero, e `prove/design/impronte.ts` lo
   direbbe subito.
   Il conto guardava solo `app.js` mentre le stesse forme le scrivevano anche i
   componenti: **misurava mezzo codice.** Adesso legge tutto `src/`, `class` e
   `className` insieme, e i tetti ripartono da quello che c'è davvero — il
   numero è salito perché è salito il campo visivo, non il debito.
-  Poi esegue davvero le quattro funzioni di stringa rimaste
-  (`src/componenti/stringhe.ts`, compilate al volo con esbuild): un modulo che non
-  si carica passerebbe il conteggio senza fare niente. Sono le sole che
-  costruiscono ancora HTML come stringa, e lì lo scappamento vale più di
-  prima: in JSX il testo che arriva da fuori è scappato per costruzione — è la
-  ragione per cui JSX esiste — in una stringa no, e `esc` è l'unica cosa fra
-  il nome che uno scrive e un `<img onerror=…>` dentro alla pagina.
+  Poi pretende che in `src/` non ci sia HTML scritto dentro a una stringa: in React
+  il testo che arriva da fuori è scappato per costruzione, in una stringa no.
   Non serve Chromium.
 
-- **design/impronte.js** — L'ALBERO È ANCORA QUELLO DI IERI? Qui c'erano due prove
+- **design/impronte.ts** — L'ALBERO È ANCORA QUELLO DI IERI? Qui c'erano due prove
   gemelle: `gemelle.js` disegnava una schermata col codice di prima, si
   prendeva l'albero del DOM, la ridisegnava con React e confrontava elemento
   per elemento; `fogli.js` faceva lo stesso un piano più sotto, dentro a
@@ -922,7 +926,7 @@ genera le chiavi, in un browser vero).
   cosa sola: le righe che scorrono dentro al registro tecnico, che dicono
   cos'è successo in QUESTO giro.
 
-- **schermate/note-da-sistemare.js** — SMISTARE UNA CODA, NOTA PER NOTA, FINO A SVUOTARLA. Nasce da
+- **schermate/note-da-sistemare.ts** — SMISTARE UNA CODA, NOTA PER NOTA, FINO A SVUOTARLA. Nasce da
   un difetto trovato da chi usa l'app, e nessuna delle altre prove lo poteva
   vedere: guardano UNO SCHERMO, disegnato una volta. Qui conta la **sequenza**.
   Smisti una nota, la coda avanza, e la domanda è se quello che vedi adesso è
@@ -941,10 +945,10 @@ genera le chiavi, in un browser vero).
   Rimettendo il difetto la prova dà 11 problemi; togliendolo, zero. Una prova
   che non si è vista fallire sul difetto che dice di prendere non prova niente.
 
-- **calendari/google-e-outlook.js** — I CALENDARI COLLEGATI, CON UN GOOGLE E UN MICROSOFT FINTI.
+- **calendari/google-e-outlook.ts** — I CALENDARI COLLEGATI, CON UN GOOGLE E UN MICROSOFT FINTI.
   È il pezzo dell'app che può fare danni FUORI dall'app: un errore qui non
   sporca LifeMax, sposta o cancella la riunione di qualcun altro. Quindi la
-  rete vera è chiusa (`comune/lancia.js` blocca la libreria di Google, le due
+  rete vera è chiusa (`comune/lancia.ts` blocca la libreria di Google, le due
   API e la pagina di accesso di Microsoft) e al suo posto ci sono dei finti
   che tengono gli eventi in memoria e il registro di ogni richiesta: la prova
   non guarda solo che la riga sia giusta, guarda che sia partita proprio una
@@ -964,9 +968,9 @@ genera le chiavi, in un browser vero).
   Microsoft dal rimando alla pagina di accesso con la sfida PKCE fino al
   rinnovo col refresh token e allo «Scollega».
 
-- **calendari/sentinella.js** — IL SERVER DEI CALENDARI (server/sentinella/), DA SOLO, SENZA
+- **calendari/sentinella.ts** — IL SERVER DEI CALENDARI (server/sentinella/), DA SOLO, SENZA
   BROWSER. Si importa il Worker com'è e gli si danno un `env` finto e un
-  `fetch` finto (`comune/sentinella-finta.js`): i Durable Object hanno un
+  `fetch` finto (`comune/sentinella-finta.ts`): i Durable Object hanno un
   SQLite vero (`node:sqlite`) e una sveglia che la prova fa suonare a mano;
   Google, Microsoft e le chiavi di Firebase sono finti, e un indirizzo che il
   finto non conosce fa fallire la prova invece di uscire in rete.
@@ -983,7 +987,7 @@ genera le chiavi, in un browser vero).
   cambia; il permesso ritirato; lo scollegamento che revoca e cancella; il
   cron che rimette le sveglie.
 
-- **calendari/server.js** — L'APP VERA DAVANTI ALLA SENTINELLA. Un Chromium
+- **calendari/server.ts** — L'APP VERA DAVANTI ALLA SENTINELLA. Un Chromium
   con un Firebase finto (un utente già dentro, il cui gettone lo firma la
   prova) e il Worker che gira nello stesso server delle prove, su /api/. La
   pagina di Google la fa il server della prova: Playwright non intercetta i
@@ -1001,14 +1005,14 @@ genera le chiavi, in un browser vero).
 
 **Prima si costruisce.** Le prove aprono `index.html`, che è generato: se il
 sito costruito è vecchio, provano il codice di ieri e dicono che va tutto
-bene. `prove/progetto/pacco.js` è quello che se ne accorge, ma girarlo per secondo non
+bene. `prove/progetto/pacco.ts` è quello che se ne accorge, ma girarlo per secondo non
 serve a niente — si costruisce e basta.
 
     npm install
     npm run build:nuovo    # tsc --noEmit && vite build → index.html + pacco/
     npm run prove          # tutte, in fila: una quarantina di minuti
 
-`npm run prove` è `node prove/tutte.js`, che si prende i file `.js` delle
+`npm run prove` è `node prove/tutte.ts`, che si prende i file `.js` delle
 cartelle in ordine e li gira uno dopo l'altro. **L'elenco non sta scritto da
 nessuna parte**: una prova nuova è un file nuovo e basta. Le librerie che le
 prove si passano stanno in `prove/comune/`, che è esattamente perché ci
@@ -1018,16 +1022,16 @@ Di ognuna stampa una riga — nome, esito, secondi — e di quelle che cadono
 anche le ultime dodici righe; il racconto completo di tutte finisce in una
 cartella temporanea, e l'ultima riga dice quale.
 
-    node prove/tutte.js                 tutte
-    node prove/tutte.js timer bordi     solo quelle
-    node prove/tutte.js cloud           una cartella intera
-    node prove/tutte.js --da pacco      da lì in avanti, per riprendere
+    node prove/tutte.ts                 tutte
+    node prove/tutte.ts timer bordi     solo quelle
+    node prove/tutte.ts cloud           una cartella intera
+    node prove/tutte.ts --da pacco      da lì in avanti, per riprendere
     npm run prove:svelte                quelle che non aprono un browser
 
 Una si lancia anche da sola, che è quello che si fa mentre si lavora su una
 cosa sola:
 
-    node prove/schermate/clic.js
+    node prove/schermate/clic.ts
 
 **Quanto durano.** Quasi tutte stanno sotto il minuto. Quattro no, e sono
 quelle che aprono centinaia di schermate: `bordi` (312 schermate, una
@@ -1042,4 +1046,4 @@ problema vero.
 
 Servono Node e Chromium (quelle di `progetto/` si accontentano di Node). Se Chromium sta in un posto suo:
 
-    CHROMIUM=/percorso/di/chrome node prove/schermate/clic.js
+    CHROMIUM=/percorso/di/chrome node prove/schermate/clic.ts

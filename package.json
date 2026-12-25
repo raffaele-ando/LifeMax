@@ -1,17 +1,18 @@
 {
   "name": "lifemax",
   "private": true,
-  "comment-type": "NIENTE `type: module`: le prove in prove/ sono CommonJS e usano require(). La configurazione di Vite risolve la sua meta' da se' chiamandosi vite.config.mts.",
-  "comment-prove": "`npm run prove` le gira tutte (prove/tutte.js si prende i file .js di quella cartella, in ordine: non c'e' nessun elenco da tenere aggiornato). Quasi tutte pilotano un Chromium vero, e per questo playwright sta fra le dipendenze: senza, su una macchina appena clonata le prove non partono. I browser si prendono con `npx playwright install chromium`, oppure si indica quello che c'e' gia' con CHROMIUM=/percorso/di/chrome.",
-  "description": "TypeScript + React + Vite. `npm run build:nuovo` controlla i tipi e scrive il sito nella radice (index.html + pacco/), che e' quello che GitHub Pages serve — il ramo cosi' com'e', senza nessun passaggio di build. Per questo il costruito e' committato, e prove/progetto/pacco.js controlla che non sia piu' vecchio dei sorgenti.",
+  "type": "module",
+  "comment-prove": "`npm run prove` le gira tutte (prove/tutte.ts si prende i file .ts di quella cartella, in ordine: non c'e' nessun elenco da tenere aggiornato). Quasi tutte pilotano un Chromium vero, e per questo playwright sta fra le dipendenze: senza, su una macchina appena clonata le prove non partono. I browser si prendono con `npx playwright install chromium`, oppure si indica quello che c'e' gia' con CHROMIUM=/percorso/di/chrome.",
+  "description": "TypeScript + React + Vite. `npm run build:nuovo` controlla i tipi e scrive il sito nella radice (index.html + pacco/), che e' quello che GitHub Pages serve — il ramo cosi' com'e', senza nessun passaggio di build. Per questo il costruito e' committato, e prove/progetto/pacco.ts controlla che non sia piu' vecchio dei sorgenti.",
   "scripts": {
     "dev": "vite",
-    "tipi": "tsc --noEmit && tsc -p src/sw && tsc -p server",
+    "tipi": "tsc --noEmit && tsc -p src/sw && tsc -p server && tsc -p prove",
     "build:nuovo": "npm run -s tipi && vite build",
-    "prove": "node prove/tutte.js",
-    "prove:svelte": "node prove/tutte.js progetto parole icone misure",
-    "test": "node prove/tutte.js"
+    "prove": "node prove/tutte.ts",
+    "prove:svelte": "node prove/tutte.ts progetto parole icone misure",
+    "test": "node prove/tutte.ts"
   },
+  "engines": { "node": ">=22.18" },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261223.1",
     "@types/node": "^26.4.1",

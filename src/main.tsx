@@ -54,7 +54,7 @@ void import('./nuvola/nuvola');
 /* ============================================================
    UNA PORTA PER LE PROVE, e si chiama così apposta.
 
-   `prove/schermate/promemoria.js` guida i promemoria da DENTRO alla pagina: chiede il
+   `prove/schermate/promemoria.ts` guida i promemoria da DENTRO alla pagina: chiede il
    piano di oggi, conta quante ne restano, accende la nota fissa e legge cosa
    c'è scritto — una ventina di cose che dall'interfaccia non si vedono,
    perché una notifica che non arriva non lascia traccia sullo schermo. Da
@@ -69,7 +69,7 @@ void import('./nuvola/nuvola');
    STA QUI E NON IN `promemoria.ts`. Il modulo resta pulito e non sa di
    essere provato; è il punto in cui si monta tutto che apre la porta, che è
    il posto dove si prendono le decisioni di questo genere. E il nome dice a
-   che serve: `prove/progetto/forme-ripetute.js` controlla che dentro a `src/` non la usi
+   che serve: `prove/progetto/forme-ripetute.ts` controlla che dentro a `src/` non la usi
    nessuno — una porta per le prove che l'app comincia a usare smette di
    essere una porta per le prove e diventa un globale, cioè la cosa da cui
    veniamo. */

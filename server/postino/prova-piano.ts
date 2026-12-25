@@ -4,7 +4,7 @@
 import { dovute, potaSegni, oraLocale, minutiDaOra, endpointValido, inSilenzio, RITARDO_MAX, MAX_PER_VOLTA } from './piano.ts';
 
 let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
+const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* un istante preciso, scritto in UTC così la prova non dipende da dove gira */
 const T = (iso) => new Date(iso).getTime();

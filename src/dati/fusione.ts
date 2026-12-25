@@ -28,7 +28,7 @@ import { statoVuoto } from './stato';
 
    COME SI FA A NON DIMENTICARSENE DOMANI. La tabella qui sotto deve nominare
    OGNI campo dello stato. Se domani se ne aggiunge uno e non lo si nomina,
-   `unisci` alza le mani e `prove/dati/niente-va-perso.js` diventa rosso con scritto quale
+   `unisci` alza le mani e `prove/dati/niente-va-perso.ts` diventa rosso con scritto quale
    campo manca. Non è una convenzione da ricordare: è una prova che non passa.
    ------------------------------------------------------------------ */
 
@@ -397,7 +397,7 @@ export function unisci(a: unknown, b: unknown, opz?: OpzUnisci): Stato | null {
       /* UN CAMPO CHE NESSUNO HA DICHIARATO. Non si tira a indovinare: si
          tiene quello del documento più recente e si grida, perché è
          esattamente il modo in cui un campo nuovo comincia a perdere dati in
-         silenzio. prove/dati/niente-va-perso.js fallisce su questo. */
+         silenzio. prove/dati/niente-va-perso.ts fallisce su questo. */
       scoperti.push(k);
       out[k] = (qb >= qa) ? vb : va;
       return;

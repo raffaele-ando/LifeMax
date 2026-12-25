@@ -13,16 +13,18 @@ design. In pratica:
 - per ogni scelta visiva di' quale regola la giustifica e che cosa costa;
 - non inventare misure né colori: token in `src/stile/base.css` e
   `src/stile/token.css`;
-- i testi seguono «Le parole» in `docs/design.md` (`node prove/design/parole.js`);
-- guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/strumenti/foto.js`),
+- i testi seguono «Le parole» in `docs/design.md` (`node prove/design/parole.ts`);
+- guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/strumenti/foto.ts`),
   chiaro e scuro, telefono e computer, e boccia quello che non regge.
 
 ## Da sapere
 - Dove sta cosa: `docs/architettura.md`. Un file nuovo va nella cartella del suo
   argomento, con un nome che dice cosa contiene, in italiano e minuscolo coi
-  trattini (`note-da-sistemare.js`); i componenti React in `MaiuscoleAttaccate`.
+  trattini (`note-da-sistemare.ts`); i componenti React in `MaiuscoleAttaccate`.
+- Tutto è in TypeScript, e tutto quello che si vede è React: niente HTML scritto in
+  una stringa. Che cosa resta diverso, e perché, sta in `docs/architettura.md`.
 - Chiavi del browser, nomi del database, indirizzi e classe del Worker **non si
-  rinominano mai**: `prove/progetto/nomi-fissi.js`.
+  rinominano mai**: `prove/progetto/nomi-fissi.ts`.
 - La cartella `pacco/` e `index.html` sono costruiti (`npm run build:nuovo`) e
   stanno nel repository: vanno nel commit.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
@@ -36,5 +38,5 @@ una strada per arrivarci, nessuna funzione che butta via.
   `archivio` (`archivia` in `src/dati/archivio.ts`, chiamata da `save()` in
   `src/dati/stato.ts`). Chi toglie
   passa da `save()` e, se può, dice il perché con `motivoArchivio`.
-- Un campo nuovo dello stato vuole il suo campione in `prove/dati/campi-dello-stato.js`.
+- Un campo nuovo dello stato vuole il suo campione in `prove/dati/campi-dello-stato.ts`.
 - Elimina davvero solo «Elimina tutti i dati».

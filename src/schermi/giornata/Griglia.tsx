@@ -34,7 +34,7 @@ export function Spunta({ e, k, piu, dim }: { e: Nodo; k: Giorno; piu: string; di
        vanno in cornice: se non ne sta nemmeno una, il titolo non si scrive;
      · nel giorno, sotto i 38px l'orario se ne va (sta già sul righello);
      · sotto i 46px un dito non ci sta: la spunta sparisce, e si apre la scheda.
-   `prove/design/disegno.js` tiene fermi questi numeri. */
+   `prove/design/disegno.ts` tiene fermi questi numeri. */
 function Blocco({ it, k, asse, pxh, mini, spuntabile }: { it: Disposto; k: Giorno; asse: Asse; pxh: number; mini: boolean; spuntabile: boolean }) {
   const e = it.e, dur = e.dur || 30, alto = Math.max(mini ? 15 : 24, dur / 60 * pxh - 2), w = 100 / (it.ncols || 1), righe = mini ? Math.floor((alto - 6) / 12.32) : -1;
   const posto = { top: asse.y(asse.effettivo(e.min ?? 0)) + 'px', height: alto + 'px', left: 'calc(' + (it.col || 0) * w + '% + 1px)', width: 'calc(' + w + '% - 3px)', ...(righe >= 1 ? { '--righe': righe } : {}) };

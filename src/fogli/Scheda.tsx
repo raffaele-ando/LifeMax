@@ -154,7 +154,7 @@ export default function Scheda({ id }: { id: string }) {
      e `defaultValue` vale solo al montaggio: togliendo la scadenza, il campo
      continuava a mostrare la data appena tolta. Cambiare la chiave lo fa
      rinascere, che è esattamente quello che succedeva prima.
-     `prove/schermate/campi.js` l'ha visto. */
+     `prove/schermate/campi.ts` l'ha visto. */
   const campoScad = (
     <input key={b.scadenza || 'niente'} type="date" className="sc-nascosta campo-velato" id="sc-scad" ref={scad}
       defaultValue={b.scadenza || undefined} aria-label="Scadenza" />

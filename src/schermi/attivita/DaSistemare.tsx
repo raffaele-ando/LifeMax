@@ -94,7 +94,7 @@ export function DaSistemare({ st }: { st: Stato }) {
           Il codice di prima non ce l'aveva perché rifaceva tutto #vista a
           ogni giro: la casella era un elemento nuovo, e ripartiva dai dati.
           Con la chiave sull'id della nota il nodo rinasce, che è esattamente
-          quello che succedeva prima. `prove/schermate/note-da-sistemare.js` è la prova che lo
+          quello che succedeva prima. `prove/schermate/note-da-sistemare.ts` è la prova che lo
           pretende, nota per nota, fino a svuotare la coda. */}
       <div className="sm-nota">
         <textarea key={'t' + quella.id} className="sm-titolo" id="sm-testo" rows={1} aria-label="Testo della nota"

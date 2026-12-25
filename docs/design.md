@@ -57,7 +57,7 @@ messi in fila, sembrano fratelli? Togliendone uno, manca?
 
 ## Le misure
 
-Stanno in `src/stile/base.css`, una volta sola, e `prove/design/misure.js` legge il
+Stanno in `src/stile/base.css`, una volta sola, e `prove/design/misure.ts` legge il
 foglio e si ferma su quello che è fuori.
 
     spazi      2 · 4 · 8 · 12 · 16 · 24 · 32 · 40        --s0 … --s7
@@ -106,7 +106,7 @@ raccontavano una gerarchia che sullo schermo non esisteva.
 e in modalità compatta 6 / 10 / 14. Ogni regola usa un token. Per
 mesi questa pagina ha detto «non c'è un solo raggio scritto a numero» e ce
 n'erano un'ottantina, con `--r-2` e `--r-3` ridefiniti più sotto: adesso lo
-conta `prove/design/misure.js`.
+conta `prove/design/misure.ts`.
 
 A schermo se ne vedono quaranta valori diversi, e non è un difetto: la forma
 degli angoli è la **curva continua di Apple**, disegnata in pixel da
@@ -153,7 +153,7 @@ sotto ci torni.
 
 ## Le illustrazioni
 
-Una famiglia sola (`src/grafica/illustrazioni.ts`), nata dal sole di «Oggi» e dai
+Una famiglia sola (`src/grafica/Illustrazioni.tsx`), nata dal sole di «Oggi» e dai
 foglietti delle attività. Compaiono dove **una sezione intera** è vuota; un
 vuoto piccolo dentro a una scheda resta una riga di testo.
 
@@ -170,7 +170,7 @@ vuoto piccolo dentro a una scheda resta una riga di testo.
 ## Il colore
 
 **Una fonte sola: `src/stile/token.css`.** Fuori da lì non si scrive un
-esadecimale né un `rgb()`, e `prove/design/colori.js` lo controlla. Tre piani:
+esadecimale né un `rgb()`, e `prove/design/colori.ts` lo controlla. Tre piani:
 primitive (i colori veri, `--blu-50`), semantici (il mestiere, `--azione`,
 `--testo-2`: gli unici che cambiano fra chiaro e scuro) e componenti (le
 scelte di un pezzo, `--campo-bordo`, `--timer-anello`). I valori e le loro
@@ -224,7 +224,7 @@ segno e il suo nome (WCAG 1.4.1). Il colore da solo non dice mai niente.
 
 ## Le parole
 I testi dell'app seguono ISO 24495-1, le guide di Google, Microsoft e Apple e
-«Scrivere chiaro» della Commissione europea. Le controlla `prove/design/parole.js`.
+«Scrivere chiaro» della Commissione europea. Le controlla `prove/design/parole.ts`.
 
 - **Un'idea per frase**, la più importante per prima. Si nomina la cosa: niente
   «questa», «di là», «qui sotto».
@@ -297,7 +297,7 @@ rituale.
 - **Quello che è fatto si smorza col colore, non con l'opacità**: a `.6` la
   scritta scendeva a 2,7:1.
 
-Le controlla `prove/strumenti/foto.js`, che apre ogni schermata e ogni pannello.
+Le controlla `prove/strumenti/foto.ts`, che apre ogni schermata e ogni pannello.
 
 ## Il testo
 
@@ -371,7 +371,7 @@ griglia `spazi.js`, un'icona una cosa `segni.js`, gli stati `stati.js`, gli
 angoli e i bordi `bordi.js` su 312 schermate, le dieci larghezze
 `larghezze.js`.
 
-`prove/strumenti/rapporto-design.js` è l'unico che non giudica: conta quanti valori diversi usa il
+`prove/strumenti/rapporto-design.ts` è l'unico che non giudica: conta quanti valori diversi usa il
 sistema e stampa un rapporto da leggere.
 
 **Se un consiglio di design fa diventare rossa una prova, non è il consiglio a

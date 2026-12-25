@@ -97,7 +97,7 @@ const ANGOLI: readonly Angolo[] = ['tl', 'tr', 'br', 'bl'];
    Sono in unità di raggio e partono dal vertice: la prima coordinata corre
    lungo un lato, la seconda lungo l'altro. Vengono da
    `UIBezierPath(roundedRect:cornerRadius:)`, e sono le stesse che stanno in
-   strumenti/segni/apple.mjs — se si toccano là vanno toccate qui.
+   strumenti/segni/apple.ts — se si toccano là vanno toccate qui.
    La proprietà che conta non è la forma, è la CURVATURA: i due punti di
    controllo della prima Bézier stanno SUL lato insieme al punto di
    partenza, e tre punti allineati vogliono dire curvatura zero all'attacco.
@@ -436,7 +436,7 @@ function daAzzerare(e: HTMLElement): boolean {
      si porta via, e l'elemento resta senza: nel foglio di stile non c'è
      niente, quindi il raggio riletto è zero, quindi non gli si fa nessuna
      forma. Da fuori: un elemento che chiede un angolo e non ce l'ha, per
-     sempre. L'ha trovata prove/design/angoli.js, che per misurare la curva si
+     sempre. L'ha trovata prove/design/angoli.ts, che per misurare la curva si
      costruisce un elemento con il raggio scritto in linea.
      Il segno `formaScritto` non si butta mai via, nemmeno quando si buttano
      i valori tenuti da parte: quelli si rileggono, questo no. */
@@ -610,7 +610,7 @@ function leggi(e: HTMLElement): Piano | null {
      `[data-forma-filo]::after { content: '' }` fa risultare lo pseudo-elemento
      pieno — di roba nostra — e alla passata dopo l'elemento sembrava già
      preso da qualcun altro: l'anello non si aggiornava più, e restava
-     disegnato sulla misura di prima. L'ha trovato prove/design/bordi.js sulla
+     disegnato sulla misura di prima. L'ha trovato prove/design/bordi.ts sulla
      scheda di Panoramica, che cresce dopo essere stata disegnata (il numero
      che sale e l'anello della riuscita la fanno diventare più alta). */
   const suo = e.dataset.formaFilo !== undefined ? 'none' : getComputedStyle(e, '::after').content;
@@ -831,7 +831,7 @@ function riaccendi(): void {
    Sopra la misura dello schermo il ritaglio non si mette. Quello che si
    perde e' 0,7 px di curvatura su quattro angoli di una scheda alta
    millequattrocento — la differenza fra la curva di Apple e l'arco del
-   `border-radius`, misurata in `prove/design/angoli.js`. Quello che si guadagna
+   `border-radius`, misurata in `prove/design/angoli.ts`. Quello che si guadagna
    e' che la scheda si disegni. Il filo (lo sfondo SVG) continua a
    descrivere la curva vera, quindi il contorno che si vede non cambia.
 

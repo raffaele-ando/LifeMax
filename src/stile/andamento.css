@@ -145,7 +145,7 @@
 /* `--ok-testo` e non `--ok`: il verde brillante serve per linee e icone, e
    su un fondo chiaro come testo sta a 2,9 contro 1 — sotto la soglia. Ce
    n'e' uno apposta per le parole, ed e' quello che va usato quando il verde
-   deve essere LETTO. L'ha trovato prove/design/colori.js. */
+   deve essere LETTO. L'ha trovato prove/design/colori.ts. */
 .som-passo.su { color: var(--ok-testo); background: color-mix(in srgb, var(--ok) 13%, transparent); }
 /* in calo NON e' rosso: e' un dato, non un allarme. Il rosso qui direbbe
    «hai sbagliato», e una percentuale che scende e' una cosa da guardare, non

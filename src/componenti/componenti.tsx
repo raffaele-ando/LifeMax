@@ -123,7 +123,7 @@ export function Riga({ mestiere = 'fa', eti, titolo, sotto, ico, valore, id, piu
 
 
 /* fa una cosa E dice quale delle sue scelte è quella in vigore: la seconda
-   metà si dimenticava a mano, e prove/schermate/clic.js la pretende */
+   metà si dimenticava a mano, e prove/schermate/clic.ts la pretende */
 
 
 /* uno stato vuoto dice due cose: che non c'è niente, e cosa farci. La seconda
