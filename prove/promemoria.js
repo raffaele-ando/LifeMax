@@ -547,13 +547,13 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
 
     let m = await prova({ stato: 502, chiave: chiaveApp, pubblicaServer: 'B' + 'z'.repeat(86),
       corpo: { ok: false, stato: 403, detto: 'the key in the token pairs with a different application server key', pubblica: 'B' + 'z'.repeat(86) } });
-    ok('due chiavi di due coppie diverse: lo dice, e dice quale', /stessa coppia/i.test(m), m.slice(0, 120));
+    ok('due chiavi di due coppie diverse: lo dice, e dice quale', /chiavi non corrispondono/i.test(m), m.slice(0, 120));
     ok('e non si limita al numero', !/^Il server ha risposto/.test(m), m.slice(0, 40));
 
     m = await prova({ stato: 502, chiave: chiaveApp, pubblicaServer: chiaveApp,
       corpo: { ok: false, stato: 403, detto: 'Unauthorized', pubblica: chiaveApp } });
     ok('chiavi uguali ma firma rifiutata: manda a rigenerare la coppia',
-      /rigenera/i.test(m) && /403/.test(m), m.slice(0, 120));
+      /Crea nuove chiavi/.test(m) && /403/.test(m), m.slice(0, 120));
 
     m = await prova({ stato: 502, chiave: chiaveApp, pubblicaServer: chiaveApp,
       corpo: { ok: false, stato: 400, detto: 'BadJwtToken', pubblica: chiaveApp } });
@@ -571,7 +571,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
 
     m = await prova({ stato: 200, chiave: chiaveApp, pubblicaServer: chiaveApp,
       corpo: { ok: true, stato: 201 } });
-    ok('e quando va, lo dice senza spaventare', /Partita/.test(m), m.slice(0, 80));
+    ok('e quando va, lo dice senza spaventare', /Notifica inviata/.test(m), m.slice(0, 80));
   }
 
   console.log('\nTOCCANDOLA, L’APP CI PORTA');
@@ -613,7 +613,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     await p.waitForTimeout(1600);
     const n = await p.evaluate(() => window.__notifiche[window.__notifiche.length - 1] || null);
     ok('la fine del timer fa comparire una notifica', !!n, n ? n.titolo : 'nessuna');
-    ok('e dice che il tempo è scaduto', !!n && /scaduto/i.test(n.titolo), n ? n.titolo : '');
+    ok('e dice che il timer è finito', !!n && /finito/i.test(n.titolo), n ? n.titolo : '');
   }
 
   ok('nessun errore JS', err.length === 0, [...new Set(err)].join(' | '));

@@ -183,7 +183,7 @@ const parte = (n) => !scelte.length || scelte.indexOf(n) >= 0;
       ok('spia dopo due minuti senza cloud compare il segno piccolo', !!vista, vista);
       await P.evaluate(() => { const e = document.getElementById('lm-spia-cloud'); if (e) e.click(); });
       const aperta = await c(P);
-      ok('spia …toccandolo dice com’è (cloud che non risponde, modifiche al sicuro qui)', !!aperta && aperta.aperto && /cloud/.test(aperta.testo) && /al sicuro/.test(aperta.testo), aperta);
+      ok('spia …toccandolo dice com’è (cloud che non risponde, modifiche al sicuro qui)', !!aperta && aperta.aperto && /cloud/.test(aperta.testo) && /salvate su questo dispositivo/.test(aperta.testo), aperta);
       const messaggi = await P.evaluate(() => document.querySelectorAll('.toast, .avviso-ovl, [role="alertdialog"]').length);
       ok('spia …senza messaggi né finestre', messaggi === 0, messaggi);
       await P.ctx.unroute(FS);

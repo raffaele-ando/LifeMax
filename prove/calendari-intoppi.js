@@ -122,8 +122,8 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
   await p.evaluate((id) => LM.rimuoviAzione(id), per('poison').id); await aspetta(300);
   await giro();
   const e1 = await esitoTesto();
-  ok('G2 Google rifiuta una cancellazione: il pannello non dice «Tutto allineato»', !/Tutto allineato/.test(e1.testo || '') && e1.ok === false, e1);
-  ok('G2 …e dice che una modifica non è stata accettata', /non accettat/.test(e1.testo || ''), e1);
+  ok('G2 Google rifiuta una cancellazione: il pannello non dice «Calendario aggiornato»', !/Calendario aggiornato/.test(e1.testo || '') && e1.ok === false, e1);
+  ok('G2 …e dice che una modifica non è stata salvata', /non salvata/.test(e1.testo || ''), e1);
   G.metti(CAL, { id: 'nuovo-dopo', summary: 'Evento nuovo, aggiunto dopo l’intoppo', start: ora(piu(2), '09:00'), end: ora(piu(2), '09:30'), organizer: { self: true } });
   await ns.suona(true);
   for (let i = 0; i < 2; i++) { await aspetta(300); await giro(); }
@@ -141,7 +141,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
   const ev = G.eventi[CAL].poison;
   ok('G2 un no di una volta sola non è per sempre: dopo un po’ la cancellazione arriva a Google', !ev || ev.status === 'cancelled', ev && ev.status);
   const e2 = await esitoTesto();
-  ok('G2 …e il pannello torna a posto', e2.ok === true && !/non accettat/.test(e2.testo || ''), e2);
+  ok('G2 …e il pannello torna a posto', e2.ok === true && !/non salvata/.test(e2.testo || ''), e2);
   /* un evento che Google non lascia cancellare mai: alla terza volta (a
      distanza di tempo) si lascia stare, e il Diario lo dice */
   G.metti(CAL, { id: 'duro', summary: 'Evento che Google non lascia togliere', start: ora(piu(3), '12:00'), end: ora(piu(3), '13:00'), organizer: { self: true } });
@@ -156,7 +156,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
   await p.evaluate((id) => LM.rimuoviAzione(id), per('duro').id); await aspetta(300);
   for (let i = 0; i < 4; i++) { await giro(); await passa(11); }
   const dia = await p.evaluate(() => (LM.load().registro || []).filter((r) => r.cat === 'calendario').map((r) => r.testo));
-  ok('G2 dopo tre no, il Diario dice che l’evento resta su Google', dia.some((t) => /non ha accettato 3 volte/.test(t)), dia.slice(-3));
+  ok('G2 dopo tre no, il Diario dice che l’evento resta su Google', dia.some((t) => /^Evento non eliminato da Google/.test(t)), dia.slice(-3));
   await giro();
   const e3 = await esitoTesto();
   ok('G2 …e la cancellazione non si riprova più', e3.ok === true, e3);

@@ -290,7 +290,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
     ok('restano lì sotto, tutte e due, con le tre risposte', riu.length === 2 && riu.every((x) => x.tasti.join('|') === 'Fatta|Saltata|Sposta'), JSON.stringify(riu.map((x) => x.t)));
     const r1 = riu.find((x) => /squadra/.test(x.t)) || {}, r2 = riu.find((x) => /Luca/.test(x.t)) || {};
     ok('con il perché in una riga: «altri invitati»', /altri invitati/.test(r1.perche || ''), r1.perche);
-    ok('e «l’ha organizzata qualcun altro»', /qualcun altro/.test(r2.perche || ''), r2.perche);
+    ok('e «è di un’altra persona»', /un’altra persona/.test(r2.perche || ''), r2.perche);
     await giro(p);
     const s = G.eventi['lavoro@gruppo'].solo;
     ok('e nel calendario l’impegno solo tuo è a domani, stessa ora e durata', s.start.dateTime === new Date(piu(1) + 'T07:30:00+01:00').toISOString() &&

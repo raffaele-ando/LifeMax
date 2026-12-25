@@ -138,7 +138,7 @@ function formaGiusta(s) {
     await x.context().close();
   }
   console.log('\n2. IL COLLEGAMENTO');
-  B.nega = true; await collega(p); ok('«Annulla» su Project ID lo si dice, e non si collega', await p.evaluate(() => /Non hai dato/.test((document.getElementById('sb-errore') || {}).textContent) && !(LM.load().profilo.ponte || {}).collegato)); B.nega = false;
+  B.nega = true; await collega(p); ok('«Annulla» su Project ID lo si dice, e non si collega', await p.evaluate(() => /Permesso non concesso/.test((document.getElementById('sb-errore') || {}).textContent) && !(LM.load().profilo.ponte || {}).collegato)); B.nega = false;
   await collega(p);
   ok('chiede solo i permessi del ponte, per il second brain', B.chiesto.searchParams.get('resource') === 'https://brain.theproject.world' && /brain:fatti\.scrivi/.test(B.chiesto.searchParams.get('scope')) && !!B.chiesto.searchParams.get('code_challenge'));
   const v = await p.evaluate(() => ({ url: location.href, stato: (document.getElementById('sb-stato') || {}).textContent, mem: JSON.stringify(Object.assign({}, localStorage)) }));
@@ -171,7 +171,7 @@ function formaGiusta(s) {
   ok('cambiata di là, qui intatta: si segue', sb(r.az)[0].data === piu(4) && sb(r.az)[0].testo === 'Mandare il post del direttivo', sb(r.az));
   await p.evaluate((x) => LM.spostaAzione(x[0], x[1]), [sb(r.az)[0].id, piu(1)]); B.dice.chieste[0].giorno = piu(6); await giro(p); r = await righe(p);
   ok('cambiata da tutte e due le parti: vince LifeMax', sb(r.az)[0].data === piu(1), sb(r.az));
-  ok('e il Diario lo dice', await p.evaluate(() => LM.load().registro.some((x) => /ho tenuto la tua/.test(x.testo))));
+  ok('e il Diario lo dice', await p.evaluate(() => LM.load().registro.some((x) => /Resta la versione di LifeMax/.test(x.testo))));
   await p.evaluate((id) => LM.rimuoviAzione(id), sb(r.az)[0].id); await giro(p); B.dice.chieste[0].testo = 'Ancora lui'; await giro(p); r = await righe(p);
   ok('cancellata qui: non torna, nemmeno se di là cambia', !sb(r.az).length, sb(r.az));
   B.dice.chieste.push({ id: 'ieri', testo: 'Per ieri', giorno: piu(-1), ora: null, progetto: null }); await giro(p); r = await righe(p); ok('una data passata diventa oggi', r.az.some((a) => a.testo === 'Per ieri' && a.data === oggi));

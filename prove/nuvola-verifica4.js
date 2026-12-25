@@ -262,7 +262,7 @@ window.google = { accounts: { oauth2: {
       await P.evaluate(() => { const b = [...document.querySelectorAll('[data-ts]')].pop(); if (b) b.click(); }); await P.waitForTimeout(500);
       await P.evaluate(() => { const b = document.querySelector('.avv-si'); if (b) b.click(); }); await P.waitForTimeout(700);
       const proposta = await P.evaluate(() => { const a = document.querySelector('.avviso'); return a ? a.textContent.replace(/\s+/g, ' ').trim() : null; });
-      ok('V4-02 …e dall’interfaccia propone di scaricare un file invece di andare avanti', !!proposta && /spazio per la copia/.test(proposta) && /Scarica e continua/.test(proposta) && await P.evaluate(() => LM.load().azioni.length) === n0, proposta);
+      ok('V4-02 …e dall’interfaccia propone di scaricare un file invece di andare avanti', !!proposta && /Spazio esaurito per il backup/.test(proposta) && /Scarica e continua/.test(proposta) && await P.evaluate(() => LM.load().azioni.length) === n0, proposta);
       const scaricato = P.waitForEvent('download', { timeout: 10000 }).then((d) => d.suggestedFilename(), () => null);
       await P.evaluate(() => { const b = document.querySelector('.avv-si'); if (b) b.click(); });
       const file = await scaricato; await P.waitForTimeout(800);
@@ -407,7 +407,7 @@ window.google = { accounts: { oauth2: {
         diario: await T.evaluate(() => LM.load().registro.slice(-4).map((r) => r.testo)), detto, riga
       };
       const onesto = (dopo.inLifeMax && dopo.suGoogle) ||
-        (!dopo.inLifeMax && !dopo.suGoogle && detto.some((x) => /Non si può annullare.*cancellata anche su Google/.test(x)) && !dopo.diario.some((x) => /^Annullato: .*Riunione di progetto/.test(x)) && !detto.some((x) => /^Annullato\./.test(x)));
+        (!dopo.inLifeMax && !dopo.suGoogle && detto.some((x) => /Modifica non annullata.*eliminato da Google/.test(x)) && !dopo.diario.some((x) => /^Annullato: .*Riunione di progetto/.test(x)) && !detto.some((x) => /^Annullato\./.test(x)));
       ok('V4-05 annullare dopo che la cancellazione è arrivata su Google: o torna davvero (qui e là), o l’app dice che non si può — mai «Annullato» per poi farla sparire', onesto, dopo);
       /* prima che la cancellazione parta, invece, l'annulla rimette tutto */
       await T.evaluate((i) => LM.rimuoviAzione(i), az2);

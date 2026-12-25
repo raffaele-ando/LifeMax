@@ -304,7 +304,7 @@ function genera(giorni) {
       const arrivati = await nuovaPagina.evaluate(() => LM.load().azioni.map((a) => a.testo).join(','));
       const qui = await GH.evaluate(() => ({ scheda: (document.getElementById('lm-trasloco') || {}).textContent || '', azioni: LM.load().azioni.length }));
       ok('indirizzi: con un tocco i dati arrivano sul nuovo indirizzo', /vecchio indirizzo/.test(arrivati), arrivati);
-      ok('indirizzi: …il vecchio lo conferma e non cancella niente', /Fatto/.test(qui.scheda) && qui.azioni === 1, qui);
+      ok('indirizzi: …il vecchio lo conferma e non cancella niente', /Dati trasferiti.*restano anche qui/.test(qui.scheda) && qui.azioni === 1, qui);
       /* il nuovo indirizzo, aperto normalmente, non propone niente */
       const NU = await B.dispositivo('nuovo', { ctx, host: 'localhost' }); await NU.waitForTimeout(4500);
       ok('indirizzi: sul nuovo indirizzo non compare il trasloco', !(await NU.evaluate(() => !!document.getElementById('lm-trasloco'))));

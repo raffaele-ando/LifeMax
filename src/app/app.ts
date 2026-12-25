@@ -5589,7 +5589,7 @@ function htmlGiornataStrip(): string {
      risposte diverse alla stessa domanda, a cento pixel di distanza. Questa
      riga risponde a «dove sono nella giornata», non a «cosa faccio». */
   var sotto = pross ? 'Alle ' + pross.ora + ' ' + esc(pross.nome || pross.testo)
-    : (d.placed.length ? 'nessun’altra attività in programma oggi' : 'nessun orario per oggi. Tocca per aggiungerlo');
+    : (d.placed.length ? 'Nessun’altra attività in programma oggi' : 'Nessun orario per oggi. Tocca per aggiungerlo');
   /* In cima a «Oggi» questa è la cosa MENO importante della schermata: dice
      dove sei nella giornata, non cosa fare. Prima aveva un titolo suo, una
      freccia e tre statistiche («4 con durata · 3 pasti · 1 senza orario»),
@@ -6496,7 +6496,7 @@ function bloccoRecupero(tutti?: boolean): string {
        nel tasto, «sì» diventava «sì, verso le 08:00» e i tre tasti andavano
        a capo appena si rispondeva — la riga si muoveva sotto il dito */
     var sotto = risp === true
-      ? (pa.prec === 'preciso' ? 'Alle ' : 'verso le ') + esc(pa.ora)
+      ? (pa.prec === 'preciso' ? 'alle ' : 'verso le ') + esc(pa.ora)
       : (risp === false ? 'saltato' : 'di solito alle ' + esc(pa.ora));
     return '<div class="lista-riga sc-riga sc-riga-alta" data-pasto="' + pa.id + '" data-psolito="' + esc(pa.ora || '') + '">' +
       '<span class="sc-eti">' + ICO('utensils', 15) + ' ' + esc(pa.nome) +

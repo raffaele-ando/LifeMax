@@ -39,7 +39,7 @@ const { ok, guai } = em.conto();
       await P.evaluate(() => { window.__chi = { sub: 'luigi', email: 'luigi@prova.it' }; return window.LMCloud.signIn(); });
       await P.waitForTimeout(1500);
       const dentro1 = await P.evaluate(() => window.LM_AUTH && window.LM_AUTH.user && window.LM_AUTH.user.email);
-      ok('M1 Luigi prova ad accedere: l’app dice che c’è una modifica di chi è uscito, e aspetta', !dentro1 && detti.some((t) => /non è arrivata nel cloud/.test(t)), { dentro1, detti });
+      ok('M1 Luigi prova ad accedere: l’app dice che c’è una modifica di chi è uscito, e aspetta', !dentro1 && detti.some((t) => /non è ancora nel cloud/.test(t)), { dentro1, detti });
       /* il cloud torna: al tocco successivo l'uscita di Mario si completa, poi entra Luigi */
       await P.ctx.unroute(FS);
       await P.evaluate(() => window.LMCloud.signIn());

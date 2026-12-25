@@ -441,7 +441,7 @@ async function microsoftLogin(route) {
       diario: LM.load().registro.filter((r) => r.cat === 'calendario').map((r) => r.testo).join(' | '),
       esito: (LM.load().profilo.calendari.esito || {}).testo
     }));
-    ok('il Diario lo racconta', /cambiata qui e anche su Google/.test(v.diario), v.diario.slice(0, 120));
+    ok('il Diario lo racconta', /cambiata sia in LifeMax sia in Google/.test(v.diario), v.diario.slice(0, 120));
     ok('e l’esito lo dice senza allarmi', /versione del calendario/.test(v.esito || '') && !/errore/i.test(v.esito || ''), v.esito);
   }
 

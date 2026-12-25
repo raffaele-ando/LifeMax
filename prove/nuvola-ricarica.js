@@ -50,7 +50,7 @@ const { ok, guai } = em.conto();
       const detto = await striscia(p);
       await giri(p, 6, 16);
       ok('N3 l’SDK arriva ma non parte: la pagina non si ricarica mai da sola', p.__carichi === 0, p.__carichi + ' ricariche');
-      ok('N3 …e lo dice, con «Ricarica»', /non è partito/.test(detto) && /Ricarica/.test(detto), detto);
+      ok('N3 …e lo dice, con «Ricarica»', /Cloud non disponibile/.test(detto) && /Ricarica/.test(detto), detto);
       await p.ctx.close();
     }
     /* N3: un ospite non si ricarica mai */
