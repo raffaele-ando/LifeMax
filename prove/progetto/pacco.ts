@@ -4,12 +4,11 @@
    sul suo computer col server di sviluppo, non ricostruisce, e in rete resta
    la versione di ieri. Non se ne accorge nessuno finché non lo usa qualcuno.
 
-   E QUI IL RISCHIO È VERO, non teorico: GitHub Pages serve il ramo così
-   com'è, senza nessun passaggio di build. `index.html` e `pacco/` in radice
-   SONO il sito. Se sono vecchi, il sito è vecchio.
+   E QUI IL RISCHIO È VERO, non teorico: in rete va `sito/` così com'è.
+   Se è vecchio, il sito è vecchio.
 
    Questa prova ricostruisce in una cartella temporanea e confronta con
-   la radice. Il build di Vite è deterministico — il nome di ogni file porta
+   `sito/`. Il build di Vite è deterministico — il nome di ogni file porta
    dentro l'impronta del suo contenuto — quindi due giri sugli stessi
    sorgenti danno gli stessi byte: una differenza vuol dire che i sorgenti
    sono cambiati dopo l'ultimo build.

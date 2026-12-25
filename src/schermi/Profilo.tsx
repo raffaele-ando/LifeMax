@@ -55,7 +55,7 @@ export default function Profilo() {
         <Riga mestiere="porta" id="imp-ritmo" ico="ritmo" eti="Sonno e pasti" valore={(r.sonno || '—') + '–' + (r.sveglia || '—') + (pasti ? ' · ' + pasti + ' pasti' : '')} onClick={apriRitmo} />
         <Riga mestiere="porta" id="imp-prom-come" ico="campana" eti="Promemoria" valore={statoPromemoria()} onClick={apriPromemoria} />
         <Riga mestiere="porta" id="imp-calendari" ico="calendarioCollegato" eti="Calendari collegati" valore={collegati.join(', ') || 'nessuno'} onClick={() => apriFoglio('Calendari collegati', 'calendari', {})} />
-        {ponteDisponibile() ? <Riga mestiere="porta" id="imp-second-brain" ico="lightbulb" eti="Second brain" valore={ponteCollegato() ? 'collegato' : 'da collegare'} onClick={() => apriFoglio('Second brain', 'second-brain', {})} /> : null}
+        {ponteDisponibile() ? <Riga mestiere="porta" id="imp-second-brain" ico="cervello" eti="Second brain" valore={ponteCollegato() ? 'collegato' : 'da collegare'} onClick={() => apriFoglio('Second brain', 'second-brain', {})} /> : null}
       </div>
       <div className="lista mt-s">
         <Riga mestiere="porta" id="imp-diario" ico="quaderno" eti="Diario" onClick={() => { schermo.sezPlancia = 'diario'; location.hash = '#/plancia'; window.scrollTo(0, 0); }} />

@@ -121,11 +121,7 @@ const sistema = new Set([
   ...(sorgenti.match(/ICO\('([A-Za-z0-9]+)'/g) || []).map(x => x.slice(5, -1)),
   ...[...sorgenti.matchAll(/<Segno[^>]*?\bnome="([A-Za-z0-9]+)"/g)].map(m => m[1])
 ]);
-/* la lampadina è l'icona dell'area «Altro» e anche il segno del second brain: c'era
-   già, e questa prova non la vedeva perché leggeva solo le stringhe. Aspetta un
-   segno suo (docs/design.md); altre eccezioni non se ne aggiungono. */
-const ASPETTANO = ['lightbulb'];
-const doppi = aree.filter(n => sistema.has(n) && !ASPETTANO.includes(n));
+const doppi = aree.filter(n => sistema.has(n));
 ok('nessun segno è sia area sia comando', doppi.length === 0, doppi.join(', ') || 'nessuno');
 ok('la scelta delle aree ha almeno dieci segni', aree.length >= 10, aree.length + ' segni');
 

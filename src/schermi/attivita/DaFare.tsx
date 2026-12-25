@@ -76,7 +76,7 @@ function DalSecondBrain() {
   const voci = proposte().slice(0, 3);
   if (!voci.length) return null;
   return (<div id="dal-second-brain">
-    <div className="lista-eti"><Segno nome="lightbulb" dim={11} />Proposte dal second brain</div>
+    <div className="lista-eti"><Segno nome="cervello" dim={13} />Proposte dal second brain</div>
     <div className="lista">
       {voci.map((p) => {
         const pr = progetto(p.progetto);
