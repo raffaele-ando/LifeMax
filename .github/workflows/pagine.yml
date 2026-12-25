@@ -1,0 +1,48 @@
+# IL VECCHIO INDIRIZZO (raffaele-ando.github.io/LifeMax), che serve ancora a chi
+# deve trasferire i dati. Qui si pubblica solo il sito, già costruito e provato:
+# non si ricostruisce niente. L'indirizzo di adesso lo pubblica Cloudflare.
+#
+# Funziona quando in Settings → Pages → Source c'è «GitHub Actions». Finché c'è
+# «Deploy from a branch», questo lavoro se ne accorge e non fa niente.
+name: Vecchio indirizzo
+on:
+  push:
+    branches: [claude/lifemaxxing-measurement-site-3j5405]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pagine
+  cancel-in-progress: false
+jobs:
+  guarda:
+    runs-on: ubuntu-latest
+    outputs:
+      tipo: ${{ steps.p.outputs.tipo }}
+    steps:
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tipo=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" >> "$GITHUB_OUTPUT"
+  pubblica:
+    needs: guarda
+    if: needs.guarda.outputs.tipo == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Solo il sito
+        run: |
+          mkdir ../sito
+          cp -r index.html info.html privacy.html manifest.webmanifest sw.js _headers pacco icone info promemoria ../sito/
+          rm -f ../sito/pacco/*.map
+          mv ../sito ./_sito
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _sito
+      - id: d
+        uses: actions/deploy-pages@v4

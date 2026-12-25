@@ -118,7 +118,7 @@ const COPIE_DA_TENERE = 30;
 const COPIE_PRIMA_DI = 10;
 const COPIA_OGNI_MS = 20 * 3600 * 1000;
 /* oltre questo, un dispositivo che torna è «assente da molto» (vedi
-   `assenzaLunga` in dati/stato.ts): le lapidi durano due anni */
+   `assenzaLunga` in dati/fusione.ts): le lapidi durano due anni */
 const ASSENZA_LUNGA_MS = 600 * 24 * 3600 * 1000;
 
 /* ------------------------------------------------------- quello che si vede */
