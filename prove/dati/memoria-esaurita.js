@@ -6,9 +6,10 @@
      1. si butta quello che si può rifare: i punti a cui tornare, che sono
         una copia intera dello stato ciascuno — la cosa più voluminosa che
         ci sia;
-     2. poi le copie di sicurezza più vecchie, tenendone tre;
-     3. poi, ma DICENDOLO, le righe vecchie del diario oltre le ultime 400,
-        e la riga che le sostituisce racconta quante ne sono sparite;
+     2. poi le copie di sicurezza più vecchie, UNA ALLA VOLTA, solo quante ne
+        servono e mai sotto le tre;
+     3. il diario si comprime tutto e NON SI ACCORCIA: qui una volta si
+        tagliava a 400 righe. LifeMax è un diario, e niente si cancella;
      4. e se niente basta, si grida: `lm:errore-salvataggio`, una volta sola.
 
    È il codice che decide se perdi quello che hai scritto, e gira soltanto
@@ -125,17 +126,17 @@ const FINGI_PIENO = () => {
           .some((x) => /un’altra cosa/.test(x.testo || '')) };
     });
     ok('prima le copie erano più di tre', prima > 3, prima + '');
-    ok('dopo ne restano tre', esito.copie === 3, esito.copie + '');
+    ok('se ne toglie solo quante ne servono, e mai sotto le tre', esito.copie >= 3 && esito.copie < prima, 'erano ' + prima + ', restano ' + esito.copie);
     ok('e la cosa scritta è salva', esito.salvata);
     ok('e ancora nessuna urla', esito.urlo === 0, esito.urlo + ' urla');
     await p.close();
   }
 
-  console.log('\nTERZO GRADINO: IL DIARIO SI ACCORCIA, MA LO DICE');
+  console.log('\nTERZO GRADINO: IL DIARIO NON SI ACCORCIA');
   {
     const p = await apri();
     const esito = await p.evaluate(() => {
-      /* un diario lungo: il gradino scatta solo oltre le 400 righe */
+      /* un diario lungo: una volta, oltre le 400 righe, si tagliava */
       const s = LM.load();
       for (let i = 0; i < 500; i++) s.registro.push({ ts: Date.now() - i * 1000, cat: 'prova', testo: 'riga vecchia ' + i });
       LM.save();
@@ -143,17 +144,19 @@ const FINGI_PIENO = () => {
       window.__urlo = 0;
       document.addEventListener('lm:errore-salvataggio', () => { window.__urlo++; });
       LM.cattura('la terza cosa');
-      const reg = LM.load().registro || [];
       return {
-        righe: reg.length,
-        loDice: reg.some((x) => /Spazio esaurito/.test(x.testo || '')),
-        importante: reg.some((x) => /Spazio esaurito/.test(x.testo || '') && x.imp === true),
+        righe: (LM.load().registro || []).filter((x) => /^riga vecchia/.test(x.testo || '')).length,
         urlo: window.__urlo
       };
     });
-    ok('il diario è stato accorciato', esito.righe <= 401, esito.righe + ' righe');
-    ok('e c’è scritto che è successo', esito.loDice);
-    ok('segnato come importante, così non sparisce fra le righe', esito.importante);
+    ok('le 500 righe ci sono tutte', esito.righe === 500, esito.righe + ' di 500');
+    await p.reload(); await p.waitForFunction(() => window.LM && window.LM.load);
+    const dopo = await p.evaluate(() => ({
+      righe: (LM.load().registro || []).filter((x) => /^riga vecchia/.test(x.testo || '')).length,
+      salvata: LM.load().inbox.some((x) => /la terza cosa/.test(x.testo || ''))
+    }));
+    ok('e ci sono anche riaprendo l’app', dopo.righe === 500, dopo.righe + ' di 500');
+    ok('con la cosa scritta mentre lo spazio finiva', dopo.salvata);
     ok('e non si è gridato: il salvataggio è rientrato', esito.urlo === 0, esito.urlo + ' urla');
     await p.close();
   }

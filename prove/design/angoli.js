@@ -350,7 +350,7 @@ const CONTORNO = `(function (b64, R, dritto) {
        deve entrare prima dell'app, se no il primo disegno esce con gli
        angoli tondi normali e poi scatta alla curva di Apple. */
     const avvio = fs.readFileSync(path.join(RAMO, 'src', 'main.tsx'), 'utf8');
-    const iForma = avvio.indexOf("'./forma/forma'");
+    const iForma = avvio.indexOf("'./grafica/angoli'");
     const iApp = avvio.indexOf("'./app/app'");
     ok('angoli.ts entra, e prima di app.ts', iForma > 0 && iForma < iApp,
       'se arrivasse dopo, il primo disegno della pagina avrebbe gli angoli tondi normali');
