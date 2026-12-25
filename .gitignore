@@ -4,7 +4,7 @@ node_modules/
 # GitHub Pages serve il ramo così com'è, senza nessun passaggio di build:
 # `index.html` e `pacco/` in radice SONO il sito. Ignorarli vorrebbe dire che
 # il sito non esiste per nessuno. Si costruisce con `npm run build:nuovo` e si
-# committa insieme al codice che l'ha prodotto — `prove/pacco.js` controlla
+# committa insieme al codice che l'ha prodotto — `prove/progetto/pacco.js` controlla
 # che i due non divergano.
 
 # LE SKILL INSTALLATE DA `npx skills add` NON SONO DI QUESTO PROGETTO.

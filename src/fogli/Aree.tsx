@@ -14,8 +14,8 @@
      una cosa che non esiste. */
 import { useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
-import { Segno } from '../pezzi/pezzi';
-import { usaCambioNativo } from '../pezzi/nativo';
+import { Segno } from '../componenti/componenti';
+import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import type { Area } from '../tipi/stato';
 import { ICONE_AREA, apriAree, avviso, render, toast } from '../app/app';

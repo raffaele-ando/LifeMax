@@ -36,7 +36,7 @@ export interface UtenteFirebase {
   displayName: string | null;
   photoURL: string | null;
   /* il «gettone» firmato da Google che dice chi sei: lo controlla la
-     sentinella dei calendari (sentinella/identita.mjs). Firebase lo tiene e
+     sentinella dei calendari (server/sentinella/identita.mjs). Firebase lo tiene e
      lo rinnova da sé; `true` lo fa rinnovare subito. */
   getIdToken?(forza?: boolean): Promise<string>;
 }
@@ -67,7 +67,7 @@ export interface VocePezzo { h: string; n: number }
 /* il documento come lo scriviamo noi. Due forme, perché una versione
    vecchia dell'app aperta in una scheda può ancora scrivere la prima:
      · VECCHIA: tutto lo stato in JSON nel campo `data`;
-     · NUOVA (`schema: 2`): lo stato diviso in pezzi (src/nuvola/pezzi.ts),
+     · NUOVA (`schema: 2`): lo stato diviso in pezzi (src/nuvola/documenti.ts),
        e qui solo l'elenco dei pezzi con la loro impronta. */
 export interface DatiDocumento {
   data?: string;

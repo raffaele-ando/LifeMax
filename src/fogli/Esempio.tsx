@@ -3,7 +3,7 @@
    l'esempio (`trovaEsempio` in dati.ts). Chiedere «vuoi tenerlo?» di una cosa
    inventata faceva solo venire il dubbio che non lo fosse. */
 import { useState } from 'react';
-import { Tasto } from '../pezzi/pezzi';
+import { Tasto } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { chiudiSheet, render, senzaSpazio, toast } from '../app/app';
 

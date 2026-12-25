@@ -8,7 +8,7 @@
    dentro l'app. */
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import type { Ora, Pasto, Chiedi, PatchChiedi } from '../tipi/stato';

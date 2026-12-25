@@ -3,7 +3,7 @@
    Un elenco di voci, una spunta su quella scelta, e toccarne una chiude il
    foglio. È il pannello più piccolo che esista qui dentro. */
 import type { CSSProperties } from 'react';
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo, areaById, chiudiSheet } from '../app/app';
 

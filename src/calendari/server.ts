@@ -1,5 +1,5 @@
 /* ============================================================
-   I CALENDARI ATTRAVERSO LA SENTINELLA (sentinella/, nel Worker).
+   I CALENDARI ATTRAVERSO LA SENTINELLA (server/sentinella/, nel Worker).
 
    Quando il Worker ha i suoi segreti e hai fatto l'accesso a LifeMax con
    Google, i permessi di Google e Microsoft non stanno più nel browser:
@@ -29,7 +29,7 @@ import { ErroreCalendario, conOrario, istante, piuGiorni, SENZA_TITOLO, invitoDa
 import type { Provenienza, Giorno } from '../tipi/stato';
 import { giorno } from '../tipi/stato';
 
-/* un evento come lo tiene la sentinella (sentinella/fornitori.mjs) */
+/* un evento come lo tiene la sentinella (server/sentinella/fornitori.mjs) */
 export interface Neutro {
   p: Provenienza; c: string; id: string;
   t?: string; tg?: boolean; di?: string; df?: string; i?: number; f?: number;

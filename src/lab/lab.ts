@@ -34,7 +34,7 @@
    dentro a un nodo suo, e riscrivere dieci mock come alberi di JSX non
    servirebbe a niente: esistono per essere guardati, non per funzionare.
    ============================================================ */
-import { ICO, LOGO } from '../segni/segni';
+import { ICO, LOGO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
 
 /* le due schermate che ogni mock sa disegnare, e sono due */

@@ -15,8 +15,8 @@
      po' la prima che vedeva era «elimina». */
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno } from '../pezzi/pezzi';
-import { usaCambioNativo } from '../pezzi/nativo';
+import { Segno } from '../componenti/componenti';
+import { usaCambioNativo } from '../componenti/nativo';
 import { progetti, progetto } from '../ponte/ponte';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
@@ -26,7 +26,7 @@ import {
   apriQuandoPasso, apriDaAbitudine, chiediMancata, conAnnulla,
   chiudiSheet, aggiornaNav, toast, render
 } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 /* una riga per attributo, valore a destra: è la forma degli elenchi di iOS, e
    ha preso il posto di tre riquadri che contenevano altri riquadri */
@@ -159,7 +159,7 @@ export default function Scheda({ id }: { id: string }) {
      e `defaultValue` vale solo al montaggio: togliendo la scadenza, il campo
      continuava a mostrare la data appena tolta. Cambiare la chiave lo fa
      rinascere, che è esattamente quello che succedeva prima.
-     `prove/campi.js` l'ha visto. */
+     `prove/schermate/campi.js` l'ha visto. */
   const campoScad = (
     <input key={b.scadenza || 'niente'} type="date" className="sc-nascosta campo-velato" id="sc-scad" ref={scad}
       defaultValue={b.scadenza || undefined} aria-label="Scadenza" />

@@ -9,7 +9,7 @@
    via nodi che lui crede ancora di avere. Tornando su una schermata
    qualunque, React provava a togliere un figlio da un padre in cui non
    c'era più: «NotFoundError: The node to be removed is not a child of this
-   node». L'ha trovato `prove/sezioni.js`.
+   node». L'ha trovato `prove/schermate/sezioni.js`.
    Adesso `#vista` ha un padrone solo. Quello che il laboratorio fa dentro al
    suo `div` non riguarda React: quel nodo è vuoto in JSX, e React non ci
    guarda dentro.
@@ -19,7 +19,7 @@
    entra quasi nessuno. È un `import()` dentro a `caricaLab`, e Vite mette
    quella roba in un pezzo a parte. */
 import { useEffect, useRef } from 'react';
-import { Testa } from '../pezzi/pezzi';
+import { Testa } from '../componenti/componenti';
 import { caricaLab } from '../app/app';
 
 export default function Lab() {

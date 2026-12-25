@@ -13,13 +13,13 @@
    fiamma, quattro marroni per lo stesso «in ritardo».
 
    Da qui in avanti un colore si scrive QUI e da nessun'altra parte. Lo
-   controlla `prove/colori.js`, che cerca esadecimali e `rgb()` in tutto
+   controlla `prove/design/colori.js`, che cerca esadecimali e `rgb()` in tutto
    `src/` e cade se ne trova uno fuori da questo file (le eccezioni, poche,
    sono scritte lì con il perché).
 
    Il sistema è «Kubo», costruito sul blu della mascotte e approvato dal
    fondatore: valori, ragioni e misure in
-   `revisione/mascotte/colore/kubo/` (rapporto-brand-kubo.md, token.json,
+   `docs/revisioni/mascotte/colore/kubo/` (rapporto-brand-kubo.md, token.json,
    verifica.txt — 0 coppie sotto soglia su 161). I valori qui sotto sono
    quelli, copiati da `token.json`; quelli che l'app aggiunge per bisogni
    suoi (la linea decorativa più forte, il testo disattivato, la rampa

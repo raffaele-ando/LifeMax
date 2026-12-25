@@ -4,8 +4,8 @@
    sempre: serve a segnare una cosa che hai fatto e ti eri dimenticato di
    mettere in agenda. */
 import { useRef } from 'react';
-import { Segno } from '../pezzi/pezzi';
-import { usaCambioNativo } from '../pezzi/nativo';
+import { Segno } from '../componenti/componenti';
+import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
 import type { Giorno, Attivita, Passo } from '../tipi/stato';

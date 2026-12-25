@@ -25,7 +25,7 @@ const QUI = dirname(fileURLToPath(import.meta.url));
    quanto svuotare una normale cartella d'uscita: è quello che Vite farebbe
    da sé se potesse. */
 /* SI SVUOTA LA CARTELLA DI QUESTO BUILD, non «la cartella `pacco`».
-   La differenza è costata mezz'ora: `prove/pacco.js` ricostruisce il sito in
+   La differenza è costata mezz'ora: `prove/progetto/pacco.js` ricostruisce il sito in
    una cartella temporanea per confrontarlo byte a byte con quello
    committato, e un pezzo che cancella `pacco/` della RADICE cancella il sito
    servito mentre le altre prove ci stanno girando sopra. Sono cadute sette
@@ -83,7 +83,7 @@ export default defineConfig({
        vetro della barra e della colonna spariva — cioè metà dell'aspetto
        dell'app — e insieme se ne andavano `inset` e `grid-row`. Nessun
        errore, nessun avviso: il sito esce e si vede diverso.
-       L'ha trovato `prove/disegno.js`, che conta le sfocature e ne ha
+       L'ha trovato `prove/design/disegno.js`, che conta le sfocature e ne ha
        trovate zero dove ne aspettava trentotto. */
     cssTarget: 'esnext',
     cssMinify: 'esbuild',

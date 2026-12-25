@@ -8,7 +8,7 @@
 
    Il minutaggio del blocco lo porta la cosa stessa — la durata che le hai dato
    trascinandola nella Giornata; dove non c'è, venticinque. */
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { tipiTimer, avviaTimer, chiudiSheet } from '../app/app';
 import type { NomeTimer } from '../app/app';
 

@@ -1,10 +1,10 @@
 /* PERCHÉ L'APP È FATTA COSÌ — la più semplice di tutte: si legge e basta,
    nessun comando. Serve a rodare il metodo prima delle schermate difficili. */
 import type { CSSProperties } from 'react';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { Segno, Testa } from '../componenti/componenti';
 import { PRINCIPI } from '../app/app';
 import type { Principio } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 const CLASSE: Record<Principio['evidenza'], string> = {
   alta: 'evidenza-alta', media: 'evidenza-media', euristica: 'evidenza-euristica'

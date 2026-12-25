@@ -3,11 +3,11 @@
    stanno in una pagina con un nome nella barra in basso invece che dietro
    un ingranaggio. */
 import { useEffect, useRef } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { htmlImpostazioni, nomeMio, wireAspettoDati, render } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 export default function Profilo() {
   usaLM();

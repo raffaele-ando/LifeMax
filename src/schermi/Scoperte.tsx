@@ -12,8 +12,8 @@
    e di qua nello stesso momento. */
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Segno, Testa } from '../componenti/componenti';
 import { schermo, disegnaScoperte, giroDiDisegno, render } from '../app/app';
 
 function Linguetta({ id, ico, eti, quanti, attiva, onScegli }: {

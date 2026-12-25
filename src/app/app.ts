@@ -38,16 +38,16 @@
 import { LM } from '../dati/dati';
 import { disponibile as ponteDisponibile, collegato as ponteCollegato } from '../ponte/ponte';
 import type { VoceAdesso, CosaAdesso, VoceDiario, GiornoDiDiario } from '../dati/dati';
-import { ICO, GOOGLE_G, LOGO } from '../segni/segni';
-import { LMCharts } from '../grafici/grafici';
-import { LM_FORMA } from '../forma/forma';
-import { countUp, burst, flyXp, pioggiaCoriandoli, coloriFesta } from './moto';
-import { abilitaTrascina } from './trascina';
+import { ICO, GOOGLE_G, LOGO } from '../grafica/icone';
+import { LMCharts } from '../grafica/grafici';
+import { LM_FORMA } from '../grafica/angoli';
+import { countUp, burst, flyXp, pioggiaCoriandoli, coloriFesta } from '../gesti/animazioni';
+import { abilitaTrascina } from '../gesti/trascina';
 import { fmtMin, fmtOre, etichettaGiorno, oraDi } from './tempo';
-import { avviaScorrimento } from './scorri';
-import { illoSole, illoTramonto, illoSettimana, illoFlask, illoDiario, illoBarre, illoLente, vuoto } from './illustrazioni';
+import { avviaScorrimento } from '../gesti/scorri';
+import { illoSole, illoTramonto, illoSettimana, illoFlask, illoDiario, illoBarre, illoLente, vuoto } from '../grafica/illustrazioni';
 export { fmtOre, etichettaGiorno } from './tempo';
-import type { OpzFesta } from './moto';
+import type { OpzFesta } from '../gesti/animazioni';
 export type { OpzFesta };
 /* I PROMEMORIA SI IMPORTANO, E QUINDI CI SONO SEMPRE.
    Prima si leggevano da `window.LM_PROMEMORIA`, e il controllo «e se non
@@ -59,7 +59,7 @@ export type { OpzFesta };
 import { LM_PROMEMORIA as P } from '../promemoria/promemoria';
 import type { Lab } from '../lab/lab';
 import { presa } from '../tipi/presa';
-import { esc as escapa, riga as pzRiga } from '../pezzi/stringhe';
+import { esc as escapa, riga as pzRiga } from '../componenti/stringhe';
 import type {
   Giorno, Ora, GiornoSettimana, Stato, Area, Azione, Attivita, Abitudine,
   Lezione, Verso, Esperimento, Passo, Pasto, Timer as TimerVivo,
@@ -238,7 +238,7 @@ type VoceProm = 'mattina' | 'checkin' | 'mit' | 'sera' | 'abitudini';
    `/prova` — perché `spiegaProva` le legge insieme: la salute dice se il
    Worker ha le chiavi, la prova dice cosa ne ha fatto il servizio push, e
    la diagnosi utile nasce dal confronto fra le due. Tutto opzionale: sono
-   campi che il Worker aggiunge quando li ha (vedi `postino/worker.js`).
+   campi che il Worker aggiunge quando li ha (vedi `server/postino/worker.js`).
    `stato` e `detto` sono il numero e il testo che ha risposto il servizio
    push; `dove` compare solo quando il Worker non è nemmeno arrivato a
    parlargli, e allora vale `'firma'`. */
@@ -1744,7 +1744,7 @@ function wireFooterSidebar(): void {
 /* una riga che APRE una schermata: freccetta a destra, e il valore di adesso
    accanto — così la risposta si legge senza entrare */
 /* Da qui in giù la forma non sta più scritta qui: sta in
-   `src/pezzi/stringhe.ts`, che è quello che resta della libreria in versione
+   `src/componenti/stringhe.ts`, che è quello che resta della libreria in versione
    stringa. Qui rimane il nome del mestiere — «porta», «fa», «scelta» — che è
    la cosa che serve a chi legge questa parte.
 
@@ -1767,7 +1767,7 @@ function rigaFa(id: string, ico: string, eti: string, cls?: string): string {
 /* LA RIGA A SEGMENTI, che era scritta otto volte a mano.
    Nel pannello delle impostazioni ogni scelta ripeteva la stessa forma —
    `rigaScelta(eti, '<span class="segmenti imp-seg" id="seg-X">' + … )` — e
-   `prove/pezzi.js` conta esattamente questo: quante volte una forma è
+   `prove/progetto/forme-ripetute.js` conta esattamente questo: quante volte una forma è
    scritta a mano invece di passare da un pezzo. Il suo commento dice, con
    le sue parole, «non alzare il numero: usa il pezzo». Il pezzo non
    c'era, e adesso c'è. */
@@ -1840,7 +1840,7 @@ export function htmlAspetto(): string {
   const forma = s.profilo.forma || 'scheda';
   /* `data-schermata`, e il nome è la parte interessante.
      Il primo tentativo era `data-forma`, che sembra l'ovvio: ma
-     `data-forma` è GIÀ DI QUALCUN ALTRO — `src/forma/forma.ts` ci scrive
+     `data-forma` è GIÀ DI QUALCUN ALTRO — `src/grafica/angoli.ts` ci scrive
      dentro la firma della forma che ha disegnato (`e.dataset.forma =
      p.firma`), su ogni elemento a cui dà gli angoli a supercerchio, questi
      bottoni compresi. Il valore «spina» durava fino al primo giro del
@@ -2685,7 +2685,7 @@ export function wireRigaAggiunta(scope: ParentNode, id: string, onInvio: (testo:
      rifà il form per davvero, il nodo nuovo non è in questo insieme e si
      ricollega — che è quello che deve succedere.
      E sta in un `WeakSet` e non in un attributo `data-`: un attributo è DOM,
-     cioè una cosa che si vede in pagina, e `prove/impronte.js` ha ragione a
+     cioè una cosa che si vede in pagina, e `prove/design/impronte.js` ha ragione a
      chiamarla una differenza. Un insieme debole dice la stessa cosa senza
      lasciare traccia, e lascia andare il nodo appena la pagina lo butta. */
   if (collegate.has(form)) return;
@@ -4236,7 +4236,7 @@ export function wireFuoco() {
    Tre gestori su «Fatto» non vogliono dire tre volte la stessa cosa: il
    primo chiama `render()`, che ricalcola qual è LA PROSSIMA, e il secondo
    legge quella nuova. Un tocco solo spuntava tre attività diverse. Nessun
-   errore, nessun avviso — l'ha trovato `prove/forme.js` contando quante
+   errore, nessun avviso — l'ha trovato `prove/design/forme.js` contando quante
    volte `completaAzione` viene chiamata per una pressione.
 
    `collegate` è lo stesso WeakSet dei form: gli elementi ci entrano per
@@ -4511,7 +4511,7 @@ function htmlTimeGrid(d: NodiDelGiorno, opzioni?: OpzGriglia): string {
        Se non ne sta dentro nemmeno una, il titolo non si scrive affatto:
        nove pixel di lettere tagliate sotto la linea di base si leggono
        peggio di una barra colorata, e il nome resta comunque nel
-       suggerimento e toccando il giorno. `prove/disegno.js` tiene fermi
+       suggerimento e toccando il giorno. `prove/design/disegno.js` tiene fermi
        questi numeri: se cambia il corpo o l'interlinea, va rosso. */
     var righe = opts.mini ? Math.floor((hgt - 6) / 12.32) : -1;
     if (righe >= 1) pos += ';--righe:' + righe;
@@ -6239,7 +6239,7 @@ export const RITUALI: Rituale[] = [
    — `NotFoundError: removeChild`, e da lì in poi la schermata non si
    aggiornava più. Si vedeva premendo «Salva» nel rituale del
    mattino, che è il tasto con cui quella schermata comincia: l'ha trovato
-   `prove/doppioni.js`.
+   `prove/design/doppioni.js`.
    È la stessa lezione del Design lab e della lista di «Da fare»: un nodo ha
    UN padrone. Se lo disegna React, nessun altro ci mette le mani. */
 
@@ -7934,7 +7934,7 @@ export function disegnaScoperte() {
      porta un aggiornamento, quando la rete cade. Prima il modulo stava solo
      nel DOM, quindi uno che aveva scritto mezza domanda se la vedeva sparire
      senza aver toccato niente — e la stessa cosa faceva sparire il modulo già
-     compilato che si apre da una riga imparata (trovato da prove/lezioni.js,
+     compilato che si apre da una riga imparata (trovato da prove/schermate/scoperte.js,
      che gira senza cloud e quindi riceve subito «account non disponibile»).
      Adesso quello che c'è scritto vive in `formExp`, e il disegno lo rimette. */
   function mostraFormExp(daLezione?: Lezione | null): void {

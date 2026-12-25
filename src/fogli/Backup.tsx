@@ -9,7 +9,7 @@
    quelle locali e questa parte si riempie quando arriva. */
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno, Tasto } from '../pezzi/pezzi';
+import { Segno, Tasto } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import type { CopiaNelCloud } from '../nuvola/nuvola';
 import { avviso, chiudiSheet, applicaTema, render, toast, senzaSpazio } from '../app/app';

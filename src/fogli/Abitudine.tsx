@@ -9,8 +9,8 @@
    Quella riga è chiusa ogni volta che si apre la scheda: aprirla è una
    decisione, non una preferenza da ricordare. */
 import { useEffect, useRef, useState } from 'react';
-import { Segno } from '../pezzi/pezzi';
-import { usaCambioNativo } from '../pezzi/nativo';
+import { Segno } from '../componenti/componenti';
+import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno, ora as comeOra } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
@@ -21,7 +21,7 @@ import {
   conAnnulla, chiudiSheet, toast, titoloSheetModificabile
 } from '../app/app';
 import type { CasellaCatena } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 /* «29 lug 2026», come il resto dell'app, invece del formato del sistema */
 function dataLeggibile(g: string): string {

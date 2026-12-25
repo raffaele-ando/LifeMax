@@ -11,14 +11,14 @@
    dice «collegato su un altro dispositivo» e chiede un tocco su «Collega».
    È voluto: un permesso sul tuo calendario di lavoro non viaggia nel cloud.
 
-   CON LA SENTINELLA (il server di LifeMax, sentinella/) è diverso: il
+   CON LA SENTINELLA (il server di LifeMax, server/sentinella/) è diverso: il
    permesso lo tiene il server, cifrato, ed è dell'account. Un tocco su
    «Collega» vale per tutti i dispositivi, non scade ogni ora, e il
    calendario resta allineato anche ad app chiusa. Il pannello lo dice. */
 import { useEffect, useState } from 'react';
 import type { Provenienza, AccountCalendario } from '../tipi/stato';
-import { Tasto } from '../pezzi/pezzi';
-import { usaLM } from '../pezzi/usaLM';
+import { Tasto } from '../componenti/componenti';
+import { usaLM } from '../componenti/usaLM';
 import { areeAttive } from '../app/app';
 import { ISTRUZIONI } from '../calendari/config';
 import {
@@ -189,7 +189,7 @@ export default function Calendari() {
 
         {/* SOLO SE QUI C'È UN PERMESSO. Senza, «Sincronizza ora» non avrebbe
             niente da fare se non chiedere il permesso — cioè sarebbe un
-            secondo «Collega anche qui», con un altro nome (prove/doppioni.js) */}
+            secondo «Collega anche qui», con un altro nome (prove/design/doppioni.js) */}
         {collegati.some((p) => FORNITORI[p].pronto()) ? (
           <Tasto testo={qui.inCorso ? 'Sincronizzazione in corso…' : 'Sincronizza ora'} tipo="pieno" misura="grande" piu="gr-salva"
             id="cal-sincronizza" spento={qui.inCorso} onClick={() => { void sincronizzaOra(); }} />

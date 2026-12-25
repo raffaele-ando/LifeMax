@@ -42,7 +42,7 @@ declare global {
        Chi apre una domanda all'apertura aspetta questo, non i dati di ieri */
     LMAllineamento?: (ms: number) => Promise<boolean>;
     /* LA PORTA PER LE PROVE. La apre `main.tsx`, e il perché sta scritto
-       là. Dentro a `src/` non la nomina nessuno: `prove/pezzi.js` lo
+       là. Dentro a `src/` non la nomina nessuno: `prove/progetto/forme-ripetute.js` lo
        controlla, perché una porta per le prove che l'app comincia a usare
        smette di essere una porta e diventa un globale. */
     __PROVE__?: { promemoria: Promemoria; calendari: typeof CALENDARI; annulla: { conAnnulla: (testo: string, icona: string, fai: () => void) => void }; archivio: Pick<typeof import("../ponte/archivio"), "blocchi" | "festeggiato"> };

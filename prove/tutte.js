@@ -8,11 +8,12 @@
 
    Si lancia con:
      node prove/tutte.js              tutte, in fila
-     node prove/tutte.js segni bordi  solo quelle
+     node prove/tutte.js timer bordi  solo quelle
+     node prove/tutte.js cloud        una cartella intera
      node prove/tutte.js --da pacco   da lì in avanti (per riprendere)
 
-   L'elenco non sta scritto da nessuna parte: sono i file `.js` qui dentro,
-   in ordine. Le librerie condivise stanno in `prove/comune/`, che è
+   L'elenco non sta scritto da nessuna parte: sono i file `.js` nelle
+   cartelle qui dentro, in ordine. Le librerie condivise stanno in `prove/comune/`, che è
    esattamente perché ci stanno — così una prova nuova è un file nuovo e
    basta, senza un elenco da aggiornare che prima o poi resta indietro.
 
@@ -29,22 +30,29 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const QUI = __dirname;
 const TETTO_MS = 20 * 60 * 1000;   /* nessuna prova ha mai passato i quindici minuti */
 
-const tutte = fs.readdirSync(QUI)
-  .filter((f) => f.endsWith('.js') && f !== 'tutte.js')
+/* ogni cartella è un argomento; `comune/` sono le librerie e `strumenti/`
+   quello che si guarda e non si lancia da solo */
+const FUORI = ['comune', 'strumenti'];
+const tutte = fs.readdirSync(QUI, { withFileTypes: true })
+  .filter((d) => d.isDirectory() && d.name[0] !== '.' && !FUORI.includes(d.name))
+  .flatMap((d) => fs.readdirSync(path.join(QUI, d.name)).filter((f) => f.endsWith('.js')).map((f) => d.name + '/' + f))
   .sort();
+/* si chiama per nome («timer»), per intero («schermate/timer») o per
+   cartella («cloud»): se un nome è di due prove, si gira tutte e due */
+const cerca = (n) => { const k = n.replace(/\.js$/, ''); return tutte.filter((f) => f === k + '.js' || f.startsWith(k + '/') || path.basename(f) === k + '.js'); };
 
 /* quali girare: tutte, quelle nominate, o da un certo punto in poi */
 const arg = process.argv.slice(2);
 let elenco = tutte;
 const da = arg.indexOf('--da');
 if (da >= 0) {
-  const dove = tutte.indexOf(arg[da + 1] + '.js');
+  const dove = tutte.indexOf(cerca(arg[da + 1] || '')[0]);
   if (dove < 0) { console.error('non c’è nessuna prova che si chiama ' + arg[da + 1]); process.exit(2); }
   elenco = tutte.slice(dove);
 } else if (arg.length) {
-  elenco = arg.map((n) => n.replace(/\.js$/, '') + '.js');
-  const persa = elenco.find((f) => !tutte.includes(f));
-  if (persa) { console.error('non c’è nessuna prova che si chiama ' + persa.replace(/\.js$/, '')); process.exit(2); }
+  const persa = arg.find((n) => !cerca(n).length);
+  if (persa) { console.error('non c’è nessuna prova che si chiama ' + persa); process.exit(2); }
+  elenco = [...new Set(arg.flatMap(cerca))];
 }
 
 const ESITI = fs.mkdtempSync(path.join(os.tmpdir(), 'lifemax-prove-'));
@@ -101,7 +109,7 @@ const attendi = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const file of elenco) {
     const nome = file.replace(/\.js$/, '');
     const t0 = Date.now();
-    process.stdout.write('  ' + nome.padEnd(14));
+    process.stdout.write('  ' + nome.padEnd(32));
     let esito = await gira(file);
     /* «Cannot find module 'playwright'» non è un guasto dell'app: è una
        macchina senza le dipendenze. Detto così com'è, manda a leggere lo
@@ -117,7 +125,7 @@ const attendi = (ms) => new Promise((r) => setTimeout(r, ms));
       esito = await gira(file);
     }
     const sec = Math.round((Date.now() - t0) / 1000);
-    fs.writeFileSync(path.join(ESITI, nome + '.txt'), esito.testo);
+    fs.writeFileSync(path.join(ESITI, nome.replace('/', '-') + '.txt'), esito.testo);
     if (esito.codice === 0) {
       console.log('ok   ' + sec + 's');
     } else {

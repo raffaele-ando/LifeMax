@@ -7,7 +7,7 @@
    locale su questo dispositivo. Nessun errore fatale.
 
    COM'ERA E PERCHÉ È CAMBIATO (la verifica del 24 novembre 2026, in
-   revisione/cloud/RAPPORTO.md). Prima c'era un documento solo per utente,
+   docs/revisioni/cloud/RAPPORTO.md). Prima c'era un documento solo per utente,
    e ogni dispositivo lo SOVRASCRIVEVA intero con la sua copia, senza
    leggere prima cosa c'era; riconosceva le proprie scritture dall'ora, che
    la fusione però copiava dagli altri. Il risultato: un computer sempre
@@ -16,7 +16,7 @@
    sincronizzazione ferma per sempre.
 
    COME FUNZIONA ADESSO
-   · I dati nel cloud sono divisi in PEZZI (src/nuvola/pezzi.ts): il
+   · I dati nel cloud sono divisi in PEZZI (src/nuvola/documenti.ts): il
      documento principale `users/{uid}` tiene solo l'elenco dei pezzi con la
      loro impronta, e ogni pezzo sta in `users/{uid}/pezzi/`. Niente più
      limite di dimensione, e un salvataggio riscrive solo i pezzi cambiati.
@@ -42,16 +42,16 @@ import type {
   App, Auth, Db, Provider, Documento, DatiDocumento, ErroreFirebase,
   ModuloApp, ModuloAuth, ModuloFirestore, UtenteFirebase, Transazione, VocePezzo, OraServer, Vivo
 } from './sdk';
-import { dividi, ricomponi, affetta, hash } from './pezzi';
-import type { Pezzo } from './pezzi';
+import { dividi, ricomponi, affetta, hash } from './documenti';
+import type { Pezzo } from './documenti';
 import type { Evento } from '../registro/rapporto';
 
 /* ⚠️ L'INTERRUTTORE DELL'ACCESSO DA IPHONE — UNA RIGA, E VA TOCCATA SOLO DOPO
-   I PASSI SCRITTI IN revisione/cloud/RAPPORTO.md («Accesso su iPhone»).
+   I PASSI SCRITTI IN docs/revisioni/cloud/RAPPORTO.md («Accesso su iPhone»).
    Su Safari, quando il popup di Google è bloccato, l'accesso passa da un
    redirect che deve tornare sullo STESSO indirizzo del sito: con
    `authDomain` su firebaseapp.com può non tornare. Il Worker serve già
-   `/__/auth/*` da lifemax.theproject.world (sentinella/worker.mjs), ma
+   `/__/auth/*` da lifemax.theproject.world (server/sentinella/worker.mjs), ma
    accendere questo interruttore PRIMA di aver aggiunto
    https://lifemax.theproject.world/__/auth/handler fra gli indirizzi di
    ritorno del client OAuth di Google (e il dominio fra quelli autorizzati

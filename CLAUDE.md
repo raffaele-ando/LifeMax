@@ -7,17 +7,22 @@ Chi la usa ha chiesto che valga sempre: ragiona da **head designer esigente** e
 appoggia ogni scelta alle linee guida, alla letteratura e alle regole del
 design. In pratica:
 
-- leggi `DESIGN.md` prima di toccare qualcosa che si vede, soprattutto «Come si
+- leggi `docs/design.md` prima di toccare qualcosa che si vede, soprattutto «Come si
   decide» e «Le misure»; se una regola nuova lo smentisce, aggiornalo nello
   stesso commit;
 - per ogni scelta visiva di' quale regola la giustifica e che cosa costa;
 - non inventare misure né colori: token in `src/stile/app.css` e
   `src/stile/token.css`;
-- i testi seguono «Le parole» in `DESIGN.md` (`node prove/parole.js`);
-- guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/occhio.js`),
+- i testi seguono «Le parole» in `docs/design.md` (`node prove/design/parole.js`);
+- guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/strumenti/foto.js`),
   chiaro e scuro, telefono e computer, e boccia quello che non regge.
 
 ## Da sapere
+- Dove sta cosa: `docs/architettura.md`. Un file nuovo va nella cartella del suo
+  argomento, con un nome che dice cosa contiene, in italiano e minuscolo coi
+  trattini (`note-da-sistemare.js`); i componenti React in `MaiuscoleAttaccate`.
+- Chiavi del browser, nomi del database, indirizzi e classe del Worker **non si
+  rinominano mai**: `prove/progetto/nomi-fissi.js`.
 - La cartella `pacco/` e `index.html` sono costruiti (`npm run build:nuovo`) e
   stanno nel repository: vanno nel commit.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
@@ -30,5 +35,5 @@ una strada per arrivarci, nessuna funzione che butta via.
 - Quello che sparisce dagli elenchi o viene riscritto finisce da sé in
   `archivio` (`archivia` in `src/dati/dati.ts`, chiamata da `save()`). Chi toglie
   passa da `save()` e, se può, dice il perché con `motivoArchivio`.
-- Un campo nuovo dello stato vuole il suo campione in `prove/niente-perso.js`.
-- Cancella davvero solo «Azzera tutto».
+- Un campo nuovo dello stato vuole il suo campione in `prove/dati/campi-dello-stato.js`.
+- Elimina davvero solo «Elimina tutti i dati».

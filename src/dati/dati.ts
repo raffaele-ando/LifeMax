@@ -522,7 +522,7 @@ function creaLM() {
 
      COME SI FA A NON DIMENTICARSENE DOMANI. La tabella qui sotto deve nominare
      OGNI campo dello stato. Se domani se ne aggiunge uno e non lo si nomina,
-     `unisci` alza le mani e `prove/dati.js` diventa rosso con scritto quale
+     `unisci` alza le mani e `prove/dati/niente-va-perso.js` diventa rosso con scritto quale
      campo manca. Non è una convenzione da ricordare: è una prova che non passa.
      ------------------------------------------------------------------ */
 
@@ -833,7 +833,7 @@ function creaLM() {
     /* NIENTE PIÙ TETTO DI TREMILA. «Azzera tutto» su chi ha più di tremila
        righe ne lasciava senza lapide le più vecchie, che alla prima fusione
        tornavano. Le lapidi adesso viaggiano nel cloud divise per mese (vedi
-       src/nuvola/pezzi.ts), quindi il loro numero non pesa più su un
+       src/nuvola/documenti.ts), quindi il loro numero non pesa più su un
        documento solo; resta solo la scadenza. */
     var soglia = scadenzaSicura(DURATA_LAPIDI);
     s.cancellati = s.cancellati.filter(function (t) { return t && (soglia === null || t.ts > soglia); });
@@ -891,7 +891,7 @@ function creaLM() {
         /* UN CAMPO CHE NESSUNO HA DICHIARATO. Non si tira a indovinare: si
            tiene quello del documento più recente e si grida, perché è
            esattamente il modo in cui un campo nuovo comincia a perdere dati in
-           silenzio. prove/dati.js fallisce su questo. */
+           silenzio. prove/dati/niente-va-perso.js fallisce su questo. */
         scoperti.push(k);
         out[k] = (qb >= qa) ? vb : va;
         return;

@@ -700,7 +700,7 @@ export type Registro = typeof LMLog;
 /* SU `window` PERCHÉ LO LEGGONO LE PROVE, e non perché serva all'app: dentro
    a `src/` chi ha bisogno del registro se lo importa. Da fuori invece un
    modulo non si raggiunge — un pacco costruito non esporta niente — e
-   `prove/cloud.js` e `prove/impronte.js` il registro lo leggono davvero: è
+   `prove/cloud/firebase-finto.js` e `prove/design/impronte.js` il registro lo leggono davvero: è
    l'unico posto dove si vede se l'ascolto degli altri dispositivi è caduto e
    quante volte si è riattaccato, cose che sullo schermo non lasciano traccia.
    Le chiamate qui dentro restano scritte `window.LMLog` con il controllo

@@ -8,9 +8,9 @@ import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
 import { areaById, areeAttive, etichettaGiorno, fmtOre } from '../app/app';
-import { Segno } from '../pezzi/pezzi';
-import { html } from '../pezzi/grezzo';
-import { illoTimer, vuoto } from '../app/illustrazioni';
+import { Segno } from '../componenti/componenti';
+import { html } from '../componenti/grezzo';
+import { illoTimer, vuoto } from '../grafica/illustrazioni';
 
 const PEZZO = 14;
 

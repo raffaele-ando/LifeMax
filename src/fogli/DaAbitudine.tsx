@@ -4,11 +4,11 @@
    intenzioni di attuazione — ma pretenderla qui vorrebbe dire due decisioni
    per una cosa che ne chiedeva zero. */
 import { useRef } from 'react';
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import { chipsGiorni, leggiGiorni, DURATE, chiudiSheet, aggiornaNav, toast, render } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 export default function DaAbitudine({ id }: { id: string }) {
   const b = LM.load().backlog.find((x) => x.id === id);

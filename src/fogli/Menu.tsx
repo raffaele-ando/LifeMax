@@ -8,8 +8,8 @@
    Le impostazioni NON stanno qui dentro: da quando l'ingranaggio è in alto a
    destra su ogni schermata, un pulsante «Impostazioni» qui sarebbe un secondo
    modo di aprire la stessa porta. */
-import { Segno, Disegno } from '../pezzi/pezzi';
-import { GOOGLE_G } from '../segni/segni';
+import { Segno, Disegno } from '../componenti/componenti';
+import { GOOGLE_G } from '../grafica/icone';
 import { vociMenu, statoSync, apriDiagnostica, chiudiSheet, toast } from '../app/app';
 import type { Vista } from '../app/app';
 

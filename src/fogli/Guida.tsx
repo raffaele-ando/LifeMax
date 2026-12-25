@@ -4,7 +4,7 @@
    com'è. Riscriverlo pezzo per pezzo in JSX vorrebbe dire due copie dello
    stesso paragrafo, ed è il tipo di doppione che poi diverge senza che
    nessuno se ne accorga. */
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 
 function Voce({ ico, tit, testo }: { ico: string; tit: string; testo: string }) {
   return (

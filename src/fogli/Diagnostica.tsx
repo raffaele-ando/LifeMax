@@ -13,12 +13,12 @@
      che scorre se ne va a spasso col contenuto, e la cornice della console
      finiva in mezzo alle righe. */
 import { useEffect, useRef, useState } from 'react';
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { esc } from '../pezzi/stringhe';
+import { esc } from '../componenti/stringhe';
 import { presa } from '../tipi/presa';
 import { schermo, statoSalvataggioSpiegato, righeLogHtml, toast } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 /* LA RIGA DI STATO SI RIFÀ DA SÉ, ed è un pezzo suo per questo.
    Stava nel corpo grande, e l'ascoltatore del registro la riscriveva con

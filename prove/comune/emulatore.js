@@ -1,11 +1,11 @@
 /* IL CLOUD VERO, IN PICCOLO: FIREBASE EMULATOR SUITE.
 
    Le prove della sincronizzazione (prove/nuvola-*.js) non usano un Firebase
-   finto come prove/cloud.js: usano LA STESSA libreria di Firebase che il
+   finto come prove/cloud/firebase-finto.js: usano LA STESSA libreria di Firebase che il
    sito scarica da gstatic, collegata all'emulatore ufficiale di Firebase
    (Auth + Firestore) che gira qui, con le regole vere di `firestore.rules`.
    È lo stesso banco della verifica del 24 novembre 2026
-   (revisione/cloud/), diventato permanente: le transazioni, l'ascolto in
+   (docs/revisioni/cloud/), diventato permanente: le transazioni, l'ascolto in
    tempo reale, le regole che dicono no, una sessione chiusa dal server —
    tutte cose che un finto scritto a mano imita solo fin dove chi l'ha
    scritto le ha capite.
@@ -162,7 +162,7 @@ function banco(E) {
       const f = route.request().url().split('/').pop();
       const js = (b) => route.fulfill({ status: 200, contentType: 'text/javascript', body: b, headers: { 'access-control-allow-origin': '*' } });
       if (ctx.__sdkKo) return route.abort();
-      /* arrivato ma non eseguibile (un browser troppo vecchio, un filtro): vedi prove/nuvola-ricarica.js */
+      /* arrivato ma non eseguibile (un browser troppo vecchio, un filtro): vedi prove/cloud/ricarica.js */
       if (ctx.__sdkRotto && f === 'firebase-firestore.js') return js('export const rotto = ;');
       if (f === 'firebase-app.js') return js(inv.app);
       if (f === 'firebase-auth.js') return js(inv.auth);

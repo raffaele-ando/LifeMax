@@ -7,13 +7,13 @@
    forma, che è esattamente il problema da cui viene tutto questo lavoro. */
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { usaLM } from '../pezzi/usaLM';
-import { Riga, Segno, Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Riga, Segno, Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { ICO } from '../segni/segni';
+import { ICO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
 import type { Stato, Nota, Abitudine, Attivita } from '../tipi/stato';
-import { esc, riga } from '../pezzi/stringhe';
+import { esc, riga } from '../componenti/stringhe';
 import { ora as comeOra } from '../tipi/stato';
 import {
   schermo, MURO,
@@ -23,8 +23,8 @@ import {
   opzioniNuovaAbitudine, toccaGiornoNuovo, riepilogoGiorni, leggiGiorni, wireRigaAggiunta,
   render, areaById, areaNuova
 } from '../app/app';
-import { html } from '../pezzi/grezzo';
-import { illoInbox, illoSettimana, illoLente, vuoto } from '../app/illustrazioni';
+import { html } from '../componenti/grezzo';
+import { illoInbox, illoSettimana, illoLente, vuoto } from '../grafica/illustrazioni';
 import { progetto, proposte, rispondi } from '../ponte/ponte';
 
 /* ---------------------------------------------------------------- LE LINGUETTE
@@ -129,7 +129,7 @@ function Smista({ st }: { st: Stato }) {
           Il codice di prima non ce l'aveva perché rifaceva tutto #vista a
           ogni giro: la casella era un elemento nuovo, e ripartiva dai dati.
           Con la chiave sull'id della nota il nodo rinasce, che è esattamente
-          quello che succedeva prima. `prove/smista.js` è la prova che lo
+          quello che succedeva prima. `prove/schermate/note-da-sistemare.js` è la prova che lo
           pretende, nota per nota, fino a svuotare la coda. */}
       <div className="sm-nota">
         <textarea key={'t' + quella.id} className="sm-titolo" id="sm-testo" rows={1} aria-label="Testo della nota"

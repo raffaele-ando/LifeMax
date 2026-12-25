@@ -7,8 +7,8 @@
    ogni scala lo disegna `disegnaOrizzonte()`, come per Scoperte e per la
    stessa ragione. */
 import { useEffect, useRef } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Segno, Testa } from '../componenti/componenti';
 import { schermo, setOrizzonte, disegnaOrizzonte, render } from '../app/app';
 import type { Orizzonte } from '../app/app';
 

@@ -1,5 +1,5 @@
 /* IL BROWSER DELLE PROVE NON ESCE, NEMMENO PER SBAGLIO (verifica del 27
-   novembre 2026, revisione/cloud3/RAPPORTO.md, «un incidente da
+   novembre 2026, docs/revisioni/cloud3/RAPPORTO.md, «un incidente da
    dichiarare»). Le `route` di Playwright bloccano le richieste verso fuori,
    ma un rimando (302) restituito da una route non ripassa dalla route, e
    Chromium lo segue col proxy di sistema: così due richieste di una prova

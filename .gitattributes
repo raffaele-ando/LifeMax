@@ -11,7 +11,7 @@
 # la vede sparire al build successivo, senza un errore.
 # `linguist-generated` lo dice a GitHub: niente nelle statistiche dei
 # linguaggi, e niente nei diff a meno di chiederlo. Che le due copie restino
-# identiche lo controlla `prove/pacco.js`, byte per byte.
+# identiche lo controlla `prove/progetto/pacco.js`, byte per byte.
 #
 # LA REGOLA, in una riga: se un file esiste anche sotto `public/`, quello in
 # radice è il gemello e si modifica l'altro.
@@ -24,8 +24,8 @@ _headers               linguist-generated=true
 icone/**               linguist-generated=true
 promemoria/chiavi.html linguist-generated=true
 
-# E questo non viene dal build del sito ma da `postino/impacchetta.mjs`:
+# E questo non viene dal build del sito ma da `server/postino/impacchetta.mjs`:
 # è worker.js + push.js + piano.js in un file solo, perché il pannello di
 # Cloudflare vuole del codice da incollare in una finestra. Si modificano i
 # tre, poi si rifà lui.
-postino/worker-unico.js linguist-generated=true
+server/postino/worker-unico.js linguist-generated=true

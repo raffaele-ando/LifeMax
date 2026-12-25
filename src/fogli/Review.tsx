@@ -8,10 +8,10 @@
    Le tre specie stanno insieme e si distinguono dal segno, non da un filtro:
    sono poche, e un filtro su poche cose è un comando in più per guardare meno
    roba. */
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { html } from '../pezzi/grezzo';
-import { illoLuna, vuoto } from '../app/illustrazioni';
+import { html } from '../componenti/grezzo';
+import { illoLuna, vuoto } from '../grafica/illustrazioni';
 
 export default function Review() {
   const righe = LM.tutteLeReview();

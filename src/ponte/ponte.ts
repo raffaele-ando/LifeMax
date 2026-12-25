@@ -9,7 +9,7 @@
    SI DICE LA SITUAZIONE INTERA, NON «È SUCCESSO QUESTO». Un messaggio perso
    si rimette a posto col successivo, e ripeterlo non cambia niente. Il
    contratto e gli esempi stanno nella repo del second brain
-   (app/cloudflare/ponte/); gli stessi esempi li prova prove/ponte.js.
+   (app/cloudflare/ponte/); gli stessi esempi li prova prove/cloud/ponte.js.
 
    CHI HA RAGIONE. Le attività si modificano qui. Una cosa chiesta all'AI
    entra da sola una volta; se poi di là cambia (un altro giorno, un altro

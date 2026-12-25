@@ -111,7 +111,7 @@
      26px non regge un raggio da 11. Questi tre numeri sono già il massimo che
      le altezze attuali consentono. Per angoli più generosi bisogna prima fare
      più alti gli elementi, che è un'altra decisione.
-     Chi resta al limite sta in TROPPO_PICCOLI, in segni/squircle.mjs,
+     Chi resta al limite sta in TROPPO_PICCOLI, in strumenti/segni/squircle.mjs,
      misurato in pagina e non a occhio. */
   /* LA SCALA DEI PESI — quattro gradini, e non uno di più.
      Prima erano tredici numeri diversi: 500, 550, 600, 620, 650, 700, 720,
@@ -652,7 +652,7 @@ kbd { margin-left: auto; }
    COME VA A CAPO LA PROSA
 
    Due cose misurate sulle quaranta schermate, in chiaro e in scuro, su
-   telefono e su desktop (prove/audit.js).
+   telefono e su desktop (prove/strumenti/rapporto-design.js).
 
    SESSANTA ULTIME RIGHE CON UNA PAROLA SOLA. Non contate: misurate, cioè
    l'ultima riga larga meno di un quinto della più larga. «…l'azione.» a 44px
@@ -742,7 +742,7 @@ b, strong { font-weight: var(--peso-titolo); }
    della cattura, erano bianco su bianco. Il gettone giusto c'era già
    (`--accento-ink`, che in scuro è #10222b) ed era usato in sedici posti;
    mancava nei due più importanti.
-   Nessuna prova lo vedeva perché `prove/colori.js` aveva un'esenzione
+   Nessuna prova lo vedeva perché `prove/design/colori.js` aveva un'esenzione
    scritta apposta per questi tasti, nata quando il marchio era una
    sfumatura viola-ciano su cui il bianco non passava. Il marchio è
    cambiato, l'esenzione è rimasta, ed è diventata una coperta. Tolta.
@@ -839,7 +839,7 @@ input[type="number"], textarea, select {
   /* il colore del bordo NON si anima: `forma.ts` lo spegne (lo ridisegna lui
      come filo) e a ogni nuova misura lo riaccende per rileggerlo. Con la
      transizione, il bordo vero ripartiva a sfumare ogni volta e per un
-     attimo si vedevano due bordi uno sopra l'altro (prove/bordi.js, «dipinto
+     attimo si vedevano due bordi uno sopra l'altro (prove/design/bordi.js, «dipinto
      due volte»). Prima nei fogli il bordo era trasparente e non succedeva */
   transition: box-shadow var(--t-veloce);
   box-shadow: var(--e1);
@@ -861,7 +861,7 @@ input[type="date"]:hover, input[type="number"]:hover, textarea:hover, select:hov
    Mezza sfocatura e la fascia sfuma prima di arrivare all’angolo: la
    differenza fra le due curve finisce dentro il gradiente e non si vede più.
    Vale la stessa regola dell’ombra dura usata come bordo, ed è controllata
-   in prove/bordi.js. */
+   in prove/design/bordi.js. */
 input[type="text"]:focus, input[type="url"]:focus, input[type="time"]:focus,
 input[type="date"]:focus, input[type="number"]:focus, textarea:focus, select:focus {
   outline: none; border-color: var(--accento);
@@ -1334,7 +1334,7 @@ kbd {
 /* `--ok-testo` e non `--ok`: il verde brillante serve per linee e icone, e
    su un fondo chiaro come testo sta a 2,9 contro 1 — sotto la soglia. Ce
    n'e' uno apposta per le parole, ed e' quello che va usato quando il verde
-   deve essere LETTO. L'ha trovato prove/colori.js. */
+   deve essere LETTO. L'ha trovato prove/design/colori.js. */
 .som-passo.su { color: var(--ok-testo); background: color-mix(in srgb, var(--ok) 13%, transparent); }
 /* in calo NON e' rosso: e' un dato, non un allarme. Il rosso qui direbbe
    «hai sbagliato», e una percentuale che scende e' una cosa da guardare, non
@@ -2877,7 +2877,7 @@ select.sm-area-sel {
 /* la porta consigliata */
 /* PIENA, MA NON DI SFUMATURA. La sfumatura di marca sul suo ramo chiaro dà
    2.3:1 col bianco sopra: è un difetto noto, tollerato sui tre comandi che ce
-   l'hanno da sempre (prove/colori.js lo scrive), e non si sparge su un quarto.
+   l'hanno da sempre (prove/design/colori.js lo scrive), e non si sparge su un quarto.
    Qui il pieno è l'accento, e sopra ci va l'inchiostro dell'accento — quello
    definito per tema apposta, bianco sul chiaro e quasi-nero sullo scuro, che
    sta sopra il 6:1 in tutti e due. */
@@ -2935,7 +2935,7 @@ textarea.sm-titolo:focus { box-shadow: none; outline: 2px solid var(--accento); 
    po' trascurato — l'etichetta attaccata al suo campo, «a che ora» e
    «quanto dura» sulla stessa riga con la tendina a capo, la nota
    schiacciata contro il tasto. Nessuna prova guarda se una classe scritta
-   nel markup ha una regola che la riguarda; adesso `prove/riferimenti.js`
+   nel markup ha una regola che la riguarda; adesso `prove/progetto/riferimenti.js`
    sì.
    La forma è quella di un modulo di iOS: l'etichetta a sinistra, il
    controllo a destra, la riga alta quanto un dito. Un campo di testo
@@ -3273,7 +3273,7 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
 /* il filo appartiene alla SEZIONE, non al tasto della riga. Messo sullo
    pseudo-elemento del tasto, l'area che il tasto riceve si allungava a tutta
    l'altezza del blocco aperto — ottocento pixel — e rubava i clic di tutto
-   quello che ci stava dentro. Lo dice prove/clic.js. */
+   quello che ci stava dentro. Lo dice prove/schermate/clic.js. */
 .rit-blocco.ora::after {
   content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
   pointer-events: none;
@@ -3936,7 +3936,7 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
   /* L'AREA DEL DITO NON PUÒ PIÙ VENIRE DA UNO PSEUDO-ELEMENTO dove la forma è
      un ritaglio: un ritaglio taglia anche il tocco, e quei 44px sporgevano dal
      riquadro. La prima volta si erano salvate due caselle su sei; le altre le
-     ha trovate prove/bordi.js, che guarda tutto quello che sporge in
+     ha trovate prove/design/bordi.js, che guarda tutto quello che sporge in
      duecentodieci schermate: `.lista-azione` perdeva undici pixel per lato e
      `.diario-annulla` sedici. Allora si fanno grandi DAVVERO.
      Quaranta e non ventisei: le righe sono già alte più di così, quindi non si
@@ -3947,7 +3947,7 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
   .riga-azione .spunta, .tl-check, .lista-azione { width: 44px; height: 44px; }
   /* QUARANTAQUATTRO, NON QUARANTA. Il pavimento di questa app era 40px, con
      tre comandi ammessi a quella misura: una scelta presa una volta e tenuta
-     ferma da `prove/tocco.js`. Le linee guida di Apple dicono 44pt, e la
+     ferma da `prove/schermate/tocco.js`. Le linee guida di Apple dicono 44pt, e la
      differenza non è di gusto — sotto i 44 il dito comincia a mancare il
      bersaglio una volta ogni tante, che è il genere di difetto che non dà
      errore e non si vede in nessuno scatto. Le righe che ospitano queste
@@ -4100,7 +4100,7 @@ input.rec-ora { min-width: 96px; text-align: left; font-weight: var(--peso-forte
 
 /* LA FORMA DEGLI ANGOLI NON STA PIÙ QUI.
    Qui c'erano trecento kilobyte di `clip-path: polygon(...)` generati da
-   segni/squircle.mjs, più un anello di bordo ridisegnato su uno pseudo-elemento
+   strumenti/segni/squircle.mjs, più un anello di bordo ridisegnato su uno pseudo-elemento
    per ogni selettore con una cornice. Adesso la forma la disegna
    assets/forma.js sulla misura vera di ogni elemento, e il filo del bordo
    viene dallo stesso tracciato: un disegno solo invece di due, e i modi in cui
@@ -4242,7 +4242,7 @@ input.rec-ora { min-width: 96px; text-align: left; font-weight: var(--peso-forte
 /* il terzo esito segue la barra: centrato sulla stessa colonna */
 .fuoco-fascia { max-width: 588px; margin-inline: auto; }
 /* IL PAVIMENTO DEI BERSAGLI VALE ANCHE QUI: 44px, come in tutta l'app
-   (`prove/tocco.js`). Era 34 — smorzato nel colore, e smorzato anche nella
+   (`prove/schermate/tocco.js`). Era 34 — smorzato nel colore, e smorzato anche nella
    misura, che è un'altra cosa: un comando che si vuole disponibile ma non
    invitante si spegne col colore, non rimpicciolendo il punto dove va il
    dito. */

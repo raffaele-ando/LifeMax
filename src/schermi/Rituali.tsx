@@ -9,8 +9,8 @@
    ognuna lo disegna `disegnaCorpiRituali()` — sono cinque schermate intere,
    e devono essere le stesse. */
 import { useEffect, useRef } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Segno, Testa } from '../componenti/componenti';
 import { schermo, GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale, disegnaCorpiRituali, giroDiDisegno, render } from '../app/app';
 import type { Rituale } from '../app/app';
 
@@ -70,7 +70,7 @@ export default function Rituali() {
      e si aggiorna da sé a ogni ridisegno; i corpi si rifanno quando cambia
      il giro di `render()` o quando si apre o chiude una sezione — cioè
      quando c'è un contenitore nuovo e vuoto da riempire.
-     `prove/lezioni.js` è la prova che lo pretende. */
+     `prove/schermate/scoperte.js` è la prova che lo pretende. */
   const chiave = giroDiDisegno() + '|' + Object.keys(aperti).sort().join(',');
   const disegnati = useRef('');
   useEffect(() => {

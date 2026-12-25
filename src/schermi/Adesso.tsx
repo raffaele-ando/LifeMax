@@ -9,11 +9,11 @@
    Sono la stessa scena e gli stessi comandi, non copie: qui dentro non c'è
    una riga di markup riscritta. */
 import { useEffect } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { vistaFocus, wireFuoco, testaCasa, wireRigaAggiunta, render, areaNuova } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 export default function Adesso() {
   usaLM();

@@ -1,24 +1,26 @@
-# Cosa NON pubblicare: pubblico solo il sito (index.html, pacco/, icone/, promemoria/, sw.js, manifest, _headers).
-node_modules
+# Cosa NON pubblicare. In rete va solo il sito costruito: index.html, info.html,
+# privacy.html, pacco/, icone/, info/, promemoria/, sw.js, manifest, _headers.
+# Una voce nuova in radice va qui o fra quelle del sito: lo controlla
+# prove/progetto/radice.js.
 .git
 .github
-src
-prove
-postino
-segni
-pacco/*.map
-wrangler.jsonc
-.assetsignore
-package.json
-package-lock.json
-tsconfig.json
-vite.config.mts
-firestore.rules
-README.md
-COMPONENTI.md
-DESIGN.md
 .gitattributes
 .gitignore
-sentinella
+.assetsignore
 .wrangler
-revisione
+CLAUDE.md
+README.md
+docs
+firestore.rules
+node_modules
+pacco/*.map
+package.json
+package-lock.json
+prove
+server
+src
+strumenti
+public
+tsconfig.json
+vite.config.mts
+wrangler.jsonc

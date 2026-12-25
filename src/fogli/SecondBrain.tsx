@@ -1,7 +1,7 @@
 /* SECOND BRAIN COLLEGATO. Tre domande, nell'ordine di chi apre: è collegato?
    che cosa passa? è andata? */
 import { useEffect, useState } from 'react';
-import { usaLM } from '../pezzi/usaLM';
+import { usaLM } from '../componenti/usaLM';
 import { collega, collegato, progetti, scambia, scollega, situazioneQui } from '../ponte/ponte';
 
 function fa(ts: number): string {

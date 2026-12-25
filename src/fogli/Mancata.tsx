@@ -10,7 +10,7 @@
    qualcosa: la prima cosa che l'app gli dice deve riconoscere il pezzo che ha
    fatto, non chiedergli conto di quello che manca. */
 import { useRef, useState } from 'react';
-import { Segno } from '../pezzi/pezzi';
+import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { chiudiSheet, scordaFuoco, festeggia, render, toast } from '../app/app';
 
@@ -51,7 +51,7 @@ export default function Mancata({ id, testo, dopo }: PropMancata) {
      momento. Uno stato di React invece si vede al disegno DOPO, e chi preme le
      due cose una in fila all'altra — un dito veloce, o una prova che clicca —
      può arrivare al tasto prima che il disegno sia stato rifatto: il tasto
-     legge ancora la scelta di prima, cioè nessuna. `prove/timer.js` l'ha
+     legge ancora la scelta di prima, cioè nessuna. `prove/schermate/timer.js` l'ha
      preso: «quello che hai fatto viene registrato → niente».
      Lo stato serve per accendere la pastiglia, il riferimento per rispondere
      alla domanda «cos'hai scelto» adesso. */

@@ -6,11 +6,11 @@
    settimane di base e due di intervento — e allora non la scrive nessuno. */
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno } from '../pezzi/pezzi';
-import { usaCambioNativo } from '../pezzi/nativo';
+import { Segno } from '../componenti/componenti';
+import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { schermo, selectAreeOpz, ridisegnaLezioni, chiudiSheet, conAnnulla, render } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 function RigaSc({ eti, cls, children }: { eti: ReactNode; cls?: string; children?: ReactNode }) {
   return <div className={'lista-riga sc-riga' + (cls ? ' ' + cls : '')}>

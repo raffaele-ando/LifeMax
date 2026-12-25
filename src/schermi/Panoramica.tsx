@@ -8,10 +8,10 @@
    il numero che sale da zero e la linea dell'andamento hanno bisogno del loro
    contenitore già attaccato. */
 import { useEffect, useRef } from 'react';
-import { usaLM } from '../pezzi/usaLM';
-import { Segno, Testa } from '../pezzi/pezzi';
+import { usaLM } from '../componenti/usaLM';
+import { Segno, Testa } from '../componenti/componenti';
 import { schermo, eroePlancia, wireEroePlancia, disegnaSezione, render } from '../app/app';
-import { html } from '../pezzi/grezzo';
+import { html } from '../componenti/grezzo';
 
 
 export default function Panoramica() {

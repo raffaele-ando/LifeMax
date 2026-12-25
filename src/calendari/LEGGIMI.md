@@ -194,7 +194,7 @@ commit del sito costruito: la strada dall'app non ha bisogno di niente.)*
 È il server che risolve i quattro limiti di prima (il permesso di Google di
 un'ora, i sessanta giorni, la «porta a domani» che saltava le riunioni,
 l'app che deve essere aperta). Il codice è già pubblicato con il sito: sta
-in `sentinella/` e gira nel Worker `lifemax`, sulle sole strade `/api/…`.
+in `server/sentinella/` e gira nel Worker `lifemax`, sulle sole strade `/api/…`.
 **Finché non metti i tre segreti qui sotto, non fa niente**: risponde «non
 configurato» e l'app continua esattamente come prima. Non va creato nessun
 database: lo spazio per i dati (un «Durable Object» per ogni utente) nasce
@@ -403,7 +403,7 @@ Con la sentinella attiva e l'accesso a LifeMax fatto, i limiti di prima
 - **Oltre i 13 mesi** la Giornata non mostra gli eventi del calendario.
 - **I promemoria push** prima di una riunione non partono ancora dalla
   sentinella: il posto dove agganciarli c'è (`dopoNovita` in
-  `sentinella/sentinella.mjs`), va deciso quando e quali.
+  `server/sentinella/sentinella.mjs`), va deciso quando e quali.
 - **Outlook si rilegge intero** a ogni giro (Microsoft non dà un «solo i
   cambiamenti» affidabile per un calendario scelto): con calendari enormi
   costa qualche richiesta in più, ma non cambia niente per chi usa l'app.
@@ -429,10 +429,10 @@ Con la sentinella attiva e l'accesso a LifeMax fatto, i limiti di prima
 | `src/calendari/microsoft.ts` | Authorization Code + PKCE scritto a mano + Microsoft Graph; nel commento in cima il perché niente MSAL |
 | `src/calendari/sincronia.ts` | l'algoritmo: chi ha ragione, le cancellazioni, quando girare; i «fantasmi» oltre i sessanta giorni |
 | `src/calendari/server.ts` | il fornitore che parla con la sentinella: lo specchio, la coda, il collegamento |
-| `sentinella/worker.mjs` | il Worker: il sito come prima, più `/api/calendari/…` |
-| `sentinella/sentinella.mjs` | il Durable Object di ogni utente: permessi cifrati, specchio, coda, sveglia ogni 10 minuti |
-| `sentinella/fornitori.mjs`, `identita.mjs`, `cifra.mjs`, `config.mjs` | Google e Microsoft dal server, il gettone di Firebase, la cifratura, i segreti |
+| `server/sentinella/worker.mjs` | il Worker: il sito come prima, più `/api/calendari/…` |
+| `server/sentinella/sentinella.mjs` | il Durable Object di ogni utente: permessi cifrati, specchio, coda, sveglia ogni 10 minuti |
+| `server/sentinella/fornitori.mjs`, `identita.mjs`, `cifra.mjs`, `config.mjs` | Google e Microsoft dal server, il gettone di Firebase, la cifratura, i segreti |
 | `src/fogli/Calendari.tsx` | il pannello |
-| `prove/calendari.js` | la prova della strada nel browser, con un Google e un Microsoft finti |
-| `prove/sentinella.js` | la sentinella da sola: sicurezza, cifratura, rinnovo, sveglia, coda |
-| `prove/calendari-server.js` | l'app vera davanti alla sentinella: collegare, fantasmi, app chiusa, la sera |
+| `prove/calendari/google-e-outlook.js` | la prova della strada nel browser, con un Google e un Microsoft finti |
+| `prove/calendari/sentinella.js` | la sentinella da sola: sicurezza, cifratura, rinnovo, sveglia, coda |
+| `prove/calendari/server.js` | l'app vera davanti alla sentinella: collegare, fantasmi, app chiusa, la sera |
