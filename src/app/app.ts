@@ -20,9 +20,9 @@ import { $ovl, avviaNotaRapida } from './nota-rapida';
 import { schermo } from './stato';
 import { avviaSuoni } from './suoni';
 import { fuocoScelto, montaOggiGiornata, ultimoFuocoKey } from './viste/adesso';
-import { onboarding, refreshObAccount } from './viste/benvenuto';
+import { apriBenvenuto, benvenutoAperto, chiudiBenvenuto } from './viste/benvenuto';
 import { aggiornaLineaGriglia } from './viste/giornata';
-import { apriDiagnostica, apriEsempio, chipAccount } from './viste/impostazioni';
+import { apriDiagnostica, apriEsempio } from './viste/impostazioni';
 import { avviaRituali, chiediQuandoAllineato, chiudiDomandaRisposta, mettiVistoPrima, ritualeDellOra, statoRituale } from './viste/rituali';
 import { apriConcentrazione, battitoTimerAvvia, chiudiConcentrazione, concentrazioneAperta, disegnaConcentrazione, passoTimer, timerOra } from './viste/timer';
 
@@ -193,10 +193,10 @@ var vistaMostrata = '';
 export function render() {
   var s = LM.load();
   if (!s.onboarded) {
-    if (!perId('onboarding-root').innerHTML) onboarding();
+    apriBenvenuto();
     return;
   }
-  perId('onboarding-root').innerHTML = '';
+  chiudiBenvenuto();
   nascondiSuggerimento();
   aggiornaNav();
   bandaDemo();
@@ -256,7 +256,7 @@ function staDigitando() {
    pulsante di accesso dell'onboarding. */
 let accountVisto = '-';
 window.addEventListener('lm:auth', function () {
-  var inOnboarding = !!perId('onboarding-root').innerHTML;
+  var inOnboarding = benvenutoAperto();
   /* la nuvola può non esserci affatto: senza SDK non c'è nessun utente */
   const chi = window.LM_AUTH ? window.LM_AUTH.user : null;
   /* LO STESSO ACCOUNT DI PRIMA: niente da ridisegnare. La nuvola manda
@@ -271,11 +271,10 @@ window.addEventListener('lm:auth', function () {
     if (fondo && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
     return;
   }
-  if (inOnboarding && !chi) { refreshObAccount(); return; }
+  /* il benvenuto si aggiorna da sé (usaAccount) */
+  if (inOnboarding && !chi) return;
   if (staDigitando() && !chi) return;
   render();
-  /* entrato con un account nuovo, il benvenuto resta: dice con chi sei dentro */
-  if (inOnboarding && perId('onboarding-root').innerHTML) refreshObAccount();
 });
 
 /* L'ESEMPIO NON ENTRA NELL'ACCOUNT SENZA CHIEDERE.
@@ -355,14 +354,6 @@ document.addEventListener('change', function (e) {
 window.addEventListener('lm:sync', function () {
   var fondo = perId('sidebar-fondo');
   if (fondo && (window.LM_AUTH || {}).user && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
-  document.querySelectorAll<HTMLElement>('.sync-chip-largo').forEach(function (vecchio) {
-    const nuovo = document.createElement('div');
-    nuovo.innerHTML = chipAccount();
-    const b = nuovo.firstElementChild as HTMLElement | null;
-    if (!b || b.outerHTML === vecchio.outerHTML) return;
-    b.addEventListener('click', apriDiagnostica);
-    vecchio.replaceWith(b);
-  });
 });
 /* il cloud rifiuta da un pezzo e serve qualcosa da te: una volta, con la
    strada per vedere il dettaglio (la pazienza e il «una volta» li decide
@@ -466,7 +457,7 @@ function qualcosaSopra() {
   if (!$sheet.hidden) return true;
   if ($ovl && !$ovl.hidden) return true;
   if (document.querySelector<HTMLElement>('.avviso-ovl')) return true;
-  if (perId('onboarding-root').innerHTML) return true;
+  if (benvenutoAperto()) return true;
   return false;
 }
 

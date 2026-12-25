@@ -15,12 +15,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { esc } from '../componenti/stringhe';
 import { presa } from '../tipi/presa';
 import { schermo } from '../app/stato';
-import { statoSalvataggioSpiegato, righeLogHtml } from '../app/viste/impostazioni';
+import { statoSalvataggioSpiegato } from '../app/viste/impostazioni';
 import { toast } from '../app/messaggi';
-import { html } from '../componenti/grezzo';
 
 /* LA RIGA DI STATO SI RIFÀ DA SÉ, ed è un pezzo suo per questo.
    Stava nel corpo grande, e l'ascoltatore del registro la riscriveva con
@@ -42,10 +40,30 @@ function StatoSalvataggio() {
   return <div className={'diag-stato ' + st.cls}><b>{st.tit}</b><span>{st.txt.trim()}</span></div>;
 }
 
+/* LE RIGHE, DAL VIVO: guardare il registro mentre agisci è metà della diagnosi.
+   Dalla più recente, perché su un telefono l'ultima cosa avvenuta deve stare
+   davanti agli occhi. È un pezzo a sé: una riga nuova non ridisegna il resto. */
+function Righe({ solo }: { solo: boolean }) {
+  const [, rifai] = useState(0), reg = window.LMLog;
+  useEffect(() => {
+    const f = () => rifai((n) => n + 1);
+    window.addEventListener('lm:log', f);
+    return () => window.removeEventListener('lm:log', f);
+  }, []);
+  if (!reg) return <div className="imp-nota" style={{ margin: 0 }}>Registro non disponibile.</div>;
+  const righe = reg.righe().filter((x) => !solo || x.liv !== 'info');
+  if (!righe.length) return <div className="diag-vuoto">{solo ? 'Nessun problema registrato.' : 'Nessun evento da mostrare.'}</div>;
+  return <>{righe.map((x, i) => (
+    <div className={'diag-riga liv-' + x.liv} key={i + '·' + x.t}>
+      <span className="diag-ora">{reg.ora(x.t)}</span><span className="diag-can">{x.can}</span>
+      <span className="diag-msg">{x.msg}{x.dati ? <i>{x.dati}</i> : null}</span></div>
+  )).reverse()}</>;
+}
+
 export default function Diagnostica() {
   const cons = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLTextAreaElement>(null);
-  const filtro = useRef<HTMLDivElement>(null);
+  const [, rifaiRighe] = useState(0);
 
   const nProblemi = window.LMLog ? window.LMLog.righe().filter((x) => x.liv !== 'info').length : 0;
   const testoCompleto = () => (window.LMLog ? window.LMLog.testo() : '');
@@ -60,31 +78,6 @@ export default function Diagnostica() {
       void window.LMLog.perAssistenza().then((t) => { if (vivo) setTutti(t.split('\nNDJSON (')[0] || t); }, () => { if (vivo) setTutti('Eventi non caricati. Riprova.'); });
     }
     return () => { vivo = false; };
-  }, []);
-
-  /* AGGIORNAMENTO DAL VIVO: si aggiunge una riga in cima, il resto non si
-     muove. Guardare il registro mentre agisci è metà della diagnosi.
-     Le righe si infilano a mano, come faceva il codice di prima: React non
-     ridisegna questo riquadro (lo rifà solo quando cambi filtro), e una riga
-     in più in cima non è uno stato — è quello che sta succedendo adesso. */
-  useEffect(() => {
-    const nuovaRiga = (e: WindowEventMap['lm:log']) => {
-      const box = cons.current;
-      const reg = window.LMLog;
-      if (!box || !reg) return;
-      const x = e.detail;
-      if (!x) return;
-      if (schermo.logSoloProblemi && x.liv === 'info') return;
-      const vuoto = box.querySelector('.diag-vuoto');
-      if (vuoto) vuoto.remove();
-      const d = document.createElement('div');
-      d.className = 'diag-riga liv-' + x.liv + ' diag-nuova';
-      d.innerHTML = '<span class="diag-ora">' + reg.ora(x.t) + '</span><span class="diag-can">' + esc(x.can) +
-        '</span><span class="diag-msg">' + esc(x.msg) + (x.dati ? '<i>' + esc(x.dati) + '</i>' : '') + '</span>';
-      box.insertBefore(d, box.firstChild);
-    };
-    window.addEventListener('lm:log', nuovaRiga);
-    return () => window.removeEventListener('lm:log', nuovaRiga);
   }, []);
 
   const copia = () => {
@@ -119,14 +112,8 @@ export default function Diagnostica() {
     });
   };
 
-  const cambiaFiltro = (b: HTMLElement, solo: boolean) => {
-    schermo.logSoloProblemi = solo;
-    presa(filtro.current).querySelectorAll<HTMLElement>('[data-filtro]')
-      .forEach((x) => x.classList.toggle('attivo', x === b));
-    const box = presa(cons.current);
-    box.innerHTML = righeLogHtml();
-    box.scrollTop = 0;
-  };
+  const [solo, mettiSolo] = useState(schermo.logSoloProblemi);
+  const filtra = (v: boolean) => { schermo.logSoloProblemi = v; mettiSolo(v); if (cons.current) cons.current.scrollTop = 0; };
 
   return (<>
     <StatoSalvataggio />
@@ -146,20 +133,17 @@ export default function Diagnostica() {
       }}><Segno nome="riprova" /> Riprova</button>
       <button className="btn btn-mini btn-ghost" id="diag-svuota" onClick={() => {
         if (window.LMLog) window.LMLog.svuota();
-        presa(cons.current).innerHTML = righeLogHtml();
+        rifaiRighe((n) => n + 1);
       }}><Segno nome="trash" /> Svuota registro</button>
     </div>
     <div className="imp-nota diag-nota">Il registro elenca salvataggi, errori e modifiche su tutti i tuoi dispositivi, compresi i titoli delle attività. Password e codici di accesso sono nascosti. «Copia per assistenza» contiene le ultime 48 ore. «Scarica registro completo» contiene 15 giorni.</div>
     <div className="diag-rapporto" id="diag-rapporto" tabIndex={0} role="log" aria-label="Tutti i dispositivi"><pre>{tutti}</pre></div>
-    <div className="segmenti diag-filtro" id="diag-filtro" ref={filtro}>
-      <button data-filtro="tutto" className={schermo.logSoloProblemi ? '' : 'attivo'}
-        onClick={(e) => cambiaFiltro(e.currentTarget, false)}>Tutto</button>
-      <button data-filtro="problemi" className={schermo.logSoloProblemi ? 'attivo' : ''}
-        onClick={(e) => cambiaFiltro(e.currentTarget, true)}>Solo problemi{nProblemi ? ' (' + nProblemi + ')' : ''}</button>
+    <div className="segmenti diag-filtro" id="diag-filtro">
+      <button data-filtro="tutto" className={solo ? '' : 'attivo'} onClick={() => filtra(false)}>Tutto</button>
+      <button data-filtro="problemi" className={solo ? 'attivo' : ''} onClick={() => filtra(true)}>{'Solo problemi' + (nProblemi ? ' (' + nProblemi + ')' : '')}</button>
     </div>
     <div className="diag-cornice">
-      <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro diagnostico"
-        ref={cons} {...html(righeLogHtml())} />
+      <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro diagnostico" ref={cons}><Righe solo={solo} /></div>
     </div>
     <textarea id="diag-testo" className="diag-testo" ref={area} readOnly aria-label="Testo del registro da copiare" />
   </>);

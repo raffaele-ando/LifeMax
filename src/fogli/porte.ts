@@ -54,6 +54,9 @@ export interface PropDiFoglio {
   sonno: Niente;
   pasti: Niente;
   checkin: Niente;
+  impostazioni: Niente;
+  aspetto: Niente;
+  promemoria: Niente;
 }
 
 export type NomeFoglio = keyof PropDiFoglio;

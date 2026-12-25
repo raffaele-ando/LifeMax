@@ -71,6 +71,14 @@ export function registraFoglio<K extends NomeFoglio>(id: K, monta: MontaFoglio<K
   FOGLI[id] = monta as FoglioChiuso;
 }
 
+/* I PEZZI CHE STANNO FUORI DALLA SCHERMATA: lo schermo del timer, il primo
+   avvio. Hanno un contenitore loro in pagina, e chi li disegna si iscrive qui
+   come tutti. */
+export type NomePezzo = 'concentrazione' | 'benvenuto';
+const PEZZI: Partial<Record<NomePezzo, (dove: HTMLElement) => void>> = {};
+export function registraPezzo(id: NomePezzo, monta: (dove: HTMLElement) => void): void { PEZZI[id] = monta; }
+export function disegnaPezzo(id: NomePezzo, dove: HTMLElement): void { const monta = PEZZI[id]; if (monta) monta(dove); }
+
 /* IL GANCIO PER SMONTARE. Chiudendo il foglio, chi ci ha disegnato dentro
    deve poterlo sapere: React tiene i suoi nodi in mano a una radice, e
    buttarli via senza dirglielo vuol dire che al giro dopo riconcilia contro

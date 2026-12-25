@@ -183,27 +183,14 @@ const CASI = [
      Da qui in giù si clicca il pulsante vero, e si pretendono tre cose:
      che il dato cambi, che sopravviva al ricaricamento, e che la
      schermata diventi davvero quell'altra. */
-  console.log('\nSI SCEGLIE DAL PANNELLO, E LA SCHERMATA CAMBIA');
+  console.log('\nLA SCELTA NEI DATI CAMBIA LA SCHERMATA');
   for (const forma of ['spina', 'poi', 'scheda']) {
     const { ctx, p } = await apri('scheda', '2026-08-25T15:10:00', CASI[0][2]);
-    /* la strada vera: profilo → Aspetto → il pulsante */
-    await p.evaluate(() => { location.hash = '#/profilo'; }); await p.waitForTimeout(650);
-    await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(500);
-    await p.evaluate(() => {
-      const b = document.getElementById('imp-aspetto');
-      if (b) b.click();
-    });
-    await p.waitForTimeout(700);
-    const c1 = await p.evaluate(f => {
-      const b = document.querySelector('#seg-forma [data-schermata="' + f + '"]');
-      if (!b) return 'il pulsante non c’è';
-      b.click(); return '';
-    }, forma);
-    ok(forma + ': il pulsante c’è nel pannello', c1 === '', c1);
-    await p.waitForTimeout(600);
+    /* i comandi nel pannello non ci sono più: la scelta di chi l'aveva fatta
+       resta nei dati, e deve continuare a valere */
+    await p.evaluate((f) => { LM.load().profilo.forma = f; LM.save(); }, forma);
     const salvato = await p.evaluate(() => LM.load().profilo.forma);
-    ok(forma + ': il clic salva la scelta', salvato === forma, 'salvato: ' + salvato);
+    ok(forma + ': la scelta resta salvata', salvato === forma, 'salvato: ' + salvato);
     /* e resta dopo aver chiuso e riaperto l'app */
     await p.evaluate(() => { location.hash = '#/oggi'; });
     await p.reload(); await p.waitForTimeout(900);

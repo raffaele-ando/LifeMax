@@ -1,25 +1,25 @@
 /* PROFILO — tu, i tuoi numeri, e le impostazioni in righe.
-   Le impostazioni sono lo stesso markup di sempre (`htmlImpostazioni`), ma
-   stanno in una pagina con un nome nella barra in basso invece che dietro
-   un ingranaggio. */
-import { useEffect, useRef } from 'react';
+   Qui quello che si tocca spesso; il resto sta in «Impostazioni», che è l'ultima
+   riga. */
 import { usaLM } from '../componenti/usaLM';
-import { Testa } from '../componenti/componenti';
+import { Riga, Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { htmlImpostazioni, wireAspettoDati } from '../app/viste/impostazioni';
+import { collegato as ponteCollegato, disponibile as ponteDisponibile } from '../ponte/ponte';
+import { schermo } from '../app/stato';
+import { apriFoglio } from '../app/iscrizioni';
+import { apriAree, apriImpostazioni } from '../app/viste/impostazioni';
+import { apriPromemoria, statoPromemoria } from '../app/viste/promemoria';
+import { apriRitmo } from '../app/viste/giornata';
 import { nomeMio } from '../app/account';
 import { render } from '../app/app';
-import { html } from '../componenti/grezzo';
 
 export default function Profilo() {
   usaLM();
   const s = LM.load();
-  const corpo = useRef<HTMLDivElement>(null);
   const nome = (s.profilo.nome || '').trim();
-  const righe = htmlImpostazioni('profilo');
-  /* i fili si riattaccano solo quando il markup cambia: se è lo stesso,
-     il nodo è lo stesso e i fili ci sono già */
-  useEffect(() => { if (corpo.current) wireAspettoDati(corpo.current); }, [righe]);
+  const r = s.profilo.ritmo, pasti = (r.pasti || []).length, cal = s.profilo.calendari || {};
+  /* i nomi dei servizi collegati, o «nessuno»: si legge senza aprire */
+  const collegati = ([['google', 'Google'], ['microsoft', 'Outlook']] as const).filter(([k]) => { const a = cal[k]; return !!a && a.collegato; }).map((x) => x[1]);
 
   const bil = LM.bilancio(30);
   const numeri: [string, string, string][] = [
@@ -49,6 +49,18 @@ export default function Profilo() {
         <span className="prof-numero" key={n[2]}><b>{n[1]}</b><span>{n[2]}</span></span>
       ))}
     </div>
-    <div ref={corpo} className="prof-righe" {...html(righe)} />
+    <div className="prof-righe"><div className="sc">
+      <div className="lista">
+        <Riga mestiere="porta" id="imp-aree" ico="aree" eti="Aree" valore={(s.areeAttive || []).length + ' attive'} onClick={apriAree} />
+        <Riga mestiere="porta" id="imp-ritmo" ico="ritmo" eti="Sonno e pasti" valore={(r.sonno || '—') + '–' + (r.sveglia || '—') + (pasti ? ' · ' + pasti + ' pasti' : '')} onClick={apriRitmo} />
+        <Riga mestiere="porta" id="imp-prom-come" ico="campana" eti="Promemoria" valore={statoPromemoria()} onClick={apriPromemoria} />
+        <Riga mestiere="porta" id="imp-calendari" ico="calendarioCollegato" eti="Calendari collegati" valore={collegati.join(', ') || 'nessuno'} onClick={() => apriFoglio('Calendari collegati', 'calendari', {})} />
+        {ponteDisponibile() ? <Riga mestiere="porta" id="imp-second-brain" ico="lightbulb" eti="Second brain" valore={ponteCollegato() ? 'collegato' : 'da collegare'} onClick={() => apriFoglio('Second brain', 'second-brain', {})} /> : null}
+      </div>
+      <div className="lista mt-s">
+        <Riga mestiere="porta" id="imp-diario" ico="quaderno" eti="Diario" onClick={() => { schermo.sezPlancia = 'diario'; location.hash = '#/plancia'; window.scrollTo(0, 0); }} />
+        <Riga mestiere="porta" id="imp-tutte" ico="ingranaggio" eti="Impostazioni" onClick={apriImpostazioni} />
+      </div>
+    </div></div>
   </>);
 }

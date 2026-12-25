@@ -28,7 +28,8 @@ import { flushSync } from 'react-dom';
 import { StrictMode, createElement } from 'react';
 import type { ComponentType } from 'react';
 
-import { registraSchermo, registraFoglio, ganci } from './iscrizioni';
+import { registraSchermo, registraFoglio, registraPezzo, ganci } from './iscrizioni';
+import type { NomePezzo } from './iscrizioni';
 import type { PropDiFoglio, NomeFoglio } from '../fogli/porte';
 
 import Attivita, { lingueAttivita } from '../schermi/Attivita';
@@ -62,6 +63,11 @@ import Backup from '../fogli/Backup';
 import Calendari from '../fogli/Calendari';
 import SecondBrain from '../fogli/SecondBrain';
 import Esempio from '../fogli/Esempio';
+import Impostazioni from '../fogli/Impostazioni';
+import Aspetto from '../fogli/Aspetto';
+import Promemoria from '../fogli/Promemoria';
+import Concentrazione from '../schermi/Concentrazione';
+import Benvenuto from '../schermi/Benvenuto';
 import { CheckinVeloce, Pasti, Sonno } from '../fogli/Chiede';
 
 /* ================================================================
@@ -125,7 +131,8 @@ const FOGLI: Pannelli = {
   sessioni: Sessioni, 'imp-timer': ImpTimer, musica: Musica,
   calendari: Calendari,
   'second-brain': SecondBrain, esempio: Esempio,
-  sonno: Sonno, pasti: Pasti, checkin: CheckinVeloce
+  sonno: Sonno, pasti: Pasti, checkin: CheckinVeloce,
+  impostazioni: Impostazioni, aspetto: Aspetto, promemoria: Promemoria
 };
 
 /* una radice per contenitore: React vuole tenersela fra un disegno e
@@ -231,3 +238,15 @@ function iscriviFoglio<K extends NomeFoglio>(quale: K): void {
    a una radice, e buttarli via senza dirglielo vuol dire che al giro dopo
    riconcilia contro nodi che non esistono più */
 ganci.smontaFoglio = smontaFoglio;
+
+/* i pezzi fuori dalla schermata: una radice per contenitore, tenuta */
+const PEZZI: Record<NomePezzo, ComponentType> = { concentrazione: Concentrazione, benvenuto: Benvenuto };
+(Object.keys(PEZZI) as NomePezzo[]).forEach(function (quale) {
+  const Pezzo = PEZZI[quale];
+  registraPezzo(quale, function (dove) {
+    let r = radici.get(dove);
+    if (!r) { r = createRoot(dove); radici.set(dove, r); }
+    const radice = r;
+    flushSync(() => { radice.render(<StrictMode><Pezzo /></StrictMode>); });
+  });
+});

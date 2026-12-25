@@ -190,8 +190,7 @@ export interface Riapri { nome: string; apri: () => void }
 
 let pilaSheet: Riapri[] = [];
 let riapriCorrente: Riapri | null = null;
-export let staTornandoSheet = false;
-export function mettiStaTornandoSheet(v: typeof staTornandoSheet): void { staTornandoSheet = v; }
+let staTornandoSheet = false;
 
 export function apriSheet(
   titolo: string,

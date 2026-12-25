@@ -1,14 +1,12 @@
 /* IL TIMER e lo schermo della concentrazione. */
 import { LM } from '../../dati/dati';
-import { ICO } from '../../grafica/icone';
 import { LM_PROMEMORIA as P } from '../../promemoria/promemoria';
-import { presa } from '../../tipi/presa';
 import type { ImpostazioniTimer, Timer as TimerVivo } from '../../tipi/stato';
 import { render } from '../app';
 import { isolaSfondo, pilaModali } from '../fogli';
-import { apriFoglio } from '../iscrizioni';
+import { apriFoglio, disegnaPezzo } from '../iscrizioni';
 import { avviso, toast } from '../messaggi';
-import { $vista, esc } from '../nodi';
+import { $vista } from '../nodi';
 import { festeggia } from '../suoni';
 
 /* ============================================================
@@ -121,14 +119,14 @@ export function timerResta(t: TimerVivo | null): number {
 }
 /* PAUSA A MANO: il tempo si ferma; alla ripresa inizio e fine slittano di
    quanto è durata la pausa, così i minuti registrati restano solo quelli veri */
-function sospendiTimer(): void {
+export function sospendiTimer(): void {
   const t = timerOra();
   if (!t || t.inPausa || t.fermoDa) return;
   LM.aggiornaTimerDati({ fermoDa: Date.now() });
   if (concentrazioneAperta()) disegnaConcentrazione();
   passoTimer();
 }
-function riprendiDaPausa(): void {
+export function riprendiDaPausa(): void {
   const t = timerOra();
   if (!t || !t.fermoDa) return;
   const d = Date.now() - t.fermoDa;
@@ -251,7 +249,7 @@ export function battitoTimerAvvia(): void {
 
 /* «HO CONTINUATO A LAVORARE». La pausa non l'hai fatta: il tempo da quando
    è finito il blocco torna lavoro, e il blocco nuovo parte da lì. */
-function pausaSaltata(): void {
+export function pausaSaltata(): void {
   const t = timerOra();
   if (!t || !t.inPausa) return;
   const da = t.pausaDa || Date.now();
@@ -369,32 +367,7 @@ export function scegliTimer(azioneId: string | null, areaId?: string | null, tes
   apriFoglio('Timer', 'timer', { azioneId: azioneId, areaId: areaId, testo: testo, minBlocco: minBlocco });
 }
 
-/* ============================================================
-   CONCENTRAZIONE — lo schermo che non ha niente da dire
-
-   Mentre il timer gira, tutto il resto dell'app è una distrazione con le
-   credenziali in regola: le altre cose di oggi, il conteggio, la barra in
-   basso che porta altrove. Sono esattamente le cose che a una testa che
-   corre offrono una via d'uscita legittima dalla cosa che sta facendo.
-   Quindi restano: la frase di cosa stai facendo, il tempo, e due comandi.
-
-   Le scelte, una per una:
-     · fondo quasi nero, niente vetro. Meno luce vuol dire
-       meno cose che chiedono attenzione, e di sera vuol dire anche meno
-       luce blu addosso mentre lavori.
-     · il tempo è grandissimo e in cifre tabulari, così le cifre non
-       ballano di larghezza a ogni secondo. Un numero che si muove da solo
-       è un movimento nel campo visivo, e un movimento chiama l'occhio.
-     · l'anello si riempie: dice a che punto sei senza doverlo leggere.
-     · «Fatto» è il comando pieno, perché è quello che si spera di premere.
-       «Ferma» è smorzato e sta sotto: fermarsi va potuto fare in un tocco,
-       ma non va invitato.
-     · in pausa cambia colore e lo dice, perché una pausa in cui non sai di
-       essere in pausa è solo tempo perso.
-     · si esce anche con Esc e col tasto indietro del telefono, e uscendo
-       il timer NON si ferma: uscire dallo schermo e smettere sono due cose
-       diverse, e confonderle costa il lavoro fatto.
-   ============================================================ */
+/* lo schermo pieno lo disegna schermi/Concentrazione.tsx */
 export let $conc: HTMLElement | null = null;
 export function apriConcentrazione(): void {
   const t = timerOra();
@@ -410,8 +383,8 @@ export function apriConcentrazione(): void {
     $conc = c;
   }
   const nuova = !concentrazioneAperta();
-  disegnaConcentrazione();
   document.body.classList.add('in-concentrazione');
+  disegnaConcentrazione();
   /* si dichiarava una finestra modale e non lo era: col Tab si finiva sui
      tasti della pagina coperta. Adesso il resto è inerte e il fuoco entra */
   isolaSfondo(true);
@@ -421,72 +394,32 @@ export function apriConcentrazione(): void {
   battitoTimerAvvia();
 }
 export function disegnaConcentrazione(): void {
+  if (!$conc) return;
+  disegnaPezzo('concentrazione', $conc);
+  if (concentrazioneAperta()) passoTimer();
+}
+export function terminaTimer(): void {
+  const m = minutiFatti(timerOra()), id = fermaTimer(true);
+  dopoFermato(id, id ? m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : 'Timer fermato. Sotto un minuto la sessione non si registra.', 'durata');
+  render();
+}
+export function fattoColTimer(): void {
   const t = timerOra();
-  const c = $conc;
-  if (!c || !t) return;
-  const T = tipiTimer()[t.tipo];
-  const az = LM.load().azioni.find(function (x) { return x.id === t.azioneId; });
-  const musica = musicaPer(t.areaId || (az ? az.areaId : null));
-  const titolo = (az && az.testo) || t.testo || 'Concentrazione';
-  c.innerHTML =
-    '<button class="conc-esci" id="conc-esci" aria-label="Torna all’app">' + ICO('x', 18) + '</button>' +
-    '<div class="conc-dentro">' +
-    '<div class="conc-tipo">' + ICO(T.ico, 13) + ' ' +
-    (t.inPausa ? 'Pausa' : (t.fermoDa ? 'In pausa' : T.nome)) +
-    (t.tipo === 'pomodoro' && !t.inPausa ? ' · blocco ' + (t.ciclo || 1) : '') + '</div>' +
-    '<h2 class="conc-cosa">' + esc(titolo) + '</h2>' +
-    '<div class="conc-anello' + (t.inPausa || t.fermoDa ? ' in-pausa' : '') + '" data-timer-anello style="--p:0">' +
-    '<div class="conc-cifre" data-timer-cifre>' + fmtCrono(timerResta(t)) + '</div>' +
-    '<div class="conc-eti">' + (t.tipo === 'libero' ? 'trascorsi' : (t.inPausa ? 'di pausa' : 'restano')) + '</div>' +
-    '</div>' +
-    '<div class="conc-tasti">' +
-    (t.inPausa ? '<button class="btn btn-grande btn-tinta" id="conc-continuato">' + ICO('play', 18) + ' Salta la pausa</button>' : '') +
-    (!t.inPausa ? '<button class="btn btn-grande btn-tinta" id="conc-sospendi">' + (t.fermoDa ? ICO('play', 18) + ' Riprendi' : ICO('pause', 18) + ' Pausa') + '</button>' : '') +
-    '<button class="btn btn-ok btn-grande" id="conc-fatto">' + ICO('check', 18) + ' Fatto</button>' +
-    '<button class="btn btn-mini btn-ghost" id="conc-ferma">' + ICO('fineperiodo', 15) + ' ' +
-    'Termina sessione</button>' +
-    '<div class="conc-altri">' +
-    (musica ? '<button class="btn btn-mini btn-ghost" id="conc-musica">' + ICO('cuffie', 15) + ' Musica</button>' : '') +
-    '<button class="btn btn-mini btn-ghost" id="conc-cambia">' + ICO('refresh', 15) + ' Cambia timer</button>' +
-    '</div>' +
-    '</div></div>';
-  presa(c.querySelector<HTMLElement>('#conc-esci')).addEventListener('click', chiudiConcentrazione);
-  presa(c.querySelector<HTMLElement>('#conc-ferma')).addEventListener('click', function () {
-    const m = minutiFatti(t);
-    const id = fermaTimer(true);
-    dopoFermato(id, id ? m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : 'Timer fermato. Sotto un minuto la sessione non si registra.', 'durata');
-    render();
-  });
-  const sosp = c.querySelector<HTMLElement>('#conc-sospendi');
-  if (sosp) sosp.addEventListener('click', function () { if (timerOra()?.fermoDa) riprendiDaPausa(); else sospendiTimer(); });
-  const cont = c.querySelector<HTMLElement>('#conc-continuato');
-  if (cont) cont.addEventListener('click', pausaSaltata);
-  const mu = c.querySelector<HTMLElement>('#conc-musica');
-  if (mu) mu.addEventListener('click', function () { apriMusica(musica); });
-  presa(c.querySelector<HTMLElement>('#conc-cambia')).addEventListener('click', function () {
-    /* il nuovo prende il posto di questo: i minuti fatti restano */
-    scegliTimer(t.azioneId, t.areaId, t.testo, undefined, true);
-  });
-  presa(c.querySelector<HTMLElement>('#conc-fatto')).addEventListener('click', function () {
-    /* UN TIMER LIBERO PUÒ NON ESSERE ATTACCATO A NIENTE: `azioneId` è
-       nullabile per costruzione, e senza questo controllo si chiamava
-       `completaAzione(null)` — che non trova niente e non dice niente. */
-    const id = t.azioneId;
-    fermaTimer(true);
-    if (!id) { festeggia('pieno'); render(); return; }
-    const s = LM.load();
-    const ab = s.abitudini.some(function (h) { return h.id === id; });
-    const xp = ab ? LM.completaAbitudine(id) : LM.completaAzione(id);
-    festeggia('pieno');
-    toast(ab ? 'Abitudine completata.' : 'Attività completata.', xp, ab ? 'refresh' : 'check');
-    render();
-  });
-  passoTimer();
+  if (!t) return;
+  /* un timer libero può non essere attaccato a niente */
+  const id = t.azioneId;
+  fermaTimer(true);
+  if (!id) { festeggia('pieno'); render(); return; }
+  const ab = LM.load().abitudini.some(function (h) { return h.id === id; });
+  const xp = ab ? LM.completaAbitudine(id) : LM.completaAzione(id);
+  festeggia('pieno');
+  toast(ab ? 'Abitudine completata.' : 'Attività completata.', xp, ab ? 'refresh' : 'check');
+  render();
 }
 export function chiudiConcentrazione(): void {
   const era = document.body.classList.contains('in-concentrazione');
   document.body.classList.remove('in-concentrazione');
-  if ($conc) { $conc.innerHTML = ''; }
+  disegnaConcentrazione();
   if (era) {
     isolaSfondo(pilaModali.length > 0);
     if (!pilaModali.length) { try { $vista.focus({ preventScroll: true }); } catch (e) { void e; } }

@@ -6,6 +6,7 @@ import { apriFoglio } from '../iscrizioni';
 import { perId } from '../nodi';
 import type { StatoRit } from '../stato';
 import { festa } from '../suoni';
+import { benvenutoAperto } from './benvenuto';
 
 /* ============================================================
    I RITUALI, IN ORDINE DI GIORNATA
@@ -129,7 +130,7 @@ function forseChiedere() {
   if (!s.onboarded) return;
   /* niente domande sopra qualcosa che è già aperto */
   if (!perId('sheet-overlay').hidden) return;
-  if (perId('onboarding-root').innerHTML) return;
+  if (benvenutoAperto()) return;
   /* la PRIMA volta che l'app ti vede non ti chiede com'è andata: non ha
      niente con cui confrontare, e sarebbe un interrogatorio all'ingresso */
   if (!vistoPrima) return;

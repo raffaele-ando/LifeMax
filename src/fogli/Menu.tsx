@@ -10,8 +10,8 @@
    modo di aprire la stessa porta. */
 import { Segno, Disegno } from '../componenti/componenti';
 import { GOOGLE_G } from '../grafica/icone';
-import { vociMenu, apriDiagnostica } from '../app/viste/impostazioni';
-import { statoSync } from '../app/account';
+import { vociMenu } from '../app/viste/impostazioni';
+import { Salvataggio, usaAccount } from '../componenti/Salvataggio';
 import { chiudiSheet } from '../app/fogli';
 import { toast } from '../app/messaggi';
 import type { Vista } from '../app/navigazione';
@@ -28,22 +28,11 @@ function Voce({ v }: { v: Vista }) {
   );
 }
 
-/* la pastiglia che dice a che punto sta il salvataggio, e ci porta dentro */
-function Chip() {
-  const y = statoSync();
-  return (
-    <button type="button" className={'sync-chip sync-chip-largo ' + y.cls} data-diag="1"
-      title={y.title || 'Mostra stato del salvataggio'} onClick={() => apriDiagnostica()}>
-      <Segno nome={y.ico} dim={13} /> {y.testo}<Segno nome="arrowRight" dim={13} />
-    </button>
-  );
-}
-
 function Account() {
   /* la nuvola può non esserci: senza SDK l'app funziona lo stesso, solo su
      questo dispositivo, e allora la sezione dice quello */
-  const c = window.LM_AUTH;
-  if (c && c.user) {
+  const c = usaAccount();
+  if (c.user) {
     const chi = c.user;
     return (<>
       <div className="menu-account">
@@ -55,10 +44,10 @@ function Account() {
           });
         }}><Segno nome="logout" /> Esci</button>
       </div>
-      <Chip />
+      <Salvataggio />
     </>);
   }
-  if (c && c.available) {
+  if (c.available) {
     return (<>
       <button className="btn btn-accedi" id="menu-accedi" style={{ width: '100%', justifyContent: 'center' }}
         onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}>
