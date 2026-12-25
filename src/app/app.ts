@@ -19,9 +19,8 @@ import { $vista, perId } from './nodi';
 import { $ovl, avviaNotaRapida } from './nota-rapida';
 import { schermo } from './stato';
 import { avviaSuoni } from './suoni';
-import { fuocoScelto, montaOggiGiornata, ultimoFuocoKey } from './viste/adesso';
+import { fuocoScelto, ultimoFuocoKey } from './viste/adesso';
 import { apriBenvenuto, benvenutoAperto, chiudiBenvenuto } from './viste/benvenuto';
-import { aggiornaLineaGriglia } from './viste/giornata';
 import { apriDiagnostica, apriEsempio } from './viste/impostazioni';
 import { avviaRituali, chiediQuandoAllineato, chiudiDomandaRisposta, mettiVistoPrima, ritualeDellOra, statoRituale } from './viste/rituali';
 import { apriConcentrazione, battitoTimerAvvia, chiudiConcentrazione, concentrazioneAperta, disegnaConcentrazione, passoTimer, timerOra } from './viste/timer';
@@ -391,18 +390,14 @@ perId('logo-blocco').innerHTML = LOGO(30) + ' LifeMax <span class="logo-tag">Bet
    ricaricare. Se cambia la cosa da fare in questo momento (e non l'hai
    scelta tu), la schermata Oggi si aggiorna da sola. */
 function battito() {
-  var ob = perId('onboarding-root');
-  if (ob && ob.innerHTML) return;
+  if (benvenutoAperto()) return;
   var v = vistaCorrente();
   if (v === 'oggi') {
-    montaOggiGiornata(); // la barra si muove sempre
     var occupato = staDigitando() || !$sheet.hidden || timerOra() || fuocoScelto;
     if (occupato) return;
     var a = LM.azioneAdesso();
     var key = (a.azione ? a.azione.id : '') + '|' + a.stato;
     if (key !== ultimoFuocoKey) render(); // la cosa da fare adesso è cambiata
-  } else if (v === 'giornata') {
-    if ($sheet.hidden && !staDigitando()) aggiornaLineaGriglia();
   }
 }
 /* a schermo spento o in un'altra scheda non serve battere (batteria); al

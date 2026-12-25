@@ -23,6 +23,7 @@ import type { PropTimer } from './Timer';
 import type { PropMancata } from './Mancata';
 import type { PropAbitudine } from './Abitudine';
 import type { PropQuandoPasso } from './QuandoPasso';
+import type { PropVoceGiornata } from './VoceGiornata';
 
 /* i cinque che non chiedono niente: `{}` e basta. Non è `unknown` e non è
    una mappa vuota qualunque — è «questo pannello non prende proprietà», e
@@ -54,6 +55,7 @@ export interface PropDiFoglio {
   sonno: Niente;
   pasti: Niente;
   checkin: Niente;
+  'voce-giornata': PropVoceGiornata;
   impostazioni: Niente;
   aspetto: Niente;
   promemoria: Niente;

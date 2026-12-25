@@ -68,6 +68,7 @@ import Aspetto from '../fogli/Aspetto';
 import Promemoria from '../fogli/Promemoria';
 import Concentrazione from '../schermi/Concentrazione';
 import Benvenuto from '../schermi/Benvenuto';
+import VoceGiornata from '../fogli/VoceGiornata';
 import { CheckinVeloce, Pasti, Sonno } from '../fogli/Chiede';
 
 /* ================================================================
@@ -131,7 +132,7 @@ const FOGLI: Pannelli = {
   sessioni: Sessioni, 'imp-timer': ImpTimer, musica: Musica,
   calendari: Calendari,
   'second-brain': SecondBrain, esempio: Esempio,
-  sonno: Sonno, pasti: Pasti, checkin: CheckinVeloce,
+  sonno: Sonno, pasti: Pasti, checkin: CheckinVeloce, 'voce-giornata': VoceGiornata,
   impostazioni: Impostazioni, aspetto: Aspetto, promemoria: Promemoria
 };
 

@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { usaCambioNativo } from './nativo';
 
 export function CampoOra({ valore, onScelta, ...resto }: {
-  valore: string; onScelta: (ora: string, campo: HTMLInputElement) => void; id?: string; className: string; 'aria-label': string; 'data-ora'?: string;
+  valore: string; onScelta: (ora: string, campo: HTMLInputElement) => void; id?: string; className: string; 'aria-label'?: string; [dato: `data-${string}`]: string | undefined;
 }) {
   const rif = useRef<HTMLInputElement>(null), fai = useRef(onScelta);
   fai.current = onScelta;

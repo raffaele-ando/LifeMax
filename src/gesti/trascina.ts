@@ -233,8 +233,17 @@ function colDito(el: HTMLElement, onRilascio: (id: string, bersaglio: HTMLElemen
   el.addEventListener('touchcancel', fine);
 }
 
-export function abilitaTrascina(scope: ParentNode, onRilascio: (id: string, bersaglio: HTMLElement, x: number, y: number) => void): void {
+export type Rilascio = (id: string, bersaglio: HTMLElement, x: number, y: number) => void;
+/* UN ELEMENTO SI AGGANCIA UNA VOLTA SOLA. React tiene lo stesso nodo fra un
+   disegno e l'altro: riagganciarlo ogni volta vorrebbe dire spostare la stessa
+   cosa due, tre, dieci volte. Quello che cambia è solo che cosa fare al rilascio. */
+const agganciati = new WeakMap<Element, Rilascio>();
+export function abilitaTrascina(scope: ParentNode, fai: Rilascio): void {
   scope.querySelectorAll<HTMLElement>('[data-drag-az], [data-drag-ab]').forEach(function (el) {
+    const gia = agganciati.has(el);
+    agganciati.set(el, fai);
+    if (gia) return;
+    const onRilascio: Rilascio = function (id, b, x, y) { const f = agganciati.get(el); if (f) f(id, b, x, y); };
     colDito(el, onRilascio);
     el.addEventListener('pointerdown', function (ev) {
       if (ev.button > 0 || ev.pointerType === 'touch') return;

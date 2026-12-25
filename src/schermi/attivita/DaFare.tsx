@@ -135,7 +135,7 @@ function Altre({ voci }: { voci: Voce[] }) {
   };
   return <>
     <Titolo testo="Altre" quanti={voci.length} />
-    <div className="lista lista-poi">{righe(lunga && !tutte ? voci.slice(0, MURO) : voci)}</div>
+    <div className="lista">{righe(lunga && !tutte ? voci.slice(0, MURO) : voci)}</div>
     {lunga ? <button ref={tasto} className={'lista-altre' + (tutte ? ' aperto' : '')} data-tutte="1" aria-expanded={tutte} onClick={tocca}>
       <Segno nome="chevronGiu" />{tutte ? ' Mostra solo le prime ' + MURO : ' Mostra le altre ' + (voci.length - MURO)}</button> : null}
   </>;
@@ -152,7 +152,7 @@ function Lista() {
     return <><p className="lista-nota">Nessuna attività in «{nomeFiltro()}».</p><Completate /></>;
   }
   return <>
-    {ora.length ? <><Titolo testo="In evidenza" quanti={ora.length} /><div className="lista lista-ora">{righe(ora)}</div></> : null}
+    {ora.length ? <><Titolo testo="In evidenza" quanti={ora.length} /><div className="lista">{righe(ora)}</div></> : null}
     {poi.length ? <Altre voci={poi} /> : null}
     {ferme.length ? <>
       <Apribile titolo="Non attive oggi" quanti={ferme.length} aperto={aperto} dati={{ 'data-parcheggio': '1' }} onTocca={() => { att.parcheggioAperto = !aperto; render(); }} />
