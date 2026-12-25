@@ -105,9 +105,9 @@ export function precarica(): Promise<Gis> {
     s.src = GIS; s.async = true;
     s.onload = function () {
       if (window.google && window.google.accounts) { gis = window.google; ok(gis); }
-      else ko(new ErroreCalendario('rete', 'La libreria di Google non si è caricata.'));
+      else ko(new ErroreCalendario('rete', 'Collegamento a Google non riuscito. Ricarica la pagina e riprova.'));
     };
-    s.onerror = function () { caricando = null; ko(new ErroreCalendario('rete', 'Non riesco a raggiungere Google.')); };
+    s.onerror = function () { caricando = null; ko(new ErroreCalendario('rete', 'Google Calendar non risponde. Riprova più tardi.')); };
     document.head.appendChild(s);
   });
   return caricando;
@@ -120,14 +120,14 @@ function chiedi(g: Gis, prompt: string, hint: string): Promise<string> {
       scope: S_ELENCO + ' ' + S_EVENTI,
       include_granted_scopes: true,
       callback: function (r) {
-        if (r.error || !r.access_token) { ko(new ErroreCalendario('token', r.error_description || r.error || 'Google non ha dato il permesso.')); return; }
+        if (r.error || !r.access_token) { ko(new ErroreCalendario('token', r.error_description || r.error || 'Permesso di Google non concesso.')); return; }
         /* IL PERMESSO A METÀ. Nella finestra di Google le due caselle si
            possono togliere una per una: senza la seconda LifeMax vede i
            calendari ma non gli eventi, e ogni giro finirebbe in un errore
            che non spiega niente. Meglio dirlo qui, una volta, con le parole
            giuste. */
         if (!g.accounts.oauth2.hasGrantedAllScopes(r, S_ELENCO, S_EVENTI)) {
-          ko(new ErroreCalendario('permesso', 'Nella finestra di Google servono tutte e due le caselle: l’elenco dei calendari e gli eventi.'));
+          ko(new ErroreCalendario('permesso', 'Permesso non completo. Nella finestra di Google seleziona tutte e due le caselle: elenco dei calendari ed eventi.'));
           return;
         }
         const sec = Number(r.expires_in) || 3600;
@@ -136,8 +136,8 @@ function chiedi(g: Gis, prompt: string, hint: string): Promise<string> {
       },
       error_callback: function (e) {
         ko(new ErroreCalendario('token', e && e.type === 'popup_closed'
-          ? 'La finestra di Google si è chiusa prima della fine.'
-          : 'Il browser non ha aperto la finestra di Google.'));
+          ? 'La finestra di Google si è chiusa. Riprova.'
+          : 'Il browser ha bloccato la finestra di Google. Consenti i popup e riprova.'));
       }
     });
     client.requestAccessToken(hint ? { prompt: prompt, hint: hint } : { prompt: prompt });
@@ -160,7 +160,7 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown): Promise<
     if (corpo !== undefined) opz.body = JSON.stringify(corpo);
     r = await fetch(API + via, opz);
   } catch {
-    throw new ErroreCalendario('rete', 'Niente rete, o Google non risponde.');
+    throw new ErroreCalendario('rete', 'Connessione assente o Google non risponde. Riprova più tardi.');
   }
   if (r.status === 204) return null;
   if (r.ok) return await r.json() as T;
@@ -170,13 +170,13 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown): Promise<
     motivo = (j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason) || (j.error && j.error.message) || '';
   } catch { /* il corpo non è JSON: resta il codice */ }
   if (r.status === 401) { scrivi(null); throw new ErroreCalendario('token', 'Il permesso di Google è scaduto.', 401); }
-  if (r.status === 404 || r.status === 410) throw new ErroreCalendario('sparito', 'L’evento non c’è più.', r.status);
+  if (r.status === 404 || r.status === 410) throw new ErroreCalendario('sparito', 'L’evento è stato eliminato dal calendario.', r.status);
   if (r.status === 409) throw new ErroreCalendario('altro', 'esiste già', 409);
   if (r.status === 429 || r.status >= 500 || /rateLimit|userRateLimit|quota/i.test(motivo)) {
-    throw new ErroreCalendario('rete', 'Google è occupato: riprovo fra poco.', r.status);
+    throw new ErroreCalendario('rete', 'Google ha troppe richieste. L’app riprova tra poco.', r.status);
   }
-  if (r.status === 403) throw new ErroreCalendario('permesso', 'Google non permette di cambiare questo calendario.', 403);
-  throw new ErroreCalendario('altro', 'Google ha risposto ' + r.status + (motivo ? ' (' + motivo + ')' : '') + '.', r.status);
+  if (r.status === 403) throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo calendario di Google.', 403);
+  throw new ErroreCalendario('altro', 'Google ha un problema. Codice di errore: ' + r.status + (motivo ? ' (' + motivo + ')' : '') + '.', r.status);
 }
 
 /* ------------------------------------------------------------ la traduzione */
@@ -290,7 +290,7 @@ export const google: Fornitore = {
 
   aggiorna: async function (c: string, id: string, w: Scrittura) {
     const r = await chiama<EventoGoogle>('PATCH', cal(c) + '/events/' + encodeURIComponent(id), corpoDi(w));
-    if (!r) throw new ErroreCalendario('altro', 'Google non ha restituito l’evento.');
+    if (!r) throw new ErroreCalendario('altro', 'Evento non salvato in Google Calendar. Riprova.');
     return traduci(r);
   },
 
@@ -306,7 +306,7 @@ export const google: Fornitore = {
     const corpo = Object.assign({ id: chiave }, corpoDi({ testo: testo, tempo: tempo }));
     try {
       const r = await chiama<EventoGoogle>('POST', cal(c) + '/events', corpo);
-      if (!r) throw new ErroreCalendario('altro', 'Google non ha restituito l’evento.');
+      if (!r) throw new ErroreCalendario('altro', 'Evento non salvato in Google Calendar. Riprova.');
       return traduci(r);
     } catch (e) {
       if (e instanceof ErroreCalendario && e.stato === 409) {

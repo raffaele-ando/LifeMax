@@ -431,8 +431,8 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
       const az = trova(op.id);
       if (!az || !az.esterno) return;
       if (op.conflitto) {
-        LM.registra('calendario', '«' + az.testo + '» era cambiata qui e anche su ' + nomeDi(az.esterno.prov) +
-          ': ho tenuto la versione del calendario' + (op.ev.testo !== az.testo ? ' («' + op.ev.testo + '»)' : '') + '.', true);
+        LM.registra('calendario', '«' + az.testo + '» è cambiata sia in LifeMax sia in ' + nomeDi(az.esterno.prov) +
+          '. Resta la versione del calendario' + (op.ev.testo !== az.testo ? ' («' + op.ev.testo + '»)' : '') + '.', true);
       }
       az.testo = op.ev.testo; az.data = op.ev.data; az.ora = op.ev.ora; az.durata = op.ev.durata;
       az.esterno.istantanea = istDa(op.ev);
@@ -450,13 +450,13 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
       if (!az || !az.esterno) return;
       if (az.done) {
         /* già fatta: è storia tua, resta — ma non è più collegata a niente */
-        LM.registra('calendario', '«' + az.testo + '» non c’è più su ' + nomeDi(az.esterno.prov) + ': qui resta, fatta, e non è più collegata.', false);
+        LM.registra('calendario', '«' + az.testo + '» è stata eliminata da ' + nomeDi(az.esterno.prov) + '. In LifeMax resta come completata.', false);
         az.esterno = null;
         az.aggiornata = ora;
       } else {
         LM.motivoArchivio('azioni', az.id, 'calendario');
         s.azioni.splice(i, 1);
-        LM.registra('calendario', '«' + az.testo + '» è stata cancellata su ' + nomeDi(az.esterno.prov) + ': tolta anche qui.', false);
+        LM.registra('calendario', '«' + az.testo + '» è stata eliminata da ' + nomeDi(az.esterno.prov) + '. Rimossa anche da LifeMax.', false);
       }
     } else if (op.t === 'collega') {
       const az = trova(op.id);
@@ -474,7 +474,7 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
          che non esiste, il giro dopo la toglierebbe di nuovo. */
       const viva = op.cancellato ? trova(op.id) : undefined;
       if (viva && viva.esterno) {
-        LM.registra('calendario', '«' + viva.testo + '» era già stata cancellata su ' + nomeDi(viva.esterno.prov) + ': qui resta, e non è più collegata.', true);
+        LM.registra('calendario', '«' + viva.testo + '» era già stata eliminata da ' + nomeDi(viva.esterno.prov) + '. In LifeMax resta, senza collegamento al calendario.', true);
         viva.esterno = null;
         viva.aggiornata = ora;
       }
@@ -491,8 +491,8 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
         t.rifiuti = (t.rifiuti || 0) + 1;
         if (t.rifiuti >= RIFIUTI_MAX) {
           t.fatto = true;
-          LM.registra('calendario', nome + ' non ha accettato ' + RIFIUTI_MAX + ' volte la cancellazione di un evento' +
-            (op.testo ? ' («' + op.testo + '»)' : '') + ': su ' + nome + ' resta, e se non serve più va tolto da lì.', true);
+          LM.registra('calendario', 'Evento non eliminato da ' + nome +
+            (op.testo ? ': «' + op.testo + '»' : '') + '. Se non serve più, eliminalo nel calendario.', true);
         }
         return;
       }
@@ -500,8 +500,8 @@ function applica(ops: Op[], nomeDi: (p: Provenienza) => string): boolean {
       const k = op.prov + '|' + op.cosa + '|' + op.testo;
       if (detti.has(k)) return;
       detti.add(k);
-      LM.registra('calendario', nome + ' non ha accettato ' + (op.cosa === 'creazione' ? 'il nuovo evento' : 'la modifica') +
-        ' di «' + op.testo + '»: qui resta com’è, e riprovo più tardi.', true);
+      LM.registra('calendario', (op.cosa === 'creazione' ? 'Evento non creato in ' : 'Modifica non salvata in ') + nome +
+        ': «' + op.testo + '». In LifeMax non cambia niente. L’app riprova più tardi.', true);
     } else if (op.t === 'lettura') {
       const c = s.profilo.calendari || (s.profilo.calendari = {});
       const sc = account(c, op.prov).calendari[op.cal];
@@ -526,15 +526,15 @@ function racconta(conto: Conto, intoppi: string[]): string {
   const pezzi: string[] = [];
   if (conto.nuove) pezzi.push(conto.nuove + (conto.nuove === 1 ? ' attività nuova' : ' attività nuove'));
   if (conto.aggiornate) pezzi.push(conto.aggiornate + (conto.aggiornate === 1 ? ' aggiornata' : ' aggiornate'));
-  if (conto.spedite) pezzi.push(conto.spedite + (conto.spedite === 1 ? ' modifica mandata' : ' modifiche mandate') + ' al calendario');
-  if (conto.tolte) pezzi.push(conto.tolte + (conto.tolte === 1 ? ' cancellata' : ' cancellate') + ' anche là');
-  if (conto.rifiutate) pezzi.push(conto.rifiutate + (conto.rifiutate === 1 ? ' modifica non accettata' : ' modifiche non accettate') + ' dal calendario (riprovo più tardi)');
+  if (conto.spedite) pezzi.push(conto.spedite + (conto.spedite === 1 ? ' modifica salvata' : ' modifiche salvate') + ' nel calendario');
+  if (conto.tolte) pezzi.push(conto.tolte + (conto.tolte === 1 ? ' eliminata' : ' eliminate') + ' dal calendario');
+  if (conto.rifiutate) pezzi.push(conto.rifiutate + (conto.rifiutate === 1 ? ' modifica non salvata' : ' modifiche non salvate') + ' nel calendario (l’app riprova più tardi)');
   /* «Tutto allineato» solo se è vero: con un intoppo o una modifica non
      accettata non lo è (G2) */
-  let t = pezzi.length ? pezzi.join(', ') + '.' : (intoppi.length ? '' : 'Tutto allineato.');
+  let t = pezzi.length ? pezzi.join(', ') + '.' : (intoppi.length ? '' : 'Calendario aggiornato.');
   if (conto.conflitti) {
-    t += ' ' + (conto.conflitti === 1 ? 'Una era cambiata' : conto.conflitti + ' erano cambiate') +
-      ' da tutte e due le parti: ho tenuto la versione del calendario, e nel Diario c’è scritto quale.';
+    t += ' ' + (conto.conflitti === 1 ? 'Un’attività è cambiata' : conto.conflitti + ' attività sono cambiate') +
+      ' sia in LifeMax sia nel calendario. Resta la versione del calendario. I dettagli sono nel Diario.';
   }
   if (intoppi.length) t += ' ' + intoppi.join(' ');
   return t.trim();
@@ -570,7 +570,7 @@ async function unGiro(perche: string): Promise<void> {
     try { await aggiornaSpecchio(accesi()); }
     catch (e) {
       specchioOk = false;
-      if (e instanceof ErroreCalendario && e.tipo === 'rete') { rete = true; intoppi.push('LifeMax adesso non raggiunge il calendario: riprovo fra poco.'); }
+      if (e instanceof ErroreCalendario && e.tipo === 'rete') { rete = true; intoppi.push('Calendario non disponibile. L’app riprova tra poco.'); }
       else intoppi.push(e instanceof Error ? e.message : String(e));
     }
   }
@@ -584,12 +584,12 @@ async function unGiro(perche: string): Promise<void> {
         qui.ricollega[p] = true;
         const cs = contoServer(p);
         note.push(cs && cs.revocato
-          ? 'Il permesso di ' + f.nome + ' è stato ritirato (o è scaduto): basta un tocco su «Ricollega».'
-          : 'Da adesso il permesso di ' + f.nome + ' lo tiene LifeMax, e vale su tutti i tuoi dispositivi: serve un tocco su «Ricollega», una volta sola.');
+          ? 'Il permesso di ' + f.nome + ' è scaduto o è stato revocato. Tocca «Ricollega».'
+          : 'Il permesso di ' + f.nome + ' ora vale su tutti i tuoi dispositivi. Per attivarlo, tocca «Ricollega» una volta.');
         continue;
       }
       qui.ricollega[p] = eraQui(p);
-      if (qui.ricollega[p]) note.push('Il permesso di ' + f.nome + ' su questo dispositivo è scaduto: basta un tocco su «Ricollega».');
+      if (qui.ricollega[p]) note.push('Il permesso di ' + f.nome + ' è scaduto. Tocca «Ricollega».');
       continue;
     }
     try {
@@ -602,11 +602,11 @@ async function unGiro(perche: string): Promise<void> {
       const err = e instanceof ErroreCalendario ? e : new ErroreCalendario('altro', String((e as Error)?.message || e));
       if (err.tipo === 'token') {
         qui.ricollega[p] = true;
-        note.push(viaServer(p) ? 'Il permesso di ' + f.nome + ' non vale più: basta un tocco su «Ricollega».'
-          : 'Il permesso di ' + f.nome + ' su questo dispositivo è scaduto: basta un tocco su «Ricollega».');
+        note.push(viaServer(p) ? 'Il permesso di ' + f.nome + ' è scaduto. Tocca «Ricollega».'
+          : 'Il permesso di ' + f.nome + ' è scaduto. Tocca «Ricollega».');
       } else if (err.tipo === 'rete') {
         rete = true;
-        intoppi.push(f.nome + ' adesso non risponde: riprovo fra poco.');
+        intoppi.push(f.nome + ' non risponde. L’app riprova tra poco.');
       } else {
         intoppi.push(f.nome + ': ' + err.message);
       }
@@ -866,7 +866,7 @@ export async function scollega(p: Provenienza, modo: 'tieni' | 'togli'): Promise
   a.collegato = false;
   Object.keys(a.calendari).forEach(function (k) { const v = a.calendari[k]; if (v) v.on = false; });
   if ((c.destinazione || '').indexOf(p + '|') === 0) { c.destinazione = ''; c.destinazioneDa = 0; }
-  LM.registra('calendario', 'Scollegato ' + FORNITORI[p].nome + (modo === 'togli' ? ': tolte le attività che ne arrivavano.' : ': le attività restano, staccate.'), true);
+  LM.registra('calendario', 'Scollegato ' + FORNITORI[p].nome + (modo === 'togli' ? '. Le attività importate sono state rimosse.' : '. Le attività importate restano in LifeMax.'), true);
   LM.save();
   qui.ricollega[p] = false;
   ultimaFirma = firma();

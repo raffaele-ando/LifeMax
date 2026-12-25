@@ -116,13 +116,13 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
        incastrare in una giornata, e «alle 15:00» da solo non basta a
        deciderlo */
     ok('e dice anche quanto dura e quanto manca',
-      /alle 15:00/.test(s.dett || '') && /60 min/.test(s.dett || '') && /fra 5 ore/.test(s.dett || ''), s.dett);
+      /[Aa]lle 15:00/.test(s.dett || '') && /60 min/.test(s.dett || '') && /tra 5 ore/.test(s.dett || ''), s.dett);
     ok('la fascia è quella spenta, non quella accesa', /st-dopo/.test(s.classe || ''), s.classe);
     /* il punto di tutto: la schermata deve rispondere «e adesso?» */
     ok('e dice a chiare lettere che adesso non c’è niente',
-      /adesso non hai niente in programma/i.test(s.nota || ''), s.nota);
+      /nessuna attività in programma adesso/i.test(s.nota || ''), s.nota);
     /* e il tasto pieno non può dire «Fatto» su una cosa delle tre */
-    ok('il tasto pieno diventa «Falla adesso»', s.primarioId === 'btn-adesso', s.primario);
+    ok('il tasto pieno diventa «Inizia adesso»', s.primarioId === 'btn-adesso', s.primario);
     ok('e «Fatto» resta, ma smorzato', s.secondarie.indexOf('btn-fatto') >= 0, JSON.stringify(s.secondarie));
     /* premendolo, la cosa diventa quella di adesso, per scelta */
     await p.evaluate(() => { document.getElementById('btn-adesso').click(); });
@@ -142,7 +142,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     const s = await scheda(p);
     ok('quella con l’ora passata dice IN RITARDO',
       s.stato === 'ritardo' && /in ritardo/i.test(s.parola || ''), s.parola);
-    ok('e dice quando era prevista', /prevista alle 15:00/.test(s.dett || ''), s.dett);
+    ok('e dice quando era prevista', /Prevista alle 15:00/.test(s.dett || ''), s.dett);
     ok('con il colore dell’avviso, non quello del pericolo', /st-ritardo/.test(s.classe || ''), s.classe);
     await ctx.close();
   }

@@ -88,19 +88,19 @@ async function chiama<T>(via: string, corpo: Record<string, unknown>): Promise<T
   const cloud = window.LMCloud;
   for (let giro = 0; ; giro++) {
     const t = cloud && cloud.gettone ? await cloud.gettone(giro > 0) : '';
-    if (!t) throw new ErrorePonte('accesso', 'Serve l’accesso a LifeMax con Google.');
+    if (!t) throw new ErrorePonte('accesso', 'Accedi a LifeMax con Google.');
     let r: Response;
     try {
       r = await fetch('/api/calendari/project/' + via, { method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(Object.assign({}, corpo, { gettone: t })) });
-    } catch { throw new ErrorePonte('rete', 'Niente rete, o LifeMax non risponde.'); }
+    } catch { throw new ErrorePonte('rete', 'Connessione assente o servizio non disponibile. Riprova più tardi.'); }
     const j = await r.json().catch(function () { return {}; }) as T & { errore?: string };
     if (r.ok && !j.errore) return j;
     if (r.status === 401 && giro === 0) continue;
     const e = j.errore || '';
-    if (e === 'revocato' || e === 'token') throw new ErrorePonte('revocato', 'Il collegamento non vale più.');
-    if (e === 'permesso') throw new ErrorePonte('permesso', 'Quel Project ID non è del proprietario del second brain.');
-    throw new ErrorePonte(e || 'altro', e === 'rete' || r.status >= 500 ? 'Il second brain adesso non risponde: riprovo da solo.' : 'Lo scambio non è riuscito.');
+    if (e === 'revocato' || e === 'token') throw new ErrorePonte('revocato', 'Collegamento scaduto. Tocca «Ricollega».');
+    if (e === 'permesso') throw new ErrorePonte('permesso', 'Questo Project ID non appartiene a questo second brain.');
+    throw new ErrorePonte(e || 'altro', e === 'rete' || r.status >= 500 ? 'Il second brain non risponde. L’app riprova in automatico.' : 'Sincronizzazione non riuscita. Riprova.');
   }
 }
 
@@ -190,7 +190,7 @@ export function accogli(chieste: Chiesta[], oggi: Giorno): number {
       LM.registra('ponte', 'Il second brain ha aggiornato «' + c.testo + '»', false);
     } else {
       segna(s, c.id, gia.l ? { f: f, l: gia.l } : { f: f });
-      if (riga && !(az && az.done)) LM.registra('ponte', '«' + riga.testo + '» era cambiata qui e anche nel second brain: ho tenuto la tua.', true);
+      if (riga && !(az && az.done)) LM.registra('ponte', '«' + riga.testo + '» è cambiata sia in LifeMax sia nel second brain. Resta la versione di LifeMax.', true);
     }
     n++;
   });
@@ -203,7 +203,7 @@ export function rispondi(p: Proposta, si: boolean): void {
   if (si) {
     const id = idRiga(p.id);
     if (!s.backlog.some(function (x) { return x.id === id; })) s.backlog.unshift({ id: id, testo: p.testo, areaId: areaPer(s, p.progetto), creata: Date.now(), progetto: p.progetto });
-    LM.registra('ponte', 'Accolta una proposta del second brain: «' + p.testo + '»', false);
+    LM.registra('ponte', 'Accettata una proposta del second brain: «' + p.testo + '»', false);
   }
   segna(s, p.id, si ? { f: '' } : { f: '', no: true });
   LM.save();
@@ -239,7 +239,7 @@ async function unGiro(): Promise<void> {
   if (daMandare.length || tolti) sit.archivio = { tutti: tutti.map(function (b) { return b.blocco; }), blocchi: daMandare };
   try {
     const r = await chiama<Risposta>('ponte', { situazione: testo === qui.inviata && !sit.archivio ? null : sit });
-    if (r.versione !== 1) throw new ErrorePonte('versione', 'Il second brain è più nuovo di questa app: ricaricala.');
+    if (r.versione !== 1) throw new ErrorePonte('versione', 'Il second brain richiede una versione più recente di LifeMax. Ricarica la pagina.');
     if (utente() !== uid || !collegato()) return;
     applicando = true;
     const n = accogli(r.chieste, oggi);
@@ -252,7 +252,7 @@ async function unGiro(): Promise<void> {
     if (n) ancora = true; /* le righe nuove si raccontano subito di là */
   } catch (e) {
     applicando = false;
-    const p = e instanceof ErrorePonte ? e : new ErrorePonte('altro', 'Lo scambio non è riuscito.');
+    const p = e instanceof ErrorePonte ? e : new ErrorePonte('altro', 'Sincronizzazione non riuscita. Riprova.');
     ricorda({ errore: p.message, ricollega: p.tipo === 'revocato' });
   }
 }
@@ -262,10 +262,10 @@ export async function collega(): Promise<void> {
   ricorda({ errore: '' });
   try {
     const j = await chiama<{ url?: string }>('inizia', { ritorno: location.origin + location.pathname.replace(/index\.html$/, '') });
-    if (!j.url) throw new ErrorePonte('altro', 'Il collegamento non è partito.');
+    if (!j.url) throw new ErrorePonte('altro', 'Collegamento non riuscito. Riprova.');
     try { localStorage.setItem(DOVE, location.hash || '#/profilo'); } catch { /* si torna al profilo */ }
     location.assign(j.url);
-  } catch (e) { ricorda({ errore: e instanceof Error ? e.message : 'Il collegamento non è partito.' }); }
+  } catch (e) { ricorda({ errore: e instanceof Error ? e.message : 'Collegamento non riuscito. Riprova.' }); }
 }
 export async function scollega(): Promise<void> {
   const s = LM.load();
@@ -274,8 +274,8 @@ export async function scollega(): Promise<void> {
   try { await chiama('scollega', {}); } catch { /* di qua è già spento */ }
 }
 const ESITI: Record<string, string> = {
-  negato: 'Non hai dato il permesso.', scaduto: 'Il collegamento ci ha messo troppo: riprova.',
-  'altro-browser': 'Questo collegamento non era partito da qui, o non da questo account: per sicurezza non l’ho usato.'
+  negato: 'Permesso non concesso.', scaduto: 'Collegamento scaduto. Riprova.',
+  'altro-browser': 'Collegamento bloccato per sicurezza. La richiesta viene da un altro dispositivo o account.'
 };
 
 let avviato = false;
@@ -308,7 +308,7 @@ export function avviaPonte(apri: () => void): void {
   };
   if (esito) conAccesso(function () {
     void (async function () {
-      let ok = false, perche = ESITI[esito] || 'Project ID non ha completato il collegamento: riprova fra poco.';
+      let ok = false, perche = ESITI[esito] || 'Collegamento al second brain non completato. Riprova.';
       if (esito === 'da-confermare') {
         try { ok = !!(await chiama<{ ok?: boolean }>('conferma', {})).ok; }
         catch (e) { if (e instanceof ErrorePonte) perche = ESITI[e.tipo] || e.message; }

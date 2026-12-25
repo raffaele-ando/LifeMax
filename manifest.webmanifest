@@ -1,7 +1,7 @@
 {
   "name": "LifeMax",
   "short_name": "LifeMax",
-  "description": "Cattura un pensiero in un gesto, una sola prossima azione, misura senza frizione.",
+  "description": "Organizza la giornata, un'attività alla volta.",
   "lang": "it",
   "dir": "ltr",
   "start_url": "./index.html#/oggi",
@@ -18,7 +18,7 @@
     { "src": "icone/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Cattura un pensiero", "url": "./index.html#/inbox" },
+    { "name": "Aggiungi una nota", "url": "./index.html#/inbox" },
     { "name": "La giornata", "url": "./index.html#/giornata" }
   ]
 }

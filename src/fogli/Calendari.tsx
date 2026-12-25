@@ -106,32 +106,32 @@ function Servizio({ p }: { p: Provenienza }) {
     </div>
     {!configurato ? (
       <p className="gr-nota">
-        Prima serve l’ID dell’app presso {f.nome === 'Google' ? 'Google' : 'Microsoft'}: si fa una volta sola.{' '}
-        <a className="sp-link cal-link" href={ISTRUZIONI} target="_blank" rel="noopener">Come si ottiene</a>
+        Per collegare il calendario serve un Client ID di {f.nome === 'Google' ? 'Google' : 'Microsoft'}. Si imposta una volta.{' '}
+        <a className="sp-link cal-link" href={ISTRUZIONI} target="_blank" rel="noopener">Come ottenere il Client ID</a>
       </p>
     ) : null}
     {configurato && collegato && !pronto && !qui.ricollega[p] && !server ? (
-      <p className="gr-nota">Il permesso resta in ogni browser: su questo dispositivo basta un tocco.</p>
+      <p className="gr-nota">Per usare il calendario su questo dispositivo, tocca «Collega anche qui».</p>
     ) : null}
     {server && collegato && !pronto ? (
-      <p className="gr-nota" id={'cal-' + p + '-server'}>Il permesso adesso lo tiene LifeMax: un tocco, una volta sola, e vale su tutti i tuoi dispositivi, anche ad app chiusa.</p>
+      <p className="gr-nota" id={'cal-' + p + '-server'}>Ricollega il calendario una volta. Poi resta aggiornato su tutti i dispositivi, anche con l’app chiusa.</p>
     ) : null}
     {server && collegato && pronto ? (
-      <p className="gr-nota" id={'cal-' + p + '-server'}>Resta allineato anche ad app chiusa: il permesso lo tiene LifeMax, cifrato, e non scade.</p>
+      <p className="gr-nota" id={'cal-' + p + '-server'}>Il calendario resta aggiornato anche con l’app chiusa. LifeMax conserva il permesso in forma cifrata.</p>
     ) : null}
     {collegato && pronto && !calendari.some((x) => x.c && x.c.on) ? (
-      <p className="gr-nota">Accendi i calendari che vuoi vedere fra le tue attività.</p>
+      <p className="gr-nota">Attiva i calendari che vuoi vedere tra le attività.</p>
     ) : null}
     {chiede ? (<>
       {/* SCOLLEGARE CHIEDE UNA COSA SOLA: le attività arrivate da lì. Tre
           risposte, nessuna sbagliata, e nessuna tocca il calendario. */}
-      <p className="gr-nota">Le attività arrivate da {f.nome} restano qui, staccate, o le tolgo? Quelle già fatte restano comunque. Il calendario non si tocca.</p>
+      <p className="gr-nota">Vuoi conservare le attività importate da {f.nome}? Quelle completate restano sempre. Il calendario non cambia.</p>
       <div className="gr cal-chiede">
         <button type="button" className="gr-riga gr-agg cal-tasto" id={'cal-' + p + '-tieni'}
-          onClick={() => { setChiede(false); void scollega(p, 'tieni'); }}>Tienile, staccate</button>
+          onClick={() => { setChiede(false); void scollega(p, 'tieni'); }}>Conserva attività</button>
         <button type="button" className="gr-riga gr-agg gr-rosso cal-tasto" id={'cal-' + p + '-togli'}
-          onClick={() => { setChiede(false); void scollega(p, 'togli'); }}>Toglile</button>
-        <button type="button" className="gr-riga gr-agg cal-tasto" onClick={() => setChiede(false)}>Lascia collegato</button>
+          onClick={() => { setChiede(false); void scollega(p, 'togli'); }}>Rimuovi attività</button>
+        <button type="button" className="gr-riga gr-agg cal-tasto" onClick={() => setChiede(false)}>Annulla</button>
       </div>
     </>) : null}
   </>);
@@ -174,24 +174,24 @@ export default function Calendari() {
       <Servizio p="microsoft" />
 
       {collegati.length ? (<>
-        <div className="gr-titolo">Le attività nuove</div>
+        <div className="gr-titolo">Nuove attività</div>
         <div className="gr">
           <label className="gr-riga" htmlFor="cal-dest">
-            <span className="gr-eti">Scrivi le nuove attività con orario in…</span>
+            <span className="gr-eti">Aggiungi le nuove attività con orario a</span>
             <select id="cal-dest" className="gr-val" value={c.destinazione || ''}
               onChange={(e) => scegliDestinazione(e.target.value)}>
-              <option value="">Nessuno</option>
+              <option value="">Nessun calendario</option>
               {mete.map((m) => <option key={m.v} value={m.v}>{m.nome}</option>)}
             </select>
           </label>
         </div>
-        <p className="gr-nota">«Fatto» resta qui: il calendario non sa cosa vuol dire.</p>
+        <p className="gr-nota">Le attività completate risultano tali solo in LifeMax, non nel calendario.</p>
 
         {/* SOLO SE QUI C'È UN PERMESSO. Senza, «Sincronizza ora» non avrebbe
             niente da fare se non chiedere il permesso — cioè sarebbe un
             secondo «Collega anche qui», con un altro nome (prove/doppioni.js) */}
         {collegati.some((p) => FORNITORI[p].pronto()) ? (
-          <Tasto testo={qui.inCorso ? 'Sto sincronizzando…' : 'Sincronizza ora'} tipo="pieno" misura="grande" piu="gr-salva"
+          <Tasto testo={qui.inCorso ? 'Sincronizzazione in corso…' : 'Sincronizza ora'} tipo="pieno" misura="grande" piu="gr-salva"
             id="cal-sincronizza" spento={qui.inCorso} onClick={() => { void sincronizzaOra(); }} />
         ) : null}
       </>) : null}

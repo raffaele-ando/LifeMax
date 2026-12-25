@@ -47,7 +47,7 @@ export default function ImpTimer() {
       <div className="gr-titolo">Avvio rapido</div>
       <div className="gr">
         <Durata id="it-avvio" eti="Durata" val={v(r.avvio, 5)} valori={MINUTI} onCambia={(x) => cambia({ avvio: x })} />
-        <Durata id="it-poi" eti="Se prosegui, altri" val={v(r.poi, 25)} valori={MINUTI} onCambia={(x) => cambia({ poi: x })} />
+        <Durata id="it-poi" eti="Durata del proseguimento" val={v(r.poi, 25)} valori={MINUTI} onCambia={(x) => cambia({ poi: x })} />
       </div>
 
       <div className="gr-titolo">Sessione</div>

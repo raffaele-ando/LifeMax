@@ -167,7 +167,7 @@ export default {
       let stato = 0, detto = '';
       try {
         const esito = await manda(rec.iscrizione, {
-          titolo: 'Prova riuscita', corpo: 'I promemoria arrivano. Questa è l’unica di prova.',
+          titolo: 'Prova riuscita', corpo: 'I promemoria funzionano.',
           vai: '#/oggi', tag: 'lm-prova', numero: rec.numero
         }, {
           pubblica: env.VAPID_PUBBLICA, privata: env.VAPID_PRIVATA,

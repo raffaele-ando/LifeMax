@@ -113,7 +113,7 @@ interface Risposta { errore?: string; [k: string]: unknown }
 async function manda<T>(via: string, corpo: Record<string, unknown>, keepalive?: boolean): Promise<T & Risposta> {
   for (let giro = 0; giro < 2; giro++) {
     const t = await gettone(giro > 0);
-    if (!t) throw new ErroreCalendario('token', 'Per tenere il calendario allineato serve l’accesso a LifeMax con Google.');
+    if (!t) throw new ErroreCalendario('token', 'Per tenere aggiornato il calendario, accedi a LifeMax con Google.');
     let r: Response;
     try {
       /* text/plain: una richiesta «semplice», senza domanda preliminare del
@@ -121,19 +121,19 @@ async function manda<T>(via: string, corpo: Record<string, unknown>, keepalive?:
       r = await fetch(base() + via, { method: 'POST', cache: 'no-store', keepalive: !!keepalive,
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(Object.assign({}, corpo, { gettone: t })) });
     } catch {
-      throw new ErroreCalendario('rete', 'Niente rete, o LifeMax non risponde.');
+      throw new ErroreCalendario('rete', 'Connessione assente o LifeMax non risponde. Riprova più tardi.');
     }
     const j = await r.json().catch(function () { return {}; }) as T & Risposta;
     if (r.status === 401 && j.errore === 'gettone' && giro === 0) continue;
     if (r.ok) return j;
     const e = j.errore || '';
-    if (e === 'revocato' || e === 'token' || e === 'gettone') throw new ErroreCalendario('token', 'Il permesso del calendario non vale più.', r.status);
-    if (e === 'rete' || r.status >= 500 || e === 'non-configurato') throw new ErroreCalendario('rete', 'Il calendario adesso non risponde: riprovo fra poco.', r.status);
-    if (e === 'permesso') throw new ErroreCalendario('permesso', 'Il calendario non permette di cambiare questo evento.', r.status);
-    if (e === 'sparito') throw new ErroreCalendario('sparito', 'L’evento non c’è più.', r.status);
-    throw new ErroreCalendario('altro', 'La sentinella ha risposto ' + r.status + (e ? ' (' + e + ')' : '') + '.', r.status);
+    if (e === 'revocato' || e === 'token' || e === 'gettone') throw new ErroreCalendario('token', 'Il permesso del calendario è scaduto.', r.status);
+    if (e === 'rete' || r.status >= 500 || e === 'non-configurato') throw new ErroreCalendario('rete', 'Il calendario non risponde. L’app riprova tra poco.', r.status);
+    if (e === 'permesso') throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo evento.', r.status);
+    if (e === 'sparito') throw new ErroreCalendario('sparito', 'L’evento è stato eliminato dal calendario.', r.status);
+    throw new ErroreCalendario('altro', 'Il server dei calendari ha un problema. Codice di errore: ' + r.status + (e ? ' (' + e + ')' : '') + '.', r.status);
   }
-  throw new ErroreCalendario('token', 'Per tenere il calendario allineato serve l’accesso a LifeMax con Google.');
+  throw new ErroreCalendario('token', 'Per tenere aggiornato il calendario, accedi a LifeMax con Google.');
 }
 
 /* ================================================================ LO SPECCHIO
@@ -235,10 +235,10 @@ async function scrivi(op: OpServer): Promise<EventoRemoto | null> {
   const k = chiaveOp(op);
   const j = await manda<{ esiti: Record<string, Esito> }>('scrivi', { ops: [Object.assign({ k: k }, op)] }, true);
   const e = j.esiti && j.esiti[k];
-  if (!e) throw new ErroreCalendario('rete', 'La modifica non è arrivata: riprovo fra poco.');
+  if (!e) throw new ErroreCalendario('rete', 'Modifica non inviata. L’app riprova tra poco.');
   if (!e.ok) {
     const t = e.tipo === 'sparito' || e.tipo === 'permesso' || e.tipo === 'token' || e.tipo === 'rete' ? e.tipo : 'altro';
-    throw new ErroreCalendario(t, t === 'rete' ? 'Il calendario adesso non risponde: la sentinella riprova da sola.' : 'Il calendario non ha accettato la modifica.');
+    throw new ErroreCalendario(t, t === 'rete' ? 'Il calendario non risponde. L’app riprova in automatico.' : 'Modifica non salvata nel calendario.');
   }
   if (!e.e) return null;
   const n: Neutro = Object.assign({ p: op.p, c: op.c }, e.e) as Neutro;
@@ -287,7 +287,7 @@ async function vai(p: Provenienza): Promise<never> {
   }
   const qui = location.origin + location.pathname.replace(/index\.html$/, '');
   const j = await manda<{ url?: string }>(p + '/inizia', { ritorno: qui });
-  if (!j.url) throw new ErroreCalendario('altro', j.errore === 'ritorno' ? 'Questo indirizzo dell’app non è fra quelli che la sentinella conosce.' : 'Il collegamento non è partito.');
+  if (!j.url) throw new ErroreCalendario('altro', j.errore === 'ritorno' ? 'Collegamento non disponibile da questo indirizzo.' : 'Collegamento non riuscito. Riprova.');
   try { localStorage.setItem(DOVE_KEY, location.hash || '#/profilo'); } catch { /* si torna al profilo */ }
   location.assign(j.url);
   return new Promise<never>(function () { /* la pagina se ne va */ });
@@ -321,12 +321,12 @@ export async function confermaCollegamento(p: Provenienza): Promise<{ esito: str
 }
 
 export function spiegaEsito(esito: string, nome: string): string {
-  if (esito === 'dal-vecchio-indirizzo') return nome + ' si collega da questo indirizzo: accedi con lo stesso account (se non l’hai già fatto) e tocca «Collega». Vale anche sul vecchio indirizzo.';
-  if (esito === 'negato') return 'Su ' + nome + ' non è stato dato il permesso.';
-  if (esito === 'caselle') return 'Nella finestra di ' + nome + ' servono tutte e due le caselle: l’elenco dei calendari e gli eventi.';
-  if (esito === 'scaduto') return 'Il collegamento ci ha messo troppo, o era già stato usato: riprova.';
-  if (esito === 'altro-browser') return 'Questo collegamento non era partito da qui, o non da questo account: per sicurezza non l’ho usato. Se vuoi collegare il calendario, comincia da qui.';
-  return nome + ' non ha completato il collegamento: riprova fra poco.';
+  if (esito === 'dal-vecchio-indirizzo') return nome + ' si collega da questo indirizzo. Accedi con lo stesso account e tocca «Collega».';
+  if (esito === 'negato') return 'Permesso di ' + nome + ' non concesso.';
+  if (esito === 'caselle') return 'Permesso non completo. Nella finestra di ' + nome + ' seleziona tutte e due le caselle: elenco dei calendari ed eventi.';
+  if (esito === 'scaduto') return 'Collegamento scaduto. Riprova.';
+  if (esito === 'altro-browser') return 'Collegamento bloccato per sicurezza. La richiesta viene da un altro dispositivo o account. Per collegare il calendario, tocca «Collega».';
+  return nome + ': collegamento non completato. Riprova tra poco.';
 }
 
 /* ============================================================ IL FORNITORE */
@@ -366,13 +366,13 @@ export function fornitoreServer(p: Provenienza, nome: string): Fornitore {
     },
     aggiorna: async function (cal: string, id: string, w: Scrittura) {
       const e = await scrivi({ p: p, tipo: 'aggiorna', c: cal, id: id, w: w });
-      if (!e) throw new ErroreCalendario('altro', 'La sentinella non ha restituito l’evento.');
+      if (!e) throw new ErroreCalendario('altro', 'Evento non salvato nel calendario. Riprova.');
       return e;
     },
     togli: async function (cal: string, id: string) { await scrivi({ p: p, tipo: 'togli', c: cal, id: id }); },
     crea: async function (cal: string, testo: string, tempo, chiave: string) {
       const e = await scrivi({ p: p, tipo: 'crea', c: cal, testo: testo, tempo: tempo, chiave: chiave });
-      if (!e) throw new ErroreCalendario('altro', 'La sentinella non ha restituito l’evento.');
+      if (!e) throw new ErroreCalendario('altro', 'Evento non salvato nel calendario. Riprova.');
       return e;
     }
   };

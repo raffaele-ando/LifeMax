@@ -56,12 +56,12 @@ function Passo({ b, st, onRidisegna }: { b: Attivita; st: UnPasso; onRidisegna: 
         }}><Segno nome="check" dim={13} /></button>
       <span className="lista-corpo">
         <span className="lista-tit">{st.testo}</span>
-        {inAg ? <span className="lista-sub">in agenda {etichettaGiorno(inAg.data).toLowerCase()}
-          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Tolto dal giorno.', 0, 'lista'); onRidisegna(); }}>togli</button></span> : null}
+        {inAg ? <span className="lista-sub">pianificato per {etichettaGiorno(inAg.data).toLowerCase()}
+          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'lista'); onRidisegna(); }}>togli</button></span> : null}
       </span>
       {st.done ? null : (
-        <button className="icona-btn" data-stepquando={st.id} title="Mettilo in un giorno"
-          aria-label={'Metti «' + st.testo + '» in un giorno'}
+        <button className="icona-btn" data-stepquando={st.id} title="Scegli il giorno"
+          aria-label={'Scegli il giorno di «' + st.testo + '»'}
           onClick={() => {
             /* si ripescano dai dati e non dalla copia disegnata: fra il
                disegno e il tocco può essere arrivata la fusione da un altro
@@ -122,7 +122,7 @@ export default function Scheda({ id }: { id: string }) {
     if (!k) return;
     const fatto = isProg ? LM.prossimoPassoInOggi(b.id, k) : LM.backlogInOggi(b.id, k);
     if (!fatto) { toast('Nessun passo da pianificare.', 0, 'check'); return; }
-    toast(k === oggi ? 'Messa tra le cose di oggi.' : 'Pianificata per ' + etichettaGiorno(k).toLowerCase() + '.', 0, 'calendar');
+    toast(k === oggi ? 'Attività aggiunta a Oggi.' : 'Attività pianificata per ' + etichettaGiorno(k).toLowerCase() + '.', 0, 'calendar');
     chiudiSheet(); aggiornaNav(); render();
   };
   const gChip = (k: Giorno, et: string) =>
@@ -130,7 +130,7 @@ export default function Scheda({ id }: { id: string }) {
 
   const distribuisci = (n: number) => {
     const q = LM.distribuisciPassi(b.id, oggi, n);
-    toast(q ? q + (q === 1 ? ' passo messo in agenda.' : ' passi messi in agenda, uno per volta.') : 'Nessun passo da distribuire.',
+    toast(q ? q + (q === 1 ? ' passo pianificato.' : ' passi pianificati, uno per volta.') : 'Nessun passo da distribuire.',
       0, q ? 'calendar' : 'check');
     chiudiSheet(); aggiornaNav(); render();
   };
@@ -192,8 +192,8 @@ export default function Scheda({ id }: { id: string }) {
         {(b.steps || []).map((st) => <Passo key={st.id} b={b} st={st} onRidisegna={ridisegna} />)}
         <form className="lista-riga sc-agg" id="sc-passo-add" onSubmit={aggiungiPasso}>
           <span className="lista-vuoto"><Segno nome="plus" /></span>
-          <input type="text" ref={nuovoPasso} aria-label="Aggiungi un passo"
-            placeholder={isProg ? 'Aggiungi un passo…' : 'Aggiungi un passo…'} />
+          <input type="text" ref={nuovoPasso} aria-label="Nuovo passo"
+            placeholder={isProg ? 'Nuovo passo' : 'Nuovo passo'} />
           {/* il «più» sta già in testa alla riga, dove si allinea alle spunte
               dei passi sopra: qui la parola basta. Due segni «più» nella stessa
               riga per la stessa azione erano uno di troppo. */}
@@ -232,7 +232,7 @@ export default function Scheda({ id }: { id: string }) {
         {b.scadenza ? (
           <RigaSc eti="Scadenza" cls="sc-tocca" attrib={{ 'data-apri-scad': '1', 'data-apri-campo': '1' }}>
             <span className="sc-val">{LM.fmtShort(b.scadenza)} · {scadInfo(b.scadenza).testo}</span>
-            <button className="icona-btn" id="sc-scad-x" title="Togli la scadenza" aria-label="Togli la scadenza"
+            <button className="icona-btn" id="sc-scad-x" title="Rimuovi scadenza" aria-label="Rimuovi scadenza"
               onClick={() => { LM.impostaScadenzaBacklog(b.id, null); ridisegna(); }}><Segno nome="x" dim={13} /></button>
             {campoScad}
           </RigaSc>
@@ -256,16 +256,16 @@ export default function Scheda({ id }: { id: string }) {
             const fresca = LM.load().backlog.find((x) => x.id === b.id);
             if (fresca) apriDaAbitudine(fresca);
           }}>
-          <span className="sc-eti"><Segno nome="refresh" /> Trasforma in abitudine</span>
+          <span className="sc-eti"><Segno nome="refresh" /> Crea un’abitudine da questa attività</span>
           <span className="lista-chev"><Segno nome="chevronGiu" /></span>
         </button>
         {b.mancata ? (
           <button className="lista-riga sc-riga sc-tocca" id="sc-rimetti" onClick={() => {
             LM.togliMancata(b.id);
-            toast('Spostata in Da fare.', 0, 'riprova');
+            toast('Attività spostata in «Da fare».', 0, 'riprova');
             ridisegna();
           }}>
-            <span className="sc-eti"><Segno nome="riprova" /> Rimettila fra le cose da fare</span>
+            <span className="sc-eti"><Segno nome="riprova" /> Sposta in «Da fare»</span>
             <span className="sc-val">{etichettaQuanto(b.mancata)}</span>
           </button>
         ) : (
@@ -274,7 +274,7 @@ export default function Scheda({ id }: { id: string }) {
               const fresca = LM.load().backlog.find((x) => x.id === b.id);
               chiediMancata(b.id, fresca ? fresca.testo : b.testo, render);
             }}>
-            <span className="sc-eti"><Segno nome="annulla" /> Non ce l’ho fatta</span>
+            <span className="sc-eti"><Segno nome="annulla" /> Segna come non completata</span>
             <span className="lista-chev"><Segno nome="chevronGiu" /></span>
           </button>
         )}

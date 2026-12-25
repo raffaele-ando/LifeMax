@@ -112,7 +112,7 @@ async function vai(prompt: string, hint: string): Promise<never> {
      da Microsoft apre una scheda nuova, e la sessione resterebbe di là */
   try {
     localStorage.setItem(ATTESA, JSON.stringify({ v: verificatore, s: stato, h: location.hash || '#/profilo', ts: Date.now() }));
-  } catch { throw new ErroreCalendario('altro', 'Questo browser non lascia salvare niente: il collegamento non può funzionare.'); }
+  } catch { throw new ErroreCalendario('altro', 'Collegamento non riuscito: questo browser blocca il salvataggio dei dati.'); }
   const q = new URLSearchParams({
     client_id: idApp(), response_type: 'code', redirect_uri: ritorno(), response_mode: 'query',
     scope: SCOPE, state: stato, code_challenge: await sfida(verificatore), code_challenge_method: 'S256'
@@ -136,11 +136,11 @@ async function scambia(corpo: Record<string, string>): Promise<Permesso> {
     /* un rifiuto di rete qui è quasi sempre CORS: Microsoft accetta lo
        scambio dal browser solo se l'indirizzo è registrato come «Single-page
        application», non come «Web». Vale la pena dirlo. */
-    throw new ErroreCalendario('rete', 'Microsoft non risponde. Se succede sempre, controlla nel portale che l’indirizzo sia registrato come «Single-page application».');
+    throw new ErroreCalendario('rete', 'Microsoft non risponde. Se il problema continua, controlla nel portale che l’indirizzo sia registrato come «Single-page application».');
   }
   const j = await r.json().catch(function () { return {}; }) as { access_token?: string; expires_in?: number; refresh_token?: string; error?: string; error_description?: string };
   if (!r.ok || !j.access_token) {
-    throw new ErroreCalendario('token', (j.error_description || j.error || 'Microsoft non ha dato il permesso.').split('\n')[0] || '', r.status);
+    throw new ErroreCalendario('token', (j.error_description || j.error || 'Permesso di Microsoft non concesso.').split('\n')[0] || '', r.status);
   }
   const p: Permesso = {
     t: j.access_token, scade: Date.now() + (Number(j.expires_in) || 3600) * 1000,
@@ -188,7 +188,7 @@ export async function completaRitorno(): Promise<string | null> {
   try { history.replaceState(null, '', ritorno() + (attesa.h || '#/profilo')); } catch { /* resta: non fa danni */ }
   if (errore) {
     throw new ErroreCalendario('token', errore === 'access_denied'
-      ? 'Su Microsoft non è stato dato il permesso.'
+      ? 'Permesso di Microsoft non concesso.'
       : (q.get('error_description') || errore).split('\n')[0] || errore);
   }
   await scambia({ grant_type: 'authorization_code', code: codice || '', redirect_uri: ritorno(), code_verifier: attesa.v });
@@ -208,7 +208,7 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown, testa?: R
     if (corpo !== undefined) { h['Content-Type'] = 'application/json'; opz.body = JSON.stringify(corpo); }
     r = await fetch(/^https:/.test(via) ? via : GRAPH + via, opz);
   } catch {
-    throw new ErroreCalendario('rete', 'Niente rete, o Microsoft non risponde.');
+    throw new ErroreCalendario('rete', 'Connessione assente o Microsoft non risponde. Riprova più tardi.');
   }
   if (r.status === 204) return null;
   if (r.ok) return await r.json() as T;
@@ -220,10 +220,10 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown, testa?: R
     const p = leggi(); if (p) scrivi(Object.assign({}, p, { scade: 0 }));
     throw new ErroreCalendario('token', 'Il permesso di Microsoft è scaduto.', 401);
   }
-  if (r.status === 404 || r.status === 410) throw new ErroreCalendario('sparito', 'L’evento non c’è più.', r.status);
-  if (r.status === 429 || r.status >= 500) throw new ErroreCalendario('rete', 'Microsoft è occupato: riprovo fra poco.', r.status);
-  if (r.status === 403) throw new ErroreCalendario('permesso', 'Microsoft non permette di cambiare questo calendario.', 403);
-  throw new ErroreCalendario('altro', 'Microsoft ha risposto ' + r.status + (codice ? ' (' + codice + ')' : '') + '.', r.status);
+  if (r.status === 404 || r.status === 410) throw new ErroreCalendario('sparito', 'L’evento è stato eliminato dal calendario.', r.status);
+  if (r.status === 429 || r.status >= 500) throw new ErroreCalendario('rete', 'Microsoft ha troppe richieste. L’app riprova tra poco.', r.status);
+  if (r.status === 403) throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo calendario di Microsoft.', 403);
+  throw new ErroreCalendario('altro', 'Microsoft ha un problema. Codice di errore: ' + r.status + (codice ? ' (' + codice + ')' : '') + '.', r.status);
 }
 
 /* ------------------------------------------------------------ la traduzione */
@@ -326,7 +326,7 @@ export const microsoft: Fornitore = {
 
   aggiorna: async function (_c: string, id: string, w: Scrittura) {
     const r = await chiama<EventoGraph>('PATCH', ev(id), corpoDi(w), FUSO);
-    if (!r) throw new ErroreCalendario('altro', 'Microsoft non ha restituito l’evento.');
+    if (!r) throw new ErroreCalendario('altro', 'Evento non salvato in Outlook. Riprova.');
     return traduci(r);
   },
 
@@ -340,7 +340,7 @@ export const microsoft: Fornitore = {
        volte (due dispositivi, o una rete che ripete), Microsoft ne fa una */
     const corpo = Object.assign({ transactionId: chiave }, corpoDi({ testo: testo, tempo: tempo }));
     const r = await chiama<EventoGraph>('POST', '/me/calendars/' + encodeURIComponent(c) + '/events', corpo, FUSO);
-    if (!r) throw new ErroreCalendario('altro', 'Microsoft non ha restituito l’evento.');
+    if (!r) throw new ErroreCalendario('altro', 'Evento non salvato in Outlook. Riprova.');
     return traduci(r);
   }
 };

@@ -54,51 +54,48 @@
 <main>
   <p style="margin:0 0 14px"><a href="../index.html#/oggi" style="color:var(--tinta);text-decoration:none;font-weight:600">‹ Torna a LifeMax</a></p>
   <h1>Le due chiavi dei promemoria</h1>
-  <p class="sotto">Nascono qui dentro e non escono da questa pagina: non c'è
-    nessuna richiesta di rete in tutto il file. Puoi anche staccare la
-    connessione prima di premere il pulsante.</p>
+  <p class="sotto">Le chiavi si creano su questo dispositivo e non vengono inviate.
+    Puoi farlo anche senza connessione.</p>
 
   <div class="carta">
-    <button id="vai">Genera le due chiavi</button>
+    <button id="vai">Crea le due chiavi</button>
     <p class="sotto" style="margin:12px 0 0;font-size:14px" id="stato"></p>
   </div>
 
   <div id="esito" hidden>
     <div class="carta">
-      <h2>1 · Chiave pubblica</h2>
+      <h2>1. Chiave pubblica</h2>
       <textarea class="chiave" id="pub" rows="3" readonly spellcheck="false"></textarea>
-      <button data-copia="pub">Copia la pubblica</button>
-      <p class="sotto" style="margin:10px 0 0;font-size:14px">Questa si può
-        mostrare a chiunque. Va in due posti: nel segreto
-        <code>VAPID_PUBBLICA</code> del Worker, e dentro l'app.</p>
+      <button data-copia="pub">Copia chiave pubblica</button>
+      <p class="sotto" style="margin:10px 0 0;font-size:14px">Puoi condividere questa chiave.
+        Inseriscila in due posti: nel segreto <code>VAPID_PUBBLICA</code> del Worker
+        e in LifeMax.</p>
     </div>
 
     <div class="avvertenza">
-      <b>La privata non si manda a nessuno.</b>
-      Non in chat, non per mail, e non dentro un file del progetto. Chi ce l'ha
-      può mandare notifiche a nome tuo. Va solo incollata nel segreto
-      <code>VAPID_PRIVATA</code> del Worker, che la tiene e non la mostra più.
+      <b>Non condividere la chiave privata.</b>
+      Chi la possiede può inviare notifiche a nome tuo. Incollala solo nel segreto
+      <code>VAPID_PRIVATA</code> del Worker.
     </div>
 
     <div class="carta">
-      <h2>2 · Chiave privata</h2>
+      <h2>2. Chiave privata</h2>
       <textarea class="chiave" id="priv" rows="2" readonly spellcheck="false"></textarea>
-      <button data-copia="priv">Copia la privata</button>
+      <button data-copia="priv">Copia chiave privata</button>
     </div>
 
     <div class="carta">
-      <h2>E poi</h2>
+      <h2>Passaggi successivi</h2>
       <ol>
-        <li>Tieni aperta questa pagina fino alla fine: se la chiudi, le chiavi
-          spariscono e bisogna rifarle da capo (e rifare anche i segreti).</li>
-        <li>Nel pannello di Cloudflare, nel Worker: <b>Settings</b> →
-          <b>Variables and Secrets</b> → <b>Add</b>, tipo <b>Secret</b>.</li>
-        <li>La <b>pubblica</b> serve anche all'app: torna su LifeMax,
-          <b>Impostazioni → Promemoria → Come ti avviso</b>, e incollala nel
-          campo <b>Chiave pubblica</b>.</li>
-        <li>Tre segreti: <code>VAPID_PUBBLICA</code>,
-          <code>VAPID_PRIVATA</code>, <code>VAPID_SOGGETTO</code> (quest'ultimo
-          è <code>mailto:</code> più la tua mail).</li>
+        <li>Tieni aperta questa pagina: se la chiudi, le chiavi si perdono.</li>
+        <li>In Cloudflare apri il Worker, poi <b>Settings</b> →
+          <b>Variables and Secrets</b> → <b>Add</b>. Come tipo scegli <b>Secret</b>.</li>
+        <li>Aggiungi il segreto <code>VAPID_PUBBLICA</code> con la chiave pubblica.</li>
+        <li>Aggiungi il segreto <code>VAPID_PRIVATA</code> con la chiave privata.</li>
+        <li>Aggiungi il segreto <code>VAPID_SOGGETTO</code> con <code>mailto:</code>
+          seguito dal tuo indirizzo email.</li>
+        <li>In LifeMax apri <b>Profilo → Promemoria → Server delle notifiche</b>
+          e incolla la chiave pubblica nel campo <b>Chiave pubblica</b>.</li>
       </ol>
     </div>
   </div>
@@ -114,11 +111,10 @@
   document.getElementById('vai').addEventListener('click', function () {
     var stato = document.getElementById('stato');
     if (!window.crypto || !crypto.subtle) {
-      stato.textContent = 'Questo browser non ha la crittografia che serve. ' +
-        'Da una pagina aperta con http:// invece di https:// non funziona: apri il file direttamente, o usa https.';
+      stato.textContent = 'Questo browser non può creare le chiavi. Apri la pagina con un indirizzo https:// o aggiorna il browser.';
       return;
     }
-    stato.textContent = 'Un attimo…';
+    stato.textContent = 'Creazione in corso…';
     /* la stessa curva che vogliono i servizi push: P-256, firma ES256 */
     crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify'])
       .then(function (coppia) {
@@ -131,10 +127,10 @@
         document.getElementById('pub').value = b64(r[0]);
         document.getElementById('priv').value = r[1].d;
         document.getElementById('esito').hidden = false;
-        stato.textContent = 'Fatte. Restano solo in questa pagina.';
+        stato.textContent = 'Chiavi create. Sono solo in questa pagina.';
         document.getElementById('esito').scrollIntoView({ behavior: 'smooth', block: 'start' });
       })
-      .catch(function (e) { stato.textContent = 'Non ci sono riuscito: ' + e.message; });
+      .catch(function (e) { stato.textContent = 'Chiavi non create: ' + e.message + '. Riprova.'; });
   });
 
   document.querySelectorAll('[data-copia]').forEach(function (b) {
@@ -144,9 +140,9 @@
       function fatto() { b.textContent = 'Copiata'; setTimeout(function () { b.textContent = detto; }, 1600); }
       if (navigator.clipboard) {
         navigator.clipboard.writeText(campo.value).then(fatto, function () {
-          campo.select(); b.textContent = 'Selezionata: copiala a mano';
+          campo.select(); b.textContent = 'Chiave selezionata. Copiala manualmente.';
         });
-      } else { campo.select(); b.textContent = 'Selezionata: copiala a mano'; }
+      } else { campo.select(); b.textContent = 'Chiave selezionata. Copiala manualmente.'; }
     });
   });
 </script>

@@ -51,11 +51,11 @@ export default function Diagnostica() {
      problemi raccolti e la cronologia insieme, letti dal cloud (vedi
      src/registro/rapporto.ts). Si calcola all'apertura del pannello: il
      registro qui sotto resta quello dal vivo di questo dispositivo. */
-  const [tutti, setTutti] = useState('Leggo gli eventi di tutti i dispositivi…');
+  const [tutti, setTutti] = useState('Caricamento degli eventi in corso…');
   useEffect(() => {
     let vivo = true;
     if (window.LMLog && window.LMLog.perAssistenza) {
-      void window.LMLog.perAssistenza().then((t) => { if (vivo) setTutti(t.split('\nNDJSON (')[0] || t); }, () => { if (vivo) setTutti('Non riesco a leggere gli eventi.'); });
+      void window.LMLog.perAssistenza().then((t) => { if (vivo) setTutti(t.split('\nNDJSON (')[0] || t); }, () => { if (vivo) setTutti('Eventi non caricati. Riprova.'); });
     }
     return () => { vivo = false; };
   }, []);
@@ -100,7 +100,7 @@ export default function Diagnostica() {
       a2.value = t;
       a2.focus();
       a2.select();
-      toast('Testo selezionato: tieni premuto e scegli Copia.', 0, 'copy');
+      toast('Testo selezionato. Tieni premuto e scegli Copia.', 0, 'copy');
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       void navigator.clipboard.writeText(t).then(() => toast('Registro copiato.', 0, 'copy'), aMano);
@@ -141,13 +141,13 @@ export default function Diagnostica() {
         LM.save();   /* forza un giro di salvataggio: rilancia anche il push sul cloud */
         if (window.LMLog) window.LMLog.info('registro', 'Salvataggio richiesto a mano dall’utente');
         toast('Salvataggio in corso…', 0, 'riprova');
-      }}><Segno nome="riprova" /> Riprova ora</button>
+      }}><Segno nome="riprova" /> Riprova</button>
       <button className="btn btn-mini btn-ghost" id="diag-svuota" onClick={() => {
         if (window.LMLog) window.LMLog.svuota();
         presa(cons.current).innerHTML = righeLogHtml();
-      }}><Segno nome="trash" /> Svuota</button>
+      }}><Segno nome="trash" /> Svuota registro</button>
     </div>
-    <div className="imp-nota diag-nota">Il registro descrive cosa fa l’app su tutti i tuoi dispositivi: salvataggi, cloud, rete, errori, e cosa è cambiato (con i titoli). Gettoni, chiavi e codici di accesso sono coperti. «Copia per assistenza» prende le ultime 48 ore; «Scarica registro completo» quindici giorni.</div>
+    <div className="imp-nota diag-nota">Il registro elenca salvataggi, errori e modifiche su tutti i tuoi dispositivi, compresi i titoli delle attività. Password e codici di accesso sono nascosti. «Copia per assistenza» contiene le ultime 48 ore. «Scarica registro completo» contiene 15 giorni.</div>
     <div className="diag-rapporto" id="diag-rapporto" tabIndex={0} role="log" aria-label="Tutti i dispositivi"><pre>{tutti}</pre></div>
     <div className="segmenti diag-filtro" id="diag-filtro" ref={filtro}>
       <button data-filtro="tutto" className={schermo.logSoloProblemi ? '' : 'attivo'}
@@ -159,6 +159,6 @@ export default function Diagnostica() {
       <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro diagnostico"
         ref={cons} {...html(righeLogHtml())} />
     </div>
-    <textarea id="diag-testo" className="diag-testo" ref={area} readOnly aria-label="Testo del registro, da copiare a mano" />
+    <textarea id="diag-testo" className="diag-testo" ref={area} readOnly aria-label="Testo del registro da copiare" />
   </>);
 }

@@ -207,7 +207,7 @@ const { ok, guai } = em.conto();
       await GH.reload(); await GH.waitForFunction(() => window.LM);
       await GH.waitForSelector('#lm-trasloco', { timeout: 10000 }).catch(() => {});
       const dopo = await GH.evaluate(() => { const d = document.getElementById('lm-trasloco'); return d ? { testo: d.textContent, piccolo: d.classList.contains('lm-tr-piccolo') } : null; });
-      ok('m12 dopo il trasloco, sul vecchio indirizzo solo un promemoria piccolo', !!dopo && dopo.piccolo && !/Porta i miei dati/.test(dopo.testo), dopo);
+      ok('m12 dopo il trasloco, sul vecchio indirizzo solo un promemoria piccolo', !!dopo && dopo.piccolo && !/Trasferisci dati/.test(dopo.testo), dopo);
       await ctx.close();
     }
     for (const p of B.tutti) if (p.__err && p.__err.length) ok('nessun errore in pagina su ' + p.__nome, false, p.__err.slice(0, 2));

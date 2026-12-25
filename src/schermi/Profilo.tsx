@@ -37,7 +37,7 @@ export default function Profilo() {
           onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
           onBlur={(e) => { const st = LM.load(); const v = e.target.value.trim(); if (v !== (st.profilo.nome || '')) { st.profilo.nome = v; LM.save(); render(); } }} />
         <textarea key={'v' + (s.profilo.visione || '')} className="prof-visione nome-in-linea" rows={2} defaultValue={s.profilo.visione || ''}
-          placeholder="Cosa vuoi ottenere" aria-label="Cosa vuoi ottenere"
+          placeholder="Il tuo obiettivo" aria-label="Il tuo obiettivo"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
           onBlur={(e) => { const st = LM.load(); const v = e.target.value.trim(); if (v !== (st.profilo.visione || '')) { st.profilo.visione = v; LM.save(); render(); } }} />
       </div>

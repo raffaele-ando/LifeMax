@@ -356,14 +356,14 @@ function creaLM() {
      se un'area viene filtrata o riordinata in una vista. */
 
   var AREE_DEFAULT: Area[] = [
-    { id: 'studio',       nome: 'Studio / Università', icona: 'book',      slot: 1, sistema: 'Sessioni di studio profondo pianificate la sera prima' },
-    { id: 'salute',       nome: 'Salute & Sport',      icona: 'heart',     slot: 2, sistema: 'Allenamento o camminata prima delle 10:00' },
-    { id: 'relazioni',    nome: 'Relazioni & Sociale', icona: 'users',     slot: 3, sistema: 'Un contatto significativo al giorno' },
-    { id: 'finanze',      nome: 'Finanze',             icona: 'wallet',    slot: 4, sistema: 'Revisione spese ogni domenica sera' },
-    { id: 'associazioni', nome: 'Associazioni',        icona: 'landmark',  slot: 5, sistema: 'Blocco settimanale dedicato, non frammentato' },
-    { id: 'founder',      nome: 'Progetti Founder',    icona: 'rocket',    slot: 6, sistema: 'Prima ora del mattino sul progetto, prima delle mail' },
-    { id: 'lavoro',       nome: 'Lavoro',              icona: 'briefcase', slot: 7, sistema: 'Chiusura giornata con lista per domani' },
-    { id: 'altro',        nome: 'Altro / Esplorazione',icona: 'lightbulb', slot: 8, sistema: 'Spazio libero per la novità: una cosa nuova a settimana' }
+    { id: 'studio',       nome: 'Studio e università', icona: 'book',      slot: 1, sistema: 'Pianifica lo studio la sera prima' },
+    { id: 'salute',       nome: 'Salute e sport',      icona: 'heart',     slot: 2, sistema: 'Fai allenamento o una camminata prima delle 10:00' },
+    { id: 'relazioni',    nome: 'Relazioni', icona: 'users',     slot: 3, sistema: 'Dedica tempo a una persona ogni giorno' },
+    { id: 'finanze',      nome: 'Finanze',             icona: 'wallet',    slot: 4, sistema: 'Controlla le spese ogni domenica sera' },
+    { id: 'associazioni', nome: 'Associazioni',        icona: 'landmark',  slot: 5, sistema: 'Riserva un momento fisso ogni settimana' },
+    { id: 'founder',      nome: 'Progetti personali',    icona: 'rocket',    slot: 6, sistema: 'Lavora al progetto nella prima ora del mattino' },
+    { id: 'lavoro',       nome: 'Lavoro',              icona: 'briefcase', slot: 7, sistema: 'A fine giornata scrivi le attività di domani' },
+    { id: 'altro',        nome: 'Altro',icona: 'lightbulb', slot: 8, sistema: 'Prova qualcosa di nuovo ogni settimana' }
   ];
 
   /* IL COLORE DI UN'AREA È UN NOME, NON UN VALORE.
@@ -679,6 +679,7 @@ function creaLM() {
      chiave, e prendere in blocco quelle di una copia sola vuol dire buttare
      via le spunte messe sull'altro dispositivo — mentre unirle e basta
      faceva tornare quelle tolte. */
+  function diPartenza(k: 'nome' | 'sistema', v: unknown): boolean { return AREE_DEFAULT.some(function (a) { return a[k] === v; }); }
   function unisciRiga(x: unknown, y: unknown, qx: number, qy: number, via?: string, f?: Fusione): unknown {
     if (!eMappa(x) || !eMappa(y)) return (qy >= qx) ? y : x;
     var dx = x, dy = y;
@@ -705,6 +706,12 @@ function creaLM() {
       var p = base + pezzoVia(k);
       var ca = f ? orologioDi(f.oa, p, 0) : 0, cb = f ? orologioDi(f.ob, p, 0) : 0;
       var daY = ca !== cb ? cb > ca : qy >= qx;
+      /* un nome di partenza, che nessuno ha scelto, non rinomina un'area: i
+         nomi delle aree sono cambiati a dicembre 2026 solo per chi comincia */
+      if (ca === cb && (k === 'nome' || k === 'sistema') && base.indexOf('aree/') === 0 && inX && inY) {
+        var px = diPartenza(k, vx), py = diPartenza(k, vy);
+        if (px !== py) daY = px;
+      }
       var da = daY ? dy : dx, altra = daY ? dx : dy;
       if (Object.prototype.hasOwnProperty.call(da, k)) out[k] = da[k];
       /* il campo manca nella versione scelta: se lo decide un orologio vuol
@@ -1316,12 +1323,12 @@ function creaLM() {
      tua. Si toglie, con la stessa prova del tasto, dalle copie e da una
      fusione che porta quella rimozione. Se lo elimini a mano no: in archivio
      ci va, come tutto quello che elimini tu. */
-  var TOLTO_ESEMPIO = 'Tolti i dati di esempio';
+  var TOLTO_ESEMPIO = 'Rimossi i dati di esempio', TOLTO_PRIMA = 'Tolti i dati di esempio';
   function senzaInventati(prima: Mappa, s: Stato, comune?: VoceArchivio['perche']): Mappa {
     if (comune === 'altrove') {
       var gia: Record<string, 1> = {};
       (Array.isArray(prima['registro']) ? prima['registro'] : []).forEach(function (r: unknown) { gia[chiaveRiga(r)] = 1; });
-      if (!s.registro.some(function (r) { return String(r.testo || '').indexOf(TOLTO_ESEMPIO) === 0 && !gia[chiaveRiga(r)]; })) return prima;
+      if (!s.registro.some(function (r) { var t = String(r.testo || ''); return (t.indexOf(TOLTO_ESEMPIO) === 0 || t.indexOf(TOLTO_PRIMA) === 0) && !gia[chiaveRiga(r)]; })) return prima;
     } else if (comune !== 'copia') return prima;
     try {
       var pulito = normalizza(copiaDi(prima) as unknown as Stato);
@@ -1429,7 +1436,7 @@ function creaLM() {
       rivivi(s, tornate, adesso());
       dove[v.riga] = copiaDi(v.dato);
     } else return false;
-    registra('dati', 'Ripreso dall’archivio: «' + (titoloDi(v.dato) || v.riga) + '»', true);
+    registra('dati', 'Ripristinata dal Diario: «' + (titoloDi(v.dato) || v.riga) + '»', true);
     save();
     return true;
   }
@@ -1934,7 +1941,7 @@ function creaLM() {
   function cosaE(t: Tocco, riga: unknown): string {
     var r = eMappa(riga) ? riga : (eMappa(t.a) ? t.a : (eMappa(t.d) ? t.d : null));
     var nome = r && typeof r['testo'] === 'string' ? '«' + r['testo'] + '»' : '';
-    return nome || 'una delle cose toccate';
+    return nome || 'una delle attività modificate';
   }
   /* `tolti`: le cancellazioni dei calendari com'erano PRIMA di cominciare a
      disfare — disfacendo anche il giro del calendario che ha segnato
@@ -1968,7 +1975,7 @@ function creaLM() {
             var questo = tolti[String(era['id'])];
             if (eMappa(questo) && questo['fatto']) {
               var est = era['esterno'] as Mappa;
-              return { tipo: 'calendario', testo: '«' + String(era['testo'] || '') + '» è già stata cancellata anche su ' + (NOMI_FORNITORI[String(est['prov'])] || 'calendario') };
+              return { tipo: 'calendario', testo: '«' + String(era['testo'] || '') + '» è stato eliminato da ' + (NOMI_FORNITORI[String(est['prov'])] || 'calendario') };
             }
           }
           if (idx >= 0) lista[idx] = copiaDi(era);
@@ -2001,8 +2008,8 @@ function creaLM() {
   /* PERCHÉ L'ULTIMO ANNULLA NON SI È FATTO, detto per chi lo legge */
   var motivoRifiuto = '';
   function testoRifiuto(x: Intoppo): string {
-    if (x.tipo === 'calendario') return 'Non si può annullare: ' + x.testo + ', e da qui non si rimette là. Se ti serve, ricreala nel calendario.';
-    return 'Non si può annullare esattamente: ' + x.testo + ' è stata cambiata dopo, forse su un altro dispositivo. Non ho toccato niente.';
+    if (x.tipo === 'calendario') return 'Modifica non annullata. L’evento ' + x.testo + '. Per riaverlo, crealo di nuovo nel calendario.';
+    return 'Modifica non annullata. ' + x.testo + ' è cambiata dopo, forse su un altro dispositivo. I tuoi dati sono rimasti uguali.';
   }
   /* disfa uno o più gesti, dal più nuovo, sullo stato di adesso: o tutto o
      niente */
@@ -2013,7 +2020,7 @@ function creaLM() {
     var tolti = (cal && eMappa(cal.tolti) ? copiaDi(cal.tolti) : {}) as Mappa;
     for (var i = 0; i < cambi.length; i++) {
       var c = cambi[i];
-      if (!c || !Array.isArray(c.t)) { motivoRifiuto = 'Non si può più annullare.'; return false; }
+      if (!c || !Array.isArray(c.t)) { motivoRifiuto = 'Questa modifica non si può più annullare.'; return false; }
       for (var j = c.t.length - 1; j >= 0; j--) {
         var tt = c.t[j];
         if (!tt) continue;
@@ -2128,7 +2135,7 @@ function creaLM() {
       if (!c) return false;
       cambi.push(c);
     }
-    if (!disfaCambi(cambi, 'Annullato: «' + (etichetta || 'una cosa fatta') + '»')) return false;
+    if (!disfaCambi(cambi, 'Annullato: «' + (etichetta || 'una modifica') + '»')) return false;
     /* i punti disfatti non ci sono più */
     for (var x = 0; x <= i; x++) { var vecchioP = arr[x]; if (vecchioP) buttaPunto(vecchioP.id); }
     var resto = arr.slice(i + 1);
@@ -2278,7 +2285,7 @@ function creaLM() {
       if (!s.pianoMattina[chiave]) return false;
       delete s.pianoMattina[chiave];
       togliXp(XP_EVENTI.pianoMattina, chiave);
-      registra('dati', 'Annullato il piano del mattino' + quando(chiave), true);
+      registra('dati', 'Annullato Piano del giorno' + quando(chiave), true);
       save();
       return true;
     }
@@ -2286,7 +2293,7 @@ function creaLM() {
       if (!s.reviewSera[chiave]) return false;
       delete s.reviewSera[chiave];
       togliXp(XP_EVENTI.reviewSera, chiave);
-      registra('dati', 'Annullata la review della sera' + quando(chiave), true);
+      registra('dati', 'Annullata Fine giornata' + quando(chiave), true);
       save();
       return true;
     }
@@ -2296,7 +2303,7 @@ function creaLM() {
       delete s.reviewSettimana[chiave];
       /* gli XP erano finiti sul giorno in cui l'hai compilata, non sul lunedì */
       togliXp(XP_EVENTI.reviewSettimana, r.ts ? dayKey(new Date(r.ts)) : chiave);
-      registra('dati', 'Annullata la review della settimana del ' + fmtShort(chiave), true);
+      registra('dati', 'Annullato il Bilancio della settimana del ' + fmtShort(chiave), true);
       save();
       return true;
     }
@@ -2449,7 +2456,7 @@ function creaLM() {
     nuovo.profilo.modo = prima.profilo.modo;
     state = nuovo;
     buttaDiario();
-    registra('dati', perAccount ? 'Dati azzerati, anche nell’account' : 'Dati azzerati su questo dispositivo', true);
+    registra('dati', perAccount ? 'Eliminati tutti i dati, anche nell’account' : 'Eliminati tutti i dati su questo dispositivo', true);
     if (perAccount) { senzaArchivio++; try { save(); } finally { senzaArchivio--; } return true; }
     /* DA SOLI, SOLO QUI: niente lapidi e niente orologi, che un giorno
        potrebbero andare in un account e togliere dati veri */
@@ -2907,14 +2914,14 @@ function creaLM() {
       if (arr.length === prima) break;
       peso = 0; arr.forEach(function (b) { peso += pesoCopia(b); });
     }
-    if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; }
+    if (scriviBackups(arr)) { rientra('backup'); return true; }
     /* NON C'È POSTO: si fa spazio, nell'ordine — i punti dell'annulla, poi
        le copie più vecchie, una alla volta — e si riprova ogni volta (prima
        erano al contrario: ma le copie valgono più dell'annulla, vedi
        `BUDGET_SPAZIO`) */
     scordaPunti();
-    if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; }
-    while (togliPiuVecchia(arr, 1)) { if (scriviBackups(arr)) { rientra('copia di sicurezza'); return true; } }
+    if (scriviBackups(arr)) { rientra('backup'); return true; }
+    while (togliPiuVecchia(arr, 1)) { if (scriviBackups(arr)) { rientra('backup'); return true; } }
     motivoFermo = 'spazio';
     if (window.LMLog) window.LMLog.errore('dati', 'copia di sicurezza «' + (motivo || '') + '» non scritta: la memoria del browser è piena (' + raw.length + ' caratteri di stato)');
     try { document.dispatchEvent(new CustomEvent('lm:copia-non-scritta', { detail: motivo || '' })); } catch (e) { /* niente */ }
@@ -3133,12 +3140,12 @@ function creaLM() {
 
   function importJson(text: string) {
     var obj;
-    try { obj = JSON.parse(text); } catch (e) { return { ok: false, err: 'File non valido: non è JSON leggibile.' }; }
+    try { obj = JSON.parse(text); } catch (e) { return { ok: false, err: 'File non riconosciuto. Scegli un file .json esportato da LifeMax.' }; }
     var st = (obj && obj.stato) ? obj.stato : obj; // accetta il file esportato o lo stato nudo
     if (!st || typeof st !== 'object' || !Array.isArray(st.azioni)) {
-      return { ok: false, err: 'Il file non contiene dati LifeMax.' };
+      return { ok: false, err: 'Il file non contiene dati di LifeMax. Scegli un file .json esportato da LifeMax.' };
     }
-    if (!copiaPrima('prima-import')) return { ok: false, spazio: true, err: 'Non c’è spazio per la copia di sicurezza: scarica prima i tuoi dati in un file.' };
+    if (!copiaPrima('prima-import')) return { ok: false, spazio: true, err: 'Spazio esaurito per il backup. Scarica prima i tuoi dati in un file.' };
     scordaPunti();
     st.updatedAt = Date.now();
     /* IMPORTARE AGGIUNGE, NON SOSTITUISCE. Un file portato da un altro
@@ -3176,8 +3183,8 @@ function creaLM() {
     eventoRegistro('import', { quanti: quanti, tagliati: tagliati });
     registra('dati', tagliati
       ? 'Dati importati da file (' + quanti + ' elementi; ' + tagliati +
-        ' righe più vecchie dell\u2019ultimo «Azzera tutto» non sono rientrate)'
-      : 'Dati importati da file (' + quanti + ' elementi, uniti a quelli che c\u2019erano)', true);
+        ' precedenti all\u2019eliminazione dei dati non importati)'
+      : 'Dati importati da file (' + quanti + ' elementi, aggiunti a quelli presenti)', true);
     senzaLapidi++;
     save();
     senzaLapidi--;
@@ -3421,7 +3428,7 @@ function creaLM() {
         var prog0 = s.backlog.find(function (x) { return x.id === pd0.b; });
         if (prog0 && prog0.steps) { var st0 = prog0.steps.find(function (x) { return x.id === pd0.s; }); if (st0) st0.done = false; }
       }
-      registra('azione', 'Tolta la spunta a «' + a.testo + '» (−' + tolti + ' XP)', false);
+      registra('azione', 'Di nuovo da fare: «' + a.testo + '» (−' + tolti + ' punti)', false);
       save();
       return -tolti;
     }
@@ -3473,8 +3480,8 @@ function creaLM() {
       s.backlog.unshift(b);
     }
     registra('azione', eraPasso
-      ? 'Tolta dal giorno: «' + a.testo + '» (il passo resta nel progetto)'
-      : 'Rimessa tra le cose da fare: «' + a.testo + '»', true);
+      ? 'Rimossa dal giorno: «' + a.testo + '» (il passo resta nel progetto)'
+      : 'Spostata in Da fare: «' + a.testo + '»', true);
     save();
     return b || a;
   }
@@ -3520,10 +3527,10 @@ function creaLM() {
   function riunioniDaDecidere(daGiorno: Giorno) {
     var s = load();
     var spiega: Record<string, string> = {
-      tua: 'Ci sono altri invitati: se la sposti, si sposta per tutti.',
-      altrui: 'L’ha organizzata qualcun altro: nel calendario non la puoi spostare, qui sì.',
-      lettura: 'Il calendario è in sola lettura: là non si sposta, qui sì.',
-      ignoto: 'Non so ancora se ci sono altri invitati: decidi tu.'
+      tua: 'L’evento ha altri invitati. Se lo sposti, cambia per tutti.',
+      altrui: 'L’evento è di un’altra persona. Se lo sposti, cambia solo in LifeMax.',
+      lettura: 'Il calendario è in sola lettura. Se lo sposti, cambia solo in LifeMax.',
+      ignoto: 'L’evento potrebbe avere altri invitati. Se lo sposti, potrebbe cambiare anche per loro.'
     };
     /* «saltata» (non ci sei riuscito) è già una risposta: non si richiede */
     return s.azioni.filter(function (x) { return x.data === daGiorno && !x.done && !x.mancata && !!x.esterno && !siSpostaDaSola(s, x); })
@@ -3557,7 +3564,7 @@ function creaLM() {
     mosse.forEach(function (x) { x.data = a2; x.mit = false; });
     /* nel giorno di arrivo serve una sola priorità */
     if (!s.azioni.some(function (x) { return x.data === a2 && x.mit; }) && mosse[0]) mosse[0].mit = true;
-    registra('giornata', mosse.length + (mosse.length === 1 ? ' cosa non fatta spostata al ' : ' cose non fatte spostate al ') + fmtShort(a2), true);
+    registra('giornata', mosse.length + (mosse.length === 1 ? ' attività non completata spostata al ' : ' attività non completate spostate al ') + fmtShort(a2), true);
     save();
     return mosse.length;
   }
@@ -3602,15 +3609,15 @@ function creaLM() {
      mezz'ora insegna che vale la pena solo finire. */
   var QUANTO_FATTO = [
     { id: 'niente',  eti: 'Niente',      quota: 0 },
-    { id: 'pezzo',   eti: 'Un pezzo',    quota: 0.25 },
+    { id: 'pezzo',   eti: 'Una parte',    quota: 0.25 },
     { id: 'meta',    eti: 'Circa metà',  quota: 0.5 },
-    { id: 'quasi',   eti: 'Quasi tutta', quota: 0.8 }
+    { id: 'quasi',   eti: 'Quasi tutto', quota: 0.8 }
   ];
   var PERCHE_MANCATA = [
-    { id: 'tempo',    eti: 'Non c\'era tempo' },
-    { id: 'energia',  eti: 'Non avevo energie' },
-    { id: 'grossa',   eti: 'Era troppo grossa' },
-    { id: 'vaga',     eti: 'Non sapevo da dove partire' },
+    { id: 'tempo',    eti: 'Non c’era tempo' },
+    { id: 'energia',  eti: 'Non avevo abbastanza energia' },
+    { id: 'grossa',   eti: 'Era troppo lunga o difficile' },
+    { id: 'vaga',     eti: 'Non sapevo da dove iniziare' },
     { id: 'altro',    eti: 'Altro' }
   ];
   /* vale sia per una cosa messa in un giorno sia per una che sta ancora
@@ -3644,7 +3651,7 @@ function creaLM() {
     var q = (PERCHE_MANCATA.find(function (x) { return x.id === motivo; }) || { eti: '' }).eti || '';
     registra('azione',
       (G.quota > 0 ? G.eti.toLowerCase() + ' di «' + a.testo + '»' : 'Non completata: «' + a.testo + '»') +
-      (q ? ' — ' + q.toLowerCase() : '') + (punti ? ' (+' + punti + ' XP)' : ''), false);
+      (q ? ' — ' + q.toLowerCase() : '') + (punti ? ' (+' + punti + ' punti)' : ''), false);
     save();
     return punti;
   }
@@ -3659,7 +3666,7 @@ function creaLM() {
       togliXp(Math.max(1, Math.round(pieni * a.mancata.quota)), eraAzione ? (a as Azione).data : todayKey());
     }
     delete a.mancata;
-    registra('azione', 'Rimessa fra le cose da fare: «' + a.testo + '»', false);
+    registra('azione', 'Spostata in Da fare: «' + a.testo + '»', false);
     save();
     return true;
   }
@@ -3730,7 +3737,7 @@ function creaLM() {
     var a = s.azioni.find(function (x) { return x.id === id; });
     if (!a) return;
     a.ora = ora || null;
-    registra('giornata', ora ? 'Orario di «' + a.testo + '» → ' + ora : 'Tolto l’orario a «' + a.testo + '»', false);
+    registra('giornata', ora ? 'Orario di «' + a.testo + '» → ' + ora : 'Rimosso l’orario di «' + a.testo + '»', false);
     save();
   }
   /* durata (in minuti) che l'azione occupa nella giornata */
@@ -3848,7 +3855,7 @@ function creaLM() {
          del giorno è una volta sola, a fine giornata. */
       if ('a' in p && p.a) c.a = p.a;
     });
-    registra('impostazioni', 'Cambiato quando l\u2019app chiede del sonno e dei pasti', false);
+    registra('impostazioni', 'Cambiati gli orari delle domande su sonno e pasti', false);
     save();
   }
   /* una COPIA, non l'originale: chi la riceve la tiene in mano e ci scrive
@@ -3865,7 +3872,7 @@ function creaLM() {
     if (patch.sveglia != null) s.profilo.ritmo.sveglia = patch.sveglia;
     if (patch.sonno != null) s.profilo.ritmo.sonno = patch.sonno;
     if (Array.isArray(patch.pasti)) s.profilo.ritmo.pasti = patch.pasti;
-    registra('impostazioni', 'Aggiornato il ritmo di base (sonno e pasti)', false);
+    registra('impostazioni', 'Aggiornati gli orari abituali di sonno e pasti', false);
     save();
   }
   /* sonno e pasti EFFETTIVI di un giorno: il registro del giorno se c'è,
@@ -3900,13 +3907,13 @@ function creaLM() {
     if (patch.sonno != null) cur.sonno = patch.sonno;
     if (Array.isArray(patch.pasti)) cur.pasti = patch.pasti;
     s.ritmoGiorno[k] = cur;
-    registra('giornata', 'Registrato sonno/pasti del ' + fmtShort(k), false);
+    registra('giornata', 'Registrati sonno e pasti del ' + fmtShort(k), false);
     save();
   }
   /* rimuove il registro di un giorno: torna al ritmo di base */
   function azzeraRitmoGiorno(k: Giorno) {
     var s = load();
-    if (s.ritmoGiorno && s.ritmoGiorno[k]) { delete s.ritmoGiorno[k]; registra('giornata', 'Sonno/pasti del ' + fmtShort(k) + ' tornati al ritmo di base', false); save(); }
+    if (s.ritmoGiorno && s.ritmoGiorno[k]) { delete s.ritmoGiorno[k]; registra('giornata', 'Sonno e pasti del ' + fmtShort(k) + ' riportati agli orari abituali', false); save(); }
   }
   /* minuti di sonno di un giorno (a letto → sveglia, attraversa la mezzanotte) */
   function minutiSonno(k: Giorno) {
@@ -3964,7 +3971,7 @@ function creaLM() {
     var a: Azione = aggiungiAzione(b.testo, b.areaId, { data: k, mit: serveMit(k), interna: true });
     if (b.progetto) a.progetto = b.progetto;
     registra('azione', k === todayKey()
-      ? 'Portata in Oggi: «' + b.testo + '»'
+      ? 'Spostata in Oggi: «' + b.testo + '»'
       : 'Pianificata per il ' + fmtShort(k) + ': «' + b.testo + '»', true);
     save();
     return a;
@@ -4006,7 +4013,7 @@ function creaLM() {
     if (!st || !b) return null;
     st.done = !st.done;
     var suoT = b, passiT = b.steps || [];
-    registra('backlog', (st.done ? 'Fatto un passo' : 'Tolta la spunta a un passo') + ' di «' + suoT.testo + '»: ' + st.testo, false);
+    registra('backlog', (st.done ? 'Completato un passo' : 'Di nuovo da fare un passo') + ' di «' + suoT.testo + '»: ' + st.testo, false);
     /* progetto completato a mano: lo rimuove dalle cose da fare */
     if (passiT.length && passiT.every(function (x) { return x.done; })) {
       registra('backlog', 'Progetto completato: «' + suoT.testo + '»', true);
@@ -4032,7 +4039,7 @@ function creaLM() {
     var st = b.steps.find(function (x) { return !x.done && !gia[x.id]; });
     if (!st) return null;
     var az = aggiungiAzione(st.testo, b.areaId, { data: k, mit: serveMit(k), passoDi: { b: bid, s: st.id }, interna: true });
-    registra('azione', (k === todayKey() ? 'Portato in Oggi' : 'Pianificato per il ' + fmtShort(k)) + ' il passo di «' + b.testo + '»: ' + st.testo, true);
+    registra('azione', (k === todayKey() ? 'Aggiunto a Oggi' : 'Pianificato per il ' + fmtShort(k)) + ' il passo di «' + b.testo + '»: ' + st.testo, true);
     save();
     return az;
   }
@@ -4090,7 +4097,7 @@ function creaLM() {
     var gia = s.azioni.find(function (a) { return !a.done && a.passoDi && a.passoDi.b === bid && a.passoDi.s === sid; });
     if (gia) return spostaAzione(gia.id, k) || gia;
     var az = aggiungiAzione(st.testo, b.areaId, { data: k, mit: serveMit(k), passoDi: { b: bid, s: sid }, interna: true });
-    registra('backlog', 'Passo «' + st.testo + '» di «' + b.testo + '» messo il ' + fmtShort(k), true);
+    registra('backlog', 'Passo «' + st.testo + '» di «' + b.testo + '» pianificato il ' + fmtShort(k), true);
     save();
     return az;
   }
@@ -4133,7 +4140,7 @@ function creaLM() {
     if (!b) return;
     var v = valore === undefined ? !b.pin : !!valore;
     if (v) b.pin = true; else delete b.pin;
-    registra('backlog', (v ? 'Appuntata come importante' : 'Non più appuntata') + ': «' + b.testo + '»', false);
+    registra('backlog', (v ? 'Fissata in alto' : 'Non più fissata in alto') + ': «' + b.testo + '»', false);
     save();
   }
 
@@ -4163,9 +4170,9 @@ function creaLM() {
     var inAg = azioniDiBacklog(b, k);
     if (inAg.length) {
       var gg = daysBetween(k, presa(inAg[0]).data);
-      if (gg <= 0) { peso += 700; if (!motivo) { motivo = 'in agenda oggi'; da = 'agenda'; } fascia = 'ora'; }
-      else if (gg === 1) { peso += 500; if (!motivo) { motivo = 'in agenda domani'; da = 'agenda'; } if (fascia !== 'ora') fascia = 'ora'; }
-      else { peso += 300 - gg; if (!motivo) { motivo = 'in agenda tra ' + gg + ' giorni'; da = 'agenda'; } }
+      if (gg <= 0) { peso += 700; if (!motivo) { motivo = 'pianificata per oggi'; da = 'agenda'; } fascia = 'ora'; }
+      else if (gg === 1) { peso += 500; if (!motivo) { motivo = 'pianificata per domani'; da = 'agenda'; } if (fascia !== 'ora') fascia = 'ora'; }
+      else { peso += 300 - gg; if (!motivo) { motivo = 'pianificata tra ' + gg + ' giorni'; da = 'agenda'; } }
     }
 
     if (b.pin) { peso += 650; if (!motivo) { motivo = 'appuntata'; da = 'pin'; } fascia = 'ora'; }
@@ -4175,14 +4182,14 @@ function creaLM() {
       var av = avanzamentoProgetto(b);
       if (av.fatti && av.fatti < av.tot) {
         peso += 260 + Math.round(av.pct / 2);
-        if (!motivo) { motivo = 'iniziata, ' + av.fatti + ' di ' + av.tot; da = 'progetto'; }
+        if (!motivo) { motivo = 'passi completati: ' + av.fatti + ' di ' + av.tot; da = 'progetto'; }
       } else if (!av.fatti) peso += 60;
     }
 
     var eta = Math.floor((Date.now() - (b.creata || Date.now())) / 86400000);
     if (fascia === 'poi' && !b.scadenza && !inAg.length && !b.pin && eta >= FERMA_GIORNI) {
       fascia = 'parcheggio';
-      motivo = 'inattiva da ' + (eta >= 60 ? 'oltre due mesi' : eta + ' giorni');
+      motivo = 'non modificata da ' + (eta >= 60 ? 'oltre due mesi' : eta + ' giorni');
       da = 'ferma';
     }
     /* a pari merito viene prima la più recente: quella vecchia è già
@@ -4234,7 +4241,7 @@ function creaLM() {
     var b = s.backlog.find(function (x) { return x.id === id; });
     if (!b) return;
     if (scadenza) b.scadenza = scadenza; else delete b.scadenza;
-    registra('backlog', scadenza ? 'Scadenza a «' + b.testo + '» → ' + fmtShort(scadenza) : 'Tolta la scadenza a «' + b.testo + '»', false);
+    registra('backlog', scadenza ? 'Scadenza a «' + b.testo + '» → ' + fmtShort(scadenza) : 'Rimossa la scadenza di «' + b.testo + '»', false);
     save();
   }
 
@@ -4324,7 +4331,7 @@ function creaLM() {
     var saltata;
     if (h.salti[k]) { delete h.salti[k]; saltata = false; }
     else { h.salti[k] = true; saltata = true; if (h.fatti && h.fatti[k]) delete h.fatti[k]; }
-    registra('abitudine', (saltata ? 'Saltata «' : 'Rimessa «') + h.testo + '» il ' + fmtShort(k), false);
+    registra('abitudine', (saltata ? 'Saltata «' : 'Ripristinata «') + h.testo + '» il ' + fmtShort(k), false);
     save();
     return saltata;
   }
@@ -4346,14 +4353,14 @@ function creaLM() {
       /* la chiave dice anche come deve finire (1 = fatta): completaAbitudine
          è un interruttore, e senza lo stato d'arrivo annullare due volte la
          stessa riga la spunterebbe e la rispunterebbe */
-      registra('abitudine', 'Tolta la spunta a «' + h.testo + '»' + (k === todayKey() ? '' : ' del ' + fmtShort(k)) + ' (−' + XP_EVENTI.abitudine + ' XP)', false,
+      registra('abitudine', 'Di nuovo da fare: «' + h.testo + '»' + (k === todayKey() ? '' : ' del ' + fmtShort(k)) + ' (−' + XP_EVENTI.abitudine + ' punti)', false,
         { t: 'abitudine', k: id + '|' + k + '|1' });
       save();
       return -XP_EVENTI.abitudine;
     }
     h.fatti[k] = true;
     var punti = premiaXp('abitudine', k);
-    registra('abitudine', 'Fatta l’abitudine «' + h.testo + '»' + (k === todayKey() ? '' : ' (del ' + fmtShort(k) + ')'), true,
+    registra('abitudine', 'Completata l’abitudine «' + h.testo + '»' + (k === todayKey() ? '' : ' (del ' + fmtShort(k) + ')'), true,
       { t: 'abitudine', k: id + '|' + k + '|0' });
     save();
     return punti;
@@ -4442,7 +4449,7 @@ function creaLM() {
     var s = load();
     if (s.aree.length <= 1) return;
     var rimossa = s.aree.find(function (a) { return a.id === id; });
-    registra('area', 'Eliminata l’area «' + (rimossa ? rimossa.nome : id) + '» (le sue cose passano ad Altro)', true);
+    registra('area', 'Eliminata l’area «' + (rimossa ? rimossa.nome : id) + '» (le sue attività passano ad Altro)', true);
     s.aree = s.aree.filter(function (a) { return a.id !== id; });
     var i = s.areeAttive.indexOf(id); if (i >= 0) s.areeAttive.splice(i, 1);
     /* le azioni/backlog di quell'area passano a "altro" se esiste, così
@@ -4476,12 +4483,12 @@ function creaLM() {
     if (esito === 'azione') {
       s.inbox.splice(i, 1);
       aggiungiAzione(nota.testo, areaId, { interna: true });
-      registra('inbox', 'Smistata in Oggi: «' + nota.testo + '»', true);
+      registra('inbox', 'Nota spostata in Oggi: «' + nota.testo + '»', true);
       premiaXp('triage');
     } else if (esito === 'backlog') {
       s.inbox.splice(i, 1);
       aggiungiBacklog(nota.testo, areaId, true);
-      registra('inbox', 'Smistata tra le cose da fare: «' + nota.testo + '»', true);
+      registra('inbox', 'Nota spostata in Da fare: «' + nota.testo + '»', true);
       premiaXp('triage');
     } else if (esito === 'scarta') {
       s.inbox.splice(i, 1);
@@ -4629,7 +4636,7 @@ function creaLM() {
     return out.sort(function (a, b) { return b.inizio - a.inizio; });
   }
   function riprendiSessione(r: Sessione): boolean {
-    if (!aggiungiSessione(Object.assign({}, r), 'Sessione ripresa da una copia: ')) return false;
+    if (!aggiungiSessione(Object.assign({}, r), 'Sessione ripristinata da un backup: ')) return false;
     save();
     return true;
   }
@@ -4708,8 +4715,8 @@ function creaLM() {
          `true`. Messo qui in mezzo ai campi finiva in pagina come «Domani
          true», su ogni sera dell'archivio. */
       var campi = pulisci([
-        { eti: 'È andata bene', val: v.vittoria },
-        { eti: 'Mi ha bloccato', val: v.blocco }
+        { eti: 'Cosa è andato bene', val: v.vittoria },
+        { eti: 'Ostacoli', val: v.blocco }
       ]);
       if (campi.length) out.push({ tipo: 'sera', ico: 'moon', k: k, quando: 'Fine giornata · ' + quando(k), campi: campi });
     });
@@ -4717,10 +4724,10 @@ function creaLM() {
       var v = s.reviewSettimana[k];
       if (!v) return;
       var campi = pulisci([
-        { eti: 'Vittorie', val: v.vittorie },
-        { eti: 'Blocchi', val: v.blocchi },
-        { eti: 'Ho imparato', val: v.imparato },
-        { eti: 'La prossima', val: v.prossima }
+        { eti: 'Cosa ha funzionato', val: v.vittorie },
+        { eti: 'Ostacoli', val: v.blocchi },
+        { eti: 'Cosa hai imparato', val: v.imparato },
+        { eti: 'Prossima settimana', val: v.prossima }
       ]);
       if (campi.length) out.push({ tipo: 'settimana', ico: 'calendar', k: k, quando: 'Settimana del ' + fmtShort(giorno(k)), campi: campi });
     });
@@ -4892,7 +4899,7 @@ function creaLM() {
     if (patch.minuti != null) { x.minuti = Math.max(0, Math.round(patch.minuti)); if (x.minuti > 0) delete x.daConfermare; }
     if (patch.areaId !== undefined) x.areaId = patch.areaId;
     x.aggiornata = Date.now();
-    registra('focus', 'Corretta una sessione: ' + x.minuti + ' min', false);
+    registra('focus', 'Modificata una sessione: ' + x.minuti + ' min', false);
     save();
     return x;
   }
@@ -4900,7 +4907,7 @@ function creaLM() {
     var s = load();
     var prima = (s.sessioni || []).length;
     s.sessioni = (s.sessioni || []).filter(function (q) { return q.id !== id; });
-    if (s.sessioni.length !== prima) { registra('focus', 'Tolta una sessione', false); save(); }
+    if (s.sessioni.length !== prima) { registra('focus', 'Eliminata una sessione', false); save(); }
   }
   function sessioniDi(k: Giorno): Sessione[] {
     return (load().sessioni || []).filter(function (x) { return x.giorno === k; })
@@ -5203,7 +5210,7 @@ function creaLM() {
     s.abitudini.forEach(function (h) { vive['i' + h.id] = 1; contaAb(h); });
     s.archivio.forEach(function (v) { if (v.da === 'abitudini' && !v.campo && !vive[v.riga]) { vive[v.riga] = 1; contaAb(v.dato as Abitudine); } });
     Object.keys(fatteIl).forEach(function (k) { cosa(k, alle(giorno(k), null, 20), 'refresh', 'Abitudini', (fatteIl[k] || []).join(', ')); });
-    if (tutto) Object.keys(saltateIl).forEach(function (k) { cosa(k, alle(giorno(k), null, 20) - 1, 'salta', 'Saltate', (saltateIl[k] || []).join(', '), { imp: false }); });
+    if (tutto) Object.keys(saltateIl).forEach(function (k) { cosa(k, alle(giorno(k), null, 20) - 1, 'salta', 'Abitudini saltate', (saltateIl[k] || []).join(', '), { imp: false }); });
     /* il timer */
     (s.sessioni || []).forEach(function (x) {
       cosa(x.giorno, x.inizio, 'durata', 'Timer', x.testo || 'Concentrazione', { sec: x.daConfermare ? 'minuti da confermare' : x.minuti + ' min', areaId: x.areaId || '' });
@@ -5232,15 +5239,15 @@ function creaLM() {
       if (a.done) return;
       if (a.mancata) {
         var mc = a.mancata, q = QUANTO_FATTO.find(function (x) { return x.id === mc.quanto; }), pq = PERCHE_MANCATA.find(function (x) { return x.id === mc.perche; });
-        cosa(a.data, mc.ts && dayKey(new Date(mc.ts)) === a.data ? mc.ts : alle(a.data, a.ora, 20), 'annulla', q ? q.eti : 'Non riuscita', a.testo, { sec: [pq ? pq.eti.toLowerCase() : '', mc.nota || ''].filter(Boolean).join(': '), areaId: a.areaId });
-      } else if (tutto && a.data < oggiK) cosa(a.data, alle(a.data, a.ora, 20), 'lista', 'Rimasta aperta', a.testo, { imp: false, areaId: a.areaId });
+        cosa(a.data, mc.ts && dayKey(new Date(mc.ts)) === a.data ? mc.ts : alle(a.data, a.ora, 20), 'annulla', q ? q.eti : 'Non completata', a.testo, { sec: [pq ? pq.eti.toLowerCase() : '', mc.nota || ''].filter(Boolean).join(': '), areaId: a.areaId });
+      } else if (tutto && a.data < oggiK) cosa(a.data, alle(a.data, a.ora, 20), 'lista', 'Non completata', a.testo, { imp: false, areaId: a.areaId });
     });
     s.lezioni.forEach(function (l) { if (l.creata) cosa(dayKey(new Date(l.creata)), l.creata, l.verso === 'si' ? 'funziona' : 'nonFunziona', 'Scoperta', l.testo); });
     s.esperimenti.forEach(function (e) { if (e.inizioBaseline) cosa(e.inizioBaseline, alle(giorno(e.inizioBaseline), null, 9), 'flask', 'Esperimento, inizio', e.nome); });
     /* l'archivio */
-    var PERCHE_ARC: Record<string, string> = { eliminata: 'Eliminata', completata: 'Progetto finito', smistata: 'Smistata', scartata: 'Scartata', 'in-oggi': 'Portata in agenda', abitudine: 'Diventata un’abitudine',
-      calendario: 'Tolta dal calendario', annullata: 'Annullata', sostituita: 'Sostituita da una copia', altrove: 'Tolta da un altro dispositivo', copia: 'Ritrovata in un backup' };
-    var CAMPI_ARC: Record<string, string> = { testo: 'Si chiamava', nome: 'Si chiamava', data: 'Era il', scadenza: 'Scadeva il', areaId: 'Era in', steps: 'I passi erano', minuti: 'Erano', mancata: 'Non riuscita', ora: 'Era alle', visione: 'La visione era' };
+    var PERCHE_ARC: Record<string, string> = { eliminata: 'Eliminata', completata: 'Progetto completato', smistata: 'Nota spostata', scartata: 'Scartata', 'in-oggi': 'Spostata in un giorno', abitudine: 'Trasformata in abitudine',
+      calendario: 'Eliminata dal calendario', annullata: 'Annullata', sostituita: 'Sostituita da un backup', altrove: 'Rimossa da un altro dispositivo', copia: 'Ripristinata da un backup' };
+    var CAMPI_ARC: Record<string, string> = { testo: 'Si chiamava', nome: 'Si chiamava', data: 'Era il', scadenza: 'Scadeva il', areaId: 'Era in', steps: 'I passi erano', minuti: 'Erano', mancata: 'Non completata', ora: 'Era alle', visione: 'L’obiettivo era' };
     var DA_ARC: Record<string, string> = { reviewSera: 'Fine giornata', pianoMattina: 'Piano del giorno', reviewSettimana: 'Bilancio della settimana', valutazioni: 'Voti', ritmoGiorno: 'Sonno e pasti', minuti: 'Timer', checkins: 'Check-in' };
     var raccontate: Record<string, 1> = {};
     var inParole = function (d: unknown, campo?: string): string {
@@ -5266,7 +5273,7 @@ function creaLM() {
       if (!v.campo) {
         var passi = eMappa(d) && Array.isArray(d['steps']) && d['steps'].length ? (d['steps'] as unknown[]).length + ' passi' : '';
         var giorniAb = v.da === 'abitudini' && eMappa(d) && eMappa(d['fatti']) ? Object.keys(d['fatti']).length : 0;
-        cosa(k, v.ts, fine ? 'check' : 'archivio', (DA_ARC[v.da] ? DA_ARC[v.da] + ', ' : '') + (DA_ARC[v.da] ? (PERCHE_ARC[v.perche] || '').toLowerCase() : PERCHE_ARC[v.perche] || 'Tolta'),
+        cosa(k, v.ts, fine ? 'check' : 'archivio', (DA_ARC[v.da] ? DA_ARC[v.da] + ', ' : '') + (DA_ARC[v.da] ? (PERCHE_ARC[v.perche] || '').toLowerCase() : PERCHE_ARC[v.perche] || 'Rimossa'),
           inParole(d), { imp: fine, arc: v.id, sec: passi || (giorniAb ? 'fatta ' + giorniAb + (giorniAb === 1 ? ' giorno' : ' giorni') : '') });
         raccontate[k + '|' + titoloDi(d)] = 1;
       } else {
@@ -5276,7 +5283,7 @@ function creaLM() {
     });
     /* la riga di registro che dice la stessa cosa di una voce d'archivio, o di
        una sessione, non si ripete */
-    var GESTO = /^(?:Eliminata|Rimossa|Tolta|Scartata|Smistata|Portata in Oggi|Pianificata|Progetto completato)[^«]*«(.*?)»/, annullabili: Record<string, 1> = {};
+    var GESTO = /^(?:Eliminata|Rimossa|Tolta|Scartata|Smistata|Portata in Oggi|Pianificata|Progetto completato|Nota spostata|Spostata in Oggi)[^«]*«(.*?)»/, annullabili: Record<string, 1> = {};
     Object.keys(perGiorno).forEach(function (k) {
       perGiorno[k] = (perGiorno[k] || []).filter(function (e) {
         if (e.tipo !== 'registro' || !e.testo) return true;
@@ -5334,7 +5341,7 @@ function creaLM() {
 
   var PRECISIONE = {
     preciso: { eti: 'preciso', breve: '' },
-    circa: { eti: 'più o meno', breve: 'circa ' }
+    circa: { eti: 'approssimativo', breve: 'circa ' }
   };
   function precisioneValida(x: unknown): 'preciso' | 'circa' { return x === 'preciso' ? 'preciso' : 'circa'; }
 
@@ -5368,9 +5375,9 @@ function creaLM() {
     if (dati['sonno'] || dati['sveglia']) {
       var m = minutiSonno(k);
       registra('giornata', 'Notte registrata: a letto ' + (patch.sonno || g.sonno) +
-        ', sveglio ' + (patch.sveglia || g.sveglia) +
+        ', sveglia ' + (patch.sveglia || g.sveglia) +
         (m ? ' (' + Math.floor(m / 60) + 'h ' + (m % 60 ? (m % 60) + 'm' : '').trim() + ')' : '') +
-        (g.prec === 'circa' ? ' — più o meno' : ''), false);
+        (g.prec === 'circa' ? ' (orario approssimativo)' : ''), false);
     }
     save();
   }
@@ -5389,7 +5396,7 @@ function creaLM() {
     pas.prec = precisioneValida(dati['prec']);
     setRitmoGiorno(k, { pasti: pasti });
     registra('giornata', pas.fatto
-      ? pas.nome + (dati['ora'] ? ' alle ' + pas.ora : '') + (pas.prec === 'circa' ? ' (più o meno)' : '')
+      ? pas.nome + (dati['ora'] ? ' alle ' + pas.ora : '') + (pas.prec === 'circa' ? ' (orario approssimativo)' : '')
       : pas.nome + ': saltato', false);
     save();
     return pas;
@@ -5456,8 +5463,8 @@ function creaLM() {
     if (!a.testo) return null;
     s.azioni.push(a);
     var punti = premiaXp('azione', data);
-    registra('azione', 'Fatta oggi, scritta dopo: «' + a.testo + '»' +
-      (a.ora ? ' (' + a.ora + ')' : '') + ' (+' + punti + ' XP)', true);
+    registra('azione', 'Completata oggi, registrata dopo: «' + a.testo + '»' +
+      (a.ora ? ' (' + a.ora + ')' : '') + ' (+' + punti + ' punti)', true);
     save();
     return a;
   }
@@ -5477,7 +5484,7 @@ function creaLM() {
   interface ForzaLezione { id: string; eti: string; breve: string; peso: number }
   var FORZE_LEZIONE: ForzaLezione[] = [
     { id: 'notato',   eti: 'notato una volta',   breve: 'una volta',   peso: 1 },
-    { id: 'ripetuto', eti: 'lo noto ogni volta', breve: 'ogni volta',  peso: 2 },
+    { id: 'ripetuto', eti: 'notato più volte', breve: 'più volte',  peso: 2 },
     { id: 'misurato', eti: 'misurato',           breve: 'misurato',    peso: 3 }
   ];
   /* `id` puo mancare: la chiamano anche con quello che arriva da un campo.
@@ -5536,7 +5543,7 @@ function creaLM() {
         registraLezione(l, 'Spostata: «' + l.testo + '» adesso è fra quelle che ' +
           (l.verso === 'si' ? 'funzionano' : 'non funzionano'));
       } else if (prima.testo !== l.testo) {
-        registraLezione(l, 'Riscritta una scoperta → «' + l.testo + '»');
+        registraLezione(l, 'Modificata una scoperta → «' + l.testo + '»');
       } else if (prima.forza !== l.forza) {
         registraLezione(l, '«' + l.testo + '» · ' + forzaLezione(l.forza).eti);
       } else if (prima.areaId !== l.areaId) {
@@ -5557,7 +5564,7 @@ function creaLM() {
     if (i < 0) return;
     var l = presa(s.lezioni[i]);
     s.lezioni.splice(i, 1);
-    registraLezione(l, 'Tolta dalle Scoperte: «' + l.testo + '»');
+    registraLezione(l, 'Eliminata dalle Scoperte: «' + l.testo + '»');
     save();
   }
   /* ordinate per quanto sono solide, poi per quanto sono recenti: in cima
@@ -5585,7 +5592,7 @@ function creaLM() {
     { id: 'umore',   nome: 'Umore (da check-in, 1–5)',    fonte: 'checkin', campo: 'umore' },
     { id: 'voto',    nome: 'Voto a un’area (1–5)',        fonte: 'valutazione' },
     { id: 'minuti',  nome: 'Minuti dedicati a un’area',   fonte: 'minuti' },
-    { id: 'xp',      nome: 'XP guadagnati nel giorno',    fonte: 'xp' }
+    { id: 'xp',      nome: 'Punti ottenuti nel giorno',    fonte: 'xp' }
   ];
 
   function creaEsperimento(dati: Omit<Esperimento, 'id' | 'stato'> & { stato?: Esperimento['stato'] }) {
@@ -6173,7 +6180,7 @@ function creaLM() {
           if (campo !== 'abitudini') return;
           var ora = copia.abitudini.find(function (y) { return y.id === idDi(r); });
           var meno = Object.keys((r as Abitudine).fatti || {}).length - Object.keys((ora && ora.fatti) || {}).length;
-          if (meno > 0) in_(idDi(r), null, 'Abitudini').push({ testo: (r as Abitudine).testo, valore: meno + ' spunte inventate, l’abitudine resta' });
+          if (meno > 0) in_(idDi(r), null, 'Abitudini').push({ testo: (r as Abitudine).testo, valore: meno + ' giorni inventati, l’abitudine resta' });
           return;
         }
         var x = r as { testo?: string; nome?: string; data?: Giorno; done?: boolean; ts?: number; energia?: number; focus?: number; umore?: number };
@@ -6193,9 +6200,9 @@ function creaLM() {
       });
     });
     tolti('pianoMattina', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Piano del giorno', valore: String(v['intenzione'] || ''), lungo: true }); });
-    tolti('reviewSera', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Fine giornata, è andata bene', valore: String(v['vittoria'] || ''), lungo: true }, { testo: 'Fine giornata, mi ha bloccato', valore: String(v['blocco'] || ''), lungo: true }); });
+    tolti('reviewSera', function (g, v) { in_(g, giorno(g), '').push({ testo: 'Fine giornata, cosa è andato bene', valore: String(v['vittoria'] || ''), lungo: true }, { testo: 'Fine giornata, ostacoli', valore: String(v['blocco'] || ''), lungo: true }); });
     tolti('reviewSettimana', function (g, v) {
-      in_('settimana:' + g, giorno(g), 'Settimana del ' + fmtShort(giorno(g))).push({ testo: 'Vittorie', valore: String(v['vittorie'] || ''), lungo: true }, { testo: 'Ostacoli', valore: String(v['blocchi'] || ''), lungo: true }, { testo: 'Ho imparato', valore: String(v['imparato'] || ''), lungo: true });
+      in_('settimana:' + g, giorno(g), 'Settimana del ' + fmtShort(giorno(g))).push({ testo: 'Cosa ha funzionato', valore: String(v['vittorie'] || ''), lungo: true }, { testo: 'Ostacoli', valore: String(v['blocchi'] || ''), lungo: true }, { testo: 'Cosa hai imparato', valore: String(v['imparato'] || ''), lungo: true });
     });
     var gruppi = Object.keys(per).map(function (k) { return per[k] as GruppoEsempio; }).sort(function (a, b) {
       return (a.giorno ? 0 : 1) - (b.giorno ? 0 : 1) || (a.giorno || a.titolo).localeCompare(b.giorno || b.titolo) || a.chiave.localeCompare(b.chiave);
@@ -6427,7 +6434,7 @@ function creaLM() {
       });
     };
     sopra(s.profilo as unknown as Mappa, profilo);
-    registra('dati', 'Ripreso il profilo da una copia nel cloud', true);
+    registra('dati', 'Ripristinato il profilo da un backup nel cloud', true);
     save();
     return true;
   }

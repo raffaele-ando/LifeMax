@@ -51,7 +51,7 @@ function Riga({ area, attiva }: { area: Area; attiva: boolean }) {
       <button className="gr-via" data-del-area={area.id} aria-label={'Rimuovi ' + area.nome} onClick={() => {
         avviso({
           titolo: 'Rimuovere «' + area.nome + '»?',
-          testo: 'Le sue attività passano ad «Altro».',
+          testo: 'Le attività di quest’area passano ad «Altro».',
           azione: 'Rimuovi', pericolo: true
         }, () => { LM.rimuoviArea(area.id); rifai(); });
       }}><Segno nome="trash" dim={13} /></button>

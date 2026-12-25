@@ -19,7 +19,7 @@ function Campo({ id, eti, val, onSalva }: { id: string; eti: string; val: string
           placeholder="Link della playlist" autoComplete="off"
           onBlur={(e) => {
             const t = e.target.value.trim();
-            if (t && !buono(t)) { toast('Link non valido.', 0, 'x'); return; }
+            if (t && !buono(t)) { toast('Link non riconosciuto. Incolla un link di Spotify o YouTube.', 0, 'x'); return; }
             if (t !== val) onSalva(t);
           }} />
         {val ? <button className="gr-via" aria-label={'Ascolta: ' + eti} onClick={() => apriMusica(val)}><Segno nome="play" dim={13} /></button> : null}
@@ -45,7 +45,7 @@ export default function Musica() {
   return (
     <div className="sc">
       <div className="gr">
-        <Campo id="mus-pred" eti="Predefinita" val={m.predefinita || ''} onSalva={(v) => cambia({ predefinita: v })} />
+        <Campo id="mus-pred" eti="Playlist predefinita" val={m.predefinita || ''} onSalva={(v) => cambia({ predefinita: v })} />
         <div className="gr-riga">
           <span className="gr-eti">Apri all’avvio del timer</span>
           <button className={'interr' + (m.conTimer ? ' on' : '')} id="mus-contimer" role="switch"
@@ -59,7 +59,7 @@ export default function Musica() {
           <Campo key={a.id} id={'mus-' + a.id} eti={a.nome} val={(m.aree && m.aree[a.id]) || ''} onSalva={(v) => perArea(a.id, v)} />
         ))}
       </div>
-      <p className="gr-nota">Senza pubblicità e a schermo spento serve l’abbonamento di Spotify o di YouTube.</p>
+      <p className="gr-nota">Per ascoltare senza pubblicità o a schermo spento serve un abbonamento a Spotify o YouTube.</p>
     </div>
   );
 }

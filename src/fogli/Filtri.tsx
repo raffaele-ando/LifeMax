@@ -55,10 +55,10 @@ export default function Filtri({ dopo }: { dopo?: (() => void) | undefined }) {
       <div className="lista-eti">Tutto</div>
       <div className="lista">{v('tutte', 'lista', 'Tutte le attività', totale)}</div>
       {(conData || nProg) ? <>
-        <div className="lista-eti">Per come sono fatte</div>
+        <div className="lista-eti">Per tipo</div>
         <div className="lista">
           {conData ? v('data', 'calendar', 'Con una data', conData) : null}
-          {nProg ? v('progetti', 'rocket', 'Divise in passi', nProg) : null}
+          {nProg ? v('progetti', 'rocket', 'Con passi', nProg) : null}
         </div>
       </> : null}
       {/* `etichetta('Per area', 'aree')` di `app.ts`, scritta qui: l'icona e

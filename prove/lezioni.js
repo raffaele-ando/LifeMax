@@ -181,13 +181,13 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     forza: LM.trovaLezione(id).forza,
     scelto: !!document.querySelector('#sheet-corpo [data-forza="ripetuto"].on')
   }), idGira);
-  ok('«lo noto ogni volta» si sceglie con un tocco, e resta scelto',
+  ok('«notato più volte» si sceglie con un tocco, e resta scelto',
     forzaDopo.forza === 'ripetuto' && forzaDopo.scelto, JSON.stringify(forzaDopo));
   const sottoRiga = await p.evaluate((id) => {
     const r = document.querySelector('[data-lid="' + id + '"] .lista-sub');
     return r ? r.textContent.trim() : null;
   }, idGira);
-  ok('e la riga lo dice a chi scorre la lista', /ogni volta/.test(sottoRiga || ''), sottoRiga);
+  ok('e la riga lo dice a chi scorre la lista', /più volte/.test(sottoRiga || ''), sottoRiga);
 
   await p.evaluate(() => { document.getElementById('lez-del').click(); });
   await p.waitForTimeout(500);
@@ -258,8 +258,8 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     const b2 = document.querySelector('[data-expsalva]');
     return b2 ? b2.textContent.trim() : null;
   });
-  ok('la seconda volta il tasto dice «aggiorna», non «salva»',
-    /[Aa]ggiorna/.test(testoTasto || ''), testoTasto);
+  ok('la seconda volta il tasto dice «Segna la scoperta come misurata», non «Salva»',
+    /come misurata/.test(testoTasto || ''), testoTasto);
   const prima2 = await p.evaluate(() => LM.load().lezioni.length);
   await p.evaluate(() => { document.querySelector('[data-expsalva]').click(); });
   await p.waitForTimeout(600);

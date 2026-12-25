@@ -21,7 +21,7 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
   const metti = (k: Giorno | '') => {
     if (!k) return;
     LM.pianificaPasso(prog.id, passo.id, k);
-    toast('Passo messo ' + etichettaGiorno(k).toLowerCase() + '.', 0, 'calendar');
+    toast('Passo pianificato ' + etichettaGiorno(k).toLowerCase() + '.', 0, 'calendar');
     chiudiSheet(); aggiornaNav(); render();
   };
   const chip = (k: Giorno, et: string) =>
@@ -34,7 +34,7 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
   /* «dopodomani» o il nome del giorno: `etichettaGiorno` dice «Mer 12», e qui
      serve solo la prima parola */
   const fraDue = LM.addDays(oggi, 2);
-  const nomeFraDue = etichettaGiorno(fraDue).split(' ')[0] || 'Fra due giorni';
+  const nomeFraDue = etichettaGiorno(fraDue).split(' ')[0] || 'Tra due giorni';
 
   return (
     <div className="sc">
@@ -53,9 +53,9 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
         {gia ? (
           <button className="btn btn-mini btn-ghost" id="qp-togli" onClick={() => {
             LM.azioneInBacklog(gia.id);
-            toast('Passo tolto dal giorno.', 0, 'lista');
+            toast('Passo rimosso dal giorno.', 0, 'lista');
             chiudiSheet(); aggiornaNav(); render();
-          }}><Segno nome="x" dim={13} /> Togli dal giorno ({etichettaGiorno(gia.data).toLowerCase()})</button>
+          }}><Segno nome="x" dim={13} /> Rimuovi dal giorno ({etichettaGiorno(gia.data).toLowerCase()})</button>
         ) : null}
       </div>
     </div>

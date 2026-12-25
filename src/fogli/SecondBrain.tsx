@@ -5,7 +5,7 @@ import { usaLM } from '../pezzi/usaLM';
 import { collega, collegato, progetti, scambia, scollega, situazioneQui } from '../ponte/ponte';
 
 function fa(ts: number): string {
-  if (!ts) return 'non ancora';
+  if (!ts) return 'Mai';
   const m = Math.floor((Date.now() - ts) / 60000);
   return m < 1 ? 'adesso' : m < 60 ? m + ' min fa' : m < 1440 ? Math.floor(m / 60) + ' h fa' : Math.floor(m / 1440) + ' g fa';
 }
@@ -29,10 +29,10 @@ export default function SecondBrain() {
       {si ? <button type="button" className="gr-riga gr-agg gr-rosso cal-tasto" id="sb-scollega" onClick={() => { void scollega(); }}>Scollega</button> : null}
     </div>
     {q.errore ? <p className="gr-nota" role="status" id="sb-errore">{q.errore}</p> : null}
-    {!q.accesso ? <p className="gr-nota">Prima accedi a LifeMax con Google, da Impostazioni.</p> : null}
-    <div className="gr-titolo">Che cosa passa</div>
-    <p className="gr-nota">Al second brain va tutto quello che fai e scrivi qui: attività, abitudini, check-in, giornate, ore, scoperte e note. Lì si salva, e l’AI lo analizza. Impostazioni e calendari collegati restano qui.</p>
-    <p className="gr-nota">Da lì arrivano le cose che chiedi all’AI, già nel giorno giusto. Le sue proposte aspettano il tuo sì in «Da fare».</p>
-    {si ? <p className="gr-nota">Se scolleghi, le attività arrivate restano.</p> : null}
+    {!q.accesso ? <p className="gr-nota">Per collegare il second brain, accedi con Google da Impostazioni.</p> : null}
+    <div className="gr-titolo">Dati condivisi</div>
+    <p className="gr-nota">LifeMax invia al second brain attività, abitudini, check-in, giornate, ore, scoperte e note. L’intelligenza artificiale del second brain li analizza. Impostazioni e calendari non vengono inviati.</p>
+    <p className="gr-nota">Le attività che chiedi all’intelligenza artificiale compaiono nel giorno indicato. Le sue proposte restano in «Da fare» finché non le accetti.</p>
+    {si ? <p className="gr-nota">Se scolleghi il second brain, le attività ricevute restano.</p> : null}
   </>);
 }

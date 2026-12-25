@@ -2387,7 +2387,8 @@ button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: 
 .area-metriche { display: flex; gap: var(--s4); margin-top: var(--s0); }
 .area-metriche > div { display: flex; flex-direction: column; }
 .area-metriche b { font-size: var(--f-sezione); font-weight: var(--peso-display); letter-spacing: var(--l-titolo); font-variant-numeric: tabular-nums; }
-.area-metriche span { font-size: var(--f-micro); color: var(--inchiostro-muto); }
+.area-metriche span, .area-periodo { font-size: var(--f-micro); color: var(--inchiostro-muto); }
+.area-periodo { margin: var(--s1) 0 0; }
 
 /* Focus: gerarchia dei comandi (una azione dominante, resto recessivo) */
 .focus-primaria { margin-top: var(--s2); width: 100%; display: flex; justify-content: center; }

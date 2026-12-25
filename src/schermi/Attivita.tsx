@@ -48,8 +48,8 @@ function Linguetta({ id, ico, eti, n, attiva, onScegli }: {
 const MOSTRA = 4;
 type Esito = 'azione' | 'backlog' | 'scarta';
 const PORTE: { fai: Esito; ico: string; che: string; nota: string; piu: string }[] = [
-  { fai: 'azione', ico: 'target', che: 'Oggi', nota: 'la fai oggi', piu: ' sm-porta-si' },
-  { fai: 'backlog', ico: 'lista', che: 'Da fare', nota: 'più avanti', piu: '' },
+  { fai: 'azione', ico: 'target', che: 'Oggi', nota: 'da fare oggi', piu: ' sm-porta-si' },
+  { fai: 'backlog', ico: 'lista', che: 'Da fare', nota: 'da fare più avanti', piu: '' },
   { fai: 'scarta', ico: 'trash', che: 'Scarta', nota: 'non serve', piu: ' sm-porta-no' }
 ];
 
@@ -99,15 +99,15 @@ function Smista({ st }: { st: Stato }) {
       if (!LM.load().inbox.length) {
         schermo.att.tab = 'dafare';
         render();
-        toast('Tutto sistemato.', 0, 'check');
+        toast('Nessuna nota da sistemare.', 0, 'check');
         return;
       }
       render();
       animaIngresso(document.getElementById('att-corpo'));
     };
 
-    if (esito === 'scarta') { conAnnulla('Scartata.', 'trash', fatto); return; }
-    toast(esito === 'azione' ? 'Messa tra le cose di oggi.' : 'Aggiunta a «Da fare».',
+    if (esito === 'scarta') { conAnnulla('Nota scartata.', 'trash', fatto); return; }
+    toast(esito === 'azione' ? 'Nota aggiunta a Oggi.' : 'Attività aggiunta a «Da fare».',
       LM.XP_EVENTI.triage, esito === 'azione' ? 'arrowRight' : 'lista');
     fatto();
   };
@@ -145,7 +145,7 @@ function Smista({ st }: { st: Stato }) {
         </div>
       </div>
 
-      <div className="sm-scelte" role="group" aria-label="Che fine fa questa nota">
+      <div className="sm-scelte" role="group" aria-label="Cosa vuoi fare con questa nota">
         {PORTE.map((p) => (
           <button key={p.fai} className={'sm-porta' + p.piu} data-fai={p.fai} onClick={() => decidi(p.fai)}>
             <span className="sm-porta-ico"><Segno nome={p.ico} dim={18} /></span>
@@ -156,13 +156,13 @@ function Smista({ st }: { st: Stato }) {
       </div>
 
       {resto.length ? <>
-        <div className="lista-eti">In coda <span>{resto.length}</span></div>
+        <div className="lista-eti">Altre note da sistemare <span>{resto.length}</span></div>
         <div className="sm-coda">
           {resto.slice(0, MOSTRA).map((x) => <p key={x.id}>{x.testo}</p>)}
           {resto.length > MOSTRA &&
             <p className="sm-coda-piu">e {resto.length - MOSTRA === 1 ? 'un’altra' : 'altre ' + (resto.length - MOSTRA)}</p>}
         </div>
-      </> : <p className="lista-nota">Ultima della coda.</p>}
+      </> : <p className="lista-nota">È l’ultima nota da sistemare.</p>}
     </div>
   );
 }
@@ -193,7 +193,7 @@ function listaHtml(st: Stato, query: string): string {
     return '<div class="lista-eti">' + ris.length + (ris.length === 1 ? ' risultato' : ' risultati') + '</div>' +
       (ris.length
         ? '<div class="lista">' + ris.map((b) => attRigaHtml(b, {})).join('') + '</div>'
-        : vuoto(illoLente(), 'Nessun risultato.', 'Niente che contenga «' + esc(query.trim()) + '».',
+        : vuoto(illoLente(), 'Nessun risultato.', 'Nessuna attività contiene «' + esc(query.trim()) + '».',
           '<button class="btn" data-viaricerca>Cancella ricerca</button>'));
   }
   const g = LM.backlogPerImportanza({ areaId: areaFiltro() || 'tutte', tetto: 3 });
@@ -204,7 +204,7 @@ function listaHtml(st: Stato, query: string): string {
   const parch = g.parcheggio.filter(senzaEsito);
   const perse = g.ora.concat(g.poi, g.parcheggio).filter((x) => passaFiltro(x.b) && x.b.mancata);
   if (!ora.length && !poi.length && !parch.length && !perse.length) {
-    return '<p class="lista-nota">Niente in «' + esc(nomeFiltro()) + '».</p>' + completateHtml();
+    return '<p class="lista-nota">Nessuna attività in «' + esc(nomeFiltro()) + '».</p>' + completateHtml();
   }
 
   function gruppo(titolo: string, voci: Voce[], cls: string, opts?: { taglia?: boolean }): string {
@@ -226,7 +226,7 @@ function listaHtml(st: Stato, query: string): string {
     gruppo('Altre', poi, 'poi', { taglia: true }) +
     (parch.length
       ? '<button class="lista-eti lista-eti-btn" data-parcheggio="1" aria-expanded="' + apertoParcheggio + '">' +
-        'Inattive <span>' + parch.length + '</span>' +
+        'Non attive oggi <span>' + parch.length + '</span>' +
         '<span class="lista-chev' + (apertoParcheggio ? ' aperta' : '') + '">' + ICO('chevronGiu', 15) + '</span></button>' +
         '<div class="lista lista-parcheggio"' + (apertoParcheggio ? '' : ' hidden') + '>' +
         parch.map((x) => attRigaHtml(x.b, { motivo: x.i.motivo })).join('') + '</div>'
@@ -273,14 +273,14 @@ function DalSecondBrain() {
   const voci = proposte().slice(0, 3);
   if (!voci.length) return null;
   return (<div id="dal-second-brain">
-    <div className="lista-eti"><Segno nome="lightbulb" dim={11} />Dal second brain</div>
+    <div className="lista-eti"><Segno nome="lightbulb" dim={11} />Proposte dal second brain</div>
     <div className="lista">
       {voci.map((p) => {
         const pr = progetto(p.progetto);
         return (
           <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={pr ? pr.titolo : undefined} coda={<>
-            <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Non ora</button>
-            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
+            <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Ignora</button>
+            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Attività aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
           </>} />
         );
       })}
@@ -313,7 +313,7 @@ function DaFare({ st }: { st: Stato }) {
     const fatta = t.closest('[data-bkfatta]');
     if (fatta) {
       const id = fatta.getAttribute('data-bkfatta') || '';
-      conAnnulla('Fatta.', 'check', () => {
+      conAnnulla('Attività completata.', 'check', () => {
         const a = LM.backlogInOggi(id);
         if (a) LM.completaAzione(a.id);
       });
@@ -327,18 +327,18 @@ function DaFare({ st }: { st: Stato }) {
       if (!it) return;
       if (it.steps && it.steps.length) {
         const passo = LM.prossimoPassoInOggi(id);
-        toast(passo ? 'Prossimo passo portato in Oggi.'
-          : 'Nessun passo da fare: sono tutti in agenda o completati.', 0, passo ? 'arrowRight' : 'check');
+        toast(passo ? 'Prossimo passo aggiunto a Oggi.'
+          : 'Nessun passo da aggiungere: sono tutti pianificati o completati.', 0, passo ? 'arrowRight' : 'check');
       } else {
         LM.backlogInOggi(id);
-        toast('Aggiunta a Oggi.', 0, 'arrowRight');
+        toast('Attività aggiunta a Oggi.', 0, 'arrowRight');
       }
       aggiornaNav();
       return;
     }
     if (t.closest('[data-completate]')) { schermo.att.completateAperte = !schermo.att.completateAperte; ridisegna((n) => n + 1); return; }
     const riapri = t.closest('[data-riapri]');
-    if (riapri) { LM.ripristinaArchivio(riapri.getAttribute('data-riapri') || ''); toast('Riaperta.', 0, 'lista'); aggiornaNav(); return; }
+    if (riapri) { LM.ripristinaArchivio(riapri.getAttribute('data-riapri') || ''); toast('Attività riaperta.', 0, 'lista'); aggiornaNav(); return; }
     if (t.closest('[data-viaricerca]')) {
       schermo.att.query = ''; setQ('');
       const campo = document.getElementById('att-q');
@@ -375,28 +375,28 @@ function DaFare({ st }: { st: Stato }) {
 
   if (!totale) {
     return (<>
-      <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
+      <Aggiunta id="agg-bk" segnaposto="Nuova attività" opzioni={opzDaFare()} />
       <DalSecondBrain />
-      <div {...html(vuoto(illoInbox(), 'Nessuna attività.', 'Aggiungine una qui sopra' +
+      <div {...html(vuoto(illoInbox(), 'Nessuna attività.', 'Aggiungi un’attività' +
         (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.')))} />
       <div onClick={tocca} {...html(completateHtml())} />
     </>);
   }
 
   return (<>
-      <Aggiunta id="agg-bk" segnaposto="Nuova attività…" opzioni={opzDaFare()} />
+      <Aggiunta id="agg-bk" segnaposto="Nuova attività" opzioni={opzDaFare()} />
       <DalSecondBrain />
       <div className="att-barra">
         {cerca ? (
           <label className="att-cerca">
             <Segno nome="lente" />
-            <input type="text" id="att-q" placeholder="Cerca…" aria-label="Cerca un’attività"
+            <input type="text" id="att-q" placeholder="Cerca" aria-label="Cerca un’attività"
               value={q} onChange={(e) => { schermo.att.query = e.target.value; setQ(e.target.value); }} />
           </label>
         ) : null}
         <button className={'att-filtro' + (schermo.att.area === 'tutte' ? '' : ' on')} id="att-filtro"
           aria-haspopup="dialog"
-          onClick={() => apriFoglio('Guarda solo', 'filtri', { dopo: () => ridisegna((n) => n + 1) })}>
+          onClick={() => apriFoglio('Mostra solo', 'filtri', { dopo: () => ridisegna((n) => n + 1) })}>
           <Segno nome="imbuto" />
           <span>{nomeFiltro()}</span>
           <span className="lista-chev"><Segno nome="chevronGiu" /></span>
@@ -414,7 +414,7 @@ function cartaOggi(h: Abitudine, tk: string): string {
   const ar = areaById(h.areaId), o = LM.oraAbitudine(h, tk as never), fatta = !!h.fatti[tk];
   const serie = LM.streakAbitudine(h);
   return '<div class="ab-carta' + (fatta ? ' fatta' : '') + '" style="--c-area:' + LM.coloreArea(ar) + '">' +
-    '<button class="ab-spunta" data-toggle-ab="' + h.id + '" aria-pressed="' + fatta + '" aria-label="' + (fatta ? 'Togli la spunta a ' : 'Fatta: ') + esc(h.testo) + '">' + ICO('check', 13) + '</button>' +
+    '<button class="ab-spunta" data-toggle-ab="' + h.id + '" aria-pressed="' + fatta + '" aria-label="' + (fatta ? 'Segna come da fare: ' : 'Segna come completata: ') + esc(h.testo) + '">' + ICO('check', 13) + '</button>' +
     '<button class="ab-apri" data-abdett="' + h.id + '"><span class="ab-nome">' + esc(h.testo) + '</span>' +
     '<span class="ab-sub">' + (o ? '<b class="ab-ora">' + esc(o) + '</b><span class="ab-punto">·</span>' : '') + ICO(ar.icona, 11) + esc(ar.nome) +
     (serie > 0 ? '<span class="ab-serie">' + ICO('flame', 11, 'fiamma') + serie + '</span>' : '') + '</span></button>' +
@@ -488,7 +488,7 @@ function Abitudini({ st }: { st: Stato }) {
       const sp = t.closest('[data-toggle-ab]');
       if (sp) {
         feedbackSpunta(e, LM.completaAbitudine(sp.getAttribute('data-toggle-ab') || ''),
-          'Fatta. Continua così', 'flame');
+          'Abitudine completata', 'flame');
         ridisegna((n) => n + 1);
         return;
       }
@@ -513,16 +513,16 @@ function Abitudini({ st }: { st: Stato }) {
           {quota > 0 ? <circle cx="32" cy="32" r="26" className="ab-anello-pieno" strokeDasharray={(C * quota).toFixed(1) + ' ' + C.toFixed(1)} transform="rotate(-90 32 32)" /> : null}
         </svg>
         <div className="ab-testa-testo">
-          <b>{tutte ? 'Fatte tutte' : fatte + ' di ' + oggi.length}</b>
-          <span>{tutte ? 'per oggi ci sei' : 'oggi'}</span>
+          <b>{tutte ? 'Tutte completate' : fatte + ' di ' + oggi.length}</b>
+          <span>{tutte ? 'per oggi' : 'oggi'}</span>
         </div>
       </div>
     ) : null}
     {oggi.length ? <div className="ab-oggi" {...html(ordinate.map((h) => cartaOggi(h, tk)).join(''))} /> : (st.abitudini.length
       ? <div className="vuoto">Nessuna abitudine oggi.</div>
-      : <div {...html(vuoto(illoSettimana(), 'Nessuna abitudine.', 'Scrivine una piccola: torna da sola nei giorni che scegli.'))} />)}
+      : <div {...html(vuoto(illoSettimana(), 'Nessuna abitudine.', 'Aggiungi un’abitudine semplice. Compare nei giorni che scegli.'))} />)}
     <div className="ab-nuova">
-      <Aggiunta id="agg-ab" segnaposto="Nuova abitudine…" opzioni={opzioni} />
+      <Aggiunta id="agg-ab" segnaposto="Nuova abitudine" opzioni={opzioni} />
     </div>
     {altre.length ? <>
       <div className="gr-titolo">Altri giorni</div>
@@ -530,7 +530,7 @@ function Abitudini({ st }: { st: Stato }) {
     </> : null}
     {finite.length ? (
       <details className="ab-finite">
-        <summary className="gr-titolo">Finite <span className="lista-eti-n">{finite.length}</span></summary>
+        <summary className="gr-titolo">Terminate <span className="lista-eti-n">{finite.length}</span></summary>
         <div className="gr" {...html(finite.map((h) => rigaAltra(h, true)).join(''))} />
       </details>
     ) : null}

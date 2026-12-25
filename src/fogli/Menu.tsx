@@ -30,7 +30,7 @@ function Chip() {
   const y = statoSync();
   return (
     <button type="button" className={'sync-chip sync-chip-largo ' + y.cls} data-diag="1"
-      title={y.title || 'Mostra cosa sta succedendo'} onClick={() => apriDiagnostica()}>
+      title={y.title || 'Mostra stato del salvataggio'} onClick={() => apriDiagnostica()}>
       <Segno nome={y.ico} dim={13} /> {y.testo}<Segno nome="arrowRight" dim={13} />
     </button>
   );
@@ -44,11 +44,11 @@ function Account() {
     const chi = c.user;
     return (<>
       <div className="menu-account">
-        <Segno nome="cloudCheck" /> Connesso come <b>{chi.name || chi.email}</b>
+        <Segno nome="cloudCheck" /> Accesso come <b>{chi.name || chi.email}</b>
         <button className="btn btn-mini btn-ghost" id="menu-esci" onClick={() => {
           chiudiSheet();
           void Promise.resolve(window.LMCloud ? window.LMCloud.signOut() : undefined).then((esito) => {
-            if (esito !== 'in-attesa') toast('Hai effettuato la disconnessione.', 0, 'logout');
+            if (esito !== 'in-attesa') toast('Uscita completata.', 0, 'logout');
           });
         }}><Segno nome="logout" /> Esci</button>
       </div>
@@ -61,7 +61,7 @@ function Account() {
         onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}>
         <Disegno svg={GOOGLE_G(15)} /> Accedi con Google
       </button>
-      <div className="imp-nota">Accedi per ritrovare i tuoi dati su tutti i dispositivi.</div>
+      <div className="imp-nota">Accedi per avere i tuoi dati su tutti i dispositivi.</div>
     </>);
   }
   return <div className="fondo-locale"><Segno nome="soloQui" dim={13} /> Dati salvati su questo dispositivo</div>;

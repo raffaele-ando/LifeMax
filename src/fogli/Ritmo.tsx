@@ -75,7 +75,7 @@ function PastoRiga({ p, i, onCambia, onTogli }: {
         onChange={(e) => onCambia(i, { durata: e.target.value })}>
         {DURATE.map((o) => <option key={String(o.v)} value={String(o.v)}>{o.t}</option>)}
       </select>
-      <button className="gr-via" data-pdel={i} aria-label={'Togli ' + p.nome}
+      <button className="gr-via" data-pdel={i} aria-label={'Rimuovi ' + p.nome}
         onClick={() => onTogli(i)}><Segno nome="x" dim={13} /></button>
     </div>
   );

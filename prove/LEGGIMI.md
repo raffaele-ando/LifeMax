@@ -461,6 +461,9 @@ genera le chiavi, in un browser vero).
     dispositivo); il timer avviato o fermato sul computer compare sul
     telefono aperto in meno di due secondi; e il telefono che si apre passa
     dai suoi dati a quelli di adesso, timer compreso, in un passo solo.
+  · `parole.js` — I TESTI DELL'APP seguono «Le parole» di DESIGN.md: niente
+    prima persona, niente gergo, un nome solo per ogni cosa, puntini solo per
+    quello che è in corso. Legge i sorgenti, non apre il browser.
   · `spazio-pieno.js` — LA MEMORIA DEL BROWSER PIENA E IL REGISTRO CHE
     PARLAVA TROPPO (dicembre 2026, un registro tecnico vero: «5013 KB di
     LifeMax», e dentro il corpo di una richiesta di Firestore). Una vita

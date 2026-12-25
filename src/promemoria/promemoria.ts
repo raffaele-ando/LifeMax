@@ -244,15 +244,15 @@ function ritualiAperti(): RitualeAperto[] {
   const out: RitualeAperto[] = [];
   if (!(s.pianoMattina || {})[oggi]) {
     out.push({ id: 'mattina', ora: ora('mattina'),
-      titolo: 'Piano del giorno', corpo: 'Scegli le azioni di oggi, e la prima cosa.', vai: '#/rituali' });
+      titolo: 'Piano del giorno', corpo: 'Scegli le attività di oggi e la più importante.', vai: '#/rituali' });
   }
   if (!(s.checkins || []).some(function (c) { return c.data === oggi; })) {
     out.push({ id: 'checkin', ora: ora('checkin'),
-      titolo: 'Check-in', corpo: 'Come stai adesso? Trenta secondi.', vai: '#/rituali' });
+      titolo: 'Check-in', corpo: 'Registra energia, concentrazione e umore.', vai: '#/rituali' });
   }
   if (!(s.reviewSera || {})[oggi]) {
     out.push({ id: 'sera', ora: ora('sera'),
-      titolo: 'Fine giornata', corpo: 'Com’è andata: una vittoria e un ostacolo. Due righe.', vai: '#/rituali' });
+      titolo: 'Fine giornata', corpo: 'Scrivi cosa è andato bene e cosa ti ha ostacolato.', vai: '#/rituali' });
   }
   return out;
 }
@@ -300,7 +300,7 @@ function piano(): VoceDelPiano[] {
   const mit = (s.azioni || []).filter(function (a) { return a.data === oggi && a.mit && !a.done; })[0];
   if (mit && acceso('mit')) {
     voci.push({ id: 'mit', ora: ora('mit'), ripete: false, giorni: [],
-      titolo: 'La cosa più importante di oggi', corpo: mit.testo, vai: '#/oggi' });
+      titolo: 'Priorità di oggi', corpo: mit.testo, vai: '#/oggi' });
   }
 
   /* le abitudini CON un orario: sono quelle che hai deciso di ancorare a un
@@ -311,7 +311,7 @@ function piano(): VoceDelPiano[] {
     /* `abitudiniAperte(true)` ha già scartato quelle senza orario: qui `ora`
        c'è per costruzione, e il ripiego non deve poter cambiare il piano */
     voci.push({ id: 'ab-' + h.id, ora: h.ora || ('09:00' as Ora), ripete: true, giorni: (h.giorni || []).slice(),
-      titolo: h.testo, corpo: 'È l’ora.', vai: '#/rituali' });
+      titolo: h.testo, corpo: 'È l’ora di questa abitudine.', vai: '#/rituali' });
   });
 
   /* La nota fissa, se accesa: una sola voce al giorno, di prima mattina.
@@ -387,9 +387,9 @@ function fissa(vero: boolean): void {
 }
 function testoFissa(): { titolo: string; corpo: string } {
   const r = restano();
-  if (!r.n) return { titolo: 'Per oggi ci sei', corpo: 'Niente di aperto.' };
+  if (!r.n) return { titolo: 'Attività di oggi completate', corpo: 'Nessuna attività rimasta.' };
   return {
-    titolo: r.righe[0] || (r.n + (r.n === 1 ? ' cosa aperta' : ' cose aperte')),
+    titolo: r.righe[0] || (r.n + (r.n === 1 ? ' attività rimasta' : ' attività rimaste')),
     corpo: r.righe.slice(1).join(' · ') || 'Tocca per aprire.'
   };
 }

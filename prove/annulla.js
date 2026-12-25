@@ -80,10 +80,10 @@ ok('gli XP scendono in totale', fin.xp<xpT0, xpT0+' → '+fin.xp);
 ok('e scendono sul giorno giusto, non su oggi',
   (await p.evaluate(k=>LM.load().xpPerGiorno[k]||0, ieri.data))<xpG0, xpG0+' → '+await p.evaluate(k=>LM.load().xpPerGiorno[k]||0, ieri.data));
 const tst=await p.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
-ok('niente conferma da leggere, e si può rimettere', tst.some(x=>/Rimetti/.test(x)) && !(await p.evaluate(()=>!!document.querySelector('.avviso'))), JSON.stringify(tst));
-await p.evaluate(()=>{const b=[...document.querySelectorAll('.toast button')].find(x=>/Rimetti/.test(x.textContent));if(b)b.click();});
+ok('niente conferma da leggere, e si può rimettere', tst.some(x=>/Ripeti/.test(x)) && !(await p.evaluate(()=>!!document.querySelector('.avviso'))), JSON.stringify(tst));
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.toast button')].find(x=>/Ripeti/.test(x.textContent));if(b)b.click();});
 await p.waitForTimeout(700);
-ok('«Rimetti» rimette la spunta di quel giorno', (await p.evaluate(id=>LM.load().azioni.find(x=>x.id===id).done, ieri.id))===true);
+ok('«Ripeti» rimette la spunta di quel giorno', (await p.evaluate(id=>LM.load().azioni.find(x=>x.id===id).done, ieri.id))===true);
 
 console.log('\nUNA NOTA VECCHIA SI TOGLIE, GLI ALTRI GIORNI RESTANO');
 await p.evaluate(()=>{localStorage.clear();LM.seedDemo();});await p.reload();await p.waitForTimeout(800);
@@ -145,11 +145,11 @@ const fatte1=await p.evaluate(tit=>{
 }, titolo);
 ok('la cosa non è più fatta', fatte1===0, fatte1+' ancora fatte (titolo: '+titolo.trim()+')');
 const toast=await p.evaluate(()=>[...document.querySelectorAll('.toast')].map(x=>x.textContent.replace(/\s+/g,' ').trim()));
-ok('e il messaggio offre di rimettere', toast.some(x=>/Rimetti/.test(x)), JSON.stringify(toast));
+ok('e il messaggio offre di rimettere', toast.some(x=>/Ripeti/.test(x)), JSON.stringify(toast));
 
 console.log('\nL’ANNULLA DELL’ANNULLA');
 /* l'ultimo messaggio in pila: quello di questo annulla, non di quelli prima */
-await p.evaluate(()=>{const b=[...document.querySelectorAll('.toast button')].filter(x=>/Rimetti/.test(x.textContent)).pop();if(b)b.click();});
+await p.evaluate(()=>{const b=[...document.querySelectorAll('.toast button')].filter(x=>/Ripeti/.test(x.textContent)).pop();if(b)b.click();});
 await p.waitForTimeout(800);
 ok('rimette com’era', (await p.evaluate(()=>LM.load().xp))===xp1, String(await p.evaluate(()=>LM.load().xp)));
 
@@ -182,7 +182,7 @@ const rigaUno=await p.evaluate(()=>{const r=[...document.querySelectorAll('.diar
 ok('la riga di «Uno» si annulla dal punto di ritorno', rigaUno==='ok', rigaUno);
 await p.waitForTimeout(700);
 const avv=await p.evaluate(()=>{const a=document.querySelector('.avviso');return a?a.textContent.replace(/\s+/g,' ').trim():null;});
-ok('chiede conferma e dice quante rientrano', avv && /anche quello che hai fatto dopo: 2/.test(avv), avv);
+ok('chiede conferma e dice quante rientrano', avv && /anche le 2 successive/.test(avv), avv);
 await p.evaluate(()=>{const b=document.querySelector('.avv-si');if(b)b.click();});await p.waitForTimeout(900);
 const restano=await p.evaluate(()=>LM.load().azioni.filter(a=>['Uno','Due','Tre'].indexOf(a.testo)>=0).map(a=>a.testo));
 ok('tornando indietro rientrano tutte e tre', restano.length===0, JSON.stringify(restano));

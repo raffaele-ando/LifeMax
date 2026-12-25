@@ -62,6 +62,27 @@ const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  
   { const r = await p.evaluate(() => { const qui = JSON.parse(JSON.stringify(LM.load())), la = JSON.parse(JSON.stringify(qui)), x = la.azioni.find((q) => q.testo === 'Normale'); la.azioni = la.azioni.filter((q) => q !== x); la.cancellati.push({ k: 'azioni', chiave: 'i' + x.id, ts: (x.aggiornata || Date.now()) + 1, vivo: false }); la.updatedAt = Date.now() + 5; LM.hydrate(la, false); const s = LM.load(); LM.hydrate(la, false); return [s.azioni.some((q) => q.id === x.id), LM.load().archivio.filter((q) => q.riga === 'i' + x.id && !q.campo).length]; }); ok('tolta su un altro dispositivo: via dagli elenchi, una volta sola in archivio', r[0] === false && r[1] === 1, r.join()); }
   { const r = await p.evaluate(() => { for (let i = 0; i < 2500; i++) { const b = LM.aggiungiBacklog('Cosa numero ' + i, 'studio'); LM.load().backlog.pop(); void b; if (i % 50 === 49) LM.save(); } LM.save(); const s = LM.load(); for (let i = 0; i < 2500; i++) s.lezioni.push({ id: 'z' + i, testo: 'Riga ' + i + ' da archiviare', verso: 'si', creata: 1, aggiornata: 1 }); LM.save(); s.lezioni = []; LM.save(); return s.archivio.length; }); const pr = await p.evaluate(() => localStorage.getItem('lifemax.v2').length); await apri(); const d = await p.evaluate(() => LM.load().archivio.length); ok('migliaia di voci: compresse, e tutte ancora lì dopo un riavvio', d === r && d > 2500, r + ' ' + d + ' ' + pr); }
   { const r = await p.evaluate(() => { LM.reset(true); return LM.load().archivio.length; }); await apri(); ok('solo «Azzera tutto» lo svuota', r === 0 && await p.evaluate(() => LM.load().archivio.length) === 0, String(r)); }
+  /* LE PAROLE SONO CAMBIATE (dicembre 2026), il diario no: una riga scritta
+     prima e una scritta adesso si riconoscono tutte e due, e nessuna esce due volte */
+  { await p.evaluate(() => localStorage.clear()); await apri();
+    const r = await p.evaluate(() => {
+      LM.reset(); const s = LM.load(), t = Date.now() - 3 * 86400000; s.onboarded = true;
+      const voce = (n, i) => ({ id: 'x' + i, ts: t + i, da: 'inbox', riga: 'i' + n, perche: 'smistata', dato: { id: n, testo: n, creata: t } });
+      s.archivio.push(voce('Nota vecchia', 1), voce('Nota nuova', 2));
+      s.registro.push({ ts: t + 1, cat: 'inbox', testo: 'Smistata in Oggi: «Nota vecchia»', imp: true }, { ts: t + 2, cat: 'inbox', testo: 'Nota spostata in Oggi: «Nota nuova»', imp: true }, { ts: t + 3, cat: 'dati', testo: 'Annullata la review della sera', imp: true });
+      LM.save();
+      const ev = LM.diario(0, true).flatMap((g) => g.eventi), quante = (n) => ev.filter((e) => String(e.testo || '').includes(n)).length;
+      return [quante('Nota vecchia'), quante('Nota nuova'), quante('Annullata la review della sera')];
+    });
+    ok('righe scritte con le parole di prima e di adesso: ognuna una volta sola', r.join() === '1,1,1', r.join()); }
+  { const r = await p.evaluate(() => {
+      const V = { studio: 'Studio / Università', salute: 'Salute & Sport', altro: 'Altro / Esplorazione' }, esiti = [];
+      LM.reset(); const base = JSON.stringify(LM.load());
+      const stato = (vecchi, dt) => { const s = JSON.parse(base); s.updatedAt = Date.now() + dt; if (vecchi) s.aree.forEach((a) => { if (V[a.id]) a.nome = V[a.id]; }); return s; };
+      [-1e6, 1e6].forEach((dt) => { LM.hydrate(JSON.parse(base), true); LM.hydrate(stato(true, dt), false); esiti.push(LM.load().aree[0].nome); LM.hydrate(stato(true, 0), true); LM.hydrate(stato(false, dt), false); esiti.push(LM.load().aree[0].nome); });
+      return esiti;
+    });
+    ok('un dispositivo nuovo non rinomina le aree di chi c’era già', r.every((x) => x === 'Studio / Università'), r.join(' · ')); }
   /* IL DIARIO dal primo giorno: ogni cosa al suo giorno, e in fretta anche dopo anni */
   { await p.evaluate(() => localStorage.clear()); await apri();
     const r = await p.evaluate(() => { LM.reset(); const s = LM.load(), t = LM.todayKey(), g = (n) => LM.addDays(t, -n), ms = (n) => new Date(g(n) + 'T10:00:00').getTime(); s.onboarded = true;

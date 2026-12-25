@@ -15,24 +15,24 @@ import type { CopiaNelCloud } from '../nuvola/nuvola';
 import { avviso, chiudiSheet, applicaTema, render, toast, senzaSpazio } from '../app/app';
 
 const MOTIVI: Record<string, string> = {
-  'prima-azzeramento': 'prima della cancellazione',
-  'prima-import': 'prima di un import',
+  'prima-azzeramento': 'prima di eliminare tutti i dati',
+  'prima-import': 'prima di importare dati',
   'prima-del-ripristino': 'prima di un ripristino',
   'prima-di-adottare-cloud': 'prima di caricare dal cloud',
   'questo-dispositivo-prima-di-adottare-cloud': 'prima di caricare dal cloud',
   'prima-di-aggiornamento-da-altro-dispositivo': 'prima di un aggiornamento da un altro dispositivo',
-  'prima-di-unire-col-cloud': 'prima di unire con il cloud',
-  'prima-di-riprendere-una-copia-dal-cloud': 'prima di riprendere una copia dal cloud',
-  'prima-di-sostituire-con-una-copia-dal-cloud': 'prima di sostituire con una copia dal cloud',
-  'prima-di-togliere-i-dati-di-esempio': 'prima di togliere i dati di esempio',
-  'prima-di-sfoltire-il-registro': 'prima di fare spazio',
-  'prima-di-riprendere-il-profilo': 'prima di riprendere il profilo',
-  'prima-di-cambiare-il-profilo': 'prima di cambiare nome o visione',
+  'prima-di-unire-col-cloud': 'prima della sincronizzazione',
+  'prima-di-riprendere-una-copia-dal-cloud': 'prima di aggiungere dati da un backup nel cloud',
+  'prima-di-sostituire-con-una-copia-dal-cloud': 'prima di sostituire i dati con un backup nel cloud',
+  'prima-di-togliere-i-dati-di-esempio': 'prima di rimuovere i dati di esempio',
+  'prima-di-sfoltire-il-registro': 'prima di liberare spazio',
+  'prima-di-riprendere-il-profilo': 'prima di ripristinare il profilo',
+  'prima-di-cambiare-il-profilo': 'prima di cambiare nome o obiettivo',
   'primo-accesso-di-un-dispositivo': 'prima del primo accesso di un dispositivo',
-  'prima-di-dividere-il-documento': 'prima di passare al cloud diviso in pezzi',
-  'copia-del-giorno': 'copia del giorno',
-  'prima-di-sostituire-con-una-copia': 'prima di sostituire con una copia',
-  'prima-di-riprendere-una-copia': 'prima di riprendere una copia',
+  'prima-di-dividere-il-documento': 'prima di un aggiornamento dell’app',
+  'copia-del-giorno': 'backup del giorno',
+  'prima-di-sostituire-con-una-copia': 'prima di sostituire i dati con un backup',
+  'prima-di-riprendere-una-copia': 'prima di aggiungere dati da un backup',
   'prima-di-entrare-nell-account': 'prima di entrare nell’account',
   'uscita-dall-account': 'all’uscita dall’account'
 };
@@ -57,42 +57,42 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
   return (
     <div className="backup-riga" key={String(b.id)}>
       <div><b>{quando(b.ts || b.salvato)}</b><small>{b.ricchezza} elementi · {chi}{b.motivo && MOTIVI[b.motivo] ? ' · ' + MOTIVI[b.motivo] : ''}</small></div>
-      <Tasto testo="Riprendi il profilo" misura="mini" dati={{ 'data-cloudprof': String(b.id) }} onClick={() => {
+      <Tasto testo="Ripristina il profilo" misura="mini" dati={{ 'data-cloudprof': String(b.id) }} onClick={() => {
         avviso({
-          titolo: 'Riprendere il profilo di questa copia?',
-          testo: 'Tornano il nome' + (b.nome ? ' (' + b.nome + ')' : '') + ', la visione, la sveglia, il tema e le altre impostazioni di quella copia, su tutti i tuoi dispositivi. Le cose fatte, i voti e il diario restano come sono adesso. Prima faccio un backup.',
-          azione: 'Riprendi il profilo'
+          titolo: 'Ripristinare il profilo da questo backup?',
+          testo: 'Cambiano nome' + (b.nome ? ' (' + b.nome + ')' : '') + ', obiettivo, sveglia, tema e altre impostazioni, su tutti i tuoi dispositivi. Attività, voti e Diario restano uguali. Prima si crea un backup.',
+          azione: 'Ripristina il profilo'
         }, function vai() {
           void puo.profilo(b.id, !!b.vecchia).then((fatto) => {
-            if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('riprendere il profilo', vai); return; }
+            if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('ripristinare il profilo', vai); return; }
             chiudiSheet(); applicaTema(); render();
-            toast(fatto ? 'Profilo ripreso.' : 'Non sono riuscito a riprenderlo.', 0, fatto ? 'cloudCheck' : 'alert');
+            toast(fatto ? 'Profilo ripristinato.' : 'Profilo non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'alert');
           });
         });
       }} />
-      <Tasto testo="Riprendi tutto" misura="mini" piu="btn-ghost" dati={{ 'data-cloudbk': String(b.id) }} onClick={() => {
+      <Tasto testo="Aggiungi i dati mancanti" misura="mini" piu="btn-ghost" dati={{ 'data-cloudbk': String(b.id) }} onClick={() => {
         avviso({
-          titolo: 'Riprendere tutta questa copia?',
-          testo: 'Quello che c’è nella copia e adesso manca viene aggiunto, su tutti i tuoi dispositivi. Non viene tolto niente.',
-          azione: 'Riprendi tutto'
+          titolo: 'Aggiungere i dati mancanti?',
+          testo: 'L’app aggiunge i dati del backup che adesso mancano, su tutti i tuoi dispositivi. I dati attuali restano.',
+          azione: 'Aggiungi i dati mancanti'
         }, function vai() {
           void puo.riprendi(b.id, !!b.vecchia).then((fatto) => {
-            if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('riprendere la copia', vai); return; }
+            if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('aggiungere i dati mancanti', vai); return; }
             chiudiSheet(); render();
-            toast(fatto ? 'Copia ripresa e unita.' : 'Non sono riuscito a riprenderla.', 0, fatto ? 'cloudCheck' : 'alert');
+            toast(fatto ? 'Dati mancanti aggiunti.' : 'Dati non aggiunti. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'alert');
           });
         });
       }} />
-      <Tasto testo="Sostituisci" misura="mini" piu="btn-ghost" dati={{ 'data-cloudsost': String(b.id) }} onClick={() => {
+      <Tasto testo="Sostituisci tutti i dati" misura="mini" piu="btn-ghost" dati={{ 'data-cloudsost': String(b.id) }} onClick={() => {
         avviso({
-          titolo: 'Sostituire con questa copia?',
-          testo: 'I dati attuali verranno salvati in un backup e sostituiti da questa copia, su tutti i tuoi dispositivi. Quello che hai fatto dopo quella data non ci sarà più (resta nel backup).',
-          azione: 'Sostituisci', pericolo: true
+          titolo: 'Sostituire tutti i dati con questo backup?',
+          testo: 'La sostituzione vale su tutti i tuoi dispositivi. I dati attuali, compresi quelli più recenti del backup, restano in un nuovo backup.',
+          azione: 'Sostituisci tutti i dati', pericolo: true
         }, function vai() {
           void puo.sostituisci(b.id, !!b.vecchia).then((fatto) => {
             if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('sostituire i dati', vai); return; }
             chiudiSheet(); applicaTema(); render();
-            toast(fatto ? 'Fatto: adesso ci sono solo i dati di quella copia.' : 'Non sono riuscito a sostituire.',
+            toast(fatto ? 'Dati sostituiti con il backup.' : 'Dati non sostituiti. Riprova.',
               0, fatto ? 'cloudCheck' : 'alert');
           });
         });
@@ -133,29 +133,29 @@ function Cloud() {
   );
   return (<>
     {eti(stato === 'arrivate' && righe.length ? righe.length : null)}
-    {stato === 'attesa' ? <div className="imp-nota" style={{ margin: 0 }}>Sto guardando…</div> : null}
-    {stato === 'arrivate' && !righe.length ? <div className="imp-nota" style={{ margin: 0 }}>Nessuna copia online, per ora. Ne faccio una al giorno, e una prima di ogni ripristino; tengo le ultime trenta del giorno, e dieci delle altre.</div> : null}
+    {stato === 'attesa' ? <div className="imp-nota" style={{ margin: 0 }}>Ricerca dei backup in corso…</div> : null}
+    {stato === 'arrivate' && !righe.length ? <div className="imp-nota" style={{ margin: 0 }}>Nessun backup nel cloud. L’app ne crea uno al giorno e uno prima di ogni ripristino. Conserva gli ultimi 30 giornalieri, gli ultimi 10 degli altri e uno per ogni mese.</div> : null}
     {righe.length ? (<>
       <div className="imp-nota" style={{ margin: 0 }}>
-        <b>Riprendi il profilo</b> rimette solo nome, visione, sveglia, tema e impostazioni.{' '}
-        <b>Riprendi tutto</b> aggiunge quello che manca e non toglie niente.{' '}
-        <b>Sostituisci</b> mette la copia al posto di tutto.
+        <b>Ripristina il profilo</b> cambia solo nome, obiettivo, sveglia, tema e impostazioni.{' '}
+        <b>Aggiungi i dati mancanti</b> conserva i dati attuali.{' '}
+        <b>Sostituisci tutti i dati</b> conserva solo i dati del backup.
       </div>
       <div className="backup-lista">{righe.map((b) => <RigaCopia key={b.id} b={b} puo={puo} />)}</div>
     </>) : null}
     {vecchie === 'no' ? (
-      <Tasto testo="Cerca anche le copie di prima (fino a novembre 2026)" misura="mini" piu="btn-ghost" dati={{ 'data-cloudvecchie': '1' }} onClick={() => {
+      <Tasto testo="Cerca backup fino a novembre 2026" misura="mini" piu="btn-ghost" dati={{ 'data-cloudvecchie': '1' }} onClick={() => {
         setVecchie('cerco');
         void puo.vecchie().then((arr) => setVecchie(arr));
       }} />
     ) : vecchie === 'cerco' ? (
-      <div className="imp-nota" style={{ margin: 0 }}>Cerco le copie di prima… sono intere, può volerci un po’.</div>
+      <div className="imp-nota" style={{ margin: 0 }}>Ricerca dei backup precedenti in corso… Può richiedere qualche minuto.</div>
     ) : vecchie.length ? (<>
-      <div className="lista-eti"><Segno nome="archivio" dim={11} />Copie di prima <span>{vecchie.length}</span></div>
-      <div className="imp-nota" style={{ margin: 0 }}>Copie prese dalla versione di prima dell’app. Se il tuo profilo è stato azzerato, cerca qui una copia col tuo nome e usa «Riprendi il profilo».</div>
+      <div className="lista-eti"><Segno nome="archivio" dim={11} />Backup precedenti <span>{vecchie.length}</span></div>
+      <div className="imp-nota" style={{ margin: 0 }}>Backup creati da una versione precedente. Se il tuo profilo è vuoto, cerca un backup con il tuo nome e tocca «Ripristina il profilo».</div>
       <div className="backup-lista">{vecchie.map((b) => <RigaCopia key={'v' + b.id} b={b} puo={puo} />)}</div>
     </>) : (
-      <div className="imp-nota" style={{ margin: 0 }}>Nessuna copia di prima nel cloud.</div>
+      <div className="imp-nota" style={{ margin: 0 }}>Nessun backup precedente nel cloud.</div>
     )}
   </>);
 }
@@ -172,13 +172,13 @@ export default function Backup() {
             <Tasto testo="Ripristina" misura="mini" dati={{ 'data-ts': String(b.ts) }} onClick={() => {
               avviso({
                 titolo: 'Ripristinare questo backup?',
-                testo: 'I dati attuali verranno salvati in un nuovo backup.',
+                testo: 'I dati attuali restano in un nuovo backup.',
                 azione: 'Ripristina'
               }, function ripristina() {
                 /* senza spazio per la copia di adesso non si ripristina (V4-02) */
                 if (!LM.restoreBackup(b.ts)) {
-                  if (LM.motivoFermo() === 'spazio') senzaSpazio('ripristinare', ripristina);
-                  else toast('Non sono riuscito a ripristinarlo.', 0, 'alert');
+                  if (LM.motivoFermo() === 'spazio') senzaSpazio('ripristinare il backup', ripristina);
+                  else toast('Backup non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, 'alert');
                   return;
                 }
                 chiudiSheet(); applicaTema(); render();
@@ -189,7 +189,7 @@ export default function Backup() {
         ))}
       </div>
     ) : (
-      <div className="imp-nota" style={{ margin: 0 }}>Non ci sono ancora backup. Vengono creati automaticamente ogni volta che i dati stanno per essere sostituiti.</div>
+      <div className="imp-nota" style={{ margin: 0 }}>Nessun backup. L’app ne crea uno ogni volta che sta per sostituire i dati.</div>
     )}
     <SenzaProprietario />
     <div id="bk-cloud"><Cloud /></div>
@@ -215,16 +215,16 @@ function SenzaProprietario() {
     document.body.appendChild(a); a.click(); a.remove();
   };
   return (<>
-    <div className="lista-eti" id="bk-senza"><Segno nome="archivio" dim={11} />Copie senza proprietario <span>{lista.length}</span></div>
-    <div className="imp-nota" style={{ margin: 0 }}>Copie prese prima dell’aggiornamento di novembre 2026 su questo dispositivo, quando ancora non si segnava di chi erano. <b>Possono essere di un’altra persona che ha usato questo browser.</b> Per questo non si ripristinano: se sei sicuro che una sia tua, scaricala e usa «Importa dati»; altrimenti eliminala.</div>
+    <div className="lista-eti" id="bk-senza"><Segno nome="archivio" dim={11} />Backup senza account <span>{lista.length}</span></div>
+    <div className="imp-nota" style={{ margin: 0 }}>Questi backup, precedenti a novembre 2026, non indicano a chi appartengono. <b>Potrebbero essere di un’altra persona che ha usato questo browser.</b> Se uno è tuo, scaricalo e usa «Importa dati».</div>
     <div className="backup-lista">
       {lista.map((b) => (
         <div className="backup-riga" key={'s' + b.ts}>
           <div><b>{quando(b.ts)}</b><small>{b.ricchezza} elementi{b.motivo && MOTIVI[b.motivo] ? ' · ' + MOTIVI[b.motivo] : ''}</small></div>
           <Tasto testo="Scarica" misura="mini" dati={{ 'data-senza-scarica': String(b.ts) }} onClick={() => scarica(b.ts)} />
           <Tasto testo="Elimina" misura="mini" piu="btn-ghost" dati={{ 'data-senza-elimina': String(b.ts) }} onClick={() => {
-            avviso({ titolo: 'Eliminare questa copia?', testo: 'Non si potrà più recuperare.', azione: 'Elimina' }, () => {
-              LM.eliminaCopiaSenzaProprietario(b.ts); rifai((n) => n + 1); toast('Copia eliminata.', 0, 'archivio');
+            avviso({ titolo: 'Eliminare questo backup?', testo: 'Non potrai recuperarlo.', azione: 'Elimina' }, () => {
+              LM.eliminaCopiaSenzaProprietario(b.ts); rifai((n) => n + 1); toast('Backup eliminato.', 0, 'archivio');
             });
           }} />
         </div>

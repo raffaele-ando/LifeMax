@@ -525,7 +525,7 @@ async function microsoftLogin(route) {
     await p.selectOption('#cal-dest', 'google|lavoro@gruppo');
     await p.waitForTimeout(200);
     const scelte = await p.evaluate(() => [...document.querySelectorAll('#cal-dest option')].map((o) => o.textContent));
-    ok('la scelta parte da «Nessuno» e mostra solo dove si può scrivere', scelte[0] === 'Nessuno' && !scelte.some((t) => /Festivit/.test(t)), scelte.join(' / '));
+    ok('la scelta parte da «Nessun calendario» e mostra solo dove si può scrivere', scelte[0] === 'Nessun calendario' && !scelte.some((t) => /Festivit/.test(t)), scelte.join(' / '));
     const id = await p.evaluate(() => { const a = LM.aggiungiAzione('Palestra', 'salute', { ora: '19:00', durata: 45, data: LM.addDays(LM.todayKey(), 1) }); return a.id; });
     await p.evaluate(() => LM.aggiungiAzione('Senza orario', 'salute', {}));
     await giro(p);

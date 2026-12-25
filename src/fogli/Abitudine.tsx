@@ -140,7 +140,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
         {st.saltata ? (
           <button className="btn btn-grande" id="abd-rimetti"
             onClick={() => { LM.saltaGiornoAbitudine(id); ridisegna(); }}>
-            <Segno nome="annulla" /> Rimetti oggi
+            <Segno nome="annulla" /> Ripristina oggi
           </button>
         ) : <>
           <button className="btn btn-grande btn-ok" id="abd-fatta"
@@ -178,7 +178,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
         <label className="gr-riga" htmlFor="abd-ora"><span className="gr-eti">Ora</span>
           <span className="gr-valori">
             <input key={h.ora || 'niente'} type="time" className="gr-val" id="abd-ora" ref={ora} defaultValue={h.ora || ''} />
-            {h.ora ? <button className="gr-via" id="abd-noora" aria-label="Togli l’orario"
+            {h.ora ? <button className="gr-via" id="abd-noora" aria-label="Rimuovi orario"
               onClick={(e) => { e.preventDefault(); LM.modificaAbitudine(id, { ora: null }); ridisegna(); }}><Segno nome="x" dim={13} /></button> : null}
           </span></label>
         <label className="gr-riga" htmlFor="abd-dur"><span className="gr-eti">Durata</span>

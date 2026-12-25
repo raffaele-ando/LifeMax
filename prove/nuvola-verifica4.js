@@ -129,7 +129,7 @@ window.google = { accounts: { oauth2: {
       /* IL MESSAGGINO DEI SETTE SECONDI: si toglie sul PC, nel frattempo il
          telefono scrive, e si tocca «Annulla» */
       await P.evaluate(() => { location.hash = '#/oggi'; }); await P.waitForTimeout(400);
-      await P.evaluate(() => { const a = LM.load().azioni.find((x) => x.testo === 'Cosa da togliere'); window.__PROVE__.annulla.conAnnulla('Rimossa da oggi.', 'trash', () => LM.rimuoviAzione(a.id)); });
+      await P.evaluate(() => { const a = LM.load().azioni.find((x) => x.testo === 'Cosa da togliere'); window.__PROVE__.annulla.conAnnulla('Attività rimossa da oggi.', 'trash', () => LM.rimuoviAzione(a.id)); });
       /* il messaggino dura sette secondi: si aspetta solo quello che serve */
       await T.evaluate(() => LM.aggiungiAzione('Scritta sul telefono nei sette secondi', null));
       const arrivata = await P.waitForFunction(() => LM.load().azioni.some((a) => a.testo === 'Scritta sul telefono nei sette secondi'), null, { timeout: 5500, polling: 100 }).then(() => true, () => false);
@@ -148,7 +148,7 @@ window.google = { accounts: { oauth2: {
       const annullata = await P.evaluate(() => !LM.load().azioni.find((x) => x.testo === 'Cosa da togliere').done);
       await T.evaluate(() => LM.aggiungiAzione('Scritta sul telefono prima di «Rimetti»', null));
       await P.waitForFunction(() => LM.load().azioni.some((a) => a.testo === 'Scritta sul telefono prima di «Rimetti»'), null, { timeout: 5500, polling: 100 }).catch(() => {});
-      const tastoR = await P.evaluate(() => { const b = [...document.querySelectorAll('.toast button')].filter((x) => /Rimetti/.test(x.textContent)).pop(); if (b) b.click(); return !!b; });
+      const tastoR = await P.evaluate(() => { const b = [...document.querySelectorAll('.toast button')].filter((x) => /Ripeti/.test(x.textContent)).pop(); if (b) b.click(); return !!b; });
       await B.calmaTutti([P, T], 3000); await B.calmaTutti([P, T], 1500);
       const rim = { pc: await P.evaluate(() => LM.load().azioni.filter((a) => a.done).map((a) => a.testo).concat(LM.load().azioni.map((a) => a.testo))), telefono: await testi(T) };
       ok('V4-01 «Rimetti»: la spunta torna e la cosa arrivata dal telefono resta', rim.pc.indexOf('Cosa da togliere') >= 0 && rim.pc.filter((x) => x === 'Cosa da togliere').length === 2 && rim.pc.includes('Scritta sul telefono prima di «Rimetti»') && rim.telefono.includes('Scritta sul telefono prima di «Rimetti»'), { annullata, tastoR, rim });
@@ -397,7 +397,7 @@ window.google = { accounts: { oauth2: {
       await alDiario(T);
       const riga = await annullaRiga(T, 'Rimossa da oggi «Riunione di progetto»');
       await T.waitForTimeout(500);
-      await T.evaluate(() => { const b = [...document.querySelectorAll('.avviso-ovl button')].find((x) => /Annulla fin qui/.test(x.textContent)); if (b) b.click(); });
+      await T.evaluate(() => { const b = [...document.querySelectorAll('.avviso-ovl button')].find((x) => /Annulla modifiche/.test(x.textContent)); if (b) b.click(); });
       await T.waitForTimeout(800);
       const detto = await messaggi(T);
       await giro(); await B.calma(T, 2000);

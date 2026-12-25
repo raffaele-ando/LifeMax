@@ -13,6 +13,7 @@ design. In pratica:
 - per ogni scelta visiva di' quale regola la giustifica e che cosa costa;
 - non inventare misure né colori: token in `src/stile/app.css` e
   `src/stile/token.css`;
+- i testi seguono «Le parole» in `DESIGN.md` (`node prove/parole.js`);
 - guarda le foto prima di dire che è fatto (`FOTO=cartella node prove/occhio.js`),
   chiaro e scuro, telefono e computer, e boccia quello che non regge.
 

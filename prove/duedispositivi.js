@@ -58,7 +58,7 @@ ok('una sessione si corregge e i minuti del giorno seguono', Object.values(corr)
 /* fermare e il tasto Correggi */
 await B.evaluate(()=>{window.__off+=5*60000;});await B.waitForTimeout(700);await B.evaluate(()=>{window.__off+=10*60000;});await B.waitForTimeout(500);
 const st=await B.evaluate(()=>{const f=document.getElementById('conc-ferma');if(!f)return 'niente tasto';f.click();const t=[...document.querySelectorAll('.toast button')].map(x=>x.textContent);return t;});
-ok('fermando, il messaggio offre «Correggi»', JSON.stringify(st).includes('Correggi'), JSON.stringify(st));
+ok('fermando, il messaggio offre «Modifica»', JSON.stringify(st).includes('Modifica'), JSON.stringify(st));
 ok('nessun errore in pagina', err.length===0, err.slice(0,2).join(' | '));
 console.log('');console.log(guai?'>>> '+guai+' PROBLEMI':'>>> TUTTO A POSTO');
 await b.close();srv.close();process.exit(guai?1:0);})();

@@ -137,7 +137,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
   {
     const { ctx, p } = await apri('2026-08-25T08:00:00', 9);
     const prima = await p.evaluate(() => (document.querySelector('#notte-prec .q-chip.on') || {}).textContent);
-    ok('di partenza è «più o meno»', /più o meno/.test(prima || ''), prima);
+    ok('di partenza è «Orario approssimativo»', /approssimativo/i.test(prima || ''), prima);
     await p.evaluate(() => {
       const i = document.getElementById('notte-sveglia');
       i.value = '07:12'; i.dispatchEvent(new Event('change', { bubbles: true }));
@@ -154,7 +154,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
     });
     await p.waitForTimeout(200);
     const scelto = await p.evaluate(() => (document.querySelector('#notte-prec .q-chip.on') || {}).textContent);
-    ok('ma la scelta fatta a mano non viene sovrascritta', /più o meno/.test(scelto || ''), scelto);
+    ok('ma la scelta fatta a mano non viene sovrascritta', /approssimativo/i.test(scelto || ''), scelto);
     await p.evaluate(() => { document.getElementById('notte-salva').click(); });
     await p.waitForTimeout(600);
     const g = await p.evaluate(() => LM.load().ritmoGiorno[LM.todayKey()]);

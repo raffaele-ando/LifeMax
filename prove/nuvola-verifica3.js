@@ -80,7 +80,7 @@ const { ok, guai } = em.conto();
       await P.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); }); await P.waitForTimeout(700);
       await P.evaluate(() => { const b = document.getElementById('imp-backup'); if (b) b.click(); }); await P.waitForTimeout(900);
       const sez = await P.evaluate(() => { const e = document.getElementById('bk-senza'); return e ? { testo: e.parentElement.innerText, scarica: !!document.querySelector('[data-senza-scarica]'), ripristina: !!document.querySelector('[data-senza-scarica]') && !!document.querySelector('#bk-senza ~ .backup-lista [data-ts]') } : null; });
-      ok('N1 in «Backup e ripristino» c’è «Copie senza proprietario», con l’avviso, da scaricare o eliminare (non da ripristinare)', !!sez && /altra persona/.test(sez.testo) && sez.scarica && !sez.ripristina, sez);
+      ok('N1 in «Backup e ripristino» c’è «Backup senza account», con l’avviso, da scaricare o eliminare (non da ripristinare)', !!sez && /altra persona/.test(sez.testo) && sez.scarica && !sez.ripristina, sez);
       await P.ctx.close();
     }
     /* ------------------------------------------------------------ N5 */

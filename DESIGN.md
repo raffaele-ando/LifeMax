@@ -221,6 +221,41 @@ Founder (0,8 di distanza in OKLab; adesso la coppia più vicina è a 6,2). Non
 basta a distinguerle sempre, e non serve: un'area porta **sempre** anche il suo
 segno e il suo nome (WCAG 1.4.1). Il colore da solo non dice mai niente.
 
+
+## Le parole
+I testi dell'app seguono ISO 24495-1, le guide di Google, Microsoft e Apple e
+«Scrivere chiaro» della Commissione europea. Le controlla `prove/parole.js`.
+
+- **Un'idea per frase**, la più importante per prima. Si nomina la cosa: niente
+  «questa», «di là», «qui sotto».
+- **L'app non dice «io».** «Backup non creato», non «non riesco a salvare». Le
+  parole di chi la usa («Non avevo abbastanza energia») restano sue.
+- **Un errore dice cosa è successo e poi cosa fare.** Niente colpe, niente
+  battute, niente codici da soli.
+- **Un tasto è un verbo preciso.** «OK» solo negli avvisi che informano.
+- **Forma neutra**: «Mantenere la concentrazione», non «restare concentrato».
+- **Niente gergo**: punti (non XP), concentrazione (non focus), sigle spiegate.
+- **I puntini solo per quello che è in corso** o per un testo tagliato.
+- Maiuscola solo la prima lettera; niente «&» e «/».
+
+| Si dice | Non si dice |
+|---|---|
+| attività | azione, cosa, task |
+| nota | pensiero, cattura |
+| backup | copia, copia di sicurezza |
+| Ripristina; Ripeti (dopo un Annulla) | rimetti, riprendi, recupera |
+| Elimina: sparisce dagli elenchi, resta nel Diario | cancella |
+| Rimuovi: via da qui, la cosa esiste ancora | togli |
+| Fine giornata, Bilancio della settimana | review |
+| Accedi, Esci, Accesso come | connesso, disconnesso |
+| non completata | non riuscita, mancata |
+
+Dove le guide si contraddicono: Microsoft ammette «noi» e i puntini sui comandi,
+Apple e Google no. Vale la più severa.
+
+**Le righe già scritte nel Diario non si riscrivono.** Dove il codice le
+riconosce dalle parole (`diario()`, `senzaInventati()`), deve capire le vecchie
+e le nuove.
 ## I comandi
 
 **Uno pieno per schermata.** Pieno vuol dire: questa è la cosa che sei venuto

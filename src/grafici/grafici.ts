@@ -431,7 +431,7 @@ function heatmap(container: HTMLElement, giorni: GiornoCaldo[], opzioni?: Opzion
     if (bin >= 0) c.style.background = rampa[bin] || '';
     c.setAttribute('data-bin', String(bin));
     c.addEventListener('mousemove', function (ev) {
-      showTip('<b>' + LM.weekdayShort(g.data) + ' ' + LM.fmtShort(g.data) + '</b> · ' + quanto + ' XP', ev.clientX, ev.clientY);
+      showTip('<b>' + LM.weekdayShort(g.data) + ' ' + LM.fmtShort(g.data) + '</b> · ' + quanto + ' punti', ev.clientX, ev.clientY);
     });
     c.addEventListener('mouseleave', hideTip);
     wrap.appendChild(c);
@@ -508,7 +508,7 @@ function experiment(container: HTMLElement, ris: EsitoProva, opzioni?: Opzioni):
   const max = opts.max !== undefined ? opts.max : niceCeil(Math.max.apply(null, vals.concat([1])) * 1.1);
 
   const svg = el('svg', { width: '100%', viewBox: '0 0 ' + W + ' ' + H, role: 'img' }, container);
-  el('title', {}, svg).textContent = opts.label || 'Esperimento: baseline vs intervento';
+  el('title', {}, svg).textContent = opts.label || 'Esperimento: prima e dopo la modifica';
 
   function X(i: number) { return m.l + (W - m.l - m.r) * (punti.length < 2 ? 0.5 : i / (punti.length - 1)); }
   function Y(v: number) { return H - m.b - (H - m.t - m.b) * ((v - min) / (max - min || 1)); }
@@ -518,9 +518,9 @@ function experiment(container: HTMLElement, ris: EsitoProva, opzioni?: Opzioni):
   if (primoB > 0) {
     el('rect', { x: X(primoB), y: m.t, width: W - m.r - X(primoB), height: H - m.t - m.b, fill: 'var(--superficie-2)' }, svg);
     const tb = el('text', { x: X(primoB) + 6, y: m.t - 8, 'font-size': 11, fill: 'var(--inchiostro-2)', 'font-weight': 600 }, svg);
-    tb.textContent = 'Dopo la modifica';
+    tb.textContent = 'Dopo';
     const ta = el('text', { x: m.l, y: m.t - 8, 'font-size': 11, fill: 'var(--inchiostro-muto)', 'font-weight': 600 }, svg);
-    ta.textContent = 'Prima (base)';
+    ta.textContent = 'Prima';
   }
 
   /* griglia */

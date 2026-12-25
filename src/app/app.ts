@@ -462,28 +462,28 @@ export function caricaDemo(): void {
   /* con l'account collegato l'esempio prenderebbe il posto dei dati veri
      anche nel cloud: si carica solo staccati */
   if (window.LM_AUTH && window.LM_AUTH.user) {
-    avviso({ titolo: 'Sei connesso', testo: 'Esci dall’account per caricare i dati di esempio.', azione: 'OK' });
+    avviso({ titolo: 'Dati di esempio non disponibili con l’account', testo: 'Per caricarli, esci dall’account.', azione: 'OK' });
     return;
   }
   avviso({
     titolo: 'Sostituire i dati con quelli di esempio?',
-    testo: 'I dati attuali verranno sostituiti da otto settimane di esempio. Ne resta una copia in Backup e ripristino.',
-    azione: 'Carica l’esempio'
+    testo: 'Vedrai otto settimane di dati inventati. I tuoi dati restano in un backup.',
+    azione: 'Carica dati di esempio'
   }, function carica() {
-    if (!LM.seedDemo()) { senzaSpazio('caricare l’esempio', carica); return; }
+    if (!LM.seedDemo()) { senzaSpazio('caricare i dati di esempio', carica); return; }
     applicaTema(); chiudiSheet(); render();
     toast('Dati di esempio caricati.', 0, 'sparkles');
   });
 }
 export function azzeraTutto(): void {
   avviso({
-    titolo: 'Cancellare tutti i dati?',
+    titolo: 'Eliminare tutti i dati?',
     testo: window.LM_AUTH && window.LM_AUTH.user
-      ? 'Sei collegato: si cancellano anche dall’account, su tutti i tuoi dispositivi. Prima ne resta una copia in «Backup e ripristino»: ripristinandola torna tutto, anche sugli altri dispositivi. Se volevi togliere solo i dati di esempio, usa «Togli i dati di esempio».'
-      : 'Riparti da zero, su questo dispositivo. Se volevi togliere solo i dati di esempio, usa «Rimuovi dati di esempio».',
-    azione: 'Cancella tutto', pericolo: true
+      ? 'I dati si eliminano da questo dispositivo, dal tuo account e dagli altri dispositivi. Prima si crea un backup, che puoi ripristinare. Per rimuovere solo i dati di esempio, usa «Rimuovi dati di esempio».'
+      : 'I dati si eliminano da questo dispositivo. Prima si crea un backup, che puoi ripristinare. Per rimuovere solo i dati di esempio, usa «Rimuovi dati di esempio».',
+    azione: 'Elimina tutto', pericolo: true
   }, function azzera() {
-    if (!LM.reset(!!(window.LM_AUTH && window.LM_AUTH.user))) { senzaSpazio('cancellare tutto', azzera); return; }
+    if (!LM.reset(!!(window.LM_AUTH && window.LM_AUTH.user))) { senzaSpazio('eliminare tutti i dati', azzera); return; }
     chiudiSheet(); location.hash = '#/oggi'; render();
   });
 }
@@ -656,15 +656,15 @@ window.addEventListener('lm:sessione-finita', function () {
   /* una volta sola, e nel posto giusto: c'era anche un messaggino che
      diceva la stessa cosa sotto l'avviso */
   avviso({
-    titolo: 'La sessione è finita',
-    testo: 'Google ha chiuso l’accesso su questo dispositivo: succede quando scade, quando viene revocato o quando il browser cancella i suoi dati. Per proteggerli, i tuoi dati qui non si vedono più. Accedi di nuovo per ritrovarli: quello che non era ancora arrivato nel cloud è stato messo da parte e torna appena rientri.',
+    titolo: 'Accesso scaduto',
+    testo: 'Accedi di nuovo per vedere i tuoi dati. Per proteggerli, su questo dispositivo sono nascosti. Le modifiche non ancora salvate nel cloud tornano dopo l’accesso.',
     azione: 'Accedi di nuovo', annulla: 'Più tardi'
   }, function () { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); });
 });
 
 /* «Esci» senza rete: si è usciti, ma una modifica deve ancora partire */
 window.addEventListener('lm:uscita-in-attesa', function () {
-  toast('Sei uscito. Una modifica non era ancora nel cloud: parte da sola appena c’è rete.', 0, 'cloud');
+  toast('Uscita completata. Una modifica si salva nel cloud appena torna la connessione.', 0, 'cloud');
 });
 export function avviso(opz: OpzAvviso, onSi?: () => void, onNo?: () => void): void {
   if (avvisoAperto) { if (onNo) onNo(); return; }
@@ -741,7 +741,7 @@ export function toast(testo: string, xp?: number, icona?: string, azione?: Azion
   const t = document.createElement('div');
   t.className = 'toast' + (azione ? ' toast-lungo' : '');
   t.innerHTML = (icona ? ICO(icona, 15) : ICO('check', 15)) + '<span>' + esc(testo) + '</span>' +
-    (xp ? ' <span class="xp">+' + xp + ' XP</span>' : '') +
+    (xp ? ' <span class="xp">+' + xp + ' punti</span>' : '') +
     (azione ? '<button class="toast-azione">' + esc(azione.eti) + '</button>' : '');
   zona.appendChild(t);
   let ty0 = -1, tdy = 0;
@@ -781,7 +781,7 @@ export function conAnnulla(testo: string, icona: string, fai: () => void): void 
   fai();
   const cambio = LM.cambioDa(foto);
   toast(testo, 0, icona, { eti: 'Annulla', fai: function () {
-    if (!LM.disfa(cambio)) { toast(LM.motivoRifiuto() || 'Non si può più annullare.', 0, 'aiuto'); return; }
+    if (!LM.disfa(cambio)) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
     render();
     toast('Ripristinato.', 0, 'annulla');
   } });
@@ -801,7 +801,7 @@ export function feedbackSpunta(ev: { currentTarget: EventTarget | null }, xp: nu
     festeggia('leggero', r.left + r.width / 2, r.top + r.height / 2);
     toast(doneMsg, xp, icona);
   } else if (xp < 0) {
-    toast('Spunta tolta (' + xp + ' XP)', 0, 'annulla');
+    toast('Attività di nuovo da fare (' + xp + ' punti)', 0, 'annulla');
   }
 }
 
@@ -1474,7 +1474,7 @@ const VISTE: Vista[] = [
      segno è il verdetto, e la beuta resta il segno degli esperimenti là
      dentro. */
   { id: 'esperimenti', nome: 'Scoperte', icona: 'funziona', gruppo: 'secondaria', livello: 'extra' },
-  { id: 'scienza',     nome: 'Su cosa si basa',      icona: 'atom',      gruppo: 'secondaria', livello: 'extra' },
+  { id: 'scienza',     nome: 'Basi scientifiche',      icona: 'atom',      gruppo: 'secondaria', livello: 'extra' },
   /* stanza a parte: dieci vestiti per gli stessi elementi, da confrontare
      per scegliere la base grafica di tutto il sito */
   { id: 'lab',         nome: 'Design lab',  breve: 'Lab', icona: 'palette',  gruppo: 'secondaria', livello: 'extra' }
@@ -1614,7 +1614,7 @@ export function aggiornaNav(): void {
        della settimana» ci finiva sotto per milleottocento pixel quadrati e
        non c'era modo di scorrere per liberarla. Qui non copre mai niente e
        resta a un dito di distanza, che è tutto quello che deve fare. */
-    '<button class="tab-catt" data-catt="1" aria-label="Cattura un pensiero" title="Cattura un pensiero (tasto C)">' +
+    '<button class="tab-catt" data-catt="1" aria-label="Aggiungi una nota" title="Aggiungi una nota (tasto C)">' +
     ICO('plus', 18) + '</button>';
   /* i fili si riattaccano solo se la barra è stata davvero riscritta */
   if (scriviSe(tab, htmlTab)) {
@@ -1664,10 +1664,10 @@ export function statoSync(): StatoSalvataggio {
   }
   /* la scrittura è in coda: i dati sono già sul dispositivo, il cloud
      arriverà. Dirlo chiaramente invece di lasciare un "…" infinito. */
-  if (y.state === 'attesa') return { ico: 'cloud', cls: 'sync-attesa', testo: 'Salvato qui, non ancora nel cloud', breve: 'Non ancora nel cloud',
-    title: 'Le ultime modifiche sono salvate su questo dispositivo ma non sono ancora arrivate nel cloud. Partono da sole appena c’è rete.' + (y.at ? ' Ultimo salvataggio nel cloud: ' + oraDi(y.at) + '.' : '') };
-  if (y.state === 'muto') return { ico: 'cloud', cls: 'sync-errore', testo: 'Cloud non raggiungibile', breve: 'Cloud non risponde', title: y.error };
-  if (y.state === 'error') return { ico: 'cloud', cls: 'sync-errore', testo: 'Sync non riuscita', breve: 'Sync non riuscita', title: y.error };
+  if (y.state === 'attesa') return { ico: 'cloud', cls: 'sync-attesa', testo: 'Salvato su questo dispositivo, non ancora nel cloud', breve: 'Non ancora nel cloud',
+    title: 'Le ultime modifiche sono salvate su questo dispositivo. Si salvano nel cloud appena torna la connessione.' + (y.at ? ' Ultimo salvataggio nel cloud: ' + oraDi(y.at) + '.' : '') };
+  if (y.state === 'muto') return { ico: 'cloud', cls: 'sync-errore', testo: 'Cloud non disponibile', breve: 'Cloud non disponibile', title: y.error };
+  if (y.state === 'error') return { ico: 'cloud', cls: 'sync-errore', testo: 'Sincronizzazione non riuscita', breve: 'Sincronizzazione non riuscita', title: y.error };
   if (y.state === 'saved') return { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Salvato nel cloud' + quando, breve: 'Salvato' + quando, title: 'Ultimo salvataggio confermato dal server alle ' + oraDi(y.at) + '.' };
   return { ico: 'cloudCheck', cls: 'sync-ok', testo: 'Tutto salvato', breve: 'Tutto salvato' };
 }
@@ -1694,7 +1694,7 @@ function footerSidebar(): string {
       /* lo stato è cliccabile: chi legge "Salvataggio…" vuole sapere subito
          perché, e la spiegazione deve stare dietro quella parola, non
          sepolta nelle impostazioni */
-      '<button type="button" class="sync-chip ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra cosa sta succedendo') + '">' + ICO(y.ico, 13) + ' ' + (y.breve || y.testo) + '</button></div></div>';
+      '<button type="button" class="sync-chip ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra stato del salvataggio') + '">' + ICO(y.ico, 13) + ' ' + (y.breve || y.testo) + '</button></div></div>';
   } else if (a.available) {
     acct = '<button class="btn btn-mini btn-accedi" id="fondo-accedi">' + GOOGLE_G(15) + ' Accedi con Google</button>';
   } else {
@@ -1798,16 +1798,16 @@ function statoPromemoria(): StatoPromemoria {
   const st = P.stato();
   if (st === 'niente') {
     return { val: 'non disponibili', porta: false,
-      nota: 'Questo browser non sa dare notifiche.', azione: '' };
+      nota: 'Questo browser non supporta le notifiche. Prova con un altro browser.', azione: '' };
   }
   if (P.serveInstallare()) {
     return { val: 'da installare', porta: false,
-      nota: 'Sull’iPhone i promemoria arrivano solo se aggiungi LifeMax alla schermata Home: tasto Condividi → «Aggiungi a schermata Home». Poi torna qui.',
+      nota: 'Su iPhone i promemoria funzionano solo dalla schermata Home. Tocca Condividi, poi «Aggiungi a schermata Home». Apri LifeMax da lì e torna in Promemoria.',
       azione: '' };
   }
   if (st === 'denied') {
     return { val: 'bloccati', porta: false,
-      nota: 'Le notifiche sono bloccate per questo sito. Si riattivano dalle impostazioni del browser, alla voce di questo indirizzo.',
+      nota: 'Per attivarle, apri le impostazioni del browser e consenti le notifiche di LifeMax.',
       azione: '' };
   }
   if (st === 'granted') {
@@ -1815,13 +1815,13 @@ function statoPromemoria(): StatoPromemoria {
     return { val: 'accesi', porta: true,
       nota: P.configurato()
         ? (n ? 'Oggi ne restano <b>' + n + '</b>.' : '')
-        : 'Permesso concesso. Per adesso arriva solo la fine del timer: gli altri promemoria hanno bisogno del server.',
+        : 'Notifiche consentite. Ora ricevi solo l’avviso di fine timer. Per gli altri promemoria collega il server delle notifiche.',
       azione: '<button class="btn btn-mini" id="imp-prom-off">' + ICO('campanaOff', 15) + ' Spegni</button>' };
   }
   return { val: 'spenti', porta: true,
     nota: P.configurato()
-      ? 'Servono per i momenti della giornata e per le abitudini con un’ora.'
-      : 'Da accesi arriva l’avviso di fine timer. Quelli a orario hanno bisogno del server, che non è ancora collegato.',
+      ? 'Ricevi promemoria per i rituali e per le abitudini con un orario.'
+      : 'Se li accendi, ricevi l’avviso di fine timer. Per i promemoria a orario serve anche il server delle notifiche.',
     azione: '<button class="btn btn-mini btn-tinta" id="imp-prom-on">' + ICO('campana', 15) + ' Accendi i promemoria</button>' };
 }
 
@@ -1867,7 +1867,7 @@ export function htmlAspetto(): string {
      niente a nessuno: i loro comandi sono qui sotto, nascosti. */
   return '<div class="sc"><div class="lista">' +
     rigaSegmenti('Tema', 'modo',
-      segM('auto', 'automatico', 'Auto') + segM('light', 'sun', 'Chiaro') + segM('dark', 'moon', 'Scuro')) +
+      segM('auto', 'automatico', 'Automatico') + segM('light', 'sun', 'Chiaro') + segM('dark', 'moon', 'Scuro')) +
     interr('Suoni', 'campana', suo === 'si', '#seg-suono [data-suono=si]', '#seg-suono [data-suono=no]') +
     interr('Vibrazione', 'polso', vib === 'si', '#seg-vibra [data-vibra=si]', '#seg-vibra [data-vibra=no]') +
     interr('Animazioni', 'sparkles', eff !== 'minimi', '#seg-eff [data-eff=pieni]', '#seg-eff [data-eff=minimi]') +
@@ -1947,19 +1947,19 @@ export function htmlImpostazioni(pezzo?: 'profilo'): string {
     etichetta('Guida', 'aiuto') +
     '<div class="lista">' +
     rigaPorta('imp-guida', 'aiuto', 'Primi passi') +
-    rigaPorta('imp-scienza', 'atom', 'Su cosa si basa') +
+    rigaPorta('imp-scienza', 'atom', 'Basi scientifiche') +
     rigaPorta('imp-diag', 'terminale', 'Registro tecnico') +
     '</div>' +
 
     /* --- RIPARTIRE: staccato, e in fondo. Quello che cancella non può
            stare in fila con quello che salva. --- */
-    etichetta('Reimposta', 'riprova') +
+    etichetta('Dati di esempio', 'riprova') +
     '<div class="lista">' +
     (LM.contaEsempio() ? rigaFa('imp-togli-esempio', 'sparkles', 'Rimuovi dati di esempio') : rigaFa('imp-demo', 'sparkles', 'Carica dati di esempio')) +
     '</div>' +
     /* cancellare tutto sta da solo: mai in fila con un comando innocuo */
     '<div class="lista mt">' +
-    rigaFa('imp-azzera', 'trash', 'Cancella tutti i dati', 'sc-pericolo') +
+    rigaFa('imp-azzera', 'trash', 'Elimina tutti i dati', 'sc-pericolo') +
     '</div>' +
     '</div>';
 }
@@ -2005,26 +2005,26 @@ export function apriPromemoria() {
     '<div class="gr-titolo">Notifiche</div><div class="gr' + (pr.val === 'bloccati' ? ' gr-spento' : '') + '">' +
       riga('mattina', 'Piano del giorno', '') +
       riga('checkin', 'Check-in', '') +
-      riga('mit', 'Ricordami la priorità', '') +
+      riga('mit', 'Priorità del giorno', '') +
       riga('sera', 'Fine giornata', '') +
       riga('abitudini', 'Abitudini con orario', '') +
     '</div>' +
 
     '<div class="gr-titolo">Non disturbare</div><div class="gr">' +
       '<div class="gr-riga"><span class="gr-eti">Attivo</span>' +
-        '<button class="interr' + (c.silenzio.on ? ' on' : '') + '" id="prom-sil-int" role="switch" aria-checked="' + !!c.silenzio.on + '" aria-label="Silenzio"><i></i></button></div>' +
+        '<button class="interr' + (c.silenzio.on ? ' on' : '') + '" id="prom-sil-int" role="switch" aria-checked="' + !!c.silenzio.on + '" aria-label="Non disturbare"><i></i></button></div>' +
       (c.silenzio.on
         ? '<div class="gr-riga gr-sotto"><span class="gr-eti">Dalle</span><span class="gr-valori">' +
-          '<input type="time" class="gr-val prom-t" id="prom-sil-da" value="' + esc(c.silenzio.da) + '" aria-label="Silenzio dalle">' +
+          '<input type="time" class="gr-val prom-t" id="prom-sil-da" value="' + esc(c.silenzio.da) + '" aria-label="Non disturbare dalle">' +
           '<span class="gr-tratto">alle</span>' +
-          '<input type="time" class="gr-val prom-t" id="prom-sil-a" value="' + esc(c.silenzio.a) + '" aria-label="Silenzio fino alle"></span></div>'
+          '<input type="time" class="gr-val prom-t" id="prom-sil-a" value="' + esc(c.silenzio.a) + '" aria-label="Non disturbare fino alle"></span></div>'
         : '') +
     '</div>' +
 
     htmlNotaFissa() +
 
     /* il server: si imposta una volta, quindi sta chiuso in fondo */
-    '<details class="gr gr-dettagli"><summary class="gr-riga"><span class="gr-eti">' + ICO('cloudCheck', 15) + ' Server</span>' +
+    '<details class="gr gr-dettagli"><summary class="gr-riga"><span class="gr-eti">' + ICO('cloudCheck', 15) + ' Server delle notifiche</span>' +
       '<span class="gr-fisso">' + (conf ? 'collegato' : 'da collegare') + '</span></summary>' +
       '<div class="gr-dentro">' +
       '<label class="campo" for="prom-server">Indirizzo</label>' +
@@ -2054,9 +2054,9 @@ function htmlNotaFissa() {
   if (P.stato() !== 'granted') return '';
   var accesa = P.fissaAccesa();
   var t = P.testoFissa();
-  return '<div class="gr-titolo">Nota fissa</div><div class="gr">' +
-    '<div class="gr-riga"><span class="gr-eti">' + ICO('notaFissa', 15) + ' Quello che ti resta oggi</span>' +
-      '<button class="interr' + (accesa ? ' on' : '') + '" id="imp-prom-fissa" role="switch" aria-checked="' + accesa + '" aria-label="Nota fissa"><i></i></button></div>' +
+  return '<div class="gr-titolo">Notifica fissa</div><div class="gr">' +
+    '<div class="gr-riga"><span class="gr-eti">' + ICO('notaFissa', 15) + ' Attività rimaste oggi</span>' +
+      '<button class="interr' + (accesa ? ' on' : '') + '" id="imp-prom-fissa" role="switch" aria-checked="' + accesa + '" aria-label="Notifica fissa"><i></i></button></div>' +
     (accesa ? '<div class="imp-anteprima">' + ICO('campana', 13) + '<span><b>' + esc(t.titolo) + '</b><br>' + esc(t.corpo) + '</span></div>' : '') +
     '</div>';
 }
@@ -2067,9 +2067,9 @@ function wireAccendiSpegni(root: HTMLElement, riscriviImpostazioni: () => void):
   if (pon) pon.addEventListener('click', function () {
     pon.disabled = true;
     void P.accendi().then(function (esito) {
-      if (esito === 'negato') toast('Notifiche non consentite.', 0, 'avviso');
-      else if (esito === 'chiave') toast('Chiave pubblica non valida.', 0, 'avviso');
-      else if (esito === 'server') toast('Il server delle notifiche non risponde.', 0, 'avviso');
+      if (esito === 'negato') toast('Notifiche non consentite. Puoi consentirle nelle impostazioni del browser.', 0, 'avviso');
+      else if (esito === 'chiave') toast('Chiave pubblica non corretta. Controllala in «Server delle notifiche».', 0, 'avviso');
+      else if (esito === 'server') toast('Il server delle notifiche non risponde. Riprova più tardi.', 0, 'avviso');
       else if (!P.configurato()) toast('Notifiche attive.', 0, 'campana');
       else toast('Promemoria accesi.', 0, 'campana');
       riscriviImpostazioni();
@@ -2131,11 +2131,11 @@ export function wirePromemoria(root: HTMLElement): void {
         /* un campo ora svuotato rimette quello di prima invece di lasciare
            una voce senza orario, che non partirebbe mai */
         i.value = LM.promemoria().voci[id].ora || '';
-        toast('Orario non valido.', 0, 'avviso');
+        toast('Orario non riconosciuto. Usa il formato 09:30.', 0, 'avviso');
         return;
       }
       salva({ voci: { [id]: { on: LM.promemoria().voci[id].on, ora: comeOra(i.value) } } });
-      toast('Da domani alle ' + i.value + '.', 0, 'clock');
+      toast('Promemoria alle ' + i.value + '.', 0, 'clock');
     });
   });
 
@@ -2183,15 +2183,15 @@ export function wirePromemoria(root: HTMLElement): void {
     /* si controlla PRIMA di salvare: due campi sbagliati salvati zitti
        danno «non arriva niente» e nessun indizio su quale dei due */
     if (!/^https:\/\/[^\s/]+\.[^\s/]+/.test(srv)) {
-      dillo('L’indirizzo deve cominciare con <code>https://</code> — è quello che stampa Cloudflare alla fine, e finisce per <code>.workers.dev</code> se non hai messo un dominio tuo.', 'sync-errore');
+      dillo('L’indirizzo deve iniziare con <code>https://</code>. Lo trovi in Cloudflare, nella pagina del Worker.', 'sync-errore');
       return;
     }
     if (!/^[A-Za-z0-9_-]{80,90}$/.test(kk)) {
-      dillo('La chiave pubblica è una riga di 87 caratteri senza spazi. Questa ne ha ' + kk.length + ': forse è quella privata (più corta), o c’è dentro un pezzo di testo.', 'sync-errore');
+      dillo('Chiave pubblica non corretta: deve avere 87 caratteri, questa ne ha ' + kk.length + '. Controlla di non aver incollato la chiave privata.', 'sync-errore');
       return;
     }
     tasto.disabled = true;
-    dillo('Connessione…');
+    dillo('Connessione in corso…');
     /* prima si chiede al server se è vivo: così l'errore è «il server non
        risponde» invece di «le notifiche non arrivano», che è la stessa cosa
        detta in un modo che non aiuta */
@@ -2199,7 +2199,7 @@ export function wirePromemoria(root: HTMLElement): void {
       if (!j || !j.ok) throw new Error('risposta strana');
       LM.impostaPromemoria({ server: srv, chiave: kk });
       if (!j.vapid) {
-        dillo('Il server risponde, ma non ha le sue chiavi: sul pannello di Cloudflare mancano i segreti <code>VAPID_PUBBLICA</code> e <code>VAPID_PRIVATA</code>. Il resto è a posto.', 'sync-errore');
+        dillo('Mancano le chiavi sul server. In Cloudflare aggiungi i segreti <code>VAPID_PUBBLICA</code> e <code>VAPID_PRIVATA</code>.', 'sync-errore');
         tasto.disabled = false;
         return null;
       }
@@ -2209,7 +2209,7 @@ export function wirePromemoria(root: HTMLElement): void {
          risponde 403 e non spiega niente. Confrontarle qui costa una riga e
          toglie di mezzo mezz'ora di tentativi. */
       if (j.pubblica && j.pubblica !== kk) {
-        dillo('Il server c’è, ma <b>le due chiavi non sono la stessa coppia</b>. Qui hai scritto una chiave che comincia per <code>' + esc(kk.slice(0, 12)) + '…</code>, mentre sul Worker c’è <code>' + esc(String(j.pubblica).slice(0, 12)) + '…</code>. Copia quella del Worker in questo campo, oppure rigenera la coppia e rimetti <b>tutti e due</b> i segreti su Cloudflare.', 'sync-errore');
+        dillo('Le chiavi non corrispondono. Nell’app la chiave inizia con <code>' + esc(kk.slice(0, 12)) + '…</code>, sul server con <code>' + esc(String(j.pubblica).slice(0, 12)) + '…</code>. Copia qui la chiave del server e tocca «Collega».', 'sync-errore');
         tasto.disabled = false;
         return null;
       }
@@ -2218,17 +2218,17 @@ export function wirePromemoria(root: HTMLElement): void {
     }).then(function (esito) {
       if (esito === null) return;
       if (esito === 'chiave') {
-        dillo('Il server c’è, ma quella chiave il browser non la accetta: è della lunghezza giusta ma non è una chiave vera. Rigenera la coppia con <code>promemoria/chiavi.html</code> e ricorda di rimettere <b>tutti e due</b> i segreti su Cloudflare — devono essere la stessa coppia.', 'sync-errore');
+        dillo('Il browser non accetta la chiave pubblica. Tocca «Crea le chiavi» per averne una nuova coppia e aggiorna i due segreti in Cloudflare.', 'sync-errore');
         return;
       }
       if (esito === 'negato') {
-        dillo('Il server è collegato, ma il permesso alle notifiche è negato: va riattivato dalle impostazioni del browser, alla voce di questo indirizzo.', 'sync-errore');
+        dillo('Il server è collegato, ma le notifiche sono bloccate. Consentile nelle impostazioni del browser.', 'sync-errore');
         return;
       }
       ridisegna();
     }).catch(function () {
       tasto.disabled = false;
-      dillo('Non risponde. Controlla l’indirizzo, e prova ad aprirlo nel browser aggiungendo <code>/salute</code> alla fine: deve rispondere <code>{"ok":true}</code>.', 'sync-errore');
+      dillo('Il server non risponde. Controlla l’indirizzo. Per provarlo, aprilo nel browser con <code>/salute</code> alla fine: deve comparire <code>{"ok":true}</code>.', 'sync-errore');
     });
   });
 
@@ -2243,30 +2243,30 @@ export function wirePromemoria(root: HTMLElement): void {
     const chiave = P.cfg().chiave || '';
     const coppiaDiversa = j.pubblica && chiave && j.pubblica !== chiave;
     if (coppiaDiversa) {
-      return 'Il servizio push ha detto no (<code>' + esc(String(s || stato)) + '</code>) e si vede perché: <b>le due chiavi non sono la stessa coppia</b>. Nell’app c’è <code>' + esc(chiave.slice(0, 12)) + '…</code>, sul Worker <code>' + esc(String(j.pubblica).slice(0, 12)) + '…</code>. Copia quella del Worker qui sopra e premi Collega.';
+      return 'Le chiavi non corrispondono (<code>' + esc(String(s || stato)) + '</code>). Nell’app la chiave inizia con <code>' + esc(chiave.slice(0, 12)) + '…</code>, sul server con <code>' + esc(String(j.pubblica).slice(0, 12)) + '…</code>. Copia nell’app la chiave del server e tocca «Collega».';
     }
     if (j.dove === 'firma') {
-      return 'Non è nemmeno arrivato a parlare col servizio push: la <b>chiave privata</b> sul Worker non è una chiave valida. Di solito ci è finito dentro uno spazio o un ritorno a capo quando l’hai incollata nel segreto <code>VAPID_PRIVATA</code>. Rifallo copiandola tutta di fila. (<code>' + esc(String(j.errore || '')) + '</code>)';
+      return 'Chiave privata non corretta sul server. Copiala di nuovo nel segreto <code>VAPID_PRIVATA</code>, senza spazi né a capo. (<code>' + esc(String(j.errore || '')) + '</code>)';
     }
-    const detto = j.detto ? ' Ha scritto: <code>' + esc(String(j.detto).slice(0, 160)) + '</code>' : '';
+    const detto = j.detto ? ' Risposta: <code>' + esc(String(j.detto).slice(0, 160)) + '</code>' : '';
     if (s === 401 || s === 403) {
-      return 'Il servizio push ha rifiutato la firma (<code>' + esc(String(s)) + '</code>). Vuol dire che la coppia VAPID sul Worker non è quella con cui questo telefono si è iscritto: rigenera la coppia con <code>promemoria/chiavi.html</code>, rimetti <b>tutti e due</b> i segreti su Cloudflare, incolla la pubblica qui sopra, premi Collega, poi spegni e riaccendi i promemoria.' + detto;
+      return 'Le chiavi del server sono cambiate (<code>' + esc(String(s)) + '</code>). Per risolvere:<ol><li>Crea nuove chiavi.</li><li>Aggiorna i due segreti in Cloudflare.</li><li>Incolla qui la chiave pubblica e tocca «Collega».</li><li>Spegni e riaccendi i promemoria.</li></ol>' + detto;
     }
     if (s === 400) {
-      return 'Il servizio push ha detto che la richiesta non va (<code>400</code>). Il sospetto quasi sempre giusto: il segreto <code>VAPID_SOGGETTO</code>. Deve essere <code>mailto:</code> seguito da un tuo indirizzo email vero — Apple non accetta indirizzi finti.' + detto;
+      return 'Richiesta non accettata (<code>400</code>). Controlla il segreto <code>VAPID_SOGGETTO</code>: deve essere <code>mailto:</code> seguito dal tuo indirizzo email reale.' + detto;
     }
-    if (s === 413) return 'La notifica era troppo grande per il servizio push (<code>413</code>). Questo è un problema mio, non tuo: scrivimelo.' + detto;
-    if (s === 429) return 'Il servizio push ha detto «troppe» (<code>429</code>). Aspetta un minuto e riprova.' + detto;
-    if (s >= 500) return 'Il servizio push (Apple o Google) sta avendo problemi suoi (<code>' + esc(String(s)) + '</code>). Non c’è niente da sistemare: riprova fra qualche minuto.' + detto;
-    if (j.errore) return 'Il server ha detto: <code>' + esc(String(j.errore)) + '</code>';
-    return 'Il servizio push ha risposto <code>' + esc(String(s || stato)) + '</code> e non ha spiegato.' + detto;
+    if (s === 413) return 'Notifica troppo grande (<code>413</code>). È un errore di LifeMax: segnalalo.' + detto;
+    if (s === 429) return 'Troppe richieste (<code>429</code>). Riprova tra un minuto.' + detto;
+    if (s >= 500) return 'Il servizio di Apple o Google ha un problema (<code>' + esc(String(s)) + '</code>). Riprova tra qualche minuto.' + detto;
+    if (j.errore) return 'Errore del server: <code>' + esc(String(j.errore)) + '</code>';
+    return 'Notifica non inviata. Codice di errore: <code>' + esc(String(s || stato)) + '</code>.' + detto;
   }
 
   const pv = root.querySelector<HTMLButtonElement>('#prom-prova');
   if (pv) pv.addEventListener('click', function () {
     const prova = pv;
     prova.disabled = true;
-    dillo('Invio…');
+    dillo('Invio in corso…');
     /* mandare il piano prima serve: se l'iscrizione è nuova, sul server non
        c'è ancora niente a cui mandare la prova */
     void P.mandaPiano(true).then(function () {
@@ -2278,13 +2278,13 @@ export function wirePromemoria(root: HTMLElement): void {
       return (r.json() as Promise<RispostaProva>).then(function (j) { return { r: r, j: j }; });
     }).then(function (x) {
       prova.disabled = false;
-      if (x.r.ok) dillo('Partita. Se non la vedi entro qualche secondo, il permesso c’è ma il sistema la sta nascondendo: controlla le notifiche di LifeMax nelle impostazioni del telefono.', 'sync-ok');
-      else if (x.r.status === 404) dillo('Il server non ha ancora un piano per questo dispositivo: spegni e riaccendi i promemoria qui sopra.', 'sync-errore');
-      else if (x.r.status === 410) dillo('L’iscrizione non vale più (di solito: notifiche revocate, o app reinstallata). Spegni e riaccendi i promemoria.', 'sync-errore');
+      if (x.r.ok) dillo('Notifica inviata. Se non compare entro qualche secondo, controlla le notifiche di LifeMax nelle impostazioni del telefono.', 'sync-ok');
+      else if (x.r.status === 404) dillo('Promemoria non attivi su questo dispositivo. Spegnili e riaccendili.', 'sync-errore');
+      else if (x.r.status === 410) dillo('Promemoria non attivi su questo dispositivo. Spegnili e riaccendili.', 'sync-errore');
       else dillo(spiegaProva(x.j, x.r.status), 'sync-errore');
     }).catch(function () {
       prova.disabled = false;
-      dillo('Non completata: il server non risponde.', 'sync-errore');
+      dillo('Prova non completata: il server non risponde. Riprova più tardi.', 'sync-errore');
     });
   });
 }
@@ -2370,7 +2370,7 @@ export function wireAspettoDati(root: HTMLElement): void {
     chiudiSheet();
     Promise.resolve(window.LMCloud ? window.LMCloud.signOut() : undefined).then(function (esito) {
       location.hash = '#/oggi'; render();
-      if (esito !== 'in-attesa') toast('Disconnesso. I dati restano nel tuo account.', 0, 'logout');
+      if (esito !== 'in-attesa') toast('Uscita completata. I dati restano nel tuo account.', 0, 'logout');
     });
   });
   var d = root.querySelector<HTMLElement>('#imp-demo'); if (d) d.addEventListener('click', caricaDemo);
@@ -2428,14 +2428,14 @@ export function wireAspettoDati(root: HTMLElement): void {
           if (r.tagliati) {
             avviso({
               titolo: 'Importazione parziale',
-              testo: r.tagliati + ' righe del file sono più vecchie dell’ultimo «Azzera tutto», e l’azzeramento le tiene fuori: è quello che impedisce al cloud di rimettere indietro quello che hai cancellato.<br><br>Se volevi davvero riavere quel file com’era, in «Backup e ripristino» c’è la copia presa un istante fa, prima di questa importazione.',
+              testo: r.tagliati + ' elementi non sono stati importati perché precedono l’ultima eliminazione di tutti i dati.<br><br>I dati di prima dell’importazione sono in «Backup e ripristino».',
               azione: 'OK'
             });
           } else {
-            toast('Dati importati (' + r.ricchezza + ' elementi).', 0, 'upload');
+            toast('Importati ' + r.ricchezza + ' elementi.', 0, 'upload');
           }
         }
-        else { toast(r.err || 'Importazione non riuscita.', 0, 'avviso'); }
+        else { toast(r.err || 'Importazione non riuscita. Controlla che il file sia un’esportazione di LifeMax.', 0, 'avviso'); }
       };
       reader.readAsText(f);
     });
@@ -2451,8 +2451,8 @@ export function esportaDati(): void {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
     LM.registra('dati', 'Dati esportati in un file .json', true); LM.save();
-    toast('Dati esportati nel file .json.', 0, 'download');
-  } catch (e) { toast('Esportazione non riuscita.', 0, 'avviso'); }
+    toast('Dati esportati.', 0, 'download');
+  } catch (e) { toast('Esportazione non riuscita. Riprova.', 0, 'avviso'); }
 }
 
 /* NON C'È POSTO PER LA COPIA DI SICUREZZA (verifica 4, V4-02). Prima
@@ -2463,8 +2463,8 @@ export function esportaDati(): void {
    fare: un file. Scaricato quello, l'operazione riparte da sé. */
 export function senzaSpazio(cosa: string, rifai: () => void): void {
   avviso({
-    titolo: 'Non c’è spazio per la copia di sicurezza',
-    testo: 'La memoria di questo browser è piena: prima di ' + cosa + ' non riesco a salvare la copia di com’è adesso, e senza copia non lo faccio. Scarica i tuoi dati in un file: è quella la copia, e poi continuo.',
+    titolo: 'Spazio esaurito per il backup',
+    testo: 'Lo spazio del browser è pieno. Prima di ' + cosa + ', scarica i tuoi dati in un file: vale come backup.',
     azione: 'Scarica e continua', annulla: 'Non ora'
   }, function () {
     esportaDati();
@@ -2494,9 +2494,9 @@ export interface Spiegazione { cls: string; tit: string; txt: string }
 export function statoSalvataggioSpiegato(): Spiegazione {
   const y = window.LM_SYNC || { state: 'idle' as const, error: '', at: 0, inCoda: false };
   const a = window.LM_AUTH || { available: false, user: null, syncing: false };
-  const locale = 'Sul telefono o computer che stai usando i dati sono salvati subito, sempre.';
-  if (!a.available) return { cls: 'diag-ok', tit: 'Solo su questo dispositivo', txt: locale + ' Il cloud non è raggiungibile da qui, quindi non c’è copia online.' };
-  if (!a.user) return { cls: 'diag-ok', tit: 'Solo su questo dispositivo', txt: locale + ' Accedi con Google per avere anche una copia nel cloud.' };
+  const locale = 'I dati si salvano subito su questo dispositivo.';
+  if (!a.available) return { cls: 'diag-ok', tit: 'Solo su questo dispositivo', txt: locale + ' Il cloud non è disponibile, quindi non c’è un backup online.' };
+  if (!a.user) return { cls: 'diag-ok', tit: 'Solo su questo dispositivo', txt: locale + ' Accedi con Google per avere anche un backup nel cloud.' };
   /* L'ASCOLTO È UNA COSA A PARTE DAL SALVATAGGIO, e va detta.
      Si può stare salvando benissimo nel cloud e non SENTIRE più niente
      dagli altri dispositivi: sono due canali diversi, e quello che ascolta
@@ -2505,14 +2505,14 @@ export function statoSalvataggioSpiegato(): Spiegazione {
      esattamente lo stesso aspetto di uno a posto — e intanto si allontanava
      dagli altri. */
   if (a.user && a.ascolto === false) {
-    return { cls: 'diag-attesa', tit: 'Salva, ma non sente gli altri dispositivi',
-      txt: locale + ' Il canale che riceve le modifiche dagli altri dispositivi è caduto e si sta riattaccando da sé: le loro modifiche arriveranno con un po\u2019 di ritardo. Se sei sotto una galleria o senza campo, è normale.' };
+    return { cls: 'diag-attesa', tit: 'Aggiornamenti dagli altri dispositivi in ritardo',
+      txt: locale + ' Le modifiche fatte su altri dispositivi arrivano appena la connessione torna stabile.' };
   }
-  if (y.state === 'saved') return { cls: 'diag-ok', tit: 'Al sicuro anche nel cloud', txt: 'Ultima conferma dal server alle ' + oraDi(y.at) + '. ' + locale };
-  if (y.state === 'saving') return { cls: 'diag-corso', tit: 'Salvataggio nel cloud in corso', txt: locale + ' Sta arrivando la conferma del server.' };
-  if (y.state === 'attesa') return { cls: 'diag-attesa', tit: 'Salvato qui, non ancora nel cloud', txt: locale + ' Le ultime modifiche partiranno per il cloud appena c’è rete: non serve fare niente.' + (y.at ? ' Ultima copia nel cloud: ' + oraDi(y.at) + '.' : '') };
+  if (y.state === 'saved') return { cls: 'diag-ok', tit: 'Salvato nel cloud', txt: 'Ultima conferma dal server alle ' + oraDi(y.at) + '. ' + locale };
+  if (y.state === 'saving') return { cls: 'diag-corso', tit: 'Salvataggio nel cloud in corso', txt: locale + ' In attesa della conferma del server.' };
+  if (y.state === 'attesa') return { cls: 'diag-attesa', tit: 'Salvato su questo dispositivo, non ancora nel cloud', txt: locale + ' Le ultime modifiche si salvano nel cloud appena torna la connessione. Non devi fare niente.' + (y.at ? ' Ultimo salvataggio nel cloud: ' + oraDi(y.at) + '.' : '') };
   if (y.state === 'muto' || y.state === 'error') return { cls: 'diag-guasto', tit: 'Il cloud non sta salvando', txt: (y.error || '') + ' ' + locale };
-  return { cls: 'diag-ok', tit: 'Niente in sospeso', txt: locale };
+  return { cls: 'diag-ok', tit: 'Tutto salvato', txt: locale };
 }
 
 export function righeLogHtml(): string {
@@ -2520,7 +2520,7 @@ export function righeLogHtml(): string {
   if (!reg) return '<div class="imp-nota" style="margin:0">Registro non disponibile.</div>';
   let r = reg.righe();
   if (LOG_SOLO_PROBLEMI) r = r.filter(function (x) { return x.liv !== 'info'; });
-  if (!r.length) return '<div class="diag-vuoto">' + (LOG_SOLO_PROBLEMI ? 'Nessun problema registrato.' : 'Ancora niente da mostrare.') + '</div>';
+  if (!r.length) return '<div class="diag-vuoto">' + (LOG_SOLO_PROBLEMI ? 'Nessun problema registrato.' : 'Nessun evento da mostrare.') + '</div>';
   /* dal più recente: su un telefono l'ultima cosa avvenuta deve stare
      davanti agli occhi, non in fondo a 300 righe */
   return r.slice().reverse().map(function (x) {
@@ -2577,21 +2577,21 @@ export function apriGuida() {
    più sotto), senza ridisegnare la pagina e senza comparire sopra niente. */
 function chipAccount(): string {
   var y = statoSync();
-  return '<button type="button" class="sync-chip sync-chip-largo ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra cosa sta succedendo') + '">' +
+  return '<button type="button" class="sync-chip sync-chip-largo ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra stato del salvataggio') + '">' +
     ICO(y.ico, 13) + ' ' + y.testo + ICO('arrowRight', 13) + '</button>';
 }
 function htmlAccount() {
   var a = window.LM_AUTH || { available: false, user: null };
   if (a.user) {
     return '<div class="lista">' +
-      '<div class="lista-riga sc-riga"><span class="sc-eti">' + ICO('cloudCheck', 15) + ' Connesso come</span>' +
+      '<div class="lista-riga sc-riga"><span class="sc-eti">' + ICO('cloudCheck', 15) + ' Accesso come</span>' +
       '<span class="sc-val">' + esc(a.user.name || a.user.email) + '</span></div>' +
       rigaFa('imp-esci', 'logout', 'Esci dall’account') +
       '</div>' + chipAccount();
   }
   if (a.available) {
     return '<button class="btn btn-accedi" id="imp-accedi" style="width:100%;justify-content:center">' + GOOGLE_G(15) + ' Accedi con Google</button>' +
-      nota('I dati stanno su questo dispositivo. Accedi per ritrovarli su tutti.');
+      nota('I dati sono su questo dispositivo. Accedi per averli su tutti.');
   }
   return '<div class="lista"><div class="lista-riga sc-riga">' +
     '<span class="sc-eti">' + ICO('soloQui', 15) + ' Sincronizzazione</span>' +
@@ -2806,10 +2806,10 @@ function refreshObAccount() {
   if (!el) return;
   var a = window.LM_AUTH || { available: false, user: null };
   if (a.user) {
-    el.innerHTML = '<div class="ob-account-in">' + ICO('cloudCheck', 15) + ' Accesso eseguito come <b>' + esc(a.user.name || a.user.email) + '</b></div>';
+    el.innerHTML = '<div class="ob-account-in">' + ICO('cloudCheck', 15) + ' Accesso come <b>' + esc(a.user.name || a.user.email) + '</b></div>';
   } else if (a.available) {
     el.innerHTML = '<button class="btn btn-accedi" id="ob-accedi">' + GOOGLE_G(18) + ' Accedi con Google</button>' +
-      '<div class="ob-account-nota">Accedi per ritrovare i tuoi dati su tutti i dispositivi. Puoi anche continuare senza account e collegarlo più avanti.</div>';
+      '<div class="ob-account-nota">Accedi per avere i tuoi dati su tutti i dispositivi. Puoi anche continuare senza account e collegarlo più avanti.</div>';
     var b = document.getElementById('ob-accedi');
     if (b) b.addEventListener('click', function () {
       if (window.LMCloud && window.LMCloud.available) window.LMCloud.signIn();
@@ -2840,9 +2840,9 @@ function bandaDemo(): void {
   presa(document.getElementById('banda-togli')).addEventListener('click', function () {
     const togli = function () {
       const tolte = LM.togliEsempio();
-      if (tolte < 0) { senzaSpazio('togliere l’esempio', togli); return; }
+      if (tolte < 0) { senzaSpazio('rimuovere i dati di esempio', togli); return; }
       scriviSe(banda, ''); misura(); render();
-      toast('Tolti ' + tolte + ' dati di esempio', 0, 'sparkles');
+      toast('Rimossi ' + tolte + ' dati di esempio.', 0, 'sparkles');
     };
     togli();
   });
@@ -2901,13 +2901,13 @@ export type NomeTimer = 'avvio' | 'blocco' | 'pomodoro' | 'libero';
 
 export const TIPI_TIMER: Record<NomeTimer, TipoTimer> = {
   avvio:    { nome: 'Avvio rapido', min: 5,  eti: '5 min',  ico: 'play', poi: 25,
-              dice: 'Cinque minuti, poi va avanti da solo di 25.' },
+              dice: '5 minuti, poi altri 25 in automatico.' },
   blocco:   { nome: 'Sessione',        min: 25, eti: '25 min', ico: 'clock',
-              dice: 'Un pezzo di tempo con una fine.' },
+              dice: 'Un tempo di lavoro con una durata fissa.' },
   pomodoro: { nome: 'Pomodoro',         min: 25, pausa: 5, ico: 'refresh',
-              dice: '25 minuti, poi 5 di pausa. E si ricomincia.' },
+              dice: '25 minuti di lavoro e 5 di pausa, a ripetizione.' },
   libero:   { nome: 'Cronometro',       min: 0,  ico: 'durata',
-              dice: 'Conta in avanti. Fermi tu quando vuoi.' }
+              dice: 'Conta il tempo finché non lo fermi.' }
 };
 
 let battitoTimer2: ReturnType<typeof setInterval> | null = null;
@@ -2920,10 +2920,10 @@ export function tipiTimer(): Record<NomeTimer, TipoTimer> {
   const avvio = n(r.avvio, 5), poi = n(r.poi, 25), blocco = n(r.blocco, 25), pom = n(r.pomodoro, 25), pausa = n(r.pausa, 5);
   return {
     avvio: Object.assign({}, TIPI_TIMER.avvio, { min: avvio, poi: poi, eti: avvio + ' min',
-      dice: avvio + ' minuti, poi va avanti da solo di ' + poi + '.' }),
+      dice: avvio + ' minuti, poi altri ' + poi + '.' }),
     blocco: Object.assign({}, TIPI_TIMER.blocco, { min: blocco, eti: blocco + ' min' }),
     pomodoro: Object.assign({}, TIPI_TIMER.pomodoro, { min: pom, pausa: pausa,
-      dice: pom + ' minuti, poi ' + pausa + ' di pausa. E si ricomincia.' }),
+      dice: pom + ' minuti di lavoro e ' + pausa + ' di pausa, a ripetizione.' }),
     libero: TIPI_TIMER.libero
   };
 }
@@ -3003,10 +3003,10 @@ export function avviaTimer(azioneId: string | null, minuti: number | null, areaI
   if (altro && !mioTimer(altro) && !giaChiesto) {
     const az0 = LM.load().azioni.find(function (x) { return x.id === altro.azioneId; });
     avviso({
-      titolo: 'Timer già attivo',
-      testo: '«' + ((az0 && az0.testo) || altro.testo || 'Concentrazione') + '» su un altro dispositivo, ' +
-        (altro.tipo === 'libero' ? 'da ' : 'mancano ') + fmtCrono(timerResta(altro)) + '.',
-      azione: 'Sostituisci', annulla: 'Mostralo'
+      titolo: 'Timer già attivo su un altro dispositivo',
+      testo: '«' + ((az0 && az0.testo) || altro.testo || 'Concentrazione') + '», ' +
+        (altro.tipo === 'libero' ? 'da ' : 'ancora ') + fmtCrono(timerResta(altro)) + '.',
+      azione: 'Sostituisci', annulla: 'Mostra il timer attivo'
     }, function () {
       fermaTimer(true);
       avviaTimer(azioneId, minuti, areaId, tipo, testo, true);
@@ -3079,7 +3079,7 @@ function minutiDiQuesta(id: string): string {
 }
 /* dopo aver fermato: i minuti scritti, e la strada per correggerli */
 function dopoFermato(id: string | null, testo: string, icona: string, xp?: number): void {
-  toast(testo, xp || 0, icona, id ? { eti: 'Correggi', fai: function () { apriSessioni(); } } : undefined);
+  toast(testo, xp || 0, icona, id ? { eti: 'Modifica', fai: function () { apriSessioni(); } } : undefined);
 }
 export function apriSessioni(): void { apriFoglio('Sessioni del timer', 'sessioni', {}); }
 
@@ -3097,7 +3097,7 @@ function pausaSaltata(): void {
   const da = t.pausaDa || Date.now();
   LM.aggiornaTimerDati({ inPausa: false, pausaFine: 0, pausaDa: 0, inizio: da,
     fine: da + t.durata * 60000, ciclo: (t.ciclo || 1) + 1, dispositivo: QUESTO });
-  toast('Pausa saltata: il tempo conta come lavoro.', 0, 'play');
+  toast('Pausa saltata. Il timer continua a contare il lavoro.', 0, 'play');
   disegnaConcentrazione(); render();
 }
 
@@ -3131,8 +3131,8 @@ function passoTimer(): void {
       fine: ora + t.durata * 60000, ciclo: (t.ciclo || 1) + 1 }, io));
     if (qui) {
       festeggia('leggero');
-      toast('Si riparte. Sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'refresh');
-      avvisoFuori('Pausa finita', 'Si riparte.');
+      toast('Pausa finita. Inizia la sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'refresh');
+      avvisoFuori('Pausa finita', 'Inizia una nuova sessione.');
     }
     disegnaConcentrazione(); render();
     return;
@@ -3159,8 +3159,8 @@ function passoTimer(): void {
       fine: t.fine + pezzo * 60000, ciclo: (t.ciclo || 1) + 1, daAvvio: true }, io));
     if (qui) {
       festeggia('leggero');
-      toast('Avvio completato. Continuo per ' + pezzo + '.', 0, 'play');
-      avvisoFuori('Avvio completato', 'Continuo per ' + pezzo + ' minuti.');
+      toast('Avvio rapido completato. Il timer continua per ' + pezzo + '.', 0, 'play');
+      avvisoFuori('Avvio rapido completato', 'Il timer continua per ' + pezzo + ' minuti.');
     }
     disegnaConcentrazione(); render();
     return;
@@ -3173,7 +3173,7 @@ function passoTimer(): void {
   if (qui) {
     festeggia('pieno');
     dopoFermato(idS, 'Timer finito. ' + t.durata + ' minuti registrati.', 'durata');
-    avvisoFuori('Tempo scaduto', cosa ? cosa.testo : 'Il timer è finito.');
+    avvisoFuori('Timer finito', cosa ? cosa.testo : 'Il tempo è terminato.');
   } else if (window.LMLog) window.LMLog.add('info', 'timer', 'timer di un altro dispositivo finito da più di due minuti: chiuso da qui, in silenzio', t.durata + ' minuti registrati');
   render();
 }
@@ -3217,14 +3217,14 @@ export function apriArchivioReview() {
 export function etichettaQuanto(m: Mancata): string {
   if (!m) return '';
   var g = LM.QUANTO_FATTO.find(function (x) { return x.id === m.quanto; });
-  return g ? g.eti.toLowerCase() : 'non riuscita';
+  return g ? g.eti.toLowerCase() : 'non completata';
 }
 /* chi aveva scelto questa come «la cosa di adesso» non ce l'ha più: il
    fuoco si scorda insieme all'esito */
 export function scordaFuoco(id: string): void { if (fuocoScelto === id) fuocoScelto = null; }
 
 export function chiediMancata(id: string, testo: string, dopo?: () => void): void {
-  apriFoglio('Non del tutto', 'mancata', { id: id, testo: testo, dopo: dopo });
+  apriFoglio('Attività non completata', 'mancata', { id: id, testo: testo, dopo: dopo });
 }
 
 /* ============================================================
@@ -3336,7 +3336,7 @@ function disegnaConcentrazione(): void {
   presa(c.querySelector<HTMLElement>('#conc-ferma')).addEventListener('click', function () {
     const m = minutiFatti(t);
     const id = fermaTimer(true);
-    dopoFermato(id, id ? m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : 'Fermato. Meno di un minuto: niente da registrare.', 'durata');
+    dopoFermato(id, id ? m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : 'Timer fermato. Sotto un minuto la sessione non si registra.', 'durata');
     render();
   });
   const sosp = c.querySelector<HTMLElement>('#conc-sospendi');
@@ -3360,7 +3360,7 @@ function disegnaConcentrazione(): void {
     const ab = s.abitudini.some(function (h) { return h.id === id; });
     const xp = ab ? LM.completaAbitudine(id) : LM.completaAzione(id);
     festeggia('pieno');
-    toast(ab ? 'Abitudine spuntata.' : 'Azione completata.', xp, ab ? 'refresh' : 'check');
+    toast(ab ? 'Abitudine completata.' : 'Attività completata.', xp, ab ? 'refresh' : 'check');
     render();
   });
   passoTimer();
@@ -3548,9 +3548,9 @@ function fraQuanto(min: number): string {
   var d = new Date();
   var q = min - (d.getHours() * 60 + d.getMinutes());
   if (q <= 0 || q > 12 * 60) return '';
-  if (q < 60) return ', fra ' + q + ' minuti';
+  if (q < 60) return ', tra ' + q + ' minuti';
   var ore = Math.round(q / 60);
-  return ', fra ' + (ore === 1 ? 'un’ora' : ore + ' ore');
+  return ', tra ' + (ore === 1 ? 'un’ora' : ore + ' ore');
 }
 
 /* ============================================================
@@ -3665,9 +3665,9 @@ export function testaCasa(): string {
   const NOMI: Record<string, [string, string, string]> = {
     /* gli stessi nomi che i rituali hanno nella loro pagina: la porta e la
        stanza si chiamavano in due modi */
-    mattina: ['sun', 'Piano del giorno', 'Un minuto'],
-    checkin: ['polso', 'Check-in', 'Come stai? Dieci secondi'],
-    sera: ['moon', 'Fine giornata', 'Due minuti']
+    mattina: ['sun', 'Piano del giorno', 'Circa 1 minuto'],
+    checkin: ['polso', 'Check-in', 'Circa 10 secondi'],
+    sera: ['moon', 'Fine giornata', 'Circa 2 minuti']
   };
   const r = NOMI[rid];
   /* A GIORNATA VUOTA O FINITA IL TASTO PIENO È GIÀ UN RITUALE (`vistaFocus`): se è
@@ -3765,7 +3765,7 @@ export function vistaFocus(): Scena {
 
   if (!prossima) {
     var finita = oggi.length > 0;
-    scena.dentro += (oggi.length ? vuoto(illoTramonto(), 'Per oggi hai finito tutto.') : vuoto(illoSole(), 'Cosa fai oggi?')) +
+    scena.dentro += (oggi.length ? vuoto(illoTramonto(), 'Hai completato tutte le attività di oggi.') : vuoto(illoSole(), 'Cosa fai oggi?')) +
       /* UN pieno, ed è il passo che il testo qui sopra consiglia: a giornata
          finita la review della sera, a giornata vuota scegliere le azioni.
          Sotto, una via di scorta smorzata, e il campo per scriverla e
@@ -3780,9 +3780,9 @@ export function vistaFocus(): Scena {
       (finita
         ? '<button class="btn btn-primario btn-grande" data-vai="rituali" data-sub="sera">' + ICO('moon', 18) + ' Fine giornata</button>'
         : '<button class="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina">' + ICO('sun', 18) + ' Piano del giorno</button>' +
-          '<button class="btn btn-mini btn-ghost" data-vai="inbox">' + ICO('inbox', 15) + ' Prendi dalle attività</button>') +
+          '<button class="btn btn-mini btn-ghost" data-vai="inbox">' + ICO('inbox', 15) + ' Scegli dalle attività</button>') +
       '</div>' +
-      '<div class="focus-agg">' + rigaAggiunta('agg-rapida', 'Nuova attività…') + '</div>' +
+      '<div class="focus-agg">' + rigaAggiunta('agg-rapida', 'Nuova attività') + '</div>' +
       '';
     return scena;
   }
@@ -3878,7 +3878,7 @@ export function vistaFocus(): Scena {
   const aMin = adesso.fine ?? 0;
   let stato: StatoScena = { parola: '', dett: '', cls: 'libera', barra: 'libera', quota: 0, ico: null };
   if (adesso.stato === 'scelta') {
-    stato = { parola: 'Scelta da te', dett: haOra ? 'in programma alle ' + fmtMin(daMin) : 'quando vuoi',
+    stato = { parola: 'Scelta da te', dett: haOra ? 'In programma alle ' + fmtMin(daMin) : 'Quando vuoi',
       cls: 'ora', barra: 'scelta', quota: 1, ico: 'target' };
   } else if (adesso.stato === 'corso') {
     const durata = Math.max(1, aMin - daMin);
@@ -3890,7 +3890,7 @@ export function vistaFocus(): Scena {
       cls: 'ora', barra: 'corso', ico: 'target',
       quota: Math.max(0.02, Math.min(1, (oraAdesso - daMin) / durata)) };
   } else if (adesso.stato === 'ritardo') {
-    stato = { parola: 'In ritardo', dett: 'prevista alle ' + fmtMin(daMin) + daQuanto(aMin),
+    stato = { parola: 'In ritardo', dett: 'Prevista alle ' + fmtMin(daMin) + daQuanto(aMin),
       cls: 'ritardo', barra: 'ritardo', quota: 1, ico: 'avviso' };
   } else if (adesso.stato === 'programmata') {
     /* con una durata è un BLOCCO e la barra è un binario; senza durata è un
@@ -3898,12 +3898,12 @@ export function vistaFocus(): Scena {
        due impegni diversi da prendere: «alle 15 per tre quarti d'ora» non è
        «alle 15». */
     stato = { parola: 'Più tardi',
-      dett: 'alle ' + fmtMin(daMin) + (haDurata ? ' · ' + prossima.durata + ' min' : '') + fraQuanto(daMin),
+      dett: 'Alle ' + fmtMin(daMin) + (haDurata ? ' · ' + prossima.durata + ' min' : '') + fraQuanto(daMin),
       cls: 'dopo', barra: haDurata ? 'dopo' : 'punto', quota: 0, ico: 'clock' };
   } else if (prossima.mit) {
-    stato = { parola: 'La più importante', dett: 'quando vuoi, ma prima delle altre', cls: 'mit', barra: 'libera', quota: 0, ico: 'star' };
+    stato = { parola: 'La più importante', dett: 'da fare prima delle altre', cls: 'mit', barra: 'libera', quota: 0, ico: 'star' };
   } else {
-    stato = { parola: 'Quando vuoi', dett: 'nessun orario', cls: 'libera', barra: 'libera', quota: 0, ico: null };
+    stato = { parola: 'Quando vuoi', dett: 'Nessun orario', cls: 'libera', barra: 'libera', quota: 0, ico: null };
   }
 
   /* DI CHE SPECIE È QUESTA COSA. Non più una parola in coda alla riga
@@ -3914,7 +3914,7 @@ export function vistaFocus(): Scena {
   var perche = '';
   var perCls = ' ' + stato.cls;
   if (adesso.stato === 'scelta') {
-    perche = '<button class="focus-torna" id="btn-torna-piano">torna al piano</button>';
+    perche = '<button class="focus-torna" id="btn-torna-piano">Torna al programma</button>';
   }
   /* la settimana dell'abitudine: sette pallini, quelli in cui torna sono
      pieni, oggi ha il suo anello. È il segno che nessuna attività può
@@ -3965,7 +3965,7 @@ export function vistaFocus(): Scena {
         var ar = areaById(a.areaId);
         return '<div class="lista-riga">' +
           '<button class="lista-azione spunta" data-fa-fatto="' + a.id + '" aria-label="Segna come fatta">' + ICO('check', 13) + '</button>' +
-          '<button class="lista-apri" data-fa-fuoco="' + a.id + '" aria-label="Fai questa: ' + esc(a.testo) + '">' +
+          '<button class="lista-apri" data-fa-fuoco="' + a.id + '" aria-label="Scegli come attività di adesso: ' + esc(a.testo) + '">' +
           '<span class="lista-corpo"><span class="lista-tit">' +
           segnoArea(ar, 13, 'tit-area') + esc(a.testo) +
           (a.mit ? ' ' + ICO('star', 11) : '') + '</span></span>' +
@@ -4000,7 +4000,7 @@ export function vistaFocus(): Scena {
     /* «nessun orario» e «quando vuoi, ma prima delle altre» dichiarano
        un'assenza e spiegano una funzione: nelle forme nuove non ci sono, e
        la scheda senza orario diventa semplicemente la più corta. */
-    (stato.dett && (forma === 'scheda' || !/nessun orario|prima delle altre/.test(stato.dett))
+    (stato.dett && (forma === 'scheda' || !/nessun orario|prima delle altre/i.test(stato.dett))
       ? '<span class="fs-dett">' + esc(stato.dett) + '</span>' : '') +
     '</div></div>' +
     '<div class="focus-didascalia' + perCls + '" style="--c-area:' + colArea + '">' +
@@ -4025,7 +4025,7 @@ export function vistaFocus(): Scena {
        («alle 15:00, fra 5 ore») e il tasto della fascia, che lì sotto
        diventa «Falla adesso» e cambia colore. */
     (adesso.stato === 'programmata' && forma === 'scheda'
-      ? '<div class="focus-nota-dopo">Adesso non hai niente in programma.</div>'
+      ? '<div class="focus-nota-dopo">Nessuna attività in programma adesso.</div>'
       : '') +
     (prossima.ifThen ? '<div class="focus-ifthen">' + ICO('ancora', 15) + '<span>' + esc(prossima.ifThen) + '</span></div>' : '') +
     /* I TASTI, e solo nella forma `scheda`. In `spina` e in `poi`
@@ -4043,7 +4043,7 @@ export function vistaFocus(): Scena {
          che uno vuole fare in quel momento è deciderlo — «la faccio adesso» —
          e «Fatto» resta lì accanto, smorzato, per chi l'ha già fatta davvero. */
       (adesso.stato === 'programmata'
-        ? '<button class="btn btn-primario btn-grande" id="btn-adesso">' + ICO('target', 18) + ' Falla adesso</button>'
+        ? '<button class="btn btn-primario btn-grande" id="btn-adesso">' + ICO('target', 18) + ' Inizia adesso</button>'
         : '<button class="btn btn-ok btn-grande" id="btn-fatto">' + ICO('check', 18) + ' Fatto</button>') +
       '</div>' +
       '<div class="focus-secondarie">' +
@@ -4072,7 +4072,7 @@ export function vistaFocus(): Scena {
       /* nella casa nuova solo dove vuol dire qualcosa: su una cosa che
          aveva un tempo. Altrove era un quarto bersaglio sempre acceso. */
       (prossima.tipo === 'abitudine' ? ''
-        : '<button class="btn btn-mini btn-ghost btn-mancata" id="btn-mancata">Non ce l’ho fatta…</button>') +
+        : '<button class="btn btn-mini btn-ghost btn-mancata" id="btn-mancata">Non completata</button>') +
       '</div>') +
     /* Quante ne restano lo dice già il contatore in cima e il tasto delle
        altre. Qui resta solo la cosa che nessuno dei due dice: che dopo
@@ -4093,7 +4093,7 @@ export function vistaFocus(): Scena {
      puoi fare quando vuoi non significa niente, e nella scheda di oggi
      compare invece in tutte e sei le situazioni. */
   const mancata = (prossima.tipo !== 'abitudine' && (adesso.stato === 'corso' || adesso.stato === 'ritardo'))
-    ? '<div class="fuoco-mancata"><button class="btn-mancata" id="btn-mancata">Non ce l’ho fatta…</button></div>'
+    ? '<div class="fuoco-mancata"><button class="btn-mancata" id="btn-mancata">Non completata</button></div>'
     : '';
 
   /* ------------------------------------------------------------------
@@ -4109,7 +4109,7 @@ export function vistaFocus(): Scena {
   const fascia = (mancata: string) =>
     mancata + '<div class="fascia-barra fascia-' + cls + '">' +
     (adesso.stato === 'programmata'
-      ? '<button class="fascia-primo" id="btn-adesso">' + ICO('target', 18) + '<b>Falla adesso</b></button>' +
+      ? '<button class="fascia-primo" id="btn-adesso">' + ICO('target', 18) + '<b>Inizia adesso</b></button>' +
         '<button class="fascia-slot" id="btn-fatto" aria-label="Segna come fatta">' + ICO('check', 18) + '</button>'
       : '<button class="fascia-primo" id="btn-fatto">' + ICO('check', 18) + '<b>Fatto</b></button>' +
         (timerAttivo
@@ -4272,7 +4272,7 @@ $vista.querySelectorAll<HTMLElement>('[data-fa-fatto]').forEach(function (b) {
   lega(b, function (ev) {
     const id = b.getAttribute('data-fa-fatto');
     if (!id) return;
-    feedbackSpunta(ev, LM.completaAzione(id), 'Fatto.', 'check');
+    feedbackSpunta(ev, LM.completaAzione(id), 'Attività completata.', 'check');
     render();
   });
 });
@@ -4299,8 +4299,8 @@ lega(bFatto, function (ev) {
      più importante: una cosa fatta è una cosa fatta, e il momento in cui
      la ricompensa conta è questo, non un contatore da un'altra parte */
   festeggia('pieno', r.left + r.width / 2, r.top + r.height / 2);
-  toast(abitudine ? 'Abitudine spuntata.'
-    : (q.mit ? 'Hai completato l’azione più importante di oggi.' : 'Azione completata.'),
+  toast(abitudine ? 'Abitudine completata.'
+    : (q.mit ? 'Hai completato l’attività più importante di oggi.' : 'Attività completata.'),
     xp, abitudine ? 'refresh' : (q.mit ? 'star' : 'check'));
   render();
 });
@@ -4320,7 +4320,7 @@ lega(bNonOra, function () {
   const fatti = minutiDiQuesta(q.id);
   if (fuocoScelto === q.id) fuocoScelto = null;
   LM.rimandaAzione(q.id);
-  toast('Rimandata.' + fatti, 0, 'rimanda');
+  toast('Attività rimandata.' + fatti, 0, 'rimanda');
   render();
 });
 const bSalta = document.getElementById('btn-salta');
@@ -4330,7 +4330,7 @@ lega(bSalta, function () {
   const fatti = minutiDiQuesta(q.id);
   if (fuocoScelto === q.id) fuocoScelto = null;
   LM.saltaGiornoAbitudine(q.id);
-  toast('Saltata per oggi.' + fatti, 0, 'salta');
+  toast('Abitudine saltata per oggi.' + fatti, 0, 'salta');
   render();
 });
 const bm = document.getElementById('btn-mancata');
@@ -4629,26 +4629,26 @@ function apriItemGiornata(k: Giorno, id: string, tipo: 'azione' | 'abitudine', o
       (e.esterno ? '<span>' + ICO('calendarioCollegato', 11) + ' ' + nomeProvenienza(e.esterno) + '</span>' : '') +
       (fatto ? '<span class="abd-fatta">' + ICO('check', 13) + ' Fatta</span>' : '') + '</div>' +
     (spuntabile
-      ? '<button class="btn btn-grande ' + (fatto ? 'btn-ghost' : 'btn-ok') + ' ig-fatto"><span class="ig-fatto-ico">' + ICO(fatto ? 'annulla' : 'check', 15) + '</span>' + (fatto ? 'Segna come non fatta' : 'Fatto') + '</button>'
+      ? '<button class="btn btn-grande ' + (fatto ? 'btn-ghost' : 'btn-ok') + ' ig-fatto"><span class="ig-fatto-ico">' + ICO(fatto ? 'annulla' : 'check', 15) + '</span>' + (fatto ? 'Segna come da fare' : 'Fatto') + '</button>'
       : '') +
     '<div class="gr">' +
     '<label class="gr-riga" for="ig-ora"><span class="gr-eti">Ora</span><span class="gr-valori">' +
       /* la «x» sta DENTRO la pillola del valore, come il tasto che svuota
          un campo di ricerca: c'è solo quando c'è qualcosa da togliere */
       '<span class="gr-pillola' + (e.ora ? ' piena' : '') + '"><input type="time" class="gr-val" id="ig-ora" value="' + (e.ora || '') + '">' +
-      (e.ora ? '<button class="gr-svuota ig-noora" aria-label="Togli l’orario">' + ICO('x', 11) + '</button>' : '') + '</span></span></label>' +
+      (e.ora ? '<button class="gr-svuota ig-noora" aria-label="Rimuovi orario">' + ICO('x', 11) + '</button>' : '') + '</span></span></label>' +
     '<label class="gr-riga" for="ig-dur"><span class="gr-eti">Durata</span>' +
       '<span class="gr-pillola' + (e.dur ? ' piena' : '') + '"><select class="gr-val" id="ig-dur">' + durOpt + '</select>' +
-      (e.dur ? '<button class="gr-svuota ig-nodur" aria-label="Togli la durata">' + ICO('x', 11) + '</button>' : '') + '</span></label>' +
+      (e.dur ? '<button class="gr-svuota ig-nodur" aria-label="Rimuovi durata">' + ICO('x', 11) + '</button>' : '') + '</span></label>' +
     '<label class="gr-riga" for="ig-area"><span class="gr-eti">Area</span>' + selectAree('ig-area', e.areaId, 'Area', 'gr-val') + '</label>' +
     '</div>' +
     '<div class="gr ig-azioni">' +
     (isAz
-      ? '<button class="gr-riga gr-agg ig-indietro">' + ICO('lista', 15) + (e.passoDi ? ' Togli dal giorno' : ' Sposta in Da fare') + '</button>' +
+      ? '<button class="gr-riga gr-agg ig-indietro">' + ICO('lista', 15) + (e.passoDi ? ' Rimuovi dal giorno' : ' Sposta in Da fare') + '</button>' +
         '<button class="gr-riga gr-agg gr-rosso ig-rimuovi">' + ICO('trash', 15) + ' Elimina</button>'
       : '<button class="gr-riga gr-agg ig-salta">' + ICO('x', 15) + ' Salta ' + esc(etichettaGiorno(k).toLowerCase()) + '</button>' +
-        '<button class="gr-riga gr-agg gr-rosso ig-finequi">' + ICO('fineperiodo', 15) + ' Termina l’abitudine</button>' +
-        '<button class="gr-riga gr-agg ig-vairituali">' + ICO('arrowRight', 15) + ' Apri l’abitudine</button>') +
+        '<button class="gr-riga gr-agg gr-rosso ig-finequi">' + ICO('fineperiodo', 15) + ' Termina abitudine</button>' +
+        '<button class="gr-riga gr-agg ig-vairituali">' + ICO('arrowRight', 15) + ' Apri abitudine</button>') +
     '</div>' +
 
     '</div>';
@@ -4661,8 +4661,8 @@ function apriItemGiornata(k: Giorno, id: string, tipo: 'azione' | 'abitudine', o
     });
     const bFatto = root.querySelector<HTMLElement>('.ig-fatto');
     if (bFatto) bFatto.addEventListener('click', function (ev) {
-      if (isAz) feedbackSpunta(ev, LM.completaAzione(id), 'Fatto.', 'check');
-      else feedbackSpunta(ev, LM.completaAbitudine(id, k), 'Fatta. Continua così.', 'flame');
+      if (isAz) feedbackSpunta(ev, LM.completaAzione(id), 'Attività completata.', 'check');
+      else feedbackSpunta(ev, LM.completaAbitudine(id, k), 'Abitudine completata.', 'flame');
       chiudiSheet(); ricarica();
     });
     const ora = campo(root, '#ig-ora');
@@ -4687,7 +4687,7 @@ function apriItemGiornata(k: Giorno, id: string, tipo: 'azione' | 'abitudine', o
       const prima = e.ora;
       if (isAz) LM.setOraAzione(id, null); else LM.spostaAbitudineIlGiorno(id, k, '-');
       chiudiSheet(); ricarica();
-      toast(isAz ? 'Orario rimosso.' : 'Oggi senza orario.', 0, 'clock', { eti: 'Annulla', fai: function () {
+      toast(isAz ? 'Orario rimosso.' : 'Orario rimosso. L’attività resta in Oggi.', 0, 'clock', { eti: 'Annulla', fai: function () {
         if (isAz) LM.setOraAzione(id, prima || null); else LM.spostaAbitudineIlGiorno(id, k, null);
         ricarica();
       } });
@@ -4705,25 +4705,25 @@ function apriItemGiornata(k: Giorno, id: string, tipo: 'azione' | 'abitudine', o
     const ind = root.querySelector<HTMLElement>('.ig-indietro');
     if (ind) ind.addEventListener('click', function () {
       LM.azioneInBacklog(id);
-      toast(e.passoDi ? 'Tolta dal giorno: il passo resta nel progetto.' : 'Rimessa in «Da fare».', 0, 'lista');
+      toast(e.passoDi ? 'Passo rimosso dal giorno. Resta nel progetto.' : 'Attività spostata in «Da fare».', 0, 'lista');
       chiudiSheet(); ricarica();
     });
     const rim = root.querySelector<HTMLElement>('.ig-rimuovi');
     if (rim) rim.addEventListener('click', function () {
-      conAnnulla('Rimossa da oggi.', 'trash', function () { LM.rimuoviAzione(id); });
+      conAnnulla('Attività rimossa da oggi.', 'trash', function () { LM.rimuoviAzione(id); });
       chiudiSheet(); ricarica();
     });
     const salta = root.querySelector<HTMLElement>('.ig-salta');
     if (salta) salta.addEventListener('click', function () {
       LM.saltaGiornoAbitudine(id, k);
-      toast('Tolta da questo giorno.', 0, 'x');
+      toast('Attività rimossa da questo giorno.', 0, 'x');
       chiudiSheet(); ricarica();
     });
     const fq = root.querySelector<HTMLElement>('.ig-finequi');
     if (fq) fq.addEventListener('click', function () {
       const hh = LM.load().abitudini.find(function (x) { return x.id === id; });
       LM.impostaPeriodoAbitudine(id, hh ? hh.da : null, k);
-      toast('Abitudine terminata. Lo storico resta.', 0, 'fineperiodo');
+      toast('Abitudine terminata. I giorni completati restano nel Diario.', 0, 'fineperiodo');
       chiudiSheet(); ricarica();
     });
     const vai = root.querySelector<HTMLElement>('.ig-vairituali');
@@ -4787,7 +4787,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
        dell'area sempre aperta e tasto pieno, tutti in fila. Adesso è quella
        di tutte le altre — cinque schermate, una riga sola. */
     quickAdd = '<div class="tl-add">' +
-      rigaAggiunta('agg-gio', 'Nuova attività…',
+      rigaAggiunta('agg-gio', 'Nuova attività',
         '<label class="agg-area"><span class="agg-eti">in</span>' + selectAree('agg-gio-area') + '</label>') +
       '</div>';
   }
@@ -4831,8 +4831,8 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         '</div>' +
         '<div class="sp-pasti" id="sp-pasti">' + pastiRows + '</div>' +
         '<div class="sp-piede"><button class="sp-link" id="sp-add">' + ICO('plus', 13) + ' Pasto</button>' +
-        (d.dalRegistro ? '<button class="sp-link" id="sp-reset">Annulla le modifiche</button>' : '') +
-        '<button class="sp-link" id="sp-base">Orari abituali</button></div>' +
+        (d.dalRegistro ? '<button class="sp-link" id="sp-reset">Annulla modifiche</button>' : '') +
+        '<button class="sp-link" id="sp-base">Usa orari abituali</button></div>' +
         '</div>') + '</div>';
   }
 
@@ -4865,13 +4865,13 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
     var riu = LM.riunioniDaDecidere(k);
     if (riu.length) {
       footer += '<div class="tl-riunioni" id="tl-riunioni"><div class="tl-riunioni-eti">' +
-        (riu.length === 1 ? 'Questa non la sposto da solo' : 'Queste non le sposto da solo') + '</div>' +
+        (riu.length === 1 ? 'Questa attività non si sposta in automatico' : 'Queste attività non si spostano in automatico') + '</div>' +
         riu.map(function (x) {
           return '<div class="tl-riu" data-riu="' + x.id + '"><div class="tl-riu-testo"><b>' + esc(x.testo) + '</b>' +
             (x.ora ? ' <span class="tl-riu-ora">' + esc(x.ora) + '</span>' : '') + '<span class="tl-riu-perche">' + esc(x.perche) + '</span></div>' +
             '<div class="tl-riu-tasti"><button class="btn btn-mini" data-riu-fatta="' + x.id + '">Fatta</button>' +
             '<button class="btn btn-mini" data-riu-saltata="' + x.id + '">Saltata</button>' +
-            '<button class="btn btn-mini" data-riu-sposta="' + x.id + '">Sposta…</button></div>' +
+            '<button class="btn btn-mini" data-riu-sposta="' + x.id + '">Sposta</button></div>' +
             (riunioneSposta === x.id ? '<div class="tl-riu-dove"><label class="tl-riu-eti" for="tl-riu-data">Al giorno</label>' +
               '<input type="date" id="tl-riu-data" value="' + LM.addDays(k, 1) + '" min="' + LM.todayKey() + '">' +
               '<button class="btn btn-mini btn-primario" data-riu-ok="' + x.id + '" data-riu-stacca="' + (x.stacca ? '1' : '') + '">Sposta</button></div>' : '') +
@@ -4897,7 +4897,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
   var sommario = '';
   if (compact && nowMin != null) {
     const pross = d.placed.filter(function (e) { return (e.min ?? 0) + (e.dur || 30) > nowMin && !(e.tipo === 'azione' ? e.done : (e.tipo === 'abitudine' ? e.fatto : false)); })[0];
-    sommario = 'Adesso <b>' + fmtMin(nowMin) + '</b>' + (pross ? ' · poi ' + esc(pross.nome || pross.testo) + ' alle ' + pross.ora : ' · niente altro in agenda');
+    sommario = 'Adesso <b>' + fmtMin(nowMin) + '</b>' + (pross ? ' · poi ' + esc(pross.nome || pross.testo) + ' alle ' + pross.ora : ' · nessun’altra attività in programma');
   }
   /* Nella pagina il titolo diceva «La giornata» per la terza volta in
      trecento pixel — dopo il titolo della pagina e dopo la linguetta — e
@@ -4908,10 +4908,10 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
      sistemare). Per oggi non serve: i gesti si scoprono facendoli, e il
      sottotitolo della pagina spiega già le frecce. */
   var sottoHead = compact
-    ? (sommario || 'Spunta quello che fai; per cambiare gli orari apri La giornata.')
-    : (isFuturo ? 'Giorno futuro: le spunte si mettono quando ci arrivi.'
+    ? (sommario || 'Segna le attività completate. Per cambiare gli orari, apri La giornata.')
+    : (isFuturo ? 'Giorno futuro. Potrai segnare le attività quel giorno.'
        : d.isToday ? ''
-       : 'Giorno passato: le spunte si mettono ancora. <button class="sp-link" data-nel-diario="' + d.k + '">Tutto quello che è successo</button>');
+       : 'Giorno passato. Puoi ancora segnare le attività. <button class="sp-link" data-nel-diario="' + d.k + '">Apri nel Diario</button>');
   /* nel pop-up il titolo è già nell'intestazione del pannello: ripeterlo
      "La giornata / La giornata" era solo rumore */
   var head = (opts.header === false || (!compact && !sottoHead)) ? '' :
@@ -4924,7 +4924,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         senzaEtichettaSonno: !compact && interactive });
 
   if (compact) {
-    var popNota = d.tray.length ? '<div class="tl-pop-note">' + ICO('clock', 13) + ' ' + d.tray.length + (d.tray.length === 1 ? ' cosa senza orario' : ' cose senza orario') + ', qui sotto.</div>' : '';
+    var popNota = d.tray.length ? '<div class="tl-pop-note">' + ICO('clock', 13) + ' ' + d.tray.length + ' attività senza orario' + '.</div>' : '';
     container.innerHTML = '<div class="card giornata giornata-pop">' + head + '<div id="tl-grid-host">' + gridHtml + '</div>' + popNota + footer + '</div>';
   } else {
     /* Il navigatore del giorno era una riga fuori dalla scheda, e la scheda
@@ -4951,7 +4951,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         b.addEventListener('click', function (ev) {
           const id = b.getAttribute('data-tl-az');
           if (!id) return;
-          feedbackSpunta(ev, LM.completaAzione(id), 'Fatto.', 'check');
+          feedbackSpunta(ev, LM.completaAzione(id), 'Attività completata.', 'check');
           onCambio();
         });
       });
@@ -4959,7 +4959,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         b.addEventListener('click', function (ev) {
           const id = b.getAttribute('data-tl-ab');
           if (!id) return;
-          feedbackSpunta(ev, LM.completaAbitudine(id, k), 'Fatta. Continua così.', 'flame');
+          feedbackSpunta(ev, LM.completaAbitudine(id, k), 'Abitudine completata.', 'flame');
           montaGiornata(container, opts);
         });
       });
@@ -4994,7 +4994,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
       const zona = document.createElement('div');
       zona.className = 'gio-so-drop';
       zona.setAttribute('data-drop-senzaora', '1');
-      zona.innerHTML = ICO('clock', 15) + '<span>Togli l’orario</span>';
+      zona.innerHTML = ICO('clock', 15) + '<span>Rimuovi orario</span>';
       container.appendChild(zona);
     }
     container.querySelectorAll<HTMLInputElement>('.gio-so-ora-campo').forEach(function (inp) {
@@ -5012,11 +5012,11 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         const hid = id.split(':')[1] || '';
         if (bersaglio.hasAttribute('data-drop-senzaora')) {
           LM.spostaAbitudineIlGiorno(hid, k, '-');
-          toast('Oggi senza orario.', 0, 'clock');
+          toast('Orario rimosso. L’attività resta in Oggi.', 0, 'clock');
           montaGiornata(container, opts); aggiornaNav();
           return;
         }
-        if (!bersaglio.hasAttribute('data-drop-ora')) { toast('Le abitudini non si spostano di giorno.', 0, 'clock'); return; }
+        if (!bersaglio.hasAttribute('data-drop-ora')) { toast('Di un’abitudine puoi cambiare solo l’ora, non il giorno.', 0, 'clock'); return; }
         const gs = +(bersaglio.getAttribute('data-gs') || ''), pxh = +(bersaglio.getAttribute('data-pxh') || '');
         if (isNaN(gs) || !pxh) return;
         const r = bersaglio.getBoundingClientRect();
@@ -5037,11 +5037,11 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
         const min = Math.max(0, Math.round(grezzo / 15) * 15) % 1440;
         LM.setOraAzione(id, comeOra(fmtMin(min)));
         LM.spostaAzione(id, k);
-        toast('Spostata alle ' + fmtMin(min) + '.', 0, 'clock');
+        toast('Attività spostata alle ' + fmtMin(min) + '.', 0, 'clock');
       } else if (bersaglio.hasAttribute('data-drop-giorno')) {
         const g = bersaglio.getAttribute('data-drop-giorno');
         if (!g || !LM.spostaAzione(id, comeGiorno(g))) return;
-        toast('Spostata a ' + etichettaGiorno(comeGiorno(g)).toLowerCase() + '.', 0, 'calendar');
+        toast('Attività spostata a ' + etichettaGiorno(comeGiorno(g)).toLowerCase() + '.', 0, 'calendar');
       }
       montaGiornata(container, opts); aggiornaNav();
     });
@@ -5095,8 +5095,8 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
     var n = LM.rimandaNonFatte(k, LM.addDays(k, 1));
     var restano = LM.riunioniDaDecidere(k).length;
     riunioniAperte = restano ? k : null; riunioneSposta = null;
-    toast((n === 1 ? 'Spostata al giorno dopo.' : n ? n + ' cose spostate al giorno dopo.' : 'Niente da spostare da solo.') +
-      (restano ? (restano === 1 ? ' Una riunione la decidi tu, qui sotto.' : ' ' + restano + ' riunioni le decidi tu, qui sotto.') : ''), 0, 'rimanda');
+    toast((n === 1 ? 'Attività spostata al giorno dopo.' : n ? n + ' attività spostate al giorno dopo.' : 'Nessuna attività spostata.') +
+      (restano ? (restano === 1 ? ' Per una riunione devi scegliere tu.' : ' ' + restano + ' riunioni da decidere.') : ''), 0, 'rimanda');
     montaGiornata(container, opts); aggiornaNav();
   });
   function dopoRiunione(): void { montaGiornata(container, opts); aggiornaNav(); }
@@ -5115,7 +5115,7 @@ function montaGiornata(container: HTMLElement, opzioni?: OpzGriglia): void {
       const g = campo && campo.value ? comeGiorno(campo.value) : LM.addDays(k, 1);
       const id = b.getAttribute('data-riu-ok') || '';
       if (b.getAttribute('data-riu-stacca')) LM.spostaStaccata(id, g); else LM.spostaAzione(id, g);
-      toast('Spostata a ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
+      toast('Attività spostata a ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
       riunioneSposta = null; dopoRiunione();
     });
   });
@@ -5171,7 +5171,7 @@ function montaSettimana(container: HTMLElement): void {
   container.innerHTML = orizzNav('settimana', presa(giorni[0]), presa(giorni[6])) +
     '<div class="se-striscia">' +
     (spostata
-      ? '<div class="me-modo">' + ICO('calendar', 15) + '<span>Tocca il giorno per <b>' + esc(spostata.testo) + '</b></span><button class="sp-link" id="se-annulla">Annulla</button></div>'
+      ? '<div class="me-modo">' + ICO('calendar', 15) + '<span>Scegli il giorno in cui spostare <b>' + esc(spostata.testo) + '</b></span><button class="sp-link" id="se-annulla">Annulla</button></div>'
       : '<div class="se-somma"><b>' + fatteSett + '</b> di ' + totSett + ' fatte questa settimana</div>') +
     '<div class="se-giorni">' + striscia + '</div></div>' +
     '<div class="se-agenda">' + giorniHtml + '</div>';
@@ -5182,7 +5182,7 @@ function montaSettimana(container: HTMLElement): void {
       const k = comeGiorno(b.getAttribute('data-se-g') || '');
       if (settSposta) {
         const id = settSposta; settSposta = null;
-        if (LM.spostaAzione(id, k)) { toast('Spostata a ' + etichettaGiorno(k).toLowerCase(), 0, 'calendar'); suona('leggero'); }
+        if (LM.spostaAzione(id, k)) { toast('Attività spostata a ' + etichettaGiorno(k).toLowerCase(), 0, 'calendar'); suona('leggero'); }
         ridisegna(); return;
       }
       const sez = document.getElementById('se-' + k);
@@ -5271,7 +5271,7 @@ function spostaSuGiorno(id: string, bersaglio: HTMLElement, _x?: number, y?: num
   if (id.indexOf('ab:') === 0) {
     const parti = id.split(':'), hid = parti[1] || '', da = parti[2] || '';
     const gr = bersaglio.querySelector<HTMLElement>('[data-pxh]') || bersaglio.closest<HTMLElement>('[data-pxh]');
-    if (quale !== da || !gr || y == null) { toast('Le abitudini non si spostano di giorno: cambia solo l’ora.', 0, 'calendar'); return; }
+    if (quale !== da || !gr || y == null) { toast('Di un’abitudine puoi cambiare solo l’ora, non il giorno.', 0, 'calendar'); return; }
     const gs0 = +(gr.getAttribute('data-gs') || ''), px0 = +(gr.getAttribute('data-pxh') || '');
     const rr = gr.getBoundingClientRect();
     if (isNaN(gs0) || !px0) return;
@@ -5295,7 +5295,7 @@ function spostaSuGiorno(id: string, bersaglio: HTMLElement, _x?: number, y?: num
     }
   }
   if (!LM.spostaAzione(id, g) && !ora) return;
-  toast('Spostata a ' + etichettaGiorno(g).toLowerCase() + (ora ? ', ' + ora : ''), 0, 'calendar');
+  toast('Attività spostata a ' + etichettaGiorno(g).toLowerCase() + (ora ? ', ' + ora : ''), 0, 'calendar');
   disegnaOrizzonte(); aggiornaNav();
 }
 
@@ -5367,12 +5367,12 @@ function montaMese(container: HTMLElement): void {
 
   container.innerHTML = orizzNav('mese', schermo.giornataAncora, null, (MESI[mese] || '') + ' ' + anno) +
     (spostata
-      ? '<div class="me-modo">' + ICO('calendar', 15) + '<span>Tocca il giorno per <b>' + esc(spostata.testo) + '</b></span><button class="sp-link" id="me-annulla">Annulla</button></div>'
+      ? '<div class="me-modo">' + ICO('calendar', 15) + '<span>Scegli il giorno in cui spostare <b>' + esc(spostata.testo) + '</b></span><button class="sp-link" id="me-annulla">Annulla</button></div>'
       : '<div class="me-somma"><span><b>' + attivi + '</b> giorni attivi</span><span><b>' + fatteMese + '</b> attività fatte</span></div>') +
     '<div class="card me-carta"><div class="me-dow">' + dowh + '</div><div class="me-griglia">' + celle + '</div></div>' +
     '<div class="me-giorno"><div class="me-giorno-testa"><h2>' + esc(etichettaGiorno(sel)) + '</h2>' +
     '<button class="sp-link" id="me-apri">Apri il giorno ' + ICO('chevronGiu', 13) + '</button></div>' +
-    (righe ? '<div class="lista">' + righe + '</div>' : '<div class="me-vuoto">Niente in programma.</div>') + '</div>';
+    (righe ? '<div class="lista">' + righe + '</div>' : '<div class="me-vuoto">Nessuna attività in programma.</div>') + '</div>';
   wireOrizzNav(container, 'mese');
   function ridisegna(): void { montaMese(container); aggiornaNav(); }
   container.querySelectorAll<HTMLElement>('[data-me-g]').forEach(function (b) {
@@ -5387,7 +5387,7 @@ function montaMese(container: HTMLElement): void {
       if (k.slice(0, 7) !== prefisso) schermo.giornataAncora = k;
       if (meseSposta) {
         const id = meseSposta; meseSposta = null;
-        if (LM.spostaAzione(id, k)) { toast('Spostata a ' + etichettaGiorno(k).toLowerCase(), 0, 'calendar'); suona('leggero'); }
+        if (LM.spostaAzione(id, k)) { toast('Attività spostata a ' + etichettaGiorno(k).toLowerCase(), 0, 'calendar'); suona('leggero'); }
         meseSel = k; ridisegna(); return;
       }
       meseSel = k; ridisegna();
@@ -5449,7 +5449,7 @@ function montaAnno(container: HTMLElement): void {
   }).join('');
 
   container.innerHTML = orizzNav('anno', schermo.giornataAncora, null, '' + anno) +
-    '<div class="an-numeri"><span><b>' + attivi + '</b>giorni attivi</span><span><b>' + azFatte + '</b>attività fatte</span><span><b>' + xpAnno + '</b>XP</span></div>' +
+    '<div class="an-numeri"><span><b>' + attivi + '</b>giorni attivi</span><span><b>' + azFatte + '</b>attività fatte</span><span><b>' + xpAnno + '</b>punti</span></div>' +
     '<div class="an-mesi">' + mesiHtml + '</div>' +
     (scad.length ? '<div class="card mt"><h2>' + ICO('scadenza', 15) + ' Scadenze</h2><div class="an-scad-lista mt-s">' + scadHtml + '</div></div>' : '');
   wireOrizzNav(container, 'anno');
@@ -5588,8 +5588,8 @@ function htmlGiornataStrip(): string {
      che quando quella suggerita non ha un orario ne nomina UN'ALTRA: due
      risposte diverse alla stessa domanda, a cento pixel di distanza. Questa
      riga risponde a «dove sono nella giornata», non a «cosa faccio». */
-  var sotto = pross ? 'alle ' + pross.ora + ' ' + esc(pross.nome || pross.testo)
-    : (d.placed.length ? 'niente altro in agenda oggi' : 'nessun orario per oggi — tocca per aggiungerne');
+  var sotto = pross ? 'Alle ' + pross.ora + ' ' + esc(pross.nome || pross.testo)
+    : (d.placed.length ? 'nessun’altra attività in programma oggi' : 'nessun orario per oggi. Tocca per aggiungerlo');
   /* In cima a «Oggi» questa è la cosa MENO importante della schermata: dice
      dove sei nella giornata, non cosa fare. Prima aveva un titolo suo, una
      freccia e tre statistiche («4 con durata · 3 pasti · 1 senza orario»),
@@ -5751,12 +5751,12 @@ function eventoDiarioHtml(ev: VoceDiario): string {
      due lo porta lo decide padroniAnnulla, sopra. */
   const punto = LM.puntoDiRitorno(ev.ts);
   let annulla = '';
-  if (ev.arc) annulla = '<button class="btn btn-mini btn-ghost diario-rimetti" data-rimetti="' + esc(ev.arc) + '">Rimetti</button>';
+  if (ev.arc) annulla = '<button class="btn btn-mini btn-ghost diario-rimetti" data-rimetti="' + esc(ev.arc) + '">Ripristina</button>';
   const mostra = ev.arc ? false : punto ? (!annullaPadroni || annullaPadroni.has(ev)) : !!ev.chiave;
   if (mostra) {
     annulla = '<button class="diario-annulla" data-annulla="' + ev.ts + '"' +
       (ev.chiave ? ' data-tipo="' + (ev.tipoDisfa || ev.tipo) + '" data-chiave="' + esc(String(ev.chiave)) + '"' : '') +
-      ' aria-label="Annulla" title="' + (ev.chiave ? 'Disfa questa cosa' : 'Torna a com’era prima di questa cosa') + '">' +
+      ' aria-label="Annulla" title="' + (ev.chiave ? 'Annulla questa modifica' : 'Annulla questa modifica') + '">' +
       ICO('annulla', 13) + '<span class="da-eti">Annulla</span></button>';
   }
   return '<div class="diario-evento' + cls + '">' + ico + '<div class="diario-testo">' + testo + '</div>' +
@@ -5830,14 +5830,14 @@ function sezRiepilogo(c: HTMLElement): void {
             '<span class="bil-num"><b>' + Math.round(a.tasso * 100) + '%</b> <span>' + a.fatte + '/' + a.messe + '</span></span>' +
             '</div>';
         }).join('') + '</div>'
-      : nota('Ancora nessun giorno chiuso da contare.')) +
+      : nota('Nessun giorno concluso da mostrare.')) +
     (function () {
       const perse = LM.mancate(0), motivi = LM.motiviMancate(0);
       if (!perse.length) return '';
       const primo = motivi[0], secondo = motivi[1];
       return '<div class="lista-eti mt">Non completata <span>' + perse.length + '</span></div>' +
-        (primo ? '<p class="lista-nota bil-motivo">Più spesso: <b>' + esc(primo.eti.toLowerCase()) + '</b>' +
-          (secondo ? ', poi ' + esc(secondo.eti.toLowerCase()) : '') + '.</p>' : '') +
+        (primo ? '<p class="lista-nota bil-motivo">' + (secondo ? 'Motivi più frequenti' : 'Motivo più frequente') + ': <b>' + esc(primo.eti.toLowerCase()) + '</b>' +
+          (secondo ? ', ' + esc(secondo.eti.toLowerCase()) : '') + '.</p>' : '') +
         '<div class="lista">' + perse.slice(0, mancateTutte ? perse.length : 8).map(function (a) {
           const ar = areaById(a.areaId);
           /* `mancate()` torna solo cose che ce l'hanno: è il suo filtro */
@@ -5845,7 +5845,7 @@ function sezRiepilogo(c: HTMLElement): void {
           return '<div class="lista-riga mancata-riga">' +
             '<span class="lista-azione mancata-segno">' + ICO('annulla', 15) + '</span>' +
             '<span class="lista-corpo"><span class="lista-tit">' + segnoArea(ar, 13, 'tit-area') + esc(a.testo) + '</span>' +
-            '<span class="lista-sub">' + esc(g ? g.eti.toLowerCase() : 'non riuscita') + '</span></span></div>';
+            '<span class="lista-sub">' + esc(g ? g.eti.toLowerCase() : 'non completata') + '</span></span></div>';
         }).join('') + '</div>' +
         (perse.length > 8 ? '<button class="lista-altre" id="mancate-tutte">' + (mancateTutte ? 'Mostra solo le ultime' : 'Mostra tutte (' + perse.length + ')') + '</button>' : '');
     })() +
@@ -5908,13 +5908,13 @@ function sezAree(c: HTMLElement): void {
     return '<div class="card card-area card-hover" style="--i:' + i + ';--c-area:' + LM.coloreArea(a) + '">' +
       '<div class="testata"><span class="icona-area">' + ICO(a.icona, 15) + '</span>' + esc(a.nome) + '</div>' +
       '<div id="spark-' + a.id + '"></div>' +
-      '<div class="area-metriche"><div><b>' + (media ? LMCharts.fmtNum(media) : '—') + '</b><span>voto medio 7g</span></div>' +
-      '<div><b>' + min7 + '</b><span>minuti 7g</span></div></div>' +
+      '<div class="area-metriche"><div><b>' + (media ? LMCharts.fmtNum(media) : '—') + '</b><span>voto medio</span></div>' +
+      '<div><b>' + min7 + '</b><span>minuti</span></div></div><p class="area-periodo">Ultimi 7 giorni</p>' +
       '<div class="sistema-nota">' + esc(a.sistema) + '</div></div>';
   }).join('');
   areeAttive().forEach(function (a) {
     LMCharts.sparkline(perId('spark-' + a.id), LM.serieValutazioni(a.id, 14),
-      { min: 1, max: 5, colore: LM.coloreArea(a), label: 'Auto-valutazione ' + a.nome + ', 14 giorni', unita: '/5' });
+      { min: 1, max: 5, colore: LM.coloreArea(a), label: 'Voti di ' + a.nome + ' negli ultimi 14 giorni', unita: '/5' });
   });
 }
 
@@ -5929,7 +5929,7 @@ function sezAndamento(c: HTMLElement): void {
     }).join('') + '</div></div>' +
     '<div class="tempo-nav" id="trend-nav"></div>' +
     '<div id="trend-checkin"></div></div>' +
-    '<div class="card mt" style="--i:1"><h2>' + ICO('tempospeso', 15) + ' Come hai speso il tempo</h2>' +
+    '<div class="card mt" style="--i:1"><h2>' + ICO('tempospeso', 15) + ' Tempo per area</h2>' +
     '<div id="hbar-minuti"></div></div>';
 
   const fineT = LM.addDays(LM.todayKey(), -trendIndietro * periodoTrend), daT = LM.addDays(fineT, 1 - periodoTrend);
@@ -5972,7 +5972,7 @@ function sezDiario(c: HTMLElement): void {
     (primo && diarioDa !== primo.data ? '<button class="btn btn-mini" id="diario-primo">Primo giorno</button>' : '') +
     (inizio > 0 || diarioDa ? '<button class="btn btn-mini" id="diario-oggi">Oggi</button>' : '') + '</div></div>';
   if (!giorni.length) {
-    html += diarioCerca ? vuoto(illoLente(), 'Nessun risultato.', 'Niente nel diario che contenga «' + esc(diarioCerca) + '».') : vuoto(illoDiario(), 'Ancora niente.', 'Qui resta quello che fai, giorno per giorno.');
+    html += diarioCerca ? vuoto(illoLente(), 'Nessun risultato.', 'Nessuna voce del Diario contiene «' + esc(diarioCerca) + '».') : vuoto(illoDiario(), 'Il Diario è vuoto.', 'Qui trovi quello che fai, giorno per giorno.');
   } else {
     if (inizio > 0) html += '<button class="lista-altre" id="diario-dopo">Giorni più recenti</button>';
     giorni.forEach(function (g) {
@@ -5983,9 +5983,9 @@ function sezDiario(c: HTMLElement): void {
     const restano = tutti.length - inizio - giorni.length;
     html += restano > 0
       ? '<button class="lista-altre" id="diario-altro">Mostra altri giorni (' + restano + ')</button>'
-      : '<p class="lista-nota diario-fine">' + (diarioCerca ? 'Fine dei risultati.' : 'Qui comincia il tuo diario.') + '</p>';
+      : '<p class="lista-nota diario-fine">' + (diarioCerca ? 'Fine dei risultati.' : 'Inizio del Diario.') + '</p>';
   }
-  html += '</div><button class="btn mt" id="diario-cerca">' + ICO('archivio', 15) + ' Recupera dai backup</button>';
+  html += '</div><button class="btn mt" id="diario-cerca">' + ICO('archivio', 15) + ' Cerca nei backup</button>';
   c.innerHTML = html;
   const lega = function (id: string, fai: () => void): void { const x = document.getElementById(id); if (x) x.addEventListener('click', fai); };
   const vai = function (k: string): void { diarioDa = k; diarioGiorni = 21; disegnaSezione(); window.scrollTo({ top: 0 }); };
@@ -6008,21 +6008,21 @@ function sezDiario(c: HTMLElement): void {
   c.querySelectorAll<HTMLElement>('[data-rimetti]').forEach(function (x) {
     x.addEventListener('click', function () {
       const fatto = LM.ripristinaArchivio(x.getAttribute('data-rimetti') || '');
-      render(); toast(fatto ? 'Rimessa al suo posto.' : 'C’è già.', 0, fatto ? 'check' : 'aiuto');
+      render(); toast(fatto ? 'Voce ripristinata.' : 'Questa voce è già presente.', 0, fatto ? 'check' : 'aiuto');
     });
   });
   /* quello che i vecchi tagli e le eliminazioni avevano portato via: le copie
      ne hanno ancora. Si aggiunge soltanto. */
   const cerca = document.getElementById('diario-cerca') as HTMLButtonElement | null;
   if (cerca) cerca.addEventListener('click', function () {
-    cerca.disabled = true; cerca.textContent = 'Cerco nelle copie…';
+    cerca.disabled = true; cerca.textContent = 'Ricerca nei backup in corso…';
     const nube = window.LMCloud;
     const dalCloud = nube && nube.available && nube.statiDelleCopie ? nube.statiDelleCopie() : Promise.resolve([]);
     void dalCloud.catch(function () { return []; }).then(function (st) {
       const n = LM.recuperaDiario(st) + LM.recuperaArchivio(st), ses = LM.sessioniNelleCopie(st).length;
       if (n) diarioTutto = true;
       disegnaSezione();
-      toast(n || ses ? [n ? n + (n === 1 ? ' cosa ritrovata' : ' cose ritrovate') : '', ses ? ses + (ses === 1 ? ' sessione del timer' : ' sessioni del timer') : ''].filter(Boolean).join(' e ') + '.' : 'Nelle copie non c’è altro.', 0, 'archivio',
+      toast(n || ses ? [n ? n + (n === 1 ? ' voce ripristinata' : ' voci ripristinate') : '', ses ? ses + (ses === 1 ? ' sessione del timer' : ' sessioni del timer') : ''].filter(Boolean).join(' e ') + '.' : 'Nessun altro dato nei backup.', 0, 'archivio',
         ses ? { eti: 'Vedi', fai: function () { apriSessioni(); } } : undefined);
     });
   });
@@ -6081,7 +6081,7 @@ export function wireEroePlancia() {
     firmeSpark.set(elSpark, firma);
     LMCharts.sparkline(elSpark, serie, { h: 40, min: 0, max: 100,
       colore: 'var(--accento)',
-      label: 'Com’è andata la riuscita nelle ultime ' + serie.length + ' settimane, da ' +
+      label: 'Attività completate nelle ultime ' + serie.length + ' settimane: dal ' +
         Math.min.apply(null, serie.map(function (x) { return x.valore; })) + '% a ' +
         Math.max.apply(null, serie.map(function (x) { return x.valore; })) + '%' });
   }
@@ -6108,9 +6108,9 @@ export function eroePlancia() {
        manca perché ci sia un conto. */
     classi = 'card som som-vuota';
     html +=
-      vuoto(illoBarre(), 'Ancora presto per un conto.',
-      (quante ? 'Intanto hai fatto ' + quante + (quante === 1 ? ' cosa' : ' cose') + '. Il conto della riuscita comincia dal primo giorno chiuso.'
-              : 'Metti qualcosa in un giorno: da domani questo posto comincia a dirti come va.'));
+      vuoto(illoBarre(), 'Dati non ancora sufficienti.',
+      (quante ? 'Hai completato ' + quante + ' attività. La percentuale compare dopo il primo giorno concluso.'
+              : 'Aggiungi un’attività a un giorno. Da domani qui vedi i risultati.'));
   } else {
     classi = 'card som';
     const sett = LM.heatmapConsistenza(1);
@@ -6129,7 +6129,7 @@ export function eroePlancia() {
       /* la serie regge un giorno vuoto: se nella striscia c'è un buco, si dice
          perché il numero non si è azzerato */
       (st.corrente > 1 && sett.some(function (g) { return g.data !== oggiK && !LM.giornoAttivo(g.data); })
-        ? '<div class="som-nota">Un giorno vuoto non interrompe la serie: due di fila sì.</div>' : '');
+        ? '<div class="som-nota">La serie si interrompe dopo due giorni vuoti di fila.</div>' : '');
   }
   return { classi: classi, dentro: html };
 }
@@ -6149,12 +6149,12 @@ function annullaDalDiario(ts: number, etichetta: string, tipo?: string, chiave?:
   /* anche «Rimetti» disfa solo quello che l'annulla ha cambiato (V4-01) */
   function conRimetti(fai: () => boolean) {
     var foto = LM.fotografa();
-    if (!fai()) { toast(LM.motivoRifiuto() || 'Non si può più annullare.', 0, 'aiuto'); return; }
+    if (!fai()) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
     var cambio = LM.cambioDa(foto);
     render();
-    toast('Annullato.', 0, 'annulla', { eti: 'Rimetti', fai: function () {
-      if (!LM.disfa(cambio, 'Rimesso com’era prima di «Annulla»: «' + etichetta + '»')) {
-        toast(LM.motivoRifiuto() || 'Non si può più rimettere.', 0, 'aiuto'); return;
+    toast('Annullato.', 0, 'annulla', { eti: 'Ripeti', fai: function () {
+      if (!LM.disfa(cambio, 'Ripetuta la modifica: «' + etichetta + '»')) {
+        toast(LM.motivoRifiuto() || 'Questa modifica non si può più ripetere.', 0, 'aiuto'); return;
       }
       render();
       toast('Ripristinato.', 0, 'check');
@@ -6166,16 +6166,15 @@ function annullaDalDiario(ts: number, etichetta: string, tipo?: string, chiave?:
     return;
   }
   var punto = LM.puntoDiRitorno(ts);
-  if (!punto) { toast('Non si può più annullare.', 0, 'aiuto'); return; }
+  if (!punto) { toast('Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
   function fallo() { conRimetti(function () { return LM.tornaAlPunto(ts, etichetta); }); }
   /* l'ultima cosa fatta si annulla senza chiedere: annullarla non tocca
      nient'altro, e c'è il «Rimetti» nel messaggio */
   if (!punto.dopo) { fallo(); return; }
   avviso({
-    titolo: 'Annullare fin qui?',
-    testo: 'Annullare questa riporta indietro anche quello che hai fatto dopo: ' +
-      punto.dopo + (punto.dopo === 1 ? ' cosa.' : ' cose.') + ' Si può rimettere subito dopo.',
-    azione: 'Annulla fin qui', annulla: 'Non ora'
+    titolo: 'Annullare anche le modifiche successive?',
+    testo: 'Per annullare questa modifica ' + (punto.dopo === 1 ? 'si annulla anche quella successiva' : 'si annullano anche le ' + punto.dopo + ' successive') + '. Subito dopo puoi ripeterle.',
+    azione: 'Annulla modifiche', annulla: 'Mantieni'
   }, fallo);
 }
 
@@ -6384,17 +6383,17 @@ function bloccoNotte(forzaAperto?: boolean): string {
     '<div class="rit-sez"><span>Sonno</span><button class="sp-link" id="notte-solito">Come sempre · ' + esc(r.sonnoRoutine) + '–' + esc(r.svegliaRoutine) + '</button></div>' +
     '<div class="lista">' +
     '<div class="lista-riga sc-riga"><span class="sc-eti">' + ICO('bed', 15) + ' A letto</span>' +
-    '<span class="sc-val"><input type="time" id="notte-sonno" class="sc-inline" value="' + esc(r.sonno) + '" aria-label="A che ora sei andato a letto"></span></div>' +
+    '<span class="sc-val"><input type="time" id="notte-sonno" class="sc-inline" value="' + esc(r.sonno) + '" aria-label="Ora di andare a letto"></span></div>' +
     '<div class="lista-riga sc-riga"><span class="sc-eti">' + ICO('sun', 15) + ' Sveglia</span>' +
-    '<span class="sc-val"><input type="time" id="notte-sveglia" class="sc-inline" value="' + esc(r.sveglia) + '" aria-label="A che ora ti sei svegliato"></span></div>' +
+    '<span class="sc-val"><input type="time" id="notte-sveglia" class="sc-inline" value="' + esc(r.sveglia) + '" aria-label="Ora del risveglio"></span></div>' +
     '<div class="lista-riga sc-riga sc-riga-alta"><span class="sc-eti">Precisione</span>' +
     '<span class="sc-val q-chips" id="notte-prec">' +
-    '<button class="q-chip' + (prec === 'circa' ? ' on' : '') + '" data-prec="circa">più o meno</button>' +
+    '<button class="q-chip' + (prec === 'circa' ? ' on' : '') + '" data-prec="circa">Orario approssimativo</button>' +
     '<button class="q-chip' + (prec === 'preciso' ? ' on' : '') + '" data-prec="preciso">precisi</button>' +
     '</span></div>' +
     '</div>' +
     '<div class="rit-azioni"><button class="btn btn-tinta" id="notte-salva">Salva</button>' +
-    '<button class="sp-link" id="notte-boh">Non ricordo</button></div>' +
+    '<button class="sp-link" id="notte-boh">Non ricordo gli orari</button></div>' +
     '</div>';
 }
 
@@ -6451,7 +6450,7 @@ function wireNotte(scope: HTMLElement, dopo?: (() => void) | null): void {
     LM.registraNotte(t, { sonno: sonno, sveglia: sveglia, prec: p });
     const m = LM.minutiSonno(t);
     toast('Notte registrata: ' + Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '') +
-      (p === 'circa' ? ' (più o meno)' : ''), 0, 'bed');
+      (p === 'circa' ? ' (orario approssimativo)' : ''), 0, 'bed');
     if (dopo) dopo();
     render();
   }
@@ -6467,7 +6466,7 @@ function wireNotte(scope: HTMLElement, dopo?: (() => void) | null): void {
     /* nessun orario: il giorno resta sul ritmo di base, e non si richiede.
        Meglio un dato che non c'è di un numero inventato. */
     LM.segnaChiesto(t, 'notte');
-    toast('Ok, niente orari per stanotte.', 0, 'check');
+    toast('Orari di stanotte non registrati.', 0, 'check');
     if (dopo) dopo();
     render();
   });
@@ -6497,7 +6496,7 @@ function bloccoRecupero(tutti?: boolean): string {
        nel tasto, «sì» diventava «sì, verso le 08:00» e i tre tasti andavano
        a capo appena si rispondeva — la riga si muoveva sotto il dito */
     var sotto = risp === true
-      ? (pa.prec === 'preciso' ? 'alle ' : 'verso le ') + esc(pa.ora)
+      ? (pa.prec === 'preciso' ? 'Alle ' : 'verso le ') + esc(pa.ora)
       : (risp === false ? 'saltato' : 'di solito alle ' + esc(pa.ora));
     return '<div class="lista-riga sc-riga sc-riga-alta" data-pasto="' + pa.id + '" data-psolito="' + esc(pa.ora || '') + '">' +
       '<span class="sc-eti">' + ICO('utensils', 15) + ' ' + esc(pa.nome) +
@@ -6538,7 +6537,7 @@ function bloccoRecupero(tutti?: boolean): string {
     (righePasti
       ? '<div class="rit-sez"><span>Pasti</span></div><div class="lista">' + righePasti + '</div>'
       : '') +
-    '<div class="rit-sez"><span>Altre cose fatte' + (fatte.length ? ' · ' + fatte.length : '') + '</span></div>' +
+    '<div class="rit-sez"><span>Altre attività completate' + (fatte.length ? ' · ' + fatte.length : '') + '</span></div>' +
     /* la stessa riga d'aggiunta di tutto il resto dell'app: una cosa per
        volta, e l'area compare quando hai cominciato a scrivere */
     rigaAggiunta('agg-fatto', 'Cosa hai fatto?',
@@ -6546,8 +6545,8 @@ function bloccoRecupero(tutti?: boolean): string {
          «Studio» è un dato sbagliato, e la prima area della lista non ha
          niente a che vedere con quello che uno ha appena scritto */
       '<label class="agg-area"><span class="agg-eti">in</span>' + selectAree('agg-fatto-area', areaNuova()) + '</label>' +
-      '<label class="agg-area"><span class="agg-eti">verso le</span>' +
-      '<input type="time" id="agg-fatto-ora" class="sc-inline" aria-label="Verso che ora"></label>') +
+      '<label class="agg-area"><span class="agg-eti">ora</span>' +
+      '<input type="time" id="agg-fatto-ora" class="sc-inline" aria-label="Ora approssimativa"></label>') +
     (fatte.length
       ? '<div class="lista mt-s">' + fatte.map(function (a) {
         var ar = areaById(a.areaId);
@@ -6555,7 +6554,7 @@ function bloccoRecupero(tutti?: boolean): string {
           '<span class="diario-ico ok" aria-hidden="true">' + ICO('check', 15) + '</span>' +
           '<span class="lista-corpo"><span class="lista-tit">' + segnoArea(ar, 13, 'tit-area') + esc(a.testo) + '</span>' +
           (a.ora ? '<span class="lista-sub">verso le ' + esc(a.ora) + '</span>' : '') + '</span>' +
-          '<button class="icona-btn icona-pericolo" data-ftogli="' + a.id + '" title="Togli" aria-label="Togli «' + esc(a.testo) + '»">' + ICO('trash', 15) + '</button>' +
+          '<button class="icona-btn icona-pericolo" data-ftogli="' + a.id + '" title="Rimuovi" aria-label="Rimuovi «' + esc(a.testo) + '»">' + ICO('trash', 15) + '</button>' +
           '</div>';
       }).join('') + '</div>'
       : '') +
@@ -6601,7 +6600,7 @@ function wireRecupero(scope: HTMLElement, dopo?: (() => void) | null): void {
     const sel = opz.querySelector<HTMLSelectElement>('#agg-fatto-area');
     const oraEl = opz.querySelector<HTMLInputElement>('#agg-fatto-ora');
     LM.registraFatta(testo, sel ? sel.value : null, { ora: oraEl && oraEl.value ? comeOra(oraEl.value) : null });
-    toast('Aggiunta a Oggi.', LM.XP_EVENTI.azione, 'check');
+    toast('Attività aggiunta a Oggi.', LM.XP_EVENTI.azione, 'check');
     rifai();
     var inp = document.querySelector<HTMLElement>('#agg-fatto .agg-testo');
     if (inp) inp.focus();
@@ -6610,13 +6609,13 @@ function wireRecupero(scope: HTMLElement, dopo?: (() => void) | null): void {
     b.addEventListener('click', function () {
       const id = b.getAttribute('data-ftogli');
       if (!id) return;
-      conAnnulla('Tolta.', 'trash', function () { LM.rimuoviAzione(id); });
+      conAnnulla('Attività rimossa.', 'trash', function () { LM.rimuoviAzione(id); });
       rifai();
     });
   });
   presa(scope.querySelector<HTMLElement>('#rec-fine')).addEventListener('click', function () {
     LM.segnaChiesto(t, 'giorno');
-    toast('Giornata registrata.', 0, 'check');
+    toast('Dati della giornata salvati.', 0, 'check');
     if (dopo) dopo();
     render();
   });
@@ -6677,7 +6676,7 @@ function apriChiestaNotte() {
     function (root) { wireNotte(root, chiudiSheet); }, apriChiestaNotte);
 }
 function apriChiestaGiornata() {
-  popupGiornata('Pasti e cose fatte', 'giorno', bloccoRecupero(),
+  popupGiornata('Pasti e attività fatte', 'giorno', bloccoRecupero(),
     function (root) { wireRecupero(root, chiudiSheet); }, apriChiestaGiornata);
 }
 
@@ -6854,7 +6853,7 @@ function ritualeMattina(corpo: HTMLElement): void {
        la prima della lista è quella che conta. «Le scegli qui e le fai in
        Oggi. Ogni giorno riparte da capo.» era il funzionamento dell'app
        raccontato sopra una lista in cui si sta già scrivendo. */
-    testaRituale('sun', 'Piano del giorno', 'La prima è quella più importante.') +
+    testaRituale('sun', 'Piano del giorno', 'La prima priorità è la più importante.') +
     '<div class="lista-azioni" id="piano-lista"></div>' +
     /* Tre è il consiglio, non un muro: chi ha una giornata piena deve poter
        scrivere quello che gli serve. Oltre le tre lo diciamo e basta. */
@@ -6863,16 +6862,16 @@ function ritualeMattina(corpo: HTMLElement): void {
        Prima qui c'erano campo, tendina e tasto tutti in fila, che sul
        telefono andavano a capo su tre righe per aggiungere una cosa. */
     '<div class="mt-s">' +
-    rigaAggiunta('agg-piano', oggi.length === 0 ? 'Priorità di oggi…' : 'Un’altra priorità…',
+    rigaAggiunta('agg-piano', oggi.length === 0 ? 'Priorità di oggi' : 'Altra priorità',
       '<label class="agg-area"><span class="agg-eti">in</span>' + selectAree('agg-piano-area') + '</label>') +
     '</div>' +
     /* Tre è il consiglio, e lo diciamo in una riga sola: «Hai 5 azioni per
        oggi. Oltre tre diventa difficile finirle: le altre si possono
        spostare a domani da La giornata» erano due frasi per dire un numero
        e un posto dove andare. */
-    (oggi.length >= 3 ? '<div class="sotto" style="margin:8px 0 0">' + oggi.length + ' azioni per oggi: oltre tre è difficile chiuderle tutte. Da <i>La giornata</i> puoi spostarne a domani.</div>' : '') +
+    (oggi.length > 3 ? '<div class="sotto" style="margin:8px 0 0">Hai ' + oggi.length + ' attività per oggi. Più di tre sono difficili da completare: in <i>La giornata</i> puoi spostarne alcune a domani.</div>' : '') +
     '<label class="campo" for="piano-ifthen">Quando inizi?</label>' +
-    '<input type="text" id="piano-ifthen" placeholder="Es. alle 9:00, alla scrivania" value="' + (piano ? esc(piano.intenzione) : '') + '">' +
+    '<input type="text" id="piano-ifthen" placeholder="Per esempio: alle 9:00" value="' + (piano ? esc(piano.intenzione) : '') + '">' +
     /* Un pulsante, non due. C'erano «Salva» (pieno, con la freccia,
        +5 XP) e «Inizia ora» accanto: il primo salvava e NON si muoveva,
        nonostante la freccia e la parola «parti»; il secondo andava a Oggi
@@ -6882,7 +6881,7 @@ function ritualeMattina(corpo: HTMLElement): void {
        quando il piano c'è già diventa «Aggiorna» e resta qui, perché stai
        correggendo, non partendo — e per andare a Oggi c'è la linguetta
        «Adesso», due centimetri sopra. */
-    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-piano">' + ICO('save', 15) + (piano ? ' Aggiorna' : ' Salva') + ' <small>+' + LM.XP_EVENTI.pianoMattina + ' XP</small></button></div>' +
+    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-piano">' + ICO('save', 15) + (piano ? ' Aggiorna' : ' Salva') + ' <small>+' + LM.XP_EVENTI.pianoMattina + ' punti</small></button></div>' +
     '</div>';
 
   var lista = perId('piano-lista');
@@ -6893,7 +6892,7 @@ function ritualeMattina(corpo: HTMLElement): void {
           (a.mit ? '<span class="tag-mit">' + ICO('star', 11) + 'Priorità</span>' : '') +
           segnoArea(ar, 15, 'tag-area') + '</div>';
       }).join('')
-    : '<div class="vuoto">Nessuna priorità. La prima diventa la più importante.</div>';
+    : '<div class="vuoto">Nessuna priorità. La prima che aggiungi è la più importante.</div>';
 
   wireRigaAggiunta(corpo, 'agg-piano', function (testo, opz) {
     var sel = opz ? opz.querySelector<HTMLSelectElement>('select') : null;
@@ -6911,7 +6910,7 @@ function ritualeMattina(corpo: HTMLElement): void {
       mit.ifThen = presa(campoId('piano-ifthen')).value.trim();
       LM.save();
     }
-    toast(xp ? 'Piano fatto' : 'Aggiornato', xp, 'sun');
+    toast(xp ? 'Piano del giorno salvato' : 'Aggiornato', xp, 'sun');
     /* la prima volta del giorno il piano è appena nato: si va a farlo. Se lo
        stai solo aggiornando resti dove sei. */
     if (!eraSalvato) { location.hash = '#/oggi'; return; }
@@ -7104,7 +7103,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
     var tutte = fatte === oggi.length;
     prog = '<div class="ab-prog' + (tutte ? ' piena' : '') + '">' +
       '<div class="ab-prog-testo">' +
-      (tutte ? ICO('check', 15) + ' <b>Fatte tutte</b>, per oggi ci sei.'
+      (tutte ? ICO('check', 15) + ' <b>Tutte completate</b> per oggi.'
              : '<b>' + fatte + '</b> di ' + oggi.length + ' per oggi') + '</div>' +
       '<div class="ab-prog-barra"><span style="width:' + Math.round(fatte / oggi.length * 100) + '%"></span></div>' +
       '</div>';
@@ -7117,7 +7116,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
   corpo.innerHTML =
     prog +
     '<div class="ab-nuova">' +
-    rigaAggiunta('agg-ab', 'Nuova abitudine…',
+    rigaAggiunta('agg-ab', 'Nuova abitudine',
       opzioniNuovaAbitudine()) +
     '</div>' +
     (oggi.length
@@ -7125,7 +7124,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
         oggi.map(function (h) { return rigaAbitudine(h, true); }).join('') + '</div>'
       : (s.abitudini.length
         ? nienteQui('Per oggi non è prevista nessuna abitudine.')
-        : vuoto(illoSettimana(), 'Nessuna abitudine.', 'Scrivine una piccola: torna da sola nei giorni che scegli.'))) +
+        : vuoto(illoSettimana(), 'Nessuna abitudine.', 'Aggiungi un’abitudine semplice. Compare nei giorni che scegli.'))) +
     (altre.length
       ? '<div class="lista-eti">Le altre</div><div class="lista">' +
         altre.map(function (h) { return rigaAbitudine(h, false); }).join('') + '</div>'
@@ -7134,7 +7133,7 @@ export function sezioneAbitudini(corpo: HTMLElement): void {
 
   corpo.querySelectorAll<HTMLElement>('[data-toggle-ab]').forEach(function (b) {
     b.addEventListener('click', function (ev) {
-      feedbackSpunta(ev, LM.completaAbitudine(b.getAttribute('data-toggle-ab') || ''), 'Fatta. Continua così', 'flame');
+      feedbackSpunta(ev, LM.completaAbitudine(b.getAttribute('data-toggle-ab') || ''), 'Abitudine completata', 'flame');
       sezioneAbitudini(corpo);
     });
   });
@@ -7175,9 +7174,9 @@ export function apriDettaglioAbitudine(id: string, dopo?: () => void): void {
    a chi si sente sempre nella media. */
 type Voto = 'energia' | 'focus' | 'umore';
 const ANCORE: Record<Voto, [string, string, string, string, string]> = {
-  energia: ['esausto', 'fiacco', 'normale', 'carico', 'pieno'],
-  focus: ['disperso', 'a fatica', 'normale', 'lucido', 'molto concentrato'],
-  umore: ['giù', 'così così', 'normale', 'bene', 'alla grande']
+  energia: ['molto bassa', 'bassa', 'normale', 'alta', 'molto alta'],
+  focus: ['molto bassa', 'bassa', 'normale', 'alta', 'molto alta'],
+  umore: ['molto basso', 'basso', 'normale', 'buono', 'molto buono']
 };
 
 function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
@@ -7201,11 +7200,11 @@ function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
          scale accanto. Resta la seconda, che nessuna domanda dice e che
          serve a chi tiene alla precisione: il numero di oggi non è un
          voto. */
-      'Conta l’andamento nei giorni, non il numero di oggi.') +
+      'L’andamento nei giorni conta più del valore di oggi.') +
     scala('energia', 'batteria', 'Quanta energia hai?') +
     scala('focus', 'mirino', 'Quanto riesci a concentrarti?') +
     scala('umore', 'smile', 'Come ti senti?') +
-    '<div class="riga-flex mt"><button class="btn btn-tonale btn-grande" id="btn-salva-checkin" disabled>' + ICO('save', 15) + ' Registra <small>+' + LM.XP_EVENTI.checkin + ' XP</small></button></div>' +
+    '<div class="riga-flex mt"><button class="btn btn-tonale btn-grande" id="btn-salva-checkin" disabled>' + ICO('save', 15) + ' Registra <small>+' + LM.XP_EVENTI.checkin + ' punti</small></button></div>' +
     '</div><div class="card mt"><h2>' + ICO('trendUp', 15) + ' Andamento degli ultimi 14 giorni</h2><div id="mini-trend"></div></div>';
 
   /* il parametro si chiamava `campo`, come l'aiutante che prende un input
@@ -7223,7 +7222,7 @@ function ritualeCheckin(corpo: HTMLElement, rifai?: boolean): void {
         /* tutto il testo in un solo elemento: il contenitore è inline-flex
            con un gap, e un punto lasciato fuori diventava un pezzo a sé
            staccato di sei pixel («è 4.3 .») */
-        '<span>Media recente <b>' + base.toFixed(1).replace('.', ',') + '</b></span></div>' : '') +
+        '<span>La tua media recente <b>' + base.toFixed(1).replace('.', ',') + '</b></span></div>' : '') +
       '</div>';
   }
   corpo.querySelectorAll<HTMLElement>('.scala').forEach(function (sc) {
@@ -7282,7 +7281,7 @@ function collegaTenutaLezione(scope: ParentNode, idCampo: string, idTasto: strin
     var v = campo.value.trim();
     if (!v) return;
     LM.aggiungiLezione(v, verso, { forza: forza || 'notato' });
-    toast(verso === 'si' ? 'Salvata fra le Scoperte, in «Funziona».' : 'Salvata fra le Scoperte, in «Non funziona».',
+    toast(verso === 'si' ? 'Salvata in Scoperte, in «Funziona».' : 'Salvata in Scoperte, in «Non funziona».',
       0, verso === 'si' ? 'funziona' : 'nonFunziona');
     aggiorna();
     aggiornaNav();
@@ -7340,8 +7339,8 @@ function ritualeSera(corpo: HTMLElement): void {
        riga che riassumeva tutte e tre («Voto alle aree su cui hai lavorato,
        una cosa andata bene e un ostacolo») era l'indice di una pagina lunga
        mezzo schermo. Resta il tempo che ci vuole, che nessun campo dice. */
-    testaRituale('moon', 'Fine giornata', 'Due minuti.') +
-    '<label class="campo">Com’è andata, area per area? <span class="campo-nota"><span class="nowrap">1 = male</span> · <span class="nowrap">5 = benissimo</span></span></label>' +
+    testaRituale('moon', 'Fine giornata', 'Circa 2 minuti.') +
+    '<label class="campo">Che voto dai a ogni area? <span class="campo-nota"><span class="nowrap">1 è il minimo</span>, <span class="nowrap">5 il massimo</span></span></label>' +
     '<div id="voti-aree">' + ordinate.map(function (a) {
       return '<div class="voto-area" data-area="' + a.id + '" style="--c-area:' + LM.coloreArea(a) + '">' +
         '<span class="nome">' + ICO(a.icona, 15) + ' ' + esc(a.nome) + '</span>' +
@@ -7350,16 +7349,16 @@ function ritualeSera(corpo: HTMLElement): void {
         }).join('') + '</span></div>';
     }).join('') + '</div>' +
     '<label class="campo" for="sera-vittoria">Cosa è andato bene oggi?</label>' +
-    '<input type="text" id="sera-vittoria" value="' + (rev ? esc(rev.vittoria || '') : '') + '" placeholder="Es. 90 minuti senza telefono">' +
+    '<input type="text" id="sera-vittoria" value="' + (rev ? esc(rev.vittoria || '') : '') + '" placeholder="Per esempio: niente telefono">' +
     /* QUI L'INSEGNAMENTO È FRESCO E GIÀ SCRITTO. Queste due righe finivano
        in un campo di testo che nessuno riapre: il tasto le porta fra le cose
        che hai capito su di te, dove restano e si contano. La forza è
        «notato una volta», perché è quello che è: un giorno, un'osservazione. */
-    '<button class="btn btn-mini" id="sera-vitt-lez" hidden>' + ICO('funziona', 15) + ' Salvala fra le Scoperte</button>' +
-    '<label class="campo" for="sera-blocco">Cosa ti ha bloccato?</label>' +
-    '<input type="text" id="sera-blocco" value="' + (rev ? esc(rev.blocco || '') : '') + '" placeholder="Es. troppe notifiche">' +
-    '<button class="btn btn-mini" id="sera-blocco-lez" hidden>' + ICO('nonFunziona', 15) + ' Salvalo fra le Scoperte</button>' +
-    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-sera">' + (rev ? ICO('save', 15) + ' Aggiorna' : ICO('moon', 15) + ' Salva') + ' <small>+' + LM.XP_EVENTI.reviewSera + ' XP</small></button></div>' +
+    '<button class="btn btn-mini" id="sera-vitt-lez" hidden>' + ICO('funziona', 15) + ' Salva in Scoperte</button>' +
+    '<label class="campo" for="sera-blocco">Cosa ti ha ostacolato?</label>' +
+    '<input type="text" id="sera-blocco" value="' + (rev ? esc(rev.blocco || '') : '') + '" placeholder="Per esempio: troppe notifiche">' +
+    '<button class="btn btn-mini" id="sera-blocco-lez" hidden>' + ICO('nonFunziona', 15) + ' Salva in Scoperte</button>' +
+    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-sera">' + (rev ? ICO('save', 15) + ' Aggiorna' : ICO('moon', 15) + ' Salva') + ' <small>+' + LM.XP_EVENTI.reviewSera + ' punti</small></button></div>' +
     '</div>';
 
   /* il tasto compare solo quando c'è qualcosa da tenere, e sparisce quando
@@ -7385,7 +7384,7 @@ function ritualeSera(corpo: HTMLElement): void {
       shutdown: true
     });
     scordaBozza('sera/' + t);
-    toast('Giornata chiusa', xp, 'moon');
+    toast('Fine giornata salvata', xp, 'moon');
     if (xp) { festa(); schermo.ritualiAperti = null; location.hash = '#/oggi'; }
     render();
   });
@@ -7401,23 +7400,23 @@ function ritualeSettimana(corpo: HTMLElement): void {
   var attivi = giorni.filter(function (k) { return LM.giornoAttivo(k); }).length;
 
   corpo.innerHTML = '<div class="card">' +
-    testaRituale('unaSettimana', 'Bilancio della settimana', 'Dieci minuti.') +
+    testaRituale('unaSettimana', 'Bilancio della settimana', 'Circa 10 minuti.') +
     '<div class="stat-periodo">Ultimi 7 giorni</div>' +
     '<div class="eroe-statistiche" style="justify-content:center;margin-bottom:16px">' +
-    '<div class="stat"><span class="stat-val">' + xpSett + '</span><span class="stat-eti">XP guadagnati</span></div>' +
+    '<div class="stat"><span class="stat-val">' + xpSett + '</span><span class="stat-eti">punti ottenuti</span></div>' +
     '<div class="stat"><span class="stat-val">' + azioniSett + '</span><span class="stat-eti">attività fatte</span></div>' +
     '<div class="stat"><span class="stat-val">' + attivi + '/7</span><span class="stat-eti">giorni attivi</span></div>' +
     '</div>' +
-    '<label class="campo" for="w-vittorie">Cosa ha funzionato questa settimana</label><textarea id="w-vittorie">' + (rev ? esc(rev.vittorie || '') : '') + '</textarea>' +
+    '<label class="campo" for="w-vittorie">Cosa ha funzionato questa settimana?</label><textarea id="w-vittorie">' + (rev ? esc(rev.vittorie || '') : '') + '</textarea>' +
     /* La review della settimana parla di quello che si è RIPETUTO: la riga
        che ne nasce lo dice, e vale più di un'osservazione di un giorno. */
-    '<button class="btn btn-mini" id="w-vitt-lez" hidden>' + ICO('funziona', 15) + ' Salvala fra le Scoperte</button>' +
-    '<label class="campo" for="w-blocchi">Cosa ti ha bloccato</label><textarea id="w-blocchi">' + (rev ? esc(rev.blocchi || '') : '') + '</textarea>' +
-    '<button class="btn btn-mini" id="w-blocchi-lez" hidden>' + ICO('nonFunziona', 15) + ' Salvali fra le Scoperte</button>' +
-    '<label class="campo" for="w-imparato">Cosa hai imparato</label><textarea id="w-imparato">' + (rev ? esc(rev.imparato || '') : '') + '</textarea>' +
-    '<label class="campo" for="w-prossima">Cosa cambierai la prossima settimana</label><textarea id="w-prossima">' + (rev ? esc(rev.prossima || '') : '') + '</textarea>' +
-    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-sett">' + ICO('save', 15) + (rev ? ' Aggiorna' : ' Salva') + ' <small>+' + LM.XP_EVENTI.reviewSettimana + ' XP</small></button>' +
-    '<button class="btn btn-ghost" data-vai="esperimenti">' + ICO('flask', 15) + ' Apri le Scoperte</button></div>' +
+    '<button class="btn btn-mini" id="w-vitt-lez" hidden>' + ICO('funziona', 15) + ' Salva in Scoperte</button>' +
+    '<label class="campo" for="w-blocchi">Cosa ti ha ostacolato?</label><textarea id="w-blocchi">' + (rev ? esc(rev.blocchi || '') : '') + '</textarea>' +
+    '<button class="btn btn-mini" id="w-blocchi-lez" hidden>' + ICO('nonFunziona', 15) + ' Salva in Scoperte</button>' +
+    '<label class="campo" for="w-imparato">Cosa hai imparato?</label><textarea id="w-imparato">' + (rev ? esc(rev.imparato || '') : '') + '</textarea>' +
+    '<label class="campo" for="w-prossima">Cosa cambi la prossima settimana?</label><textarea id="w-prossima">' + (rev ? esc(rev.prossima || '') : '') + '</textarea>' +
+    '<div class="riga-flex mt"><button class="btn btn-primario btn-grande" id="btn-salva-sett">' + ICO('save', 15) + (rev ? ' Aggiorna' : ' Salva') + ' <small>+' + LM.XP_EVENTI.reviewSettimana + ' punti</small></button>' +
+    '<button class="btn btn-ghost" data-vai="esperimenti">' + ICO('flask', 15) + ' Apri Scoperte</button></div>' +
     '</div>';
 
   collegaTenutaLezione(corpo, 'w-vittorie', 'w-vitt-lez', 'si', 'ripetuto');
@@ -7432,7 +7431,7 @@ function ritualeSettimana(corpo: HTMLElement): void {
       prossima: presa(campoId('w-prossima')).value.trim()
     });
     scordaBozza('settimana/' + wk);
-    toast('Review salvata', xp, 'calendar');
+    toast('Bilancio della settimana salvato', xp, 'calendar');
     if (xp) { festa(); schermo.ritualiAperti = null; location.hash = '#/oggi'; }
     render();
   });
@@ -7506,7 +7505,7 @@ export function wireAggiunta(box: HTMLElement): void {
     if (quando) {
       const g = comeGiorno(quando);
       LM.backlogInOggi(nb.id, g);
-      toast('«' + v + '» messa ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
+      toast('«' + v + '» pianificata ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
     } else {
       toast('«' + v + '» aggiunta a «Da fare».', 0, 'lista');
     }
@@ -7568,9 +7567,9 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
   }
   if (inAgenda.length) {
     sotto.push('<span class="sub-agenda">' + (isProg && inAgenda.length > 1
-      ? inAgenda.length + ' passi in agenda'
+      ? inAgenda.length + ' passi pianificati'
       /* `inAgenda.length` è > 0: il ramo è dentro il suo controllo */
-      : 'in agenda ' + etichettaGiorno(presa(inAgenda[0]).data).toLowerCase()) + '</span>');
+      : 'pianificata per ' + etichettaGiorno(presa(inAgenda[0]).data).toLowerCase()) + '</span>');
   }
   /* il motivo si scrive solo se dice qualcosa che la riga non dice già:
      «iniziata, 1 di 3» accanto a «1 di 3» in coda è la stessa cosa due volte */
@@ -7585,7 +7584,7 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
      quella. Adesso è una pastiglia con scritto «Oggi», a destra, prima della
      freccia: dice cosa fa. */
   var vaOggi = '<button class="va-oggi' + (pieno ? ' piena' : '') + '" data-bkoggi="' + b.id + '"' +
-    ' aria-label="' + (isProg ? 'Porta in Oggi il prossimo passo di ' : 'Porta in Oggi ') + esc(b.testo) + '">' +
+    ' aria-label="' + (isProg ? 'Sposta in Oggi il prossimo passo di ' : 'Sposta in Oggi ') + esc(b.testo) + '">' +
     ICO('plus', 13) + '<span>Oggi</span></button>';
   /* la spunta per chi l'ha già fatta: un'attività di questa lista si può
      chiudere anche senza passare da Oggi (i progetti si chiudono passo per passo) */
@@ -7593,12 +7592,12 @@ export function attRigaHtml(b: Attivita, opts?: OpzRigaAtt): string {
      stessa misura, ha un anello che dice a che punto è (come i giorni del mese).
      Sta dentro al tasto che apre la scheda, dove i passi si spuntano */
   var anello = isProg && av ? '<span class="spunta-passi" aria-hidden="true" style="--p:' + (av.tot ? av.fatti / av.tot : 0) + '"></span>' : '';
-  var spunta = isProg ? '' : '<button class="spunta-tonda" data-bkfatta="' + b.id + '" aria-label="Segna fatta ' + esc(b.testo) + '"></button>';
+  var spunta = isProg ? '' : '<button class="spunta-tonda" data-bkfatta="' + b.id + '" aria-label="Segna come fatta ' + esc(b.testo) + '"></button>';
   return '<div class="lista-riga att-riga' + (b.mancata ? ' mancata-riga' : '') + '" data-bid="' + b.id + '">' + spunta +
     '<button class="lista-apri" data-bkapri="' + b.id + '" aria-label="Apri ' + esc(b.testo) + '">' + anello +
     '<span class="lista-corpo">' +
     '<span class="lista-tit">' +
-    (b.pin ? '<span class="tit-pin" title="Tenuta in cima">' + ICO('pin', 11) + '</span>' : '') +
+    (b.pin ? '<span class="tit-pin" title="Fissata in alto">' + ICO('pin', 11) + '</span>' : '') +
     segnoArea(ar, 13, 'tit-area') +
     esc(b.testo) + '</span>' +
     (sotto.length ? '<span class="lista-sub">' + sotto.join(' · ') + '</span>' : '') +
@@ -7612,7 +7611,7 @@ export function wireLista(scope: ParentNode): void {
     t.addEventListener('click', function (ev) {
       ev.stopPropagation();
       const id = t.getAttribute('data-bkfatta') || '';
-      conAnnulla('Fatta.', 'check', function () {
+      conAnnulla('Attività completata.', 'check', function () {
         const a = LM.backlogInOggi(id);
         if (a) LM.completaAzione(a.id);
       });
@@ -7626,10 +7625,10 @@ export function wireLista(scope: ParentNode): void {
       if (!it) return;
       if (it.steps && it.steps.length) {
         var passo = LM.prossimoPassoInOggi(id);
-        toast(passo ? 'Prossimo passo portato in Oggi.' : 'Nessun passo da fare: sono tutti in agenda o completati.', 0, passo ? 'arrowRight' : 'check');
+        toast(passo ? 'Prossimo passo aggiunto a Oggi.' : 'Nessun passo da aggiungere: sono tutti pianificati o completati.', 0, passo ? 'arrowRight' : 'check');
       } else {
         LM.backlogInOggi(id);
-        toast('Aggiunta a Oggi.', 0, 'arrowRight');
+        toast('Attività aggiunta a Oggi.', 0, 'arrowRight');
       }
       aggiornaNav(); render();
     });
@@ -7705,7 +7704,7 @@ var LEZ_VERSI = {
    un'area, è di te. Il selettore normale non ha il posto per dire «nessuna». */
 export function selectAreeOpz(id: string, selezionata?: string | null, cls?: string): string {
   return '<select id="' + id + '"' + (cls ? ' class="' + cls + '"' : '') + ' aria-label="Area">' +
-    '<option value=""' + (selezionata ? '' : ' selected') + '>nessuna in particolare</option>' +
+    '<option value=""' + (selezionata ? '' : ' selected') + '>Nessuna area</option>' +
     areeAttive().map(function (a) {
       return '<option value="' + a.id + '"' + (a.id === selezionata ? ' selected' : '') + '>' + esc(a.nome) + '</option>';
     }).join('') + '</select>';
@@ -7722,8 +7721,8 @@ function rigaLezioneHtml(l: Lezione): string {
   }
   return '<div class="lista-riga lez-riga" data-lid="' + l.id + '">' +
     '<button class="lista-azione lez-verso lez-' + l.verso + '" data-lezgira="' + l.id + '"' +
-    ' title="Spostala in «' + altro.breve + '»"' +
-    ' aria-label="«' + esc(l.testo) + '»: spostala in «' + altro.breve + '»">' +
+    ' title="Sposta in «' + altro.breve + '»"' +
+    ' aria-label="«' + esc(l.testo) + '»: sposta in «' + altro.breve + '»">' +
     ICO(v.ico, 15) + '</button>' +
     '<button class="lista-apri" data-lezapri="' + l.id + '" aria-label="Apri «' + esc(l.testo) + '»">' +
     '<span class="lista-corpo">' +
@@ -7747,7 +7746,7 @@ function bloccoLezioniHtml() {
      sono vuoti — là non c'è niente da guardare, e serve capire che tipo di
      frase ci va. */
   return '<div class="card lez-card">' +
-    rigaAggiunta('agg-lez', 'Aggiungi una scoperta…',
+    rigaAggiunta('agg-lez', 'Nuova scoperta',
       '<div class="q-chips lez-scelta-verso">' +
       '<button type="button" class="q-chip on" data-verso="si">' + ICO('funziona', 13) + ' Funziona</button>' +
       '<button type="button" class="q-chip" data-verso="no">' + ICO('nonFunziona', 13) + ' Non funziona</button>' +
@@ -7764,7 +7763,7 @@ function bloccoLezioniHtml() {
     /* a registro vuoto restava solo il campo, su una pagina bianca: non si
        capiva cosa scriverci (gli altri elenchi vuoti lo dicono) */
     (!si.length && !no.length
-      ? vuoto(illoFlask(), 'Ancora nessuna scoperta.', 'Scrivi qui sopra una cosa che hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più».')
+      ? vuoto(illoFlask(), 'Nessuna scoperta.', 'Scrivi cosa hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più».')
       : '') +
     '</div>';
 }
@@ -7798,7 +7797,7 @@ function wireLezioni(scope: HTMLElement): void {
     /* il messaggio dice in quale mucchio è finita: la scelta sta in una riga
        di opzioni che si apre scrivendo, e chi non l'ha guardata deve poter
        accorgersi qui che è andata dove non voleva */
-    toast(verso === 'si' ? 'Aggiunta in «Funziona».' : 'Aggiunta in «Non funziona».',
+    toast(verso === 'si' ? 'Scoperta aggiunta in «Funziona».' : 'Scoperta aggiunta in «Non funziona».',
       0, verso === 'si' ? 'funziona' : 'nonFunziona');
     ridisegnaLezioni(true);
   });
@@ -7813,7 +7812,7 @@ function wireLezioni(scope: HTMLElement): void {
     b.addEventListener('click', function () {
       var l = LM.giraLezione(b.getAttribute('data-lezgira') || '');
       if (!l) return;
-      toast(l.verso === 'si' ? 'Spostata in «Funziona».' : 'Spostata in «Non funziona».',
+      toast(l.verso === 'si' ? 'Scoperta spostata in «Funziona».' : 'Scoperta spostata in «Non funziona».',
         0, l.verso === 'si' ? 'funziona' : 'nonFunziona');
       ridisegnaLezioni();
     });
@@ -7827,8 +7826,8 @@ function wireLezioni(scope: HTMLElement): void {
    si sistema tutto quello che c'è da sistemare */
 export function apriLezione(id: string): void {
   if (!LM.trovaLezione(id)) return;
-  apriFoglio('Una cosa che hai capito', 'lezione', { id: id }, false,
-    { nome: 'Una cosa che hai capito', apri: function () { apriLezione(id); } });
+  apriFoglio('Scoperta', 'lezione', { id: id }, false,
+    { nome: 'Scoperta', apri: function () { apriLezione(id); } });
 }
 
 
@@ -7864,7 +7863,7 @@ export function disegnaScoperte() {
      Riscritto in tre frasi invece di sei righe, e il limite del metodo sta
      dove serve leggerlo: sotto il verdetto, non prima di cominciare. */
   c.innerHTML = '<div class="card"><div class="sotto" style="margin:0">' +
-    'Per prima cosa l’app misura come vanno le cose adesso, senza cambiare niente: è la <b>base di partenza</b>. Poi introduci la modifica e continua a misurare. La differenza fra i due periodi è la risposta.' +
+    'Un esperimento ha due fasi. Nella prima registri i dati senza cambiare niente. Nella seconda provi la modifica. Alla fine l’app confronta le due medie.' +
     (vuota ? '' : '</div><div class="riga-flex mt-s"><button class="btn btn-mini" id="btn-nuovo-exp">' + ICO('plus', 15) + ' Nuovo esperimento</button></div>') +
     '</div>' +
     '<div id="form-exp-zona"></div><div class="griglia mt" id="lista-exp" style="gap:16px"></div>';
@@ -7877,7 +7876,7 @@ export function disegnaScoperte() {
   if (!s.esperimenti.length) {
     /* uno stato vuoto porta con sé la sua via d'uscita: il pulsante sta
        qui dentro, dove si sta guardando, non solo in cima alla pagina */
-    lista.innerHTML = vuoto(illoFlask(), 'Ancora nessun esperimento.', 'Per esempio: se fai sport al mattino, ti concentri meglio?',
+    lista.innerHTML = vuoto(illoFlask(), 'Nessun esperimento.', 'Per esempio, verifica se fare sport al mattino ti aiuta a concentrarti.',
       '<button class="btn btn-primario" id="btn-primo-exp">' + ICO('plus', 15) + ' Crea il primo esperimento</button>');
     var primo = document.getElementById('btn-primo-exp');
     if (primo) primo.addEventListener('click', function () { mostraFormExp(); });
@@ -7896,9 +7895,9 @@ export function disegnaScoperte() {
       var dEff = ris.effetto;
       var forza = dEff === null ? '' : (Math.abs(dEff) < 0.2 ? 'trascurabile' : Math.abs(dEff) < 0.5 ? 'piccola' : Math.abs(dEff) < 0.8 ? 'media' : 'grande');
       verdetto = '<div class="exp-verdetto">' + ICO('confronto', 15) +
-        '<span>Nella fase iniziale la media era <b>' + LMCharts.fmtNum(ris.baseline.media) + '</b> (su ' + ris.baseline.n + ' giorni); dopo la modifica è <b>' + LMCharts.fmtNum(ris.intervento.media) + '</b> (su ' + ris.intervento.n + ' giorni), con una differenza di <b>' + (diff > 0 ? '+' : '') + LMCharts.fmtNum(diff) + '</b>' +
-        (dEff !== null ? '. L’entità del cambiamento è <b>' + forza + '</b>' : '') + '.' +
-        '<br><small>È un indizio utile, non una prova definitiva: se il risultato ti interessa, ripeti l’esperimento per confermarlo.</small></span></div>' +
+        '<span>Prima: media <b>' + LMCharts.fmtNum(ris.baseline.media) + '</b> in ' + ris.baseline.n + ' giorni. Con la modifica: media <b>' + LMCharts.fmtNum(ris.intervento.media) + '</b> in ' + ris.intervento.n + ' giorni. Differenza: <b>' + (diff > 0 ? '+' : '') + LMCharts.fmtNum(diff) + '</b>' +
+        (dEff !== null ? ', <b>' + forza + '</b>' : '') + '.' +
+        '<br><small>Questo risultato è un indizio, non una prova. Per confermarlo, ripeti l’esperimento.</small></span></div>' +
         /* IL RISULTATO DIVENTA UNA RIGA. Un esperimento che finisce e resta
            un grafico non serve a niente il mese dopo: quello che uno vuole
            ritrovare è la frase, con scritto che quella l'ha misurata. Se
@@ -7906,10 +7905,10 @@ export function disegnaScoperte() {
            invece di scriverne una seconda uguale. */
         '<div class="riga-flex mt-s"><button class="btn btn-mini" data-expsalva="' + e.id + '">' +
         ICO(diff > 0 ? 'funziona' : 'nonFunziona', 15) + ' ' +
-        (lezDi(e) ? 'Aggiorna la riga: adesso è misurata' : (diff > 0 ? 'Salvala in «Funziona»' : 'Salvala in «Non funziona»')) +
+        (lezDi(e) ? 'Segna la scoperta come misurata' : (diff > 0 ? 'Salva in «Funziona»' : 'Salva in «Non funziona»')) +
         '</button></div>';
     } else {
-      verdetto = '<div class="exp-verdetto">' + ICO('attesa', 15) + '<span>Non ci sono ancora abbastanza dati: servono almeno due giorni con una misura in ciascuna fase. Continua a fare i check-in.</span></div>';
+      verdetto = '<div class="exp-verdetto">' + ICO('attesa', 15) + '<span>Dati non ancora sufficienti. Servono almeno due giorni con un dato in ogni fase.</span></div>';
     }
     card.innerHTML = '<div class="exp-testa"><h2>' + esc(e.nome) + '</h2>' +
       '<span class="chip">' + (e.stato === 'attivo' ? '<span class="punto-vivo"></span> attivo' : ICO('concluso', 13) + ' concluso') + '</span>' +
@@ -7945,24 +7944,24 @@ export function disegnaScoperte() {
     /* la riga da cui parte, se parte da una riga: il nome è la domanda,
        l'intervento è la cosa stessa */
     const pre: ModuloEsperimento = daLezione && daLezione.testo
-      ? { nome: '«' + daLezione.testo + '»: è vero?', int: daLezione.testo, area: daLezione.areaId || '',
+      ? { nome: '«' + daLezione.testo + '» è confermata?', int: daLezione.testo, area: daLezione.areaId || '',
           metrica: '', durata: '', lez: daLezione.id }
       : (schermo.formExp || { nome: '', int: '', area: '', metrica: '', durata: '', lez: null });
     schermo.formExp = { nome: pre.nome, int: pre.int, area: pre.area, metrica: pre.metrica, durata: pre.durata, lez: pre.lez };
     zona.innerHTML = '<div class="card mt">' +
       '<h2>Nuovo esperimento</h2>' +
-      '<label class="campo" for="exp-nome">Cosa vuoi scoprire</label><input type="text" id="exp-nome" value="' + esc(pre.nome) + '" placeholder="Es. studiare in biblioteca mi fa studiare di più?">' +
-      '<label class="campo" for="exp-int">La modifica che vuoi testare</label><input type="text" id="exp-int" value="' + esc(pre.int) + '" placeholder="Es. ogni pomeriggio studio in biblioteca invece che in camera">' +
+      '<label class="campo" for="exp-nome">Cosa vuoi scoprire</label><input type="text" id="exp-nome" value="' + esc(pre.nome) + '" placeholder="Per esempio: studio meglio in biblioteca?">' +
+      '<label class="campo" for="exp-int">La modifica che vuoi testare</label><input type="text" id="exp-int" value="' + esc(pre.int) + '" placeholder="Per esempio: studiare in biblioteca">' +
       '<div class="griglia griglia-3 mt-s"><div><label class="campo" for="exp-metrica">Cosa misuri</label><select id="exp-metrica">' +
       LM.METRICHE_ESPERIMENTO.map(function (m2) { return '<option value="' + m2.id + '">' + esc(m2.nome) + '</option>'; }).join('') +
       '</select></div>' +
-      '<div><label class="campo" for="exp-area">Area (se serve)</label>' + selectAree('exp-area') + '</div>' +
+      '<div><label class="campo" for="exp-area">Area (facoltativa)</label>' + selectAree('exp-area') + '</div>' +
       '<div><label class="campo" for="exp-durata">Durata</label><select id="exp-durata">' +
-      '<option value="7-14">7 giorni di base, 14 di test</option>' +
-      '<option value="14-14" selected>14 giorni di base, 14 di test</option>' +
-      '<option value="14-21">14 giorni di base, 21 di test</option>' +
+      '<option value="7-14">7 giorni prima, 14 con la modifica</option>' +
+      '<option value="14-14" selected>14 giorni prima, 14 con la modifica</option>' +
+      '<option value="14-21">14 giorni prima, 21 con la modifica</option>' +
       '</select></div></div>' +
-      '<div class="riga-flex mt"><button class="btn btn-primario" id="exp-crea">' + ICO('flask', 15) + ' Avvia</button>' +
+      '<div class="riga-flex mt"><button class="btn btn-primario" id="exp-crea">' + ICO('flask', 15) + ' Avvia esperimento</button>' +
       '<button class="btn btn-ghost" id="exp-annulla">Annulla</button></div></div>';
     presa(document.getElementById('exp-annulla')).addEventListener('click', function () {
       schermo.formExp = null; zona.innerHTML = '';
@@ -8037,8 +8036,8 @@ function salvaEsitoInLezione(e: Esperimento, ris: EsitoProva): void {
   } else {
     var nuova = LM.aggiungiLezione(testo, verso, { forza: 'misurato', areaId: e.areaId, espId: e.id });
     if (nuova) LM.creaLegameEsperimento(e.id, nuova.id);
-    toast(verso === 'si' ? 'Salvata in «Funziona», con l’etichetta «misurato».'
-      : 'Salvata in «Non funziona», con l’etichetta «misurato».',
+    toast(verso === 'si' ? 'Scoperta salvata in «Funziona», con l’etichetta «misurato».'
+      : 'Scoperta salvata in «Non funziona», con l’etichetta «misurato».',
       0, verso === 'si' ? 'funziona' : 'nonFunziona');
   }
   render();
@@ -8065,108 +8064,108 @@ export interface Principio {
 }
 export const PRINCIPI: Principio[] = [
   {
-    titolo: 'Cattura istantanea',
+    titolo: 'Note rapide',
     evidenza: 'alta',
-    claim: 'Nell’ADHD i pensieri arrivano di continuo e la memoria di lavoro ha una capacità limitata. Annotarli subito da qualche parte libera attenzione per il compito in corso e riduce l’ansia di doverli ricordare.',
-    uso: 'Il tasto + è in ogni schermata (da tastiera, C oppure ⌘K): un solo campo, nessuna categoria da scegliere mentre annoti. Cosa farne lo decidi dopo, in Attività → Da sistemare.',
+    claim: 'Chi ha l’ADHD ha spesso molti pensieri e poca memoria di lavoro, cioè lo spazio mentale per tenerli a mente. Scriverli subito libera l’attenzione.',
+    uso: 'Tocca + in qualsiasi schermata (o premi C) e scrivi. Decidi dopo cosa farne, in Attività → Da sistemare.',
     fonti: 'Knouse & Safren (2010), Clinical Psychology Review — la CBT per ADHD adulto prescrive sistemi esterni di cattura · Risko & Gilbert (2016), Trends in Cognitive Sciences — cognitive offloading.'
   },
   {
-    titolo: 'Una sola prossima azione',
+    titolo: 'Un’attività alla volta',
     evidenza: 'media',
-    claim: 'Quando le risorse di autocontrollo sono limitate, ogni scelta in più ha un costo e aumenta la probabilità di distrarsi. Mostrare una sola opzione riduce il rischio di bloccarsi davanti a troppe possibilità.',
-    uso: 'La schermata «Adesso» mostra una sola azione. Le altre di oggi restano a un tocco di distanza, e con «Più tardi» passi alla successiva senza nessuna penalità.',
+    claim: 'Più scelte rendono più facile distrarsi o bloccarsi.',
+    uso: 'Adesso mostra una sola attività. Con «Più tardi» passi alla successiva, senza perdere punti.',
     fonti: 'Barkley (1997), Psychological Bulletin — ADHD come deficit di inibizione/funzioni esecutive · Iyengar & Lepper (2000), JPSP — il sovraccarico di scelta riduce l’azione.'
   },
   {
-    titolo: 'Intenzioni «Se… allora…» (implementation intentions)',
+    titolo: 'Piani «se, allora»',
     evidenza: 'alta',
-    claim: 'Legare l’azione a un segnale concreto («se sono alla scrivania alle 9, allora…») quasi raddoppia la probabilità di eseguirla: l’avvio diventa automatico invece che affidato alla volontà.',
-    uso: 'Il piano del mattino chiede una sola intenzione «se… allora…», collegata all’azione più importante, che poi ricompare nella schermata «Adesso».',
+    claim: 'Legare un’attività a un momento preciso aumenta la probabilità di farla. Per esempio: «se sono le 9 e sono alla scrivania, allora inizio».',
+    uso: 'In Piano del giorno scrivi quando inizi. Lo ritrovi nella schermata Adesso.',
     fonti: 'Gollwitzer & Sheeran (2006), Advances in Experimental Social Psychology — meta-analisi, 94 studi, effetto medio-grande (d≈0.65) · Gawrilow & Gollwitzer (2008) — efficacia specifica in ADHD.'
   },
   {
-    titolo: 'Auto-monitoraggio con feedback visivo',
+    titolo: 'Vedere i progressi',
     evidenza: 'alta',
-    claim: 'Monitorare il progresso verso un obiettivo aumenta di per sé la probabilità di raggiungerlo, e l’effetto cresce se il progresso è registrato e reso visibile.',
-    uso: 'Il check-in da dieci secondi, la mappa della costanza e i mini-grafici per ogni area ti fanno rivedere tutto quello che registri.',
+    claim: 'Registrare i progressi aiuta a raggiungere un obiettivo, soprattutto se poi li rivedi.',
+    uso: 'Trovi i progressi nei check-in, in Costanza e nei grafici per area.',
     fonti: 'Harkin et al. (2016), Psychological Bulletin — meta-analisi di 138 RCT: monitorare il progresso migliora il goal attainment · Korotitsch & Nelson-Gray (1999) — reattività dell’auto-monitoraggio.'
   },
   {
-    titolo: 'Ricompense immediate (XP a ogni micro-azione)',
+    titolo: 'Punti subito',
     evidenza: 'media',
-    claim: 'Nell’ADHD le ricompense lontane nel tempo perdono valore più in fretta: una ricompensa immediata motiva molto più di una futura. Per questo l’app dà un riscontro subito, a ogni piccolo passo.',
-    uso: 'XP immediati con un riscontro visivo per ogni azione: annotare un pensiero (+1), fare un check-in (+3), completare un’azione (+10), completare quella più importante (+15). I punti di ogni giorno disegnano la mappa della costanza, in Andamento.',
+    claim: 'Con l’ADHD una ricompensa immediata motiva più di una lontana.',
+    uso: 'Ottieni punti appena completi qualcosa: nota 1, check-in 3, attività 10, attività più importante 15.',
     fonti: 'Jackson & MacKillop (2016), J. of Attention Disorders — meta-analisi: maggiore delay discounting in ADHD · Sonuga-Barke (2003) — delay aversion · Hamari et al. (2014); Sailer & Homner (2020), Educational Psychology Review — la gamification funziona, ma dipende dal design.'
   },
   {
-    titolo: 'La serie non punisce mai',
+    titolo: 'Un giorno vuoto non azzera la serie',
     evidenza: 'media',
-    claim: 'Perdere una serie lunga a causa di un solo giorno storto scoraggia molto, soprattutto chi fa già fatica a essere costante. Dopo un errore, criticarsi si associa a più procrastinazione; trattarsi con indulgenza si associa invece alla ripresa.',
-    uso: 'Un giorno saltato da solo non azzera la serie: servono due giorni vuoti di fila. E al mattino il conteggio parte da ieri, finché non registri qualcosa oggi, così non ti scoraggia troppo presto.',
+    claim: 'Perdere una serie lunga per un solo giorno scoraggia, soprattutto chi fatica a essere costante.',
+    uso: 'La serie si interrompe dopo due giorni vuoti di fila. Al mattino il conteggio parte da ieri, finché non registri qualcosa.',
     fonti: 'Wohl, Pychyl & Bennett (2010), Personality and Individual Differences — perdonarsi riduce la procrastinazione futura · Breines & Chen (2012), Pers Soc Psychol Bull — self-compassion aumenta la motivazione al miglioramento.'
   },
   {
-    titolo: 'Rituali con orario: struttura esterna',
+    titolo: 'Rituali brevi e regolari',
     evidenza: 'alta',
-    claim: 'I trattamenti non farmacologici per ADHD adulto che reggono ai trial hanno un tratto comune: routine esterne brevi e ripetute (pianificazione quotidiana, revisione, liste corte) che sostituiscono l’auto-regolazione con l’ambiente.',
-    uso: 'La mattina in un minuto (al massimo tre azioni), la sera in due minuti (voto, cosa è andata bene, ostacolo) e la settimana in dieci minuti. Ogni volta gli stessi passaggi, nello stesso ordine.',
+    claim: 'Le terapie senza farmaci che risultano efficaci per l’ADHD adulto usano routine brevi e ripetute.',
+    uso: 'Mattina, sera e settimana hanno sempre gli stessi passaggi, nello stesso ordine.',
     fonti: 'Safren et al. (2005; 2010 JAMA) — RCT: CBT strutturata per adulti ADHD già in farmacoterapia · Solanto et al. (2010), Am J Psychiatry — RCT terapia meta-cognitiva centrata su pianificazione e gestione del tempo.'
   },
   {
-    titolo: 'Massimo 3 azioni al giorno',
+    titolo: 'Poche attività al giorno',
     evidenza: 'media',
-    claim: 'Obiettivi pochi e specifici portano a risultati migliori di obiettivi tanti e vaghi. Una lista troppo lunga tende a generare senso di colpa invece che azione, perché costringe a rimandare la maggior parte delle cose.',
-    uso: 'Il piano del mattino non accetta più di tre azioni. La prima è quella più importante: se completi solo quella, la giornata è comunque positiva.',
+    claim: 'Pochi obiettivi precisi funzionano meglio di molti e vaghi. Un elenco troppo lungo costringe a rimandare.',
+    uso: 'Piano del giorno ti avvisa quando le attività sono più di tre. La prima priorità è la più importante.',
     fonti: 'Locke & Latham (2002), American Psychologist — 35 anni di goal-setting: specificità e difficoltà calibrata · Masicampo & Baumeister (2011), JPSP — pianificare libera la mente dai task aperti (effetto Zeigarnik).'
   },
   {
-    titolo: 'Esperimenti N-of-1 su te stesso',
+    titolo: 'Esperimenti su di te',
     evidenza: 'alta',
-    claim: 'Le medie calcolate su tanti individui non dicono cosa funziona per te in particolare. Il confronto tra una fase iniziale e una fase con la modifica, sulla stessa persona e con misure ripetute, è un metodo riconosciuto per personalizzare gli interventi. È l’idea scientifica su cui si basa questa app.',
-    uso: 'In Andamento → Scoperte, gli esperimenti confrontano il periodo di base con quello della modifica su una misura che già registri (focus, minuti, energia…): le due medie, quanto è grande la differenza, e l’avvertenza onesta sui limiti.',
+    claim: 'Quello che funziona in media può non funzionare per te. Confrontare i tuoi dati prima e dopo una modifica è un metodo riconosciuto.',
+    uso: 'In Andamento → Scoperte, gli esperimenti confrontano le due medie e indicano quanto è grande la differenza.',
     fonti: 'Lillie et al. (2011), Personalized Medicine — the n-of-1 clinical trial · Vohra et al. (2015), BMJ — CENT: standard di reporting per trial N-of-1.'
   },
   {
-    titolo: 'Novità e varietà controllata',
+    titolo: 'Più modi di vedere la giornata',
     evidenza: 'euristica',
-    claim: 'Nell’ADHD l’interesse è la fonte di motivazione più affidabile: quando uno strumento annoia, viene abbandonato. Conviene quindi dare spazio al bisogno di novità dentro l’app, invece di ignorarlo.',
-    uso: 'La stessa giornata si guarda in quattro modi — giorno, settimana, mese, anno — e il timer ha quattro andature: dall’avvio di cinque minuti al cronometro senza limite. Si cambia quando vuoi, senza perdere nulla.',
+    claim: 'Con l’ADHD l’interesse motiva molto, e uno strumento che annoia si abbandona.',
+    uso: 'Scegli tra giorno, settimana, mese e anno, e tra quattro timer. Puoi cambiare quando vuoi.',
     fonti: 'Coerente con la self-determination theory (Deci & Ryan 2000: autonomia e scelta sostengono la motivazione intrinseca); la prescrizione specifica «varietà di interfaccia» è pratica clinica, non ancora letteratura sperimentale.'
   },
   {
-    titolo: 'Ripartenze pulite (fresh start)',
+    titolo: 'Ogni giorno si ricomincia',
     evidenza: 'media',
-    claim: 'I confini temporali (lunedì, primo del mese, «da oggi») aumentano davvero i comportamenti aspirazionali: ogni giorno è trattato come un episodio nuovo, mai come il saldo di un debito.',
-    uso: 'Il piano del mattino ricorda che ogni giorno inizia da capo. La review della sera chiude la giornata. Le azioni non completate non si accumulano: restano nel giorno in cui le avevi previste.',
+    claim: 'Un nuovo inizio, come il lunedì o il primo del mese, aiuta a riprendere un obiettivo.',
+    uso: 'Le attività non completate restano nel loro giorno e non si accumulano.',
     fonti: 'Dai, Milkman & Riis (2014), Management Science — the fresh start effect.'
   },
   {
-    titolo: 'Meno frizione = più comportamento',
+    titolo: 'Pochi passaggi',
     evidenza: 'alta',
-    claim: 'Piccole barriere cambiano i comportamenti più della motivazione: la formazione di abitudini dipende dalla ripetizione in contesto stabile a basso costo di innesco.',
-    uso: 'Annoti un pensiero con un gesto, fai un check-in con tre tocchi, non ci sono campi obbligatori oltre l’essenziale e il timer registra i minuti da solo. Ogni operazione richiede secondi, non minuti.',
+    claim: 'Un’abitudine si forma più facilmente se ripeterla costa poco.',
+    uso: 'Una nota richiede un tocco, un check-in tre. Il timer registra i minuti da solo.',
     fonti: 'Lally et al. (2010), European J. of Social Psychology — curva di formazione delle abitudini (mediana 66 giorni, conta la ripetizione) · Wood & Neal (2016), Behavioral Science & Policy — friction e contesto guidano l’abitudine.'
   },
   {
-    titolo: 'Un posto per le cose da fare',
+    titolo: 'Un posto per ogni attività',
     evidenza: 'media',
-    claim: 'Le intenzioni non ancora completate restano attive nella mente e disturbano finché non hanno un posto affidabile dove stare. Un elenco esterno, diviso per area, chiude questi «cerchi aperti» e libera attenzione, senza costringere a decidere subito.',
-    uso: 'In Attività quello che annoti resta in «Da sistemare» finché non decidi cosa farne; le cose «Da fare» sono divise per area, e in «Oggi» ne porti poche per volta. Così l’elenco non diventa una lista infinita e ansiogena.',
+    claim: 'Quello che resta da fare occupa la mente finché non lo scrivi in un posto affidabile.',
+    uso: 'Le note restano in «Da sistemare» e le attività in «Da fare», divise per area.',
     fonti: 'Masicampo & Baumeister (2011), JPSP — fare un piano concreto attenua l’effetto Zeigarnik dei compiti aperti · Risko & Gilbert (2016), Trends in Cognitive Sciences — cognitive offloading.'
   },
   {
-    titolo: 'Scala ancorata e riferita a te',
+    titolo: 'Voti facili da confrontare',
     evidenza: 'media',
-    claim: 'Dare a ogni punto della scala una descrizione concreta, e valutare rispetto al proprio «solito» invece che in assoluto, riduce la tendenza a scegliere sempre il valore centrale e rende le misure ripetute più affidabili.',
-    uso: 'Il check-in mostra un’etichetta per ogni valore (es. energia: esausto → pieno) e «il tuo solito» (la tua media recente) come riferimento. Conta la coerenza nel tempo, non la precisione del singolo numero.',
+    claim: 'Una scala è più affidabile se ogni valore ha una descrizione.',
+    uso: 'Il check-in descrive ogni valore e mostra la tua media recente.',
     fonti: 'Smith & Kendall (1963), J. of Applied Psychology — behaviorally anchored rating scales · Shiffman, Stone & Hufford (2008), Annual Review of Clinical Psychology — ecological momentary assessment.'
   },
   {
-    titolo: 'Categorie tue (autonomia)',
+    titolo: 'Aree scelte da te',
     evidenza: 'media',
-    claim: 'Poter definire e nominare le proprie categorie aumenta il senso di controllo e la voglia di usare lo strumento: le cose «tue» ricevono più attenzione di quelle imposte dall’alto.',
-    uso: 'Le aree si rinominano, si creano e si rimuovono (per esempio i tuoi progetti). Colori, grafici e liste si adattano di conseguenza.',
+    claim: 'Usare categorie proprie aumenta il senso di controllo e la voglia di usare lo strumento.',
+    uso: 'Puoi creare, rinominare e rimuovere le aree.',
     fonti: 'Deci & Ryan (2000), Psychological Inquiry — self-determination theory: l’autonomia sostiene la motivazione intrinseca · Patall, Cooper & Robinson (2008), Psychological Bulletin — la possibilità di scelta aumenta motivazione e impegno.'
   }
 ];
@@ -8231,14 +8230,14 @@ export function caricaLab(): Promise<Lab> {
    l'invito a salvarlo in un account. */
 type Difficolta = 'cominciare' | 'concentrazione' | 'costanza' | 'ricordare' | 'capire';
 const DIFFICOLTA: { id: Difficolta; ico: string; nome: string; desc: string; parti: string; consiglio: string }[] = [
-  { id: 'cominciare', ico: 'play', nome: 'Cominciare', desc: 'So cosa fare, ma non parto.', parti: 'oggi',
-    consiglio: 'Quando non riesci a partire, tocca «Timer»: sono cinque minuti, poi decidi se andare avanti.' },
-  { id: 'concentrazione', ico: 'mirino', nome: 'Restare concentrato', desc: 'Inizio e mi distraggo a metà.', parti: 'oggi',
-    consiglio: 'Il timer è impostato a blocchi con pausa: lavori 25 minuti, poi ti fermi 5.' },
-  { id: 'costanza', ico: 'flame', nome: 'Essere costante', desc: 'Parto bene, poi mollo dopo qualche giorno.', parti: 'rituali',
-    consiglio: 'Parti dai rituali: un minuto al mattino e due la sera, ogni giorno uguali.' },
+  { id: 'cominciare', ico: 'play', nome: 'Iniziare', desc: 'So cosa fare, ma non inizio.', parti: 'oggi',
+    consiglio: 'Se fai fatica a iniziare, tocca «Timer». Dopo cinque minuti decidi se continuare.' },
+  { id: 'concentrazione', ico: 'mirino', nome: 'Mantenere la concentrazione', desc: 'Inizio e mi distraggo a metà.', parti: 'oggi',
+    consiglio: 'Il timer alterna 25 minuti di lavoro e 5 di pausa.' },
+  { id: 'costanza', ico: 'flame', nome: 'Essere costante', desc: 'Inizio bene, poi smetto dopo qualche giorno.', parti: 'rituali',
+    consiglio: 'Inizia dai rituali: un minuto al mattino e due la sera, ogni giorno.' },
   { id: 'ricordare', ico: 'bolt', nome: 'Ricordarmi le cose', desc: 'Idee e impegni mi sfuggono.', parti: 'inbox',
-    consiglio: 'Quando ti viene in mente qualcosa, tocca «+»: la annoti in un secondo e la sistemi dopo.' },
+    consiglio: 'Quando ti viene in mente qualcosa, tocca «+» e scrivi una nota. La sistemi dopo.' },
   { id: 'capire', ico: 'flask', nome: 'Capire cosa funziona', desc: 'Non so cosa mi aiuta davvero.', parti: 'plancia',
     consiglio: 'In Andamento vedi come vanno le tue aree. Dopo qualche giorno puoi provare un esperimento.' }
 ];
@@ -8283,21 +8282,21 @@ function onboarding() {
           '</div>' +
         '</div>' +
         '<div class="bv-testo">' +
-          '<p class="bv-occhiello">Misura. Ingegnerizza. Massimizza.</p>' +
-          '<h1>La tua giornata, <em>una cosa alla volta.</em></h1>' +
-          '<p class="bv-sotto">LifeMax ti dice cosa fare adesso, tiene il resto per dopo e ti mostra cosa funziona per te. Pensato per chi fatica con costanza e concentrazione.</p>' +
+          '<p class="bv-occhiello">Pianifica. Completa. Misura.</p>' +
+          '<h1>La tua giornata, <em>un’attività alla volta.</em></h1>' +
+          '<p class="bv-sotto">LifeMax ti mostra l’attività da fare adesso e conserva le altre per dopo. È pensata per chi ha difficoltà con costanza e concentrazione.</p>' +
           '<div class="bv-azioni">' +
             '<button class="bv-cta" data-bv="inizia">' + (chi ? 'Continua' : 'Inizia') + '</button>' +
             (chi
-              ? '<p class="bv-dentro">' + ICO('cloudCheck', 15) + ' Accesso eseguito come <b>' + esc(chi.name || chi.email) + '</b></p>'
-              : (cloudOk() ? '<button class="bv-secondario" data-bv="accedi">Ho già un account</button>' : '')) +
+              ? '<p class="bv-dentro">' + ICO('cloudCheck', 15) + ' Accesso come <b>' + esc(chi.name || chi.email) + '</b></p>'
+              : (cloudOk() ? '<button class="bv-secondario" data-bv="accedi">Accedi</button>' : '')) +
           '</div>' +
-          '<p class="bv-piccolo">Gratis. Niente email per cominciare: l’account lo colleghi quando vuoi.</p>' +
+          '<p class="bv-piccolo">Gratis. Puoi iniziare senza account e collegarlo quando vuoi.</p>' +
         '</div>' +
       '</main>' +
-      '<section class="bv-perche" aria-label="Cosa fa">' +
-        perche('bolt', 'Annoti in un secondo', 'Un tocco e il pensiero è salvo. Decidi dopo cosa farne.') +
-        perche('target', 'Una cosa alla volta', 'Ti mostra la prossima da fare, non una lista infinita.') +
+      '<section class="bv-perche" aria-label="Cosa fa LifeMax">' +
+        perche('bolt', 'Aggiungi note in un secondo', 'Salvi una nota con un tocco. Decidi dopo cosa farne.') +
+        perche('target', 'Un’attività alla volta', 'Vedi la prossima attività, non un elenco lungo.') +
         perche('flask', 'Scopri cosa ti aiuta', 'Piccoli esperimenti sui tuoi dati, non sulle medie degli altri.') +
       '</section>' +
     '</div>';
@@ -8319,12 +8318,12 @@ function onboarding() {
     let titolo = '', sotto = '', corpo = '', salta = false, cta = 'Continua';
     if (q === 'nome') {
       titolo = 'Come ti chiami?';
-      sotto = 'Lo uso solo per salutarti.';
+      sotto = 'Il nome serve solo per salutarti.';
       corpo = '<input class="bv-campo" id="bv-nome" type="text" autocomplete="given-name" enterkeyhint="next" maxlength="40" placeholder="Il tuo nome" aria-label="Il tuo nome" value="' + esc(nome) + '">';
       salta = true;
     } else if (q === 'aree') {
-      titolo = (nome ? 'Piacere, ' + esc(nome) + '! ' : '') + 'Su cosa vuoi lavorare?';
-      sotto = 'Scegline quante vuoi. Potrai rinominarle o aggiungerne altre dopo.';
+      titolo = (nome ? 'Ciao, ' + esc(nome) + '. ' : '') + 'Quali aree vuoi seguire?';
+      sotto = 'Scegli una o più aree. Puoi modificarle in seguito.';
       corpo = '<div class="bv-griglia">' + LM.AREE_DEFAULT.map(function (a) {
         const on = scelte.aree.indexOf(a.id) >= 0;
         return '<button class="bv-tessera' + (on ? ' on' : '') + '" data-area="' + a.id + '" aria-pressed="' + on + '" style="--c-area:' + LM.coloreArea(a) + '">' +
@@ -8333,7 +8332,7 @@ function onboarding() {
       }).join('') + '</div>';
     } else if (q === 'difficolta') {
       titolo = 'Cosa ti mette più in difficoltà?';
-      sotto = 'Scegli la più vera. In base a questa preparo l’app.';
+      sotto = 'Scegli la difficoltà principale. La schermata iniziale dipende da questa scelta.';
       corpo = '<div class="bv-scelte">' + DIFFICOLTA.map(function (d) {
         const on = scelte.difficolta === d.id;
         return '<button class="bv-scelta' + (on ? ' on' : '') + '" data-diff="' + d.id + '" role="radio" aria-checked="' + on + '">' +
@@ -8342,28 +8341,28 @@ function onboarding() {
           '<span class="bv-radio"></span></button>';
       }).join('') + '</div>';
     } else if (q === 'obiettivo') {
-      titolo = 'In una frase: cosa vuoi ottenere?';
-      sotto = 'Lo rivedrai nel profilo, per ricordarti il perché.';
-      corpo = '<textarea class="bv-campo bv-area" id="bv-obiettivo" rows="3" maxlength="140" placeholder="Es. finire gli esami entro giugno" aria-label="Cosa vuoi ottenere">' + esc(scelte.visione) + '</textarea>' +
-        '<div class="bv-idee">' + ['Finire gli studi', 'Stare meglio con me stesso', 'Lanciare il mio progetto', 'Essere più presente con gli altri']
+      titolo = 'Qual è il tuo obiettivo?';
+      sotto = 'Lo trovi nel Profilo.';
+      corpo = '<textarea class="bv-campo bv-area" id="bv-obiettivo" rows="3" maxlength="140" placeholder="Per esempio: finire gli esami" aria-label="Il tuo obiettivo">' + esc(scelte.visione) + '</textarea>' +
+        '<div class="bv-idee">' + ['Finire gli studi', 'Stare meglio', 'Lanciare il mio progetto', 'Essere più presente con gli altri']
           .map(function (t) { return '<button class="bv-idea" data-idea="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
       salta = true;
     } else {
       const d = presa(DIFFICOLTA.find(function (x) { return x.id === scelte.difficolta; }) || DIFFICOLTA[0]);
       const chi = auth().user;
-      titolo = 'Tutto pronto' + (nome ? ', ' + esc(nome) : '') + '!';
-      sotto = 'Ecco come ho preparato LifeMax per te.';
+      titolo = 'LifeMax è pronta' + (nome ? ', ' + esc(nome) : '') + '.';
+      sotto = 'Ecco le tue scelte.';
       corpo = '<div class="bv-festa" aria-hidden="true"><span class="bv-festa-cerchio">' + ICO('check', 26) + '</span></div>' +
         '<ul class="bv-riepilogo">' +
-          '<li>' + ICO(d.ico, 18) + '<span>Parti da <b>' + NOME_PARTENZA[d.parti] + '</b>. ' + d.consiglio + '</span></li>' +
+          '<li>' + ICO(d.ico, 18) + '<span>Inizia da <b>' + NOME_PARTENZA[d.parti] + '</b>. ' + d.consiglio + '</span></li>' +
           '<li>' + ICO('aree', 18) + '<span>' + scelte.aree.length + (scelte.aree.length === 1 ? ' area: ' : ' aree: ') +
             scelte.aree.map(function (id) { const a = LM.AREE_DEFAULT.find(function (x) { return x.id === id; }); return a ? esc(a.nome) : ''; }).join(', ') + '.</span></li>' +
           (scelte.visione ? '<li>' + ICO('star', 18) + '<span>' + esc(scelte.visione) + '</span></li>' : '') +
         '</ul>' +
         (chi
-          ? '<p class="bv-salvato">' + ICO('cloudCheck', 15) + ' Salvato nel tuo account: lo ritrovi su tutti i dispositivi.</p>'
+          ? '<p class="bv-salvato">' + ICO('cloudCheck', 15) + ' Dati salvati nel tuo account e disponibili su tutti i dispositivi.</p>'
           : (cloudOk()
-            ? '<div class="bv-conto"><b>Non perdere i progressi</b><p>Collega un account Google: ritrovi tutto se cambi telefono o apri LifeMax dal computer.</p>' +
+            ? '<div class="bv-conto"><b>Usa LifeMax su più dispositivi</b><p>Con un account Google trovi gli stessi dati su telefono e computer.</p>' +
               '<button class="bv-google" data-bv="accedi">' + GOOGLE_G(18) + ' Continua con Google</button></div>'
             : ''));
       cta = 'Inizia';
@@ -8380,7 +8379,7 @@ function onboarding() {
       '</main>' +
       '<footer class="bv-piede">' +
         '<button class="bv-cta" data-bv="avanti"' + (valido() ? '' : ' disabled') + '>' + cta + '</button>' +
-        (q === 'pronto' ? '<button class="bv-link" data-bv="esempio">Prima voglio vedere un esempio</button>' : '') +
+        (q === 'pronto' ? '<button class="bv-link" data-bv="esempio">Prova con dati di esempio</button>' : '') +
       '</footer>' +
     '</div>';
   }
@@ -8476,7 +8475,7 @@ function onboarding() {
     location.hash = '#/' + (d ? d.parti : 'oggi');
     applicaTema();
     render();
-    toast(conDemo ? 'Questi sono dati di esempio: li togli quando vuoi dalla striscia in alto.'
+    toast(conDemo ? 'Questi sono dati di esempio. Per rimuoverli, tocca «Rimuovi» in alto.'
       : (scelte.nome ? 'Benvenuto, ' + scelte.nome + '.' : 'Benvenuto.'), 0, 'sparkles');
   }
 
@@ -8563,7 +8562,7 @@ function sottoNav(v: string): void {
        («Check-in — adesso →»), che portava esattamente dove porta questa
        linguetta: un bersaglio in più e l'ultimo doppione rimasto. Il numero
        sta dove sta la destinazione, come per «Attività». */
-    var bollo = (x.id === 'rituali' && x.id !== v && rituliDaFare()) ? '<span class="att-badge att-badge-punto" aria-label="Un rituale da fare adesso"></span>' : '';
+    var bollo = (x.id === 'rituali' && x.id !== v && rituliDaFare()) ? '<span class="att-badge att-badge-punto" aria-label="C’è un rituale da completare"></span>' : '';
     return '<a class="' + (x.id === v ? 'attivo' : '') + '" href="#/' + x.id + '"' +
       (x.id === v ? ' aria-current="page"' : '') + '>' +
       '<span class="seg-ico">' + ((vi && vi.icona) ? ICO(vi.icona, 15) : '') + bollo + '</span>' +
@@ -8756,8 +8755,8 @@ window.addEventListener('lm:esempio-nell-account', function (e) {
   if (LM.load().profilo.esempioLasciato === n) return;
   avviso({
     titolo: 'Dati di esempio nell’account',
-    testo: 'Ci sono dati finti in mezzo ai tuoi. Guarda quali, prima di toglierli.',
-    azione: 'Guarda',
+    testo: 'Tra i tuoi dati ci sono dati di esempio. Controllali prima di rimuoverli.',
+    azione: 'Mostra dati di esempio',
     annulla: 'Non ora'
   }, function () { apriEsempio();
   }, function () {
@@ -8838,7 +8837,7 @@ document.addEventListener('keydown', function (e) {
 /* il salvataggio locale non funziona: meglio dirlo subito e chiaramente,
    così puoi esportare i dati prima di perderli */
 document.addEventListener('lm:errore-salvataggio', function () {
-  toast('Impossibile salvare su questo dispositivo. Esporta i dati da Impostazioni.', 0, 'cloud');
+  toast('Dati non salvati: lo spazio del browser potrebbe essere esaurito. Vai in Impostazioni e tocca «Esporta dati».', 0, 'cloud');
 });
 /* una copia di sicurezza non si è scritta (V4-02): prima succedeva in
    silenzio. Dove l'operazione si ferma lo dice già `senzaSpazio`; qui per
@@ -8846,7 +8845,7 @@ document.addEventListener('lm:errore-salvataggio', function () {
 document.addEventListener('lm:copia-non-scritta', function () {
   setTimeout(function () {
     if (avvisoAperto) return;
-    toast('Copia di sicurezza non salvata: la memoria del browser è piena. Scarica i tuoi dati da Impostazioni.', 0, 'avviso');
+    toast('Backup non creato: lo spazio del browser è pieno. Vai in Impostazioni e tocca «Esporta dati».', 0, 'avviso');
   }, 0);
 });
 

@@ -56,7 +56,7 @@ interface Anteprima {
   host?: HTMLElement;
 }
 function anteprima(bers: HTMLElement | null, y: number): Anteprima {
-  if (!bers) return { testo: 'Lascia su un giorno o su un’ora' };
+  if (!bers) return { testo: 'Trascina su un giorno o su un’ora' };
   if (bers.hasAttribute('data-drop-senzaora')) return { testo: 'Senza orario' };
   const quale = bers.getAttribute('data-drop-giorno');
   if (quale) {

@@ -95,10 +95,10 @@ function scaricaFile(): void {
     a.href = URL.createObjectURL(blob);
     a.download = 'lifemax-dati-' + window.LM.todayKey() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
-    mostra('File scaricato', 'Adesso apri ' + indirizzi().nuovo.replace(/^https?:\/\//, '') + ', vai in Impostazioni → Importa dati e scegli questo file. I dati si aggiungono a quelli che ci sono, senza togliere niente.',
+    mostra('File scaricato', 'Apri ' + indirizzi().nuovo.replace(/^https?:\/\//, '') + ', vai in Impostazioni → Importa dati e scegli questo file. I dati si aggiungono a quelli presenti.',
       [{ eti: 'Apri il nuovo indirizzo', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Chiudi', fai: chiudi }]);
   } catch {
-    mostra('Il file non è partito', 'Prova da Impostazioni → Esporta dati.', [{ eti: 'Chiudi', fai: chiudi }]);
+    mostra('File non scaricato', 'Vai in Impostazioni e tocca «Esporta dati».', [{ eti: 'Chiudi', fai: chiudi }]);
   }
 }
 
@@ -107,15 +107,15 @@ function portaDati(): void {
   const dove = indirizzi();
   const w = window.open(dove.nuovo + '/?trasloco=1', '_blank');
   if (!w) {
-    mostra('Il browser non ha aperto la pagina', 'Nessun problema: porta i dati con un file.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
+    mostra('Pagina non aperta', 'Trasferisci i dati con un file.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
     return;
   }
-  mostra('Sto portando i tuoi dati…', 'Lascia aperte tutte e due le pagine per un momento.', []);
+  mostra('Trasferimento dei dati in corso…', 'Lascia aperte le due pagine.', []);
   let finito = false;
   const t = setTimeout(function () {
     if (finito) return;
     window.removeEventListener('message', ascolta);
-    mostra('Non ha risposto in tempo', 'Puoi riprovare, oppure portare i dati con un file.', [{ eti: 'Riprova', primo: true, fai: portaDati }, { eti: 'Scarica il file', fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
+    mostra('Il nuovo indirizzo non risponde', 'Riprova o trasferisci i dati con un file.', [{ eti: 'Riprova', primo: true, fai: portaDati }, { eti: 'Scarica il file', fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
   }, 30000);
   function ascolta(e: MessageEvent): void {
     if (e.origin !== dove.nuovo || !e.data || typeof e.data !== 'object') return;
@@ -124,21 +124,21 @@ function portaDati(): void {
     } else if (e.data.tipo === 'lifemax-trasloco-attendi') {
       /* di là c'è un account, e chiede a te: si aspetta senza fretta */
       clearTimeout(t);
-      mostra('Conferma sull’altra pagina', 'Sul nuovo indirizzo è collegato un account: lì ti chiedo se aggiungere a quell’account i dati di questo browser.', []);
+      mostra('Conferma sull’altra pagina', 'Scegli se aggiungere i dati di questo browser all’account aperto lì.', []);
     } else if (e.data.tipo === 'lifemax-trasloco-rifiutato') {
       finito = true; clearTimeout(t);
       window.removeEventListener('message', ascolta);
-      mostra('Dati non portati', 'Hai scelto di non aggiungerli a quell’account. Qui restano tutti; se ti servono altrove, scaricali in un file.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
+      mostra('Dati non trasferiti', 'Hai scelto di non aggiungerli all’account. Restano in questo browser. Per usarli altrove, scaricali in un file.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
     } else if (e.data.tipo === 'lifemax-trasloco-ricevuti') {
       finito = true; clearTimeout(t);
       window.removeEventListener('message', ascolta);
       try { localStorage.setItem('lm-traslocato', String(Date.now())); } catch { /* niente */ }
-      mostra('Fatto: i tuoi dati sono di là', 'Da adesso usa ' + dove.nuovo.replace(/^https?:\/\//, '') + ' (aggiungilo ai preferiti o alla schermata Home). Qui non ho cancellato niente.',
+      mostra('Dati trasferiti', 'Ora usa ' + dove.nuovo.replace(/^https?:\/\//, '') + '. Aggiungilo ai preferiti o alla schermata Home. I dati restano anche qui.',
         [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { location.href = dove.nuovo + '/'; } }, { eti: 'Chiudi', fai: chiudi }]);
     } else if (e.data.tipo === 'lifemax-trasloco-errore') {
       finito = true; clearTimeout(t);
       window.removeEventListener('message', ascolta);
-      mostra('Di là il file non è entrato', 'Porta i dati con un file: Impostazioni → Importa dati, sul nuovo indirizzo.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
+      mostra('File non importato al nuovo indirizzo', 'Scarica il file. Poi, al nuovo indirizzo, vai in Impostazioni → Importa dati.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
     }
   }
   window.addEventListener('message', ascolta);
@@ -147,12 +147,12 @@ function portaDati(): void {
 /* con l'account: prima il cloud deve avere tutto, poi si va */
 async function vaiConAccount(): Promise<void> {
   const c = window.LMCloud;
-  mostra('Un momento…', 'Mi assicuro che il cloud abbia tutte le tue ultime modifiche.', []);
+  mostra('Salvataggio delle ultime modifiche in corso…', 'Attendi qualche secondo.', []);
   const inSospeso = !!(c && c.inSospeso && c.inSospeso());
   /* senza rete non si aspetta niente: si dice subito */
   const ok = !inSospeso ? true : (!navigator.onLine || !c || !c.svuota) ? false : await c.svuota(10000);
   if (ok) { location.href = indirizzi().nuovo + '/'; return; }
-  mostra('Alcune modifiche non sono ancora nel cloud', 'Manca la rete, o il cloud non risponde. Resta qui finché partono (lo vedi in alto: «Salvato nel cloud»), oppure portale con un file.',
+  mostra('Alcune modifiche non sono ancora nel cloud', 'La connessione manca o il cloud non risponde. Resta su questa pagina finché leggi «Salvato nel cloud», oppure trasferisci i dati con un file.',
     [{ eti: 'Riprova', primo: true, fai: function () { void vaiConAccount(); } }, { eti: 'Scarica il file', fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
 }
 
@@ -164,21 +164,21 @@ function proponi(): void {
   let traslocato = false;
   try { traslocato = !!localStorage.getItem('lm-traslocato'); } catch { traslocato = false; }
   if (traslocato) {
-    mostra('LifeMax adesso sta su ' + nuovo, 'I tuoi dati sono già stati portati di là.',
-      [{ eti: 'Vai', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Chiudi', fai: chiudi }]);
+    mostra('LifeMax ha un nuovo indirizzo: ' + nuovo, 'I tuoi dati sono già al nuovo indirizzo.',
+      [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Chiudi', fai: chiudi }]);
     if (scheda) scheda.classList.add('lm-tr-piccolo');
     return;
   }
   const a = window.LM_AUTH;
   if (a && a.user) {
-    mostra('LifeMax ha cambiato indirizzo', 'Adesso sta su ' + nuovo + '. I tuoi dati sono nel tuo account: di là ti basta accedere con lo stesso account Google.',
-      [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { void vaiConAccount(); } }, { eti: 'Resta qui per ora', fai: chiudi }]);
+    mostra('LifeMax ha un nuovo indirizzo', 'Il nuovo indirizzo è ' + nuovo + '. I tuoi dati sono nel tuo account. Accedi lì con lo stesso account Google.',
+      [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { void vaiConAccount(); } }, { eti: 'Più tardi', fai: chiudi }]);
   } else if (haDati()) {
-    mostra('LifeMax ha cambiato indirizzo', 'Adesso sta su ' + nuovo + '. I tuoi dati sono solo in questo browser, a questo indirizzo: portali con te, con un tocco. Qui non si cancella niente.',
-      [{ eti: 'Porta i miei dati', primo: true, fai: portaDati }, { eti: 'Scarica un file', fai: scaricaFile }, { eti: 'Resta qui per ora', fai: chiudi }]);
+    mostra('LifeMax ha un nuovo indirizzo', 'Il nuovo indirizzo è ' + nuovo + '. I tuoi dati sono solo in questo browser. Trasferiscili al nuovo indirizzo. Restano anche qui.',
+      [{ eti: 'Trasferisci dati', primo: true, fai: portaDati }, { eti: 'Scarica un file', fai: scaricaFile }, { eti: 'Più tardi', fai: chiudi }]);
   } else {
-    mostra('LifeMax ha cambiato indirizzo', 'Adesso sta su ' + nuovo + '.',
-      [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Resta qui per ora', fai: chiudi }]);
+    mostra('LifeMax ha un nuovo indirizzo', 'Il nuovo indirizzo è ' + nuovo + '.',
+      [{ eti: 'Vai al nuovo indirizzo', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Più tardi', fai: chiudi }]);
   }
 }
 
@@ -219,13 +219,13 @@ function ricevi(): void {
     /* senza spazio per la copia di sicurezza non si importa (verifica 4,
        V4-02): prima si scarica un file con i dati di qui, poi si riprova */
     if (r && !r.ok && r.spazio) {
-      mostra('Non c’è spazio per la copia di sicurezza', 'La memoria di questo browser è piena: prima di aggiungere i dati non riesco a salvare la copia di quelli di qui. Scarica un file con i tuoi dati di qui, e poi li aggiungo.',
+      mostra('Spazio esaurito per il backup', 'Lo spazio del browser è pieno. Per continuare, scarica in un file i dati di questo browser: vale come backup.',
         [{ eti: 'Scarica e continua', primo: true, fai: function () { scaricaFile(); window.LM.copiaScaricata(); importa(json); } }, { eti: 'Più tardi', fai: chiudi }]);
       return;
     }
     if (r && r.ok) {
       genitore.postMessage({ tipo: 'lifemax-trasloco-ricevuti', n: r.ricchezza || 0 }, dove.vecchio);
-      mostra('I tuoi dati sono arrivati', 'Sono stati aggiunti a quelli che c’erano qui. Da adesso usa questo indirizzo.', [{ eti: 'Bene', primo: true, fai: function () { chiudi(); location.reload(); } }]);
+      mostra('I tuoi dati sono arrivati', 'Sono stati aggiunti a quelli presenti. Usa questo indirizzo da ora in poi.', [{ eti: 'OK', primo: true, fai: function () { chiudi(); location.reload(); } }]);
     } else {
       genitore.postMessage({ tipo: 'lifemax-trasloco-errore' }, dove.vecchio);
     }

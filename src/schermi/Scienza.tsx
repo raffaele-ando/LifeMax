@@ -10,7 +10,7 @@ const CLASSE: Record<Principio['evidenza'], string> = {
   alta: 'evidenza-alta', media: 'evidenza-media', euristica: 'evidenza-euristica'
 };
 const ETICHETTA: Record<Principio['evidenza'], string> = {
-  alta: 'Evidenza alta', media: 'Media', euristica: 'Euristica'
+  alta: 'Prove forti', media: 'Prove medie', euristica: 'Pratica clinica'
 };
 
 /* `--i` è il posto della card nella griglia: lo stile lo usa per far entrare
@@ -21,10 +21,10 @@ type StileConIndice = CSSProperties & { '--i': number };
 
 export default function Scienza() {
   return (<>
-    <Testa titolo="Perché l’app è fatta così" sottotitolo="Le ricerche dietro ogni funzione, con le fonti." />
+    <Testa titolo="Basi scientifiche" sottotitolo="Le ricerche dietro ogni funzione, con le fonti." />
     <div className="card">
       <div className="sotto con-evidenza" style={{ margin: 0 }} {...html(
-        'Le etichette dicono quanto è solida ogni prova: <span class="evidenza evidenza-alta">evidenza alta</span> significa meta-analisi o studi clinici controllati; <span class="evidenza evidenza-media">media</span> significa studi solidi ma non conclusivi; <span class="evidenza evidenza-euristica">euristica</span> significa pratica clinica ragionevole, non ancora dimostrata. La verifica finale spetta comunque a te, e serve a questo la pagina <b>Scoperte</b>.')} />
+        '<span class="evidenza evidenza-alta">Prove forti</span> più studi di alta qualità.<br><span class="evidenza evidenza-media">Prove medie</span> studi solidi, non definitivi.<br><span class="evidenza evidenza-euristica">Pratica clinica</span> usata dagli esperti, non ancora dimostrata.<br>Per sapere cosa funziona per te, usa <b>Scoperte</b>.')} />
     </div>
     <div className="griglia griglia-2 mt">
       {PRINCIPI.map((p, i) => (

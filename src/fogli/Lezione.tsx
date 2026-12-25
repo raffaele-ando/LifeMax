@@ -45,7 +45,7 @@ export default function Lezione({ id }: { id: string }) {
           if (v && adesso && v !== adesso.testo) { LM.modificaLezione(id, { testo: v }); ridisegnaLezioni(); }
         }} />
 
-      <div className="lista-eti"><Segno nome="confronto" dim={11} />Quanto ne sei sicuro</div>
+      <div className="lista-eti"><Segno nome="confronto" dim={11} />Quanto è certa</div>
       <div className="q-chips">
         {LM.FORZE_LEZIONE.map((f) => (
           <button key={f.id} className={'q-chip' + (f.id === riga.forza ? ' on' : '')} data-forza={f.id}
@@ -85,11 +85,11 @@ export default function Lezione({ id }: { id: string }) {
           window.location.hash = '#/esperimenti';
           render();
         }}>
-          <span className="sc-eti"><Segno nome="flask" /> Provalo con un esperimento</span>
+          <span className="sc-eti"><Segno nome="flask" /> Verifica con un esperimento</span>
           <span className="lista-chev"><Segno nome="chevronGiu" /></span>
         </button>
         <button className="lista-riga sc-riga sc-tocca sc-pericolo" id="lez-del" onClick={() => {
-          conAnnulla('Riga tolta.', 'trash', () => { LM.rimuoviLezione(id); });
+          conAnnulla('Scoperta eliminata.', 'trash', () => { LM.rimuoviLezione(id); });
           chiudiSheet(); ridisegnaLezioni();
         }}>
           <span className="sc-eti"><Segno nome="trash" /> Elimina</span>

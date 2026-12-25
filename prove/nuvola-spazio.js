@@ -271,7 +271,7 @@ function genera(giorni) {
       await B.calmaTutti([T, P], 3000);
       const prof = (p) => p.evaluate(() => { const s = LM.load(); return { nome: s.profilo.nome, visione: s.profilo.visione, sveglia: s.profilo.ritmo.sveglia, modo: s.profilo.modo, azioni: s.azioni.map((a) => a.testo).join(',') }; });
       const pt = await prof(T), pp = await prof(P);
-      ok('recupero: «Riprendi il profilo» rimette nome, visione, sveglia e tema, anche sull’altro dispositivo', fatto && pp.nome === 'Raffaele' && pp.visione === 'Una vita con meno rumore' && pp.sveglia === '06:10' && pp.modo === 'dark' && pt.nome === 'Raffaele', { telefono: pt, pc: pp });
+      ok('recupero: «Ripristina il profilo» rimette nome, visione, sveglia e tema, anche sull’altro dispositivo', fatto && pp.nome === 'Raffaele' && pp.visione === 'Una vita con meno rumore' && pp.sveglia === '06:10' && pp.modo === 'dark' && pt.nome === 'Raffaele', { telefono: pt, pc: pp });
       ok('recupero: …senza toccare il resto (la cosa nuova resta, quella della copia non entra)', /da tenere/.test(pp.azioni) && !/nella copia/.test(pp.azioni), pp.azioni);
       /* e dal pannello: il tasto c'è */
       const ui = await T.evaluate(async () => {
@@ -294,7 +294,7 @@ function genera(giorni) {
       await GH.reload(); await GH.waitForFunction(() => window.LM);
       await GH.waitForSelector('#lm-trasloco', { timeout: 10000 }).catch(() => {});
       const testo = await GH.evaluate(() => { const d = document.getElementById('lm-trasloco'); return d ? d.textContent : ''; });
-      ok('indirizzi: sul vecchio indirizzo, da ospite, si propone di portare i dati', /Porta i miei dati/.test(testo), testo);
+      ok('indirizzi: sul vecchio indirizzo, da ospite, si propone di portare i dati', /Trasferisci dati/.test(testo), testo);
       const [nuovaPagina] = await Promise.all([
         ctx.waitForEvent('page', { timeout: 10000 }),
         GH.click('#lm-trasloco button.lm-tr-primo')

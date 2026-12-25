@@ -32,7 +32,7 @@ export default function Review() {
           ))}
         </div>
       ) : (
-        <div {...html(vuoto(illoLuna(), 'Ancora nessuna riflessione.', 'Le trovi qui quando chiudi una giornata.'))} />
+        <div {...html(vuoto(illoLuna(), 'Nessuna riflessione.', 'Compaiono qui quando completi Fine giornata o il Bilancio della settimana.'))} />
       )}
     </div>
   );

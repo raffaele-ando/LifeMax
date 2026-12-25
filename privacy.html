@@ -13,7 +13,7 @@
   main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
   h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
   h2 { font-size: 21px; margin: 40px 0 8px; }
-  h3 { font-size: 17px; margin: 24px 0 4px; }
+  h3 { font-size: 17px; margin: 24px 0 4px; } h4 { font-size: 16px; margin: 16px 0 4px; }
   .nota { color: var(--testo-2); font-size: 14px; }
   a { color: var(--blu); }
   table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
@@ -30,7 +30,7 @@
 <body>
 <main>
 <h1>LifeMax · Informativa privacy</h1>
-<p class="nota">Ultimo aggiornamento: 24 novembre 2026 · Si applica all'app web LifeMax su <a href="https://lifemax.theproject.world/">lifemax.theproject.world</a></p>
+<p class="nota">Ultimo aggiornamento: 25 dicembre 2026 · Si applica all'app web LifeMax su <a href="https://lifemax.theproject.world/">lifemax.theproject.world</a></p>
 <nav><a href="info">Cos'è LifeMax</a><a href="./">Apri l'app</a><a href="#en">English version</a></nav>
 
 <section id="it">
@@ -62,7 +62,20 @@
 <h3>4.1 A quali dati accediamo</h3>
 <ul>
   <li><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>: l'elenco dei tuoi calendari (nome, colore, se puoi modificarli), solo per farti scegliere quali collegare.</li>
-  <li><code>https://www.googleapis.com/auth/calendar.events</code>: gli eventi dei soli calendari che hai scelto, da 7 giorni fa a circa 13 mesi avanti (60 giorni avanti se il calendario è collegato solo dal browser, vedi 4.3). Di ogni evento usiamo titolo, data e ora di inizio e fine (o «tutto il giorno»), tipo e stato dell'evento, la tua risposta all'invito (per non importare gli eventi che hai rifiutato), gli identificativi tecnici (id dell'evento e della ricorrenza, etag) e due informazioni sì/no: <strong>se l'organizzatore sei tu</strong> e <strong>se ci sono altri invitati</strong>. Per saperlo, di ogni invitato chiediamo a Google solo se sei tu e se è una sala: <strong>non leggiamo né conserviamo chi sono</strong> (nomi o indirizzi). Non leggiamo né conserviamo descrizione, luogo, allegati o link alle riunioni.</li>
+  <li><code>https://www.googleapis.com/auth/calendar.events</code>: gli eventi dei soli calendari che hai scelto, da 7 giorni fa a circa 13 mesi avanti (60 giorni avanti se il calendario è collegato solo dal browser, vedi 4.3).
+    <p><strong>Dati che usiamo di ogni evento:</strong></p>
+    <ul>
+      <li>titolo, data e ora di inizio e fine (o «tutto il giorno»);</li>
+      <li>tipo e stato dell'evento;</li>
+      <li>la tua risposta all'invito, per non importare gli eventi che hai rifiutato;</li>
+      <li>gli identificativi tecnici: il codice dell'evento e della ricorrenza e l'etag, cioè il codice che cambia quando l'evento viene modificato;</li>
+      <li>due informazioni sì/no: <strong>se l'organizzatore sei tu</strong> e <strong>se ci sono altri invitati</strong>. Per saperlo, di ogni invitato chiediamo a Google solo se sei tu e se è una sala.</li>
+    </ul>
+    <p><strong>Dati che non leggiamo e non conserviamo:</strong></p>
+    <ul>
+      <li><strong>chi sono gli invitati</strong> (nomi o indirizzi);</li>
+      <li>descrizione, luogo, allegati e link alle riunioni.</li>
+    </ul></li>
   <li>Per Microsoft: <code>User.Read</code> (solo il tuo indirizzo email, per mostrarti quale account è collegato), <code>Calendars.ReadWrite</code> e <code>offline_access</code> (per rinnovare il permesso senza chiederti di accedere ogni volta), sugli stessi dati e con gli stessi limiti. Microsoft non permette di chiedere l'elenco degli invitati senza i loro indirizzi: l'elenco arriva, LifeMax conta se c'è qualcun altro oltre a te e lo scarta subito, senza conservarlo.</li>
 </ul>
 
@@ -77,12 +90,29 @@
 </ul>
 
 <h3>4.3 Come li conserviamo e proteggiamo</h3>
+<h4>Se hai fatto l'accesso a LifeMax con Google</h4>
 <ul>
-  <li><strong>Se hai fatto l'accesso a LifeMax con Google</strong>, il collegamento passa dal server di LifeMax (un servizio Cloudflare Workers, sullo stesso indirizzo dell'app). Il server riceve da Google o Microsoft un permesso che si rinnova da solo (refresh token) e lo conserva <strong>cifrato</strong> (AES-256-GCM, con una chiave che sta solo nella configurazione segreta del server e non nel codice). Il permesso non viene mai mandato al browser né scritto nel tuo documento Firestore. Con quel permesso il server guarda i calendari che hai scelto ogni dieci minuti circa, anche quando l'app è chiusa, e ci riporta le modifiche che fai in LifeMax, riprovando da solo se il calendario non risponde.</li>
-  <li>Sul server c'è anche una <strong>copia degli eventi</strong> dei calendari scelti (i soli dati elencati in 4.1, da 7 giorni fa a circa 13 mesi avanti) e l'elenco delle modifiche da riportare nel calendario. Ogni utente ha uno spazio suo, separato da quello degli altri; per raggiungerlo l'app deve presentare il gettone di accesso di Firebase del tuo account, che il server controlla. Una copia degli stessi eventi resta anche nel browser (localStorage), non nel tuo documento Firestore; quando esci dall'account (o la sessione finisce) si toglie dal browser, insieme ai permessi del calendario e alle copie di sicurezza locali di quell'account.</li>
-  <li>Durante il collegamento il server lascia nel browser un cookie tecnico (<code>lmcal_google</code> o <code>lmcal_microsoft</code>), valido dieci minuti, che serve solo a controllare che il «sì» dato a Google o Microsoft torni allo stesso browser che l'ha chiesto; al ritorno ne lascia un secondo (<code>lmcal_ok_google</code> o <code>lmcal_ok_microsoft</code>, anche lui dieci minuti). Il permesso tornato da Google o Microsoft non viene usato finché l'app, in quello stesso browser e dentro il tuo account LifeMax, non lo conferma: così un link di collegamento preparato da un'altra persona non può legare il tuo calendario al suo account. Non servono a tracciarti.</li>
-  <li><strong>Se non hai fatto l'accesso</strong> (o finché il server non è attivo), le richieste a Google e Microsoft partono <strong>direttamente dal tuo browser</strong>, su HTTPS, e i permessi restano <strong>solo nel browser del dispositivo</strong> che li ha ottenuti; quello di Google scade da solo dopo circa un'ora.</li>
-  <li>Le attività nate dagli eventi, con titolo, orari e identificativi, fanno parte dei tuoi dati di LifeMax. Restano sul dispositivo e, se hai fatto l'accesso, nel tuo documento Firestore. Le regole di sicurezza di Firestore permettono di leggerlo e scriverlo solo al tuo account. I dati sono cifrati in transito e, da Google, anche a riposo.</li>
+  <li>Il collegamento passa dal server di LifeMax, un servizio Cloudflare Workers sullo stesso indirizzo dell'app.</li>
+  <li>Il server riceve da Google o Microsoft un permesso che si rinnova da solo (refresh token) e lo conserva <strong>cifrato</strong> con AES-256-GCM. La chiave di cifratura sta solo nella configurazione segreta del server, non nel codice. Il permesso non viene mai mandato al browser né scritto nel tuo documento Firestore.</li>
+  <li>Con quel permesso il server controlla i calendari che hai scelto circa ogni dieci minuti, anche quando l'app è chiusa. Riporta nel calendario le modifiche che fai in LifeMax e riprova da solo se il calendario non risponde.</li>
+  <li>Sul server ci sono anche una <strong>copia degli eventi</strong> dei calendari scelti (i soli dati elencati in 4.1, da 7 giorni fa a circa 13 mesi avanti) e l'elenco delle modifiche da riportare nel calendario.</li>
+  <li>Ogni utente ha uno spazio separato da quello degli altri. Per raggiungerlo l'app presenta il codice di accesso (token) di Firebase del tuo account, che il server controlla.</li>
+  <li>Una copia degli stessi eventi resta anche nel browser (localStorage), non nel tuo documento Firestore. Quando esci dall'account o la sessione finisce, si toglie dal browser insieme ai permessi del calendario e ai backup locali di quell'account.</li>
+</ul>
+<h4>Se non hai fatto l'accesso</h4>
+<p>Lo stesso vale finché il server non è attivo. Le richieste a Google e Microsoft partono <strong>direttamente dal tuo browser</strong>, su HTTPS. I permessi restano <strong>solo nel browser del dispositivo</strong> che li ha ottenuti. Quello di Google scade da solo dopo circa un'ora.</p>
+<h4>Cookie tecnici del collegamento</h4>
+<ul>
+  <li>Durante il collegamento il server lascia nel browser un cookie tecnico (<code>lmcal_google</code> o <code>lmcal_microsoft</code>), valido dieci minuti. Serve solo a controllare che il consenso dato a Google o Microsoft torni allo stesso browser che l'ha chiesto.</li>
+  <li>Al ritorno ne lascia un secondo (<code>lmcal_ok_google</code> o <code>lmcal_ok_microsoft</code>), valido anch'esso dieci minuti.</li>
+  <li>Il permesso non viene usato finché l'app non lo conferma, in quello stesso browser e dentro il tuo account LifeMax. Così un link di collegamento preparato da un'altra persona non può legare il tuo calendario al suo account.</li>
+  <li>Questi cookie non servono a tracciarti.</li>
+</ul>
+<h4>Attività e cifratura</h4>
+<ul>
+  <li>Le attività nate dagli eventi, con titolo, orari e identificativi, fanno parte dei tuoi dati di LifeMax. Restano sul dispositivo e, se hai fatto l'accesso, nel tuo documento Firestore.</li>
+  <li>Le regole di sicurezza di Firestore permettono di leggerlo e scriverlo solo al tuo account.</li>
+  <li>I dati sono cifrati in transito e, da Google, anche a riposo.</li>
 </ul>
 
 <h3>4.4 Con chi li condividiamo</h3>
@@ -107,7 +137,7 @@
 <h2>6. Per quanto tempo li conserviamo e come si cancellano</h2>
 <ul>
   <li>I dati restano finché usi LifeMax o finché non chiedi di cancellarli.</li>
-  <li>Sul dispositivo: Impostazioni → «Cancella tutti i dati», oppure cancella i dati del sito dal browser.</li>
+  <li>Sul dispositivo: Impostazioni → «Elimina tutti i dati», oppure cancella i dati del sito dal browser.</li>
   <li>Account e copie nel cloud: scrivi a <a href="mailto:andolinaraffaele70@gmail.com">andolinaraffaele70@gmail.com</a> dall'indirizzo del tuo account. Cancelliamo il tuo account, il documento Firestore e tutte le copie di sicurezza entro 30 giorni e te lo confermiamo.</li>
   <li>Le attività nate dai calendari vengono tolte quando scolleghi il calendario e scegli di toglierle, o quando cancelli i dati come sopra.</li>
   <li>Sul server dei calendari: il permesso e la copia degli eventi restano finché il calendario è collegato, e si cancellano subito quando scolleghi (o con la richiesta di cancellazione dell'account qui sopra). Un evento cancellato nel calendario resta segnato come «cancellato» per 30 giorni, così che tutti i tuoi dispositivi lo sappiano; una modifica già riportata nel calendario si ricorda per 7 giorni, per non farla due volte.</li>
@@ -127,7 +157,7 @@
 
 <section id="en" lang="en">
 <h1>LifeMax · Privacy Policy</h1>
-<p class="nota">Last updated: November 24, 2026 · Applies to the LifeMax web app at <a href="https://lifemax.theproject.world/">lifemax.theproject.world</a></p>
+<p class="nota">Last updated: December 25, 2026 · Applies to the LifeMax web app at <a href="https://lifemax.theproject.world/">lifemax.theproject.world</a></p>
 
 <h2>1. Who we are and how to contact us</h2>
 <p><strong>LifeMax</strong> is a free web app for planning your day, focusing on one thing at a time, building habits and tracking progress (<a href="info">about LifeMax</a>). The data controller is <strong>Raffaele Tiziano Andolina</strong>, who develops and runs the app as an individual. For any question, request or complaint about your data, email <a href="mailto:andolinaraffaele70@gmail.com">andolinaraffaele70@gmail.com</a>. We reply within 30 days.</p>
@@ -156,7 +186,20 @@
 <h3>4.1 Data accessed</h3>
 <ul>
   <li><code>https://www.googleapis.com/auth/calendar.calendarlist.readonly</code>: your list of calendars (name, color, whether you can edit them), only so you can choose which ones to connect.</li>
-  <li><code>https://www.googleapis.com/auth/calendar.events</code>: events from the calendars you selected only, from 7 days ago to about 13 months ahead (60 days ahead when the calendar is connected from the browser only, see 4.3). For each event we use the title, start and end date/time (or "all day"), event type and status, your own response to the invitation (so declined events are not imported), technical identifiers (event and recurrence ID, etag) and two yes/no facts: <strong>whether you are the organizer</strong> and <strong>whether anyone else is invited</strong>. To know this we ask Google only, for each attendee, whether it is you and whether it is a room: <strong>we do not read or store who they are</strong> (names or addresses). We do not read or store descriptions, locations, attachments or meeting links.</li>
+  <li><code>https://www.googleapis.com/auth/calendar.events</code>: events from the calendars you selected only, from 7 days ago to about 13 months ahead (60 days ahead when the calendar is connected from the browser only, see 4.3).
+    <p><strong>Data we use for each event:</strong></p>
+    <ul>
+      <li>title, start and end date and time (or "all day");</li>
+      <li>event type and status;</li>
+      <li>your own response to the invitation, so declined events are not imported;</li>
+      <li>technical identifiers: the event and recurrence IDs and the etag, a code that changes when the event is edited;</li>
+      <li>two yes/no facts: <strong>whether you are the organizer</strong> and <strong>whether anyone else is invited</strong>. To know this, for each attendee we ask Google only whether it is you and whether it is a room.</li>
+    </ul>
+    <p><strong>Data we do not read or store:</strong></p>
+    <ul>
+      <li><strong>who the attendees are</strong> (names or addresses);</li>
+      <li>descriptions, locations, attachments and meeting links.</li>
+    </ul></li>
   <li>Microsoft: <code>User.Read</code> (only your email address, to show which account is connected), <code>Calendars.ReadWrite</code> and <code>offline_access</code> (to renew access without asking you to sign in each time), for the same data and with the same limits. Microsoft does not allow asking for the attendee list without their addresses: the list arrives, LifeMax only checks whether anyone other than you is on it and discards it immediately, without storing it.</li>
 </ul>
 <h3>4.2 Data usage</h3>
@@ -169,13 +212,31 @@
   <li>The data is used for nothing else: no advertising, profiling, analytics or AI.</li>
 </ul>
 <h3>4.3 Data storage and protection</h3>
+<h4>If you are signed in to LifeMax with Google</h4>
 <ul>
-  <li><strong>If you are signed in to LifeMax with Google</strong>, the connection goes through LifeMax's server (a Cloudflare Workers service on the app's own address). The server receives from Google or Microsoft a renewable permission (refresh token) and stores it <strong>encrypted</strong> (AES-256-GCM, with a key kept only in the server's secret configuration, not in the code). The permission is never sent to the browser or written to your Firestore document. With it, the server checks the calendars you selected about every ten minutes, also while the app is closed, and writes back the changes you make in LifeMax, retrying by itself if the calendar does not answer.</li>
-  <li>The server also keeps a <strong>copy of the events</strong> of the selected calendars (only the data listed in 4.1, from 7 days ago to about 13 months ahead) and the list of changes still to be written to the calendar. Each user has a separate space; to reach it the app must present your account's Firebase sign-in token, which the server verifies. A copy of the same events is also kept in the browser (localStorage), not in your Firestore document; when you sign out (or the session ends) it is removed from the browser, together with the calendar permissions and that account's local backups.</li>
-  <li>While connecting, the server sets a technical cookie (<code>lmcal_google</code> or <code>lmcal_microsoft</code>) valid for ten minutes, used only to check that the consent given to Google or Microsoft comes back to the same browser that asked for it. It is not used for tracking.</li>
-  <li><strong>If you are not signed in</strong> (or while the server is not active), requests to Google and Microsoft go <strong>directly from your browser</strong> over HTTPS, and permissions stay <strong>only in the browser of the device</strong> that obtained them; Google's expires after about one hour.</li>
-  <li>Tasks created from events, with their title, times and identifiers, are part of your LifeMax data. They stay on your device and, if you are signed in, in your Firestore document. Firestore security rules allow only your account to read and write it. Data is encrypted in transit and, at Google, at rest.</li>
+  <li>The connection goes through LifeMax's server, a Cloudflare Workers service on the app's own address.</li>
+  <li>The server receives from Google or Microsoft a renewable permission (refresh token) and stores it <strong>encrypted</strong> with AES-256-GCM. The encryption key is kept only in the server's secret configuration, not in the code. The permission is never sent to the browser or written to your Firestore document.</li>
+  <li>With that permission, the server checks the calendars you selected about every ten minutes, also while the app is closed. It writes back the changes you make in LifeMax and retries by itself if the calendar does not answer.</li>
+  <li>The server also keeps a <strong>copy of the events</strong> of the selected calendars (only the data listed in 4.1, from 7 days ago to about 13 months ahead) and the list of changes still to be written to the calendar.</li>
+  <li>Each user has a separate space. To reach it, the app presents your account's Firebase sign-in token, which the server verifies.</li>
+  <li>A copy of the same events is also kept in the browser (localStorage), not in your Firestore document. When you sign out or the session ends, it is removed from the browser, together with the calendar permissions and that account's local backups.</li>
 </ul>
+<h4>If you are not signed in</h4>
+<p>The same applies while the server is not active. Requests to Google and Microsoft go <strong>directly from your browser</strong> over HTTPS. Permissions stay <strong>only in the browser of the device</strong> that obtained them. Google's expires after about one hour.</p>
+<h4>Technical cookies used while connecting</h4>
+<ul>
+  <li>While connecting, the server sets a technical cookie (<code>lmcal_google</code> or <code>lmcal_microsoft</code>), valid for ten minutes. It is used only to check that the consent given to Google or Microsoft comes back to the same browser that asked for it.</li>
+  <li>On return it sets a second one (<code>lmcal_ok_google</code> or <code>lmcal_ok_microsoft</code>), also valid for ten minutes.</li>
+  <li>The permission is not used until the app confirms it, in that same browser and inside your LifeMax account. This way a connection link prepared by someone else cannot tie your calendar to their account.</li>
+  <li>These cookies are not used for tracking.</li>
+</ul>
+<h4>Tasks and encryption</h4>
+<ul>
+  <li>Tasks created from events, with their title, times and identifiers, are part of your LifeMax data. They stay on your device and, if you are signed in, in your Firestore document.</li>
+  <li>Firestore security rules allow only your account to read and write it.</li>
+  <li>Data is encrypted in transit and, at Google, at rest.</li>
+</ul>
+
 <h3>4.4 Data sharing</h3>
 <p>None. We do not sell, transfer or disclose Google user data to third parties. The only exceptions are the infrastructure that stores it on your behalf (Google Firebase and Cloudflare, see section 5) and cases where the law requires it. No human reads your calendar data unless you explicitly ask us to, for example for support, or the law requires it.</p>
 <h3>4.5 Limited Use</h3>
@@ -196,7 +257,7 @@
 <h2>6. Retention and deletion</h2>
 <ul>
   <li>Data is kept while you use LifeMax or until you ask us to delete it.</li>
-  <li>On your device: Settings → "Cancella tutti i dati" (delete all data), or clear the site data in your browser.</li>
+  <li>On your device: Settings → "Elimina tutti i dati" (delete all data), or clear the site data in your browser.</li>
   <li>Account and cloud copies: email <a href="mailto:andolinaraffaele70@gmail.com">andolinaraffaele70@gmail.com</a> from your account's address. We delete your account, your Firestore document and all backups within 30 days, and confirm it to you.</li>
   <li>Tasks created from calendars are removed when you disconnect the calendar and choose to remove them, or when you delete your data as above.</li>
   <li>On the calendar server: the permission and the copy of the events are kept while the calendar is connected, and deleted immediately when you disconnect (or with the account deletion request above). An event deleted in the calendar stays marked as "deleted" for 30 days so that all your devices learn about it; a change already written to the calendar is remembered for 7 days so it is not made twice.</li>

@@ -56,7 +56,7 @@ const SCHERMATE = ['oggi', 'giornata', 'inbox', 'rituali', 'plancia', 'esperimen
    «Promemoria», che restano stringhe in `app.ts`: l'impronta è utile a
    quelli come agli altri. */
 const APERTURE = {
-  filtri: { titolo: 'Guarda solo', vai: 'inbox', tab: 1, apri: (p) => p.evaluate(() => {
+  filtri: { titolo: 'Mostra solo', vai: 'inbox', tab: 1, apri: (p) => p.evaluate(() => {
     const b = document.querySelector('.att-filtro'); if (b) b.click();
   }) },
   /* «Altro» esiste solo con la barra a quattro pagine: con le tre porte
@@ -123,7 +123,7 @@ const APERTURE = {
     await p.evaluate(() => { const b = document.getElementById('sc-abitudine'); if (b) b.click(); });
   } },
   /* «Non del tutto» si apre dalla scheda di un'attività non ancora mancata */
-  mancata: { titolo: 'Non del tutto', vai: 'inbox', tab: 1, apri: async (p) => {
+  mancata: { titolo: 'Attività non completata', vai: 'inbox', tab: 1, apri: async (p) => {
     await p.evaluate(() => {
       const st = LM.load().backlog.filter((b) => !b.mancata)[0];
       const r = st && document.querySelector('[data-bkapri="' + st.id + '"]');
@@ -149,7 +149,7 @@ const APERTURE = {
     await p.evaluate(() => { if (window.LMLog) LMLog.svuota(); });
     await p.evaluate(() => { const b = document.getElementById('imp-diag'); if (b) b.click(); });
   } },
-  lezione: { titolo: 'Una cosa che hai capito', vai: 'esperimenti', apri: (p) => p.evaluate(() => {
+  lezione: { titolo: 'Scoperta', vai: 'esperimenti', apri: (p) => p.evaluate(() => {
     const b = document.querySelector('[data-lezapri]'); if (b) b.click();
   }) },
   review: { titolo: 'Riflessioni passate', vai: 'plancia', apri: (p) => p.evaluate(() => {

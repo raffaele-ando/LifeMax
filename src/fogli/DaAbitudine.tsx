@@ -25,7 +25,7 @@ export default function DaAbitudine({ id }: { id: string }) {
     const o = scritta ? comeOra(scritta) : null;
     const d = dur.current ? dur.current.value : '';
     LM.backlogInAbitudine(quella.id, giorni, { ora: o, durata: d ? +d : null });
-    toast('Trasformata in abitudine.', 0, 'refresh');
+    toast('Abitudine creata.', 0, 'refresh');
     chiudiSheet(); aggiornaNav(); render();
   };
 
@@ -47,10 +47,10 @@ export default function DaAbitudine({ id }: { id: string }) {
           <select className="tl-dur" id="ab-dur" ref={dur} defaultValue="">
             {DURATE.map((o) => <option key={String(o.v)} value={String(o.v)}>{o.t}</option>)}
           </select></label>
-        <div className="sc-nota">Vuoti vanno bene: l’abitudine resta senza orario fisso.</div>
+        <div className="sc-nota">Ora e durata sono facoltative.</div>
       </div>
       <button className="btn btn-primario btn-grande sc-primaria" id="ab-crea" onClick={crea}>
-        <Segno nome="plus" /> Crea l’abitudine
+        <Segno nome="plus" /> Crea abitudine
       </button>
     </div>
   );

@@ -20,7 +20,7 @@
     6. il permesso breve di Google scade: nessun «Ricollega», va da sé
     7. la sera, «rimanda a domani»: l'impegno solo tuo si sposta (anche nel
        calendario, stessa ora); le riunioni con altri restano, con il perché
-       e le tre risposte; «Sposta…» e «Saltata» fanno quello che dicono
+       e le tre risposte; «Sposta» e «Saltata» fanno quello che dicono
     8. scollegare ritira il permesso e cancella i dati della sentinella
 
    node prove/calendari-server.js     (CHROMIUM=/percorso/di/chrome se serve)  */
@@ -287,7 +287,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
     const riu = await p.evaluate(() => [...document.querySelectorAll('.tl-riu')].map((x) => ({
       t: (x.querySelector('.tl-riu-testo b') || {}).textContent, perche: (x.querySelector('.tl-riu-perche') || {}).textContent,
       tasti: [...x.querySelectorAll('.tl-riu-tasti button')].map((y) => y.textContent) })));
-    ok('restano lì sotto, tutte e due, con le tre risposte', riu.length === 2 && riu.every((x) => x.tasti.join('|') === 'Fatta|Saltata|Sposta…'), JSON.stringify(riu.map((x) => x.t)));
+    ok('restano lì sotto, tutte e due, con le tre risposte', riu.length === 2 && riu.every((x) => x.tasti.join('|') === 'Fatta|Saltata|Sposta'), JSON.stringify(riu.map((x) => x.t)));
     const r1 = riu.find((x) => /squadra/.test(x.t)) || {}, r2 = riu.find((x) => /Luca/.test(x.t)) || {};
     ok('con il perché in una riga: «altri invitati»', /altri invitati/.test(r1.perche || ''), r1.perche);
     ok('e «l’ha organizzata qualcun altro»', /qualcun altro/.test(r2.perche || ''), r2.perche);
@@ -296,7 +296,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
     ok('e nel calendario l’impegno solo tuo è a domani, stessa ora e durata', s.start.dateTime === new Date(piu(1) + 'T07:30:00+01:00').toISOString() &&
       Date.parse(s.end.dateTime) - Date.parse(s.start.dateTime) === 45 * 60000, s.start.dateTime);
     ok('la riunione nel calendario non si è mossa', G.eventi['lavoro@gruppo'].riu.start.dateTime === ora(oggi, '07:00').dateTime);
-    /* «Sposta…» sulla riunione: sceglie il giorno, e si sposta per tutti */
+    /* «Sposta» sulla riunione: sceglie il giorno, e si sposta per tutti */
     const idRiu = per('riu').id, idInv = per('inv').id;
     await p.click('[data-riu-sposta="' + idRiu + '"]');
     await p.waitForTimeout(300);
@@ -308,7 +308,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
     await giro(p);
     const dopo = await collegate(p);
     const rr = dopo.find((a) => a.ev === 'riu') || {}, ii = dopo.find((a) => a.ev === 'inv') || {};
-    ok('«Sposta…»: la riunione va al giorno scelto, e anche nel calendario', rr.data === piu(2) && G.eventi['lavoro@gruppo'].riu.start.dateTime === new Date(piu(2) + 'T07:00:00+01:00').toISOString(),
+    ok('«Sposta»: la riunione va al giorno scelto, e anche nel calendario', rr.data === piu(2) && G.eventi['lavoro@gruppo'].riu.start.dateTime === new Date(piu(2) + 'T07:00:00+01:00').toISOString(),
       rr.data + ' / ' + G.eventi['lavoro@gruppo'].riu.start.dateTime);
     ok('«Saltata»: segnata come non riuscita, il calendario non si tocca', ii.mancata && ii.data === oggi && G.eventi['lavoro@gruppo'].inv.start.dateTime === ora(oggi, '06:00').dateTime);
     ok('e il riquadro è sparito: non resta niente da decidere', await p.evaluate(() => !document.getElementById('tl-riunioni')));

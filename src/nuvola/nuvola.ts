@@ -355,7 +355,7 @@ function opInizio(che: string): void {
   tMuto = setTimeout(function () {
     if (!navigator.onLine) return;
     log('errore', 'cloud muto: online da ' + (MUTO_MS / 1000) + 's senza risposta');
-    emitSync('muto', 'Il cloud non risponde da un po’. I tuoi dati sono al sicuro su questo dispositivo e partono appena risponde.');
+    emitSync('muto', 'Il cloud non risponde. I dati sono salvati su questo dispositivo e si sincronizzano appena torna disponibile.');
   }, MUTO_MS);
 }
 
@@ -621,8 +621,8 @@ async function init(): Promise<void> {
           if (leggi(USCITA) && Date.now() - avvisoUscitaAltrui > 120000) {
             avvisoUscitaAltrui = Date.now();
             document.dispatchEvent(new CustomEvent('lm:accesso-fallito', { detail: {
-              titolo: 'Un momento',
-              testo: 'Chi è uscito da qui poco fa ha ancora una modifica che non è arrivata nel cloud, e il cloud adesso non risponde. Parte da sola appena può: riprova fra poco. Se tocchi di nuovo «Accedi» entri lo stesso, e quella modifica resta su questo dispositivo finché quell’account non rientra.'
+              titolo: 'Una modifica non è ancora nel cloud',
+              testo: 'Una modifica dell’account precedente non è ancora salvata. Riprova tra qualche minuto. Se accedi subito, la modifica resta su questo dispositivo fino al prossimo accesso con quell’account.'
             } }));
             return;
           }
@@ -641,10 +641,10 @@ async function init(): Promise<void> {
             document.dispatchEvent(new CustomEvent('lm:accesso-fallito', { detail: { titolo: titolo, testo: testo } }));
           };
           if (/unauthorized-domain/.test(cod)) {
-            dire('Da qui l’accesso non è attivo',
-              'Da questo indirizzo non si può ancora accedere con Google. Apri LifeMax da ' + DOMINIO + ' e accedi da lì: i tuoi dati ti aspettano.');
+            dire('Accesso non disponibile da questo indirizzo',
+              'Apri LifeMax da ' + DOMINIO + ' e accedi lì.');
           } else if (/operation-not-allowed/.test(cod)) {
-            dire('Accesso momentaneamente spento', 'L’accesso con Google in questo momento non è disponibile. I tuoi dati restano su questo dispositivo: riprova più tardi.');
+            dire('Accesso con Google non disponibile', 'Riprova più tardi. I dati restano su questo dispositivo.');
           } else if (/popup-closed-by-user|cancelled-popup-request/.test(cod)) {
             /* la finestra di Google l'hai chiusa tu (anche subito: un
                ripensamento, un tocco sbagliato). Non è un errore, e non si
@@ -654,12 +654,12 @@ async function init(): Promise<void> {
           } else if (/popup/.test(cod)) {
             try { await authMod.signInWithRedirect(autenticazione, prov); } catch (e2) {
               log('avviso', 'anche il redirect non è partito', codice(e2));
-              dire('Accesso non riuscito', 'Il browser ha chiuso la finestra di Google. Riprova; se succede ancora, apri LifeMax nel browser invece che dalla schermata Home.');
+              dire('Accesso non riuscito', 'La finestra di Google si è chiusa. Riprova. Se succede ancora, apri LifeMax nel browser, non dalla schermata Home.');
             }
           } else if (/network/.test(cod)) {
-            dire('Niente rete', 'Per accedere serve la connessione. I tuoi dati restano su questo dispositivo.');
+            dire('Connessione assente', 'Per accedere serve la connessione. I dati restano su questo dispositivo.');
           } else {
-            dire('Accesso non riuscito', 'Non è andata, e non per colpa tua. Riprova fra poco.');
+            dire('Accesso non riuscito', 'Il servizio ha un problema. Riprova tra qualche minuto.');
           }
         }
       },
@@ -751,7 +751,7 @@ async function init(): Promise<void> {
     emitUnavailable();
     if (leggi(CHI)) {
       const r = leggiRicariche();
-      if (!sdkPerRete) cloudFermo('Il cloud non è partito su questo browser: le tue modifiche restano su questo dispositivo. Prova a ricaricare; se succede ancora, aggiorna il browser.');
+      if (!sdkPerRete) cloudFermo('Cloud non disponibile in questo browser. Le modifiche sono salvate su questo dispositivo. Ricarica la pagina. Se il problema continua, aggiorna il browser.');
       /* la rete che non dà l'SDK passa da sé: niente striscia, lo stato
          lo dice la riga dell'account e il dettaglio sta nel Registro */
       else if (r.n >= ATTESE_SDK.length) log('errore', 'il cloud ancora non risponde dopo ' + r.n + ' ricariche: le modifiche restano qui, riprovo alla prossima apertura');
@@ -1667,7 +1667,7 @@ function testoSpia(ora: number): string {
   const parti: string[] = [];
   if (difficoltaDa) parti.push('Il cloud non risponde da ' + min(difficoltaDa) + ' minuti.');
   if (sporcoDa) parti.push('Ci sono modifiche non ancora nel cloud da ' + min(sporcoDa) + ' minuti.');
-  parti.push('Sono al sicuro su questo dispositivo e partono da sole appena il cloud risponde.');
+  parti.push('Sono salvate su questo dispositivo e si sincronizzano appena il cloud risponde.');
   if (ultima) parti.push('Ultima sincronizzazione: ' + new Date(ultima).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
   return parti.join(' ');
 }
@@ -2035,7 +2035,7 @@ function riprovaSubito(perche: string): void {
      ricaricare adesso non porta via niente, ci si ricarica subito, una volta
      sola; se no la striscia resta — è l'unico caso in cui il cloud si ferma
      davvero finché non fai qualcosa. */
-const TESTO_VERSIONE = 'C’è una versione nuova di LifeMax: ricarica la pagina per continuare a salvare nel cloud. Le tue modifiche restano su questo dispositivo.';
+const TESTO_VERSIONE = 'Nuova versione di LifeMax. Ricarica la pagina per continuare a salvare nel cloud. Le modifiche sono salvate su questo dispositivo.';
 const RICARICA_VERSIONE = 'lm-ricarica-per-versione';
 let versioneObbligatoria = false;
 function versioneNuova(): void {
@@ -2193,11 +2193,11 @@ window.addEventListener('online', function () {
    parole per il programmatore. Il codice tecnico resta nel Registro. */
 function erroreLeggibile(e: unknown): string {
   const c = codice(e) + ' ' + messaggio(e);
-  if (/unauthenticated/i.test(c)) return 'La sessione è scaduta: accedi di nuovo per salvare nel cloud. I dati restano su questo dispositivo.';
-  if (/permission-denied|insufficient/i.test(c)) return 'Il cloud in questo momento non accetta il salvataggio. I tuoi dati sono al sicuro su questo dispositivo; riprovo da solo.';
-  if (/resource-exhausted|too large|exceeds/i.test(c)) return 'Il cloud è troppo pieno per questo salvataggio. I tuoi dati sono al sicuro su questo dispositivo: esporta una copia da Impostazioni.';
-  if (/unavailable|not-found|database/i.test(c)) return 'Il cloud non è raggiungibile. I tuoi dati sono al sicuro su questo dispositivo e partono appena possibile.';
-  return 'Il salvataggio nel cloud non è riuscito. I tuoi dati sono al sicuro su questo dispositivo; riprovo da solo.';
+  if (/unauthenticated/i.test(c)) return 'Accesso scaduto. Accedi di nuovo per salvare nel cloud. I dati restano su questo dispositivo.';
+  if (/permission-denied|insufficient/i.test(c)) return 'Salvataggio nel cloud non riuscito. I dati sono salvati su questo dispositivo. L’app riprova in automatico.';
+  if (/resource-exhausted|too large|exceeds/i.test(c)) return 'Spazio nel cloud esaurito. I dati sono salvati su questo dispositivo. Per avere un backup, vai in Impostazioni e tocca «Esporta dati».';
+  if (/unavailable|not-found|database/i.test(c)) return 'Cloud non disponibile. I dati sono salvati su questo dispositivo e si sincronizzano appena possibile.';
+  return 'Salvataggio nel cloud non riuscito. I dati sono salvati su questo dispositivo. L’app riprova in automatico.';
 }
 
 void auth; void provider; void AUTHM;

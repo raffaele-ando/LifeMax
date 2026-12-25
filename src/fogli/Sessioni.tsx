@@ -28,17 +28,17 @@ function Ritrovate({ fatto }: { fatto: () => void }) {
     const dalCloud = c && c.available && c.statiDelleCopie ? c.statiDelleCopie() : Promise.resolve([]);
     void dalCloud.catch(() => []).then((st) => setTrovate(LM.sessioniNelleCopie(st)));
   };
-  if (trovate === 'no') return <button className="btn mt" id="ses-cerca" onClick={cerca}><Segno nome="archivio" dim={15} /> Cerca sessioni perse nei backup</button>;
-  if (trovate === 'cerco') return <p className="lista-nota mt" role="status">Cerco nelle copie…</p>;
-  if (!trovate.length) return <p className="lista-nota mt" role="status">Nelle copie non ce ne sono altre.</p>;
+  if (trovate === 'no') return <button className="btn mt" id="ses-cerca" onClick={cerca}><Segno nome="archivio" dim={15} /> Cerca sessioni nei backup</button>;
+  if (trovate === 'cerco') return <p className="lista-nota mt" role="status">Ricerca nei backup in corso…</p>;
+  if (!trovate.length) return <p className="lista-nota mt" role="status">Nessun’altra sessione nei backup.</p>;
   return (<div id="ses-ritrovate">
     <div className="gr-titolo ses-titolo"><span>Trovate nei backup</span><span className="gr-muto">{trovate.length}</span></div>
     <div className="gr">
       {trovate.map((x) => (
         <div className="gr-riga ses-riga" key={x.id}>
           <span className="ses-cosa"><b>{x.testo || 'Concentrazione'}</b>
-            <small>{etichettaGiorno(x.giorno)}, {ora(x.inizio)} · {x.daConfermare ? 'minuti da scrivere' : x.minuti + ' min'}</small></span>
-          <button className="btn btn-mini ses-rimetti" onClick={() => { LM.riprendiSessione(x); setTrovate(trovate.filter((y) => y.id !== x.id)); fatto(); }}>Rimetti</button>
+            <small>{etichettaGiorno(x.giorno)}, {ora(x.inizio)} · {x.daConfermare ? 'minuti da indicare' : x.minuti + ' min'}</small></span>
+          <button className="btn btn-mini ses-rimetti" onClick={() => { LM.riprendiSessione(x); setTrovate(trovate.filter((y) => y.id !== x.id)); fatto(); }}>Ripristina</button>
         </div>
       ))}
     </div>
@@ -52,7 +52,7 @@ export default function Sessioni() {
   const giorni: Giorno[] = LM.giorniConTempo();
   return (
     <div className="sc">
-      {giorni.length ? null : <div {...html(vuoto(illoTimer(), 'Ancora nessuna sessione.', 'Fai partire un timer da Oggi: i minuti finiscono qui.'))} />}
+      {giorni.length ? null : <div {...html(vuoto(illoTimer(), 'Nessuna sessione.', 'Avvia un timer da Oggi. Qui trovi le sessioni e i minuti.'))} />}
       {giorni.slice(0, quanti).map((g) => {
         const lista = LM.sessioniDi(g), prima = LM.minutiDiPrima(g);
         const tot = Object.values(LM.minutiDi(g)).reduce((n, x) => n + x, 0) + lista.reduce((n, x) => n + (x.areaId ? 0 : x.minuti || 0), 0);
@@ -70,13 +70,13 @@ export default function Sessioni() {
                         <option value="">Nessuna area</option>
                         {areeAttive().map((a) => <option key={a.id} value={a.id}>{a.nome}</option>)}
                       </select></span>
-                    {x.daConfermare ? <small>Rimasto aperto: quanti minuti?</small> : null}
+                    {x.daConfermare ? <small>Il timer non è stato fermato. Quanti minuti hai lavorato?</small> : null}
                   </span>
                   <input type="number" className="gr-val ses-min" min={0} max={600} inputMode="numeric" placeholder="?"
                     key={x.id + ':' + x.minuti} defaultValue={x.daConfermare ? '' : x.minuti} aria-label="Minuti"
                     onBlur={(e) => { const v = +e.target.value; if (e.target.value !== '' && !isNaN(v) && v !== x.minuti) { LM.modificaSessione(x.id, { minuti: v }); rifai(); } }} />
                   <span className="ses-u" aria-hidden="true">min</span>
-                  <button className="gr-via" aria-label="Togli questa sessione"
+                  <button className="gr-via" aria-label="Elimina sessione"
                     onClick={() => { LM.togliSessione(x.id); rifai(); }}><Segno nome="x" dim={13} /></button>
                 </div>
               ))}
