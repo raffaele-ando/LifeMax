@@ -1,12 +1,5 @@
 /* I PEZZI — le forme piccole di cui è fatta ogni schermata.
 
-   Questo file era il gemello di `assets/pezzi.js`: gli stessi nomi di
-   proprietà, uno per uno, perché finché convivevano i due disegni della
-   stessa schermata quello era il modo di non buttare il lavoro fatto in
-   vanilla. Il gemello adesso non c'è più — di `pezzi.js` sono rimaste
-   quattro funzioni di stringa in `componenti/stringhe.ts`, quelle che `app/`
-   usa per costruire HTML — e questi sono i pezzi, non «i pezzi di React».
-
    Le classi CSS restano quelle di `src/stile/`. `tipo` resta il RUOLO e mai il
    colore: la regola di docs/design.md — uno pieno per schermata — vive qui
    dentro. */
@@ -18,84 +11,16 @@
    girare un `undefined` è normale. Le due forme si comportano allo stesso
    modo: se non c'è, il pezzo decide lui. */
 import type { ReactNode } from 'react';
-import { ICO } from '../grafica/icone';
+import { disegnoDi, gradino, tratto } from '../grafica/icone';
+import type { NomeSegno } from '../grafica/icone';
 
-/* L'ICONA, SENZA NIENTE ATTORNO.
-
-   `segni.ts` è una funzione pura che restituisce dell'SVG, e sta benissimo
-   dov'è. Ma infilare quell'SVG in pagina richiede un elemento che lo
-   contenga, e uno <span> in più cambia l'albero: l'<svg> deve stare come
-   FIGLIO DIRETTO del bottone.
-
-   Quindi si smonta la stringa una volta sola — gli attributi del tag <svg> e
-   quello che ha dentro — e si ridisegna un <svg> vero con gli stessi
-   attributi. Fuori esce esattamente lo stesso elemento, senza involucro.
-   Il conto si tiene: `ICO` per un nome e una misura dà sempre la stessa
-   cosa, quindi si può ricordare il risultato. */
-const ATTRIBUTO: Record<string, string> = {
-  class: 'className', 'stroke-width': 'strokeWidth', 'stroke-linecap': 'strokeLinecap',
-  'stroke-linejoin': 'strokeLinejoin', 'fill-rule': 'fillRule', 'clip-rule': 'clipRule',
-  'aria-hidden': 'aria-hidden'
-};
-/* `grezzo` sta qui dentro insieme al resto, e non si costruisce al volo nel
-   JSX: React confronta `dangerouslySetInnerHTML` per identità dell'oggetto,
-   quindi un oggetto nuovo a ogni disegno vuol dire ri-analizzare l'SVG a
-   ogni disegno. Su una schermata i segni sono decine, e i disegni sono
-   tanti — è la stessa ragione per cui esiste `pezzi/grezzo`, applicata al
-   posto in cui il conto si moltiplica di più. */
-/* `style` NON È UN ATTRIBUTO COME GLI ALTRI, e scordarselo svuotava il Menu.
-   In HTML è una stringa; React lo vuole come oggetto, e se riceve una
-   stringa non la ignora: lancia (errore #62) e butta giù tutto il ramo che
-   sta disegnando. Il marchio di Google porta `style="flex:none;
-   vertical-align:-3px"`, e sta sul tasto «Accedi con Google» — cioè si
-   disegna solo quando il cloud è raggiungibile e non hai fatto l'accesso.
-   In quel caso, e solo in quello, il foglio «Menu» si apriva vuoto.
-   Nessuna prova l'aveva mai visto perché dove girano le prove il cloud non
-   si caricava: era un guasto che esisteva soltanto in produzione. */
-function stile(testo: string): Record<string, string> {
-  const o: Record<string, string> = {};
-  testo.split(';').forEach(function (coppia) {
-    const i = coppia.indexOf(':');
-    if (i < 0) return;
-    const nome = coppia.slice(0, i).trim().replace(/-([a-z])/g, function (_m, c: string) { return c.toUpperCase(); });
-    const valore = coppia.slice(i + 1).trim();
-    if (nome && valore) o[nome] = valore;
-  });
-  return o;
-}
-interface Smontato { attributi: Record<string, string | Record<string, string>>; grezzo: { __html: string } }
-const smontati = new Map<string, Smontato | null>();
-function smonta(testo: string): Smontato | null {
-  const gia = smontati.get(testo);
-  if (gia !== undefined) return gia;
-  const m = /^<svg([^>]*)>([\s\S]*)<\/svg>$/.exec(testo.trim());
-  const fuori: Smontato | null = m
-    ? {
-        attributi: [...(m[1] || '').matchAll(/([\w-]+)="([^"]*)"/g)]
-          .reduce<Record<string, string | Record<string, string>>>(function (o, a) {
-            const nome = a[1] || '';
-            if (nome === 'style') o.style = stile(a[2] || '');
-            else o[ATTRIBUTO[nome] || nome] = a[2] || '';
-            return o;
-          }, {}),
-        grezzo: { __html: m[2] || '' }
-      }
-    : null;
-  smontati.set(testo, fuori);
-  return fuori;
-}
-
-export function Segno({ nome, dim = 15, piu }: { nome?: string | undefined; dim?: number | undefined; piu?: string | undefined }) {
+/* L'ICONA, senza niente attorno: l'<svg> è figlio diretto di chi la contiene. È
+   l'unico punto dell'app in cui entra dell'SVG già scritto. */
+export function Segno({ nome, dim = 15, piu }: { nome?: NomeSegno | undefined; dim?: number | undefined; piu?: string | undefined }) {
   if (!nome) return null;
-  return <Disegno svg={ICO(nome, dim, piu)} />;
-}
-
-/* Un SVG che non viene da `ICO`: il marchio di Google, per dirne uno. Stessa
-   smontatura, stessa ragione — dev'essere figlio diretto di chi lo contiene. */
-export function Disegno({ svg }: { svg?: string | undefined }) {
-  const p = svg ? smonta(svg) : null;
-  if (!p) return null;
-  return <svg {...p.attributi} dangerouslySetInnerHTML={p.grezzo} />;
+  const s = gradino(dim);
+  return <svg className={'ico' + (piu ? ' ' + piu : '')} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={tratto(s)}
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={disegnoDi(nome)} />;
 }
 
 /* IL RUOLO, NON IL COLORE. Cinque, e sono cinque mestieri diversi: quello
@@ -116,7 +41,7 @@ const cl = (...a: (string | false | null | undefined)[]): string => a.filter(Boo
    mano. È così che una forma scritta a mano si moltiplica. */
 export interface PropTasto {
   testo?: ReactNode | undefined;
-  ico?: string | undefined;
+  ico?: NomeSegno | undefined;
   tipo?: Ruolo | undefined;
   misura?: Misura | undefined;
   sotto?: ReactNode | undefined;
@@ -160,7 +85,7 @@ export interface PropRiga {
   eti?: ReactNode | undefined;
   titolo?: ReactNode | undefined;
   sotto?: ReactNode | undefined;
-  ico?: string | undefined;
+  ico?: NomeSegno | undefined;
   valore?: ReactNode | undefined;
   id?: string | undefined;
   piu?: string | undefined;
@@ -208,7 +133,7 @@ export function Riga({ mestiere = 'fa', eti, titolo, sotto, ico, valore, id, piu
 /* L'ETICHETTA DI UN GRUPPO, col segno della cosa che nomina quando ne ha uno
    suo. Dove un segno onesto non c'è non se ne inventa uno: una figura scelta per
    riempire il posto è una cosa in più da decifrare. */
-export function Etichetta({ testo, ico, conta }: { testo: ReactNode; ico?: string; conta?: number | string }) {
+export function Etichetta({ testo, ico, conta }: { testo: ReactNode; ico?: NomeSegno; conta?: number | string }) {
   return <div className="lista-eti">{ico ? <Segno nome={ico} dim={11} /> : null}{testo}{conta != null ? <> <span>{conta}</span></> : null}</div>;
 }
 

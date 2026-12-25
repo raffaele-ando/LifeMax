@@ -138,7 +138,7 @@ console.log('\nIL DESIGN LAB SI CARICA SOLO QUANDO LO APRI');
    principale senza lamentarsi.
    IL NOME DEI DUE FILE È CAMBIATO ALFABETO: esbuild scriveva `lab.<esa>.js`,
    Vite scrive `lab-<base64url>.js`. La cosa che conta è la stessa. */
-const eLab = (u) => /\/lab[.-][^/]*\.(js|css)$/.test(u);
+const eLab = (u) => /\/(?:lab|Vetrina)[.-][^/]*\.(js|css)$/.test(u);
 const primaDelLab = chiesti.filter(eLab).length;
 ok('finché non ci vai, non si scarica', primaDelLab===0, primaDelLab+' file');
 await p.evaluate(()=>{location.hash='#/lab';});await p.waitForTimeout(1500);

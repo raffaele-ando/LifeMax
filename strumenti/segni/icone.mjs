@@ -4,7 +4,7 @@
    Cosa tocca:
      public/icone/icona.svg        il disegno, forma + gradiente + segno
      public/icone/*.png            le PNG, rasterizzate dagli SVG
-     src/grafica/icone.ts               il tracciato dentro LOGO()
+     src/grafica/Marchi.tsx        il tracciato dentro Marchio
 
    Il raggio non è una scelta di gusto: l'angolo di Apple si mangia 1.528665
    raggi lungo ogni lato, quindi il raggio più grande che ci sta in un quadrato
@@ -50,21 +50,12 @@ const tracciato = A.tracciatoSvg(LATO, LATO, R);
 {
   const lato = 44, r = lato / (2 * A.INIZIO);
   const d = A.tracciatoSvg(lato, lato, r);
-  let js = leggi('src/grafica/icone.ts');
-  const doveJs = /'<path transform="translate\(2 2\)" d="M ?[0-9][^"]{200,}"/;
-  if (!doveJs.test(js)) throw new Error('non ho trovato il tracciato dentro LOGO()');
-  js = js.replace(doveJs, '\'<path transform="translate(2 2)" d="' + d + '"');
-  /* e il commento sopra, che parlava di superellisse */
-  js = js.replace(/\/\* Non un `rect` con `rx`[\s\S]*?Generato con: node segni\/[a-z.]+ [0-9 ]*\*\//,
-    ['/* Non un `rect` con `rx`: quello è un rettangolo con quattro archi di',
-      '         CERCHIO. Questo è il tracciato dell\'angolo CONTINUO di Apple — tre',
-      '         Bézier per angolo, costanti in strumenti/segni/apple.mjs — e siccome è un',
-      '         tracciato è la forma vera su qualunque browser, anche dove',
-      '         `corner-shape` non c\'è. Il raggio è lato / 3.057: il più grande che',
-      '         ci sta, cioè il caso in cui i due angoli si toccano a metà del lato.',
-      '         Generato con: node strumenti/segni/icone.mjs */'].join('\n      '));
-  scrivi('src/grafica/icone.ts', js);
-  console.log('  segni.ts: logo rifatto, raggio ' + r.toFixed(1) + 'px su ' + lato);
+  let js = leggi('src/grafica/Marchi.tsx');
+  const doveJs = /<path transform="translate\(2 2\)" d="M ?[0-9][^"]{200,}"/;
+  if (!doveJs.test(js)) throw new Error('non ho trovato il tracciato dentro Marchio');
+  js = js.replace(doveJs, '<path transform="translate(2 2)" d="' + d + '"');
+  scrivi('src/grafica/Marchi.tsx', js);
+  console.log('  Marchi.tsx: logo rifatto, raggio ' + r.toFixed(1) + 'px su ' + lato);
 }
 
 /* --- 3. le PNG --- */

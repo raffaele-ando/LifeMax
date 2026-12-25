@@ -12,6 +12,7 @@
      scrivere il nome. Quattordici tasti aperti per un'area che non avevi
      ancora deciso di creare erano metà dei comandi della schermata spesi per
      una cosa che non esiste. */
+import { segnoNoto } from '../grafica/icone';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
 import { Segno } from '../componenti/componenti';
@@ -48,7 +49,7 @@ function Riga({ area, attiva }: { area: Area; attiva: boolean }) {
   const rifai = () => { render(); apriAree(); };
   return (
     <div className={'gr-riga area-riga' + (attiva ? '' : ' spenta')} style={{ '--c-area': LM.coloreArea(area) } as StileArea}>
-      <span className="icona-area"><Segno nome={area.icona} dim={15} /></span>
+      <span className="icona-area"><Segno nome={segnoNoto(area.icona)} dim={15} /></span>
       <Nome area={area} />
       <button className="gr-via" data-del-area={area.id} aria-label={'Rimuovi ' + area.nome} onClick={() => {
         avviso({

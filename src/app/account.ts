@@ -1,21 +1,18 @@
 /* L'ACCOUNT VISTO DALL'INTERFACCIA: accesso, stato del salvataggio, banda dell'esempio. */
 import { LM } from '../dati/dati';
-import { GOOGLE_G, ICO } from '../grafica/icone';
-import { presa } from '../tipi/presa';
+import type { NomeSegno } from '../grafica/icone';
 import { render } from './app';
-import { scriviSe } from './fogli';
+import { disegnaPezzo } from './iscrizioni';
 import { avviso, toast } from './messaggi';
-import { esc, perId } from './nodi';
+import { perId } from './nodi';
 import { oraDi } from './tempo';
-import { apriDiagnostica, apriProfilo, senzaSpazio } from './viste/impostazioni';
-
-/* ---------- footer sidebar (account + impostazioni) ---------- */
+import { senzaSpazio } from './viste/impostazioni';
 
 /* COM'È ANDATO IL SALVATAGGIO, in parole. `breve` è la versione per la barra
    laterale, dove lo spazio è una colonna stretta; `title` compare solo quando
    c'è qualcosa da spiegare. */
 export interface StatoSalvataggio {
-  ico: string;
+  ico: NomeSegno;
   cls: string;
   testo: string;
   breve: string;
@@ -53,69 +50,14 @@ export function nomeMio(): string {
   return (LM.load().profilo.nome || '').trim() || (a && a.user ? (a.user.name || a.user.email || '').trim() : '');
 }
 
-export function footerSidebar(): string {
-  const a = window.LM_AUTH || { available: false, user: null, syncing: false };
-  let acct: string;
-  if (a.user) {
-    const iniz = (a.user.name || a.user.email || '?').trim().charAt(0).toUpperCase();
-    const avatar = a.user.photo
-      ? '<img class="avatar" src="' + esc(a.user.photo) + '" alt="" referrerpolicy="no-referrer">'
-      : '<span class="avatar avatar-ph">' + esc(iniz) + '</span>';
-    const y = statoSync();
-    acct = '<div class="fondo-account">' + avatar +
-      '<div class="fondo-account-testo"><b>' + esc(a.user.name || 'Il tuo account') + '</b>' +
-      /* lo stato è cliccabile: chi legge "Salvataggio…" vuole sapere subito
-         perché, e la spiegazione deve stare dietro quella parola, non
-         sepolta nelle impostazioni */
-      '<button type="button" class="sync-chip ' + y.cls + '" data-diag="1" title="' + esc(y.title || 'Mostra stato del salvataggio') + '">' + ICO(y.ico, 13) + ' ' + (y.breve || y.testo) + '</button></div></div>';
-  } else if (a.available) {
-    acct = '<button class="btn btn-mini btn-accedi" id="fondo-accedi">' + GOOGLE_G(15) + ' Accedi con Google</button>';
-  } else {
-    acct = '<div class="fondo-locale">' + ICO('soloQui', 13) + ' Dati salvati su questo dispositivo</div>';
-  }
-  return acct + '<button class="btn-strumento-largo" id="fondo-impostazioni">' + ICO('ingranaggio', 15) + '<span>Profilo e impostazioni</span></button>';
+export function bandaDemo(): void { disegnaPezzo('banda', perId('banda-demo')); }
+export function togliEsempio(): void {
+  const tolte = LM.togliEsempio();
+  if (tolte < 0) { senzaSpazio('rimuovere i dati di esempio', togliEsempio); return; }
+  render();
+  toast('Rimossi ' + tolte + ' dati di esempio.', 0, 'sparkles');
 }
-
-export function wireFooterSidebar(): void {
-  const acc = document.getElementById('fondo-accedi');
-  if (acc) acc.addEventListener('click', function () { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); });
-  const imp = document.getElementById('fondo-impostazioni');
-  if (imp) imp.addEventListener('click', apriProfilo);
-  const fondo = perId('sidebar-fondo');
-  if (fondo) fondo.querySelectorAll<HTMLElement>('[data-diag]').forEach(function (b) { b.addEventListener('click', apriDiagnostica); });
-}
-
-export function bandaDemo(): void {
-  const s = LM.load();
-  const banda = perId('banda-demo');
-  /* l'altezza della banda finisce in una variabile CSS: serve a far stare la
-     pagina "Oggi" esattamente in una schermata, senza scorrimento inutile */
-  function misura() {
-    document.documentElement.style.setProperty('--banda-h', (banda.offsetHeight || 0) + 'px');
-  }
-  if (!s.demo || s.demoChiusa) { if (scriviSe(banda, '')) misura(); return; }
-  /* sul telefono il testo lungo occupava due righe e mangiava mezzo schermo */
-  const htmlBanda = '<div class="banda-demo"><span>' + ICO('sparkles', 13) +
-    ' <b>Dati di esempio</b></span>' +
-    '<button class="sp-link banda-togli" id="banda-togli">Rimuovi</button>' +
-    '<button class="banda-x" id="banda-x" aria-label="Nascondi">' + ICO('x', 15) + '</button></div>';
-  /* la banda non cambia mai finché è aperta: la si riscriveva a ogni spunta */
-  if (!scriviSe(banda, htmlBanda)) return;
-  misura();
-  /* il tasto è dentro all'HTML che abbiamo appena scritto due righe sopra */
-  presa(document.getElementById('banda-togli')).addEventListener('click', function () {
-    const togli = function () {
-      const tolte = LM.togliEsempio();
-      if (tolte < 0) { senzaSpazio('rimuovere i dati di esempio', togli); return; }
-      scriviSe(banda, ''); misura(); render();
-      toast('Rimossi ' + tolte + ' dati di esempio.', 0, 'sparkles');
-    };
-    togli();
-  });
-  presa(document.getElementById('banda-x')).addEventListener('click', function () {
-    LM.load().demoChiusa = true; LM.save(); scriviSe(banda, ''); misura();
-  });
-}
+export function nascondiBanda(): void { LM.load().demoChiusa = true; LM.save(); bandaDemo(); }
 
 /* ---------- gli ascoltatori di questo file: li mette app.ts ---------- */
 export function avviaAccount(): void {

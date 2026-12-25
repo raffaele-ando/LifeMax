@@ -37,8 +37,8 @@ const ok = (nome, cond, det) => {
    Se questa prova diventa rossa perché hai scritto una forma a mano: non
    alzare il numero. Usa il pezzo. */
 const TETTO = {
-  btn: 86, card: 33, 'lista-riga': 29, campo: 30, 'q-chip': 5,
-  segmenti: 8, stat: 6, vuoto: 11, 'lista-nota': 14
+  btn: 72, card: 27, 'lista-riga': 25, campo: 11, 'q-chip': 5,
+  segmenti: 6, stat: 1, vuoto: 4, 'lista-nota': 9
 };
 /* `segmenti` da 13 a 8 e `lista-nota` da 23 a 14: il pannello delle
    impostazioni scriveva a mano la stessa riga a segmenti otto volte e la
@@ -69,76 +69,35 @@ Object.keys(TETTO).forEach((forma) => {
 ok('e in tutto non sono aumentate', totale <= tetto, totale + ' su un tetto di ' + tetto);
 
 /* ============================================================
-   LE QUATTRO FUNZIONI DI STRINGA, ESEGUITE DAVVERO
+   NIENTE HTML SCRITTO DENTRO A UNA STRINGA
 
-   COS'ERA PRIMA. Qui si caricava `assets/pezzi.js` con `new Function` e si
-   chiamava `PZ.tasto(…)`, `PZ.riga(…)`: quindici forme che uscivano come
-   stringhe di HTML. Di quel file sono rimaste quattro funzioni — `esc`,
-   `att`, `classi`, `riga` — in `src/componenti/stringhe.ts`, e sono le sole che
-   `app/` usa ancora, perché `app/` costruisce ancora HTML come stringa
-   in una decina di punti. Le altre undici sono componenti, e un componente
-   non si prova qui: si prova in pagina, ed è quello che fanno
-   `prove/design/impronte.js` e `prove/schermate/clic.js`.
+   L'interfaccia è tutta componenti React: il testo che arriva da fuori è
+   scappato per costruzione, e un comando senza filo o un'icona che non esiste
+   non compilano. In una stringa di HTML niente di tutto questo vale. Quindi non
+   ce n'è più nessuna, e questa prova impedisce che ne torni una.
 
-   LO SCAPPAMENTO SI PROVA ANCORA, E VALE PIÙ DI PRIMA. In JSX il testo che
-   arriva da fuori è scappato per costruzione — è la ragione per cui JSX
-   esiste. In una stringa di HTML no: `esc` è l'unica cosa fra il nome che
-   uno scrive e un `<img onerror=…>` dentro alla pagina. Finché `app/`
-   scrive stringhe, questa è la prova che conta.
-
-   Il modulo è TypeScript, quindi si passa da esbuild — che c'è già fra le
-   dipendenze — per farlo girare in Node. Un modulo che non si carica
-   passerebbe il cricchetto qui sopra senza fare niente.
+   Due eccezioni, col loro perché: i tracciati delle icone sono dati generati
+   (`icone.ts`), e li mette in pagina solo `Segno`; la spia del cloud
+   (`nuvola.ts`) deve poter comparire anche quando il resto dell'app non c'è.
    ============================================================ */
-console.log('\nLE FUNZIONI DI STRINGA CI SONO, E SCAPPANO');
-let S = null;
-try {
-  const esbuild = require('esbuild');
-  const via = path.join(RAMO, 'src', 'componenti', 'stringhe.ts');
-  const js = esbuild.buildSync({
-    entryPoints: [via], bundle: true, write: false,
-    format: 'cjs', platform: 'node', target: 'node18'
-  }).outputFiles[0].text;
-  const modulo = { exports: {} };
-  new Function('module', 'exports', 'require', js)(modulo, modulo.exports, require);
-  S = modulo.exports;
-} catch (e) {
-  ok('src/componenti/stringhe.ts si compila e si carica', false, String(e.message || e).slice(0, 160));
-}
-
-if (S) {
-  ok('src/componenti/stringhe.ts si compila e si carica', true,
-    Object.keys(S).sort().join(', '));
-
-  /* il testo che arriva da fuori non entra crudo in una stringa di HTML */
-  ok('il testo di fuori viene scappato',
-    S.esc('<img src=x onerror=alert(1)>').indexOf('<img') < 0 &&
-    S.esc('<img src=x>').indexOf('&lt;img') === 0, S.esc('<img src=x>'));
-  ok('e le virgolette dentro a un attributo',
-    S.att('id', 'a" onload="1').indexOf('" onload="') < 0, S.att('id', 'a" onload="1'));
-  ok('e gli apici singoli: un attributo si può chiudere anche con quelli',
-    S.esc("a'b").indexOf("'") < 0, S.esc("a'b"));
-
-  /* un attributo senza valore non si scrive: se no il markup si riempie di
-     `id=""` e i selettori cominciano a pescare a caso */
-  ok('un attributo vuoto non viene scritto', S.att('id', '') === '' && S.att('id', null) === '',
-    'niente id=""');
-  ok('e uno pieno sì', S.att('id', 'x') === ' id="x"', S.att('id', 'x'));
-
-  /* le classi: quelle spente non lasciano spazi in mezzo */
-  ok('le classi spente non lasciano buchi', S.classi('a', false, null, 'b') === 'a b',
-    '«' + S.classi('a', false, null, 'b') + '»');
-
-  const segno = (n) => (n ? '<svg data-n="' + n + '"></svg>' : '');
-  const r = S.riga({ mestiere: 'porta', eti: 'Promemoria', valore: '08:30', id: 'r' }, segno);
-  ok('una riga che porta altrove ha la freccetta', /lista-chev/.test(r),
-    'e la riga fitta dei pannelli: ' + /sc-riga/.test(r));
-  ok('una riga che fa una cosa adesso NON ce l’ha',
-    !/lista-chev/.test(S.riga({ mestiere: 'fa', eti: 'Esporta' }, segno)), 'non si va da nessuna parte');
-  ok('una riga ferma non è un bottone',
-    /^<div/.test(S.riga({ mestiere: 'ferma', eti: 'Versione', valore: '3' }, segno)), '<div>');
-  ok('e il testo di una riga è scappato',
-    S.riga({ mestiere: 'fa', eti: '<b>x</b>' }, segno).indexOf('<b>x</b>') < 0, 'niente tag crudi');
+console.log('\nNIENTE HTML SCRITTO DENTRO A UNA STRINGA');
+{
+  const ECCEZIONI = { 'src/grafica/icone.ts': /stringa/, 'src/nuvola/nuvola.ts': /stringa|innerHTML/, 'src/componenti/componenti.tsx': /dangerously/ };
+  const trovati = [];
+  const giro = (dir) => fs.readdirSync(path.join(RAMO, dir), { withFileTypes: true }).forEach((f) => {
+    const via = dir + '/' + f.name;
+    if (f.isDirectory()) return giro(via);
+    if (!/\.tsx?$/.test(f.name)) return;
+    const testo = fs.readFileSync(path.join(RAMO, via), 'utf8').replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' ')).replace(/^\s*\/\/.*$/gm, '');
+    testo.split('\n').forEach((r, n) => {
+      const che = /dangerouslySetInnerHTML/.test(r) ? 'dangerously' : /\b(?:inner|outer)HTML\b|insertAdjacentHTML|createContextualFragment/.test(r) ? 'innerHTML' : /['"`]\s*<\/?[a-z][\w-]*[\s>\/'"`]/.test(r) ? 'stringa' : '';
+      if (che && !(ECCEZIONI[via] && ECCEZIONI[via].test(che))) trovati.push(via + ':' + (n + 1) + ' (' + che + ')');
+    });
+  });
+  giro('src');
+  ok('l’interfaccia è tutta componenti', !trovati.length, trovati.slice(0, 8).join(', ') || 'nessuna');
+  /* e che la prova sappia vedere: una stringa piantata apposta */
+  ok('e questa prova sa riconoscerne una', /['"`]\s*<\/?[a-z][\w-]*[\s>\/'"`]/.test("x = '<div class=\"card\">' + nome") && !/['"`]\s*<\/?[a-z][\w-]*[\s>\/'"`]/.test("return n < 3 ? 'a' : 'b'"));
 }
 
 /* ============================================================

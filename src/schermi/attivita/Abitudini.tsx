@@ -1,17 +1,18 @@
 /* ABITUDINI. Quelle di oggi con la spunta: prima chi ha un'ora, in ordine, poi
    quelle che si fanno quando capita, in fondo le fatte. Gli altri giorni e le
    finite stanno sotto, più piccole. */
+import { segnoNoto } from '../../grafica/icone';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { ora as comeOra } from '../../tipi/stato';
 import type { Abitudine, Giorno, GiornoSettimana, Stato } from '../../tipi/stato';
-import { illoSettimana } from '../../grafica/illustrazioni';
+import { IlloSettimana } from '../../grafica/Illustrazioni';
 import { Segno } from '../../componenti/componenti';
 import { SceltaArea } from '../../componenti/aree';
 import { Giorni, TUTTI_I_GIORNI } from '../../componenti/Giorni';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { Vuoto } from '../../componenti/Vuoto';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { feedbackSpunta, toast } from '../../app/messaggi';
 import { render } from '../../app/app';
 import { GIORNI_LAB, GIORNI_ORD, apriDettaglioAbitudine, riepilogoGiorni } from '../../app/viste/abitudini';
@@ -24,7 +25,7 @@ function CartaOggi({ h, oggi }: { h: Abitudine; oggi: Giorno }) {
         onClick={(e) => { feedbackSpunta(e, LM.completaAbitudine(h.id), 'Abitudine completata', 'flame'); render(); }}><Segno nome="check" dim={13} /></button>
       <button className="ab-apri" data-abdett={h.id} onClick={() => apriDettaglioAbitudine(h.id, render)}>
         <span className="ab-nome">{h.testo}</span>
-        <span className="ab-sub">{ora ? <><b className="ab-ora">{ora}</b><span className="ab-punto">·</span></> : null}<Segno nome={ar.icona} dim={11} />{ar.nome}
+        <span className="ab-sub">{ora ? <><b className="ab-ora">{ora}</b><span className="ab-punto">·</span></> : null}<Segno nome={segnoNoto(ar.icona)} dim={11} />{ar.nome}
           {serie > 0 ? <span className="ab-serie"><Segno nome="flame" dim={11} piu="fiamma" />{serie}</span> : null}</span>
       </button>
     </div>
@@ -99,7 +100,7 @@ export function Abitudini({ st }: { st: Stato }) {
       <Anello fatte={oggi.filter((h) => !!h.fatti[tk]).length} tutte={oggi.length} />
       <div className="ab-oggi">{ordinate.map((h) => <CartaOggi h={h} oggi={tk} key={h.id} />)}</div>
     </> : st.abitudini.length ? <div className="vuoto">Nessuna abitudine oggi.</div>
-      : <div><Vuoto illo={illoSettimana} titolo="Nessuna abitudine." frase="Aggiungi un’abitudine semplice. Compare nei giorni che scegli." /></div>}
+      : <div><Vuoto illo={IlloSettimana} titolo="Nessuna abitudine." frase="Aggiungi un’abitudine semplice. Compare nei giorni che scegli." /></div>}
     <div className="ab-nuova"><Nuova /></div>
     {altre.length ? <>
       <div className="gr-titolo">Altri giorni</div>

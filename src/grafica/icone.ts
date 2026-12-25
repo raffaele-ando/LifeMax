@@ -45,20 +45,12 @@
    `node strumenti/segni/prendi.mjs <nome-lucide> <nomeNostro> "che cosa vuol dire"`.
    Così quando serve un significato nuovo la risposta è prenderne uno nuovo,
    che costa mezzo minuto, invece di riusare quello che sembra più vicino.
-
-   COME ARRIVA A CHI DISEGNA
-   Nel sito di prima erano `window.ICO`, `window.LOGO`, `window.GOOGLE_G`,
-   messi lì da uno `<script>`. Qui sono tre export di un modulo, e restano
-   anche su `window` finché il vecchio `app.js` gira accanto a questo.
    ============================================================ */
 import { presa } from '../tipi/presa';
 
-/* `Record<string, string>` e non un'unione dei nomi possibili: i nomi si
-   scelgono a runtime — l'icona di un'area la sceglie chi usa l'app, e arriva
-   dai dati come stringa qualunque. Chiedere qui un nome noto vorrebbe dire un
-   controllo in ogni punto che disegna un'area. Il segno che non c'è ha già la
-   sua risposta dichiarata due dita più sotto: il pallino. */
-const PATHS: Record<string, string> = {
+/* I TRACCIATI SONO DATI, non codice: li scrive `strumenti/segni/prendi.mjs`. Il nome
+   però è un tipo (`NomeSegno`): un segno che non esiste non compila. */
+const PATHS = {
   /* navigazione */
   target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.4" fill="currentColor" stroke="none"/>',
   dashboard: '<rect x="3" y="3" width="7.2" height="9.4" rx="2"/><rect x="13.8" y="3" width="7.2" height="5.4" rx="2"/><rect x="13.8" y="11.6" width="7.2" height="9.4" rx="2"/><rect x="3" y="15.6" width="7.2" height="5.4" rx="2"/>',
@@ -211,7 +203,8 @@ const PATHS: Record<string, string> = {
   scelto: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',  /* lucide:circle-check — questo è quello scelto, fra tanti */
   fineperiodo: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m14 13-4 4"/><path d="m10 13 4 4"/>',  /* lucide:calendar-x — il periodo finisce qui */
   scadenza: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',  /* lucide:calendar-clock — una data con una scadenza */
-};
+} satisfies Record<string, string>;
+export type NomeSegno = keyof typeof PATHS;
 
 
 /* ---------- CHE COSA VUOL DIRE OGNUNO ----------
@@ -222,7 +215,7 @@ const PATHS: Record<string, string> = {
    frasi diverse restando una cosa sola: la spunta sta accanto a ogni cosa
    spuntabile dell'app, il cestino accanto a ogni cosa che si butta. Per
    tutti gli altri la prova conta le etichette e si ferma alla quinta. */
-const SENSO: Record<string, string> = {
+export const SENSO: Record<NomeSegno, string> = {
   /* le pagine */
   target: 'Oggi, e portare una cosa in Oggi',
   giornata: 'la giornata ora per ora',
@@ -345,7 +338,7 @@ const SENSO: Record<string, string> = {
 };
 
 /* le figure che stanno accanto a molte frasi restando una cosa sola */
-const GENERICI: string[] = ['check', 'plus', 'x', 'trash', 'arrowRight', 'chevronGiu', 'save'];
+export const GENERICI: NomeSegno[] = ['check', 'plus', 'x', 'trash', 'arrowRight', 'chevronGiu', 'save'];
 
 /* ---------- la scala ----------
    Le icone avevano quattordici misure diverse (da 9 a 28), e nello stesso
@@ -368,8 +361,8 @@ const GENERICI: string[] = ['check', 'plus', 'x', 'trash', 'arrowRight', 'chevro
    densità del testo accanto. Sopra i 26 il tratto cresce piano, come fanno
    i caratteri quando diventano titoli. */
 const SCALA: number[] = [11, 13, 15, 18, 26];
-function gradino(n?: number): number {
-  /* `n` arriva anche vuoto: il caso normale è chiamare `ICO('check')` senza
+export function gradino(n?: number): number {
+  /* `n` arriva anche vuoto: il caso normale è chiamare `<Segno nome="check" />` senza
      misura, e il gradino della riga è il ripiego. */
   const m = Number(n) || 15;
   let vicino = presa(SCALA[0]);
@@ -382,72 +375,22 @@ function gradino(n?: number): number {
   /* oltre la scala (loghi, illustrazioni) si passa la misura così com'è */
   return m > 30 ? m : vicino;
 }
-function tratto(size: number): number {
+export function tratto(size: number): number {
   const sw = 30 / size;
   return Math.round(Math.min(2.5, Math.max(1.15, sw)) * 100) / 100;
 }
-/* IL SEGNO, COME STRINGA DI SVG. Torna testo e non un elemento, ed è la
-   stessa scelta di prima: nel sito vecchio serviva perché tutto si costruiva
-   con `innerHTML`, e serve ancora perché `dangerouslySetInnerHTML` è l'unica
-   strada per mettere in una pagina React uno SVG che arriva da una tabella.
-   Il pezzo React che lo fa si chiama `Disegno`, ed è uno solo — così il
-   punto in cui questa stringa entra nel DOM si conta sulle dita di zero
-   mani. */
-function segno(nome: string, size?: number, cls?: string): string {
-  const d = PATHS[nome];
-  if (!d) return '<span class="ico-pallino"></span>';
-  const s = gradino(size);
-  return '<svg class="ico' + (cls ? ' ' + cls : '') + '" width="' + s + '" height="' + s +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + tratto(s) +
-    '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+/* IL DISEGNO DI UN SEGNO, da dare a `Segno` (componenti/componenti.tsx), che è
+   l'unico a metterlo in pagina. Lo stesso segno ridà sempre lo stesso oggetto:
+   React lo confronta per identità, e uno nuovo a ogni giro vorrebbe dire
+   rianalizzare l'SVG a ogni giro. */
+const pronti = new Map<string, { __html: string }>();
+export function disegnoDi(nome: NomeSegno): { __html: string } {
+  let d = pronti.get(nome);
+  if (!d) { d = { __html: PATHS[nome] }; pronti.set(nome, d); }
+  return d;
 }
-
-/* Logo Google ufficiale a 4 colori (fill, non stroke): usato solo
-   sul pulsante di accesso, come richiesto dalle linee guida del brand. */
-function GOOGLE_G(size?: number): string {
-  /* anche il marchio Google passa dalla scala: se resta fuori si siede a
-     mezzo pixel di distanza dal testo che gli sta accanto */
-  const s = gradino(size || 15);
-  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" aria-hidden="true" style="flex:none;vertical-align:-3px">' +
-    '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>' +
-    '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>' +
-    '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.28-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>' +
-    '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
-};
-
-/* Logomark: tessera del blu di Kubo + picco ascendente, nel bianco dei suoi
-   occhi. Riusato in sidebar, onboarding e favicon. Era un gradiente sui tre
-   `--brand-*`, cioè (alla fine) un indaco piatto; il colore viene da
-   token.css come tutti gli altri. */
-function LOGO(size?: number): string {
-  const s = size || 30;
-  const id = 'lg' + Math.random().toString(36).slice(2, 7);
-  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 48 48" aria-hidden="true">' +
-    '<defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' +
-    '<stop offset="0" stop-color="var(--logo-1)"/><stop offset="1" stop-color="var(--logo-2)"/>' +
-    '</linearGradient></defs>' +
-    /* Non un `rect` con `rx`: quello è un rettangolo con quattro archi di
-             CERCHIO. Questo è il tracciato dell'angolo CONTINUO di Apple — tre
-             Bézier per angolo, costanti in strumenti/segni/apple.mjs — e siccome è un
-             tracciato è la forma vera su qualunque browser, anche dove
-             `corner-shape` non c'è. Il raggio è lato / 3.057: il più grande che
-             ci sta, cioè il caso in cui i due angoli si toccano a metà del lato.
-             Generato con: node strumenti/segni/icone.mjs */
-    '<path transform="translate(2 2)" d="M 22 0 L 22 0 C 28.335 0 31.502 0 34.912 1.078 C 38.634 2.433 41.567 5.366 42.922 9.088 C 44 12.498 44 15.665 44 22 L 44 22 C 44 28.335 44 31.502 42.922 34.912 C 41.567 38.634 38.634 41.567 34.912 42.922 C 31.502 44 28.335 44 22 44 L 22 44 C 15.665 44 12.498 44 9.088 42.922 C 5.366 41.567 2.433 38.634 1.078 34.912 C 0 31.502 0 28.335 0 22 L 0 22 C 0 15.665 0 12.498 1.078 9.088 C 2.433 5.366 5.366 2.433 9.088 1.078 C 12.498 0 15.665 0 22 0 Z" fill="url(#' + id + ')"/>' +
-    '<path d="M12 30.5l7-7 5 5L34.5 18" fill="none" stroke="var(--logo-segno)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M27.5 17h7.5v7.5" fill="none" stroke="var(--logo-segno)" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg>';
+export const NOMI = Object.keys(PATHS) as NomeSegno[];
+/* un nome che arriva dai dati (l'icona di un'area) può essere qualunque cosa */
+export function segnoNoto(nome: string | undefined): NomeSegno | undefined {
+  return nome && Object.prototype.hasOwnProperty.call(PATHS, nome) ? nome as NomeSegno : undefined;
 }
-/* i quattro campi attaccati alla funzione, come prima: `prove/design/icone.js` li
-   legge da qui, e `SENSO` è la tabella dei significati che quella prova
-   controlla riga per riga. */
-export const ICO = Object.assign(segno, {
-  SCALA: SCALA,
-  SENSO: SENSO,
-  GENERICI: GENERICI,
-  NOMI: Object.keys(PATHS)
-});
-
-export { GOOGLE_G, LOGO };
-export type Segni = typeof ICO;
-

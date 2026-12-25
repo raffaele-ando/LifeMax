@@ -2,12 +2,13 @@
    nodo grosso in mezzo. È una forma che non si sceglie più, ma chi l'aveva scelta
    la ritrova.
    IL TITOLO È A DUE TONI: la prima parola, quasi sempre il verbo, porta il peso. */
+import type { NomeSegno } from '../../grafica/icone';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
 import type { Azione } from '../../tipi/stato';
 import { Segno } from '../../componenti/componenti';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { chiediMancata } from '../../app/viste/attivita';
 import { fattoAdesso, nonAdesso, scegliFuoco, statoScena } from '../../app/viste/adesso';
 import { apriConcentrazione, timerDiQuesta } from '../../app/viste/timer';
@@ -40,7 +41,7 @@ export function Spina({ a, q, fatte, restano }: { a: CosaAdesso; q: VoceAdesso; 
 /* LA FASCIA: i comandi in fondo allo schermo, dove arriva il pollice */
 export function Fascia({ a, q }: { a: CosaAdesso; q: VoceAdesso }) {
   const dopo = a.stato === 'programmata', ab = q.tipo === 'abitudine';
-  const slot = (id: string, eti: string, ico: string, fai: (t: HTMLElement) => void, min?: number) => <button className="fascia-slot" id={id} key={id} data-min={min} aria-label={eti} onClick={(e) => fai(e.currentTarget)}><Segno nome={ico} dim={18} /></button>;
+  const slot = (id: string, eti: string, ico: NomeSegno, fai: (t: HTMLElement) => void, min?: number) => <button className="fascia-slot" id={id} key={id} data-min={min} aria-label={eti} onClick={(e) => fai(e.currentTarget)}><Segno nome={ico} dim={18} /></button>;
   return (
     <div className="fuoco-fascia">
       {/* «non completata» solo dove vuol dire qualcosa: su una cosa che aveva un tempo */}

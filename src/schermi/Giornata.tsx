@@ -2,6 +2,7 @@
 
    Due gradini della stessa famiglia: sopra si sceglie la SEZIONE della porta, qui
    un VALORE dentro la sezione. La differenza è la misura, non l'icona. */
+import type { NomeSegno } from '../grafica/icone';
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
@@ -14,7 +15,7 @@ import { Settimana } from './giornata/Settimana';
 import { Mese } from './giornata/Mese';
 import { Anno } from './giornata/Anno';
 
-const SCALE: { id: Orizzonte; ico: string; eti: string }[] = [
+const SCALE: { id: Orizzonte; ico: NomeSegno; eti: string }[] = [
   { id: 'giorno', ico: 'unGiorno', eti: 'Giorno' },
   { id: 'settimana', ico: 'unaSettimana', eti: 'Settimana' },
   { id: 'mese', ico: 'unMese', eti: 'Mese' },

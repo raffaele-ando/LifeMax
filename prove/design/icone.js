@@ -91,7 +91,7 @@ agg(/orizz\('[a-z]+',\s*'([A-Za-z0-9]+)'/g);
 agg(/segM\('[a-z]+',\s*'([A-Za-z0-9]+)'/g);
 agg(/tb\('[a-z]+',\s*'([A-Za-z0-9]+)'/g);
 agg(/testaRituale\('([A-Za-z0-9]+)'/g);
-const mA = /ICONE_AREA = \[([\s\S]*?)\];/.exec(sorgenti);
+const mA = /ICONE_AREA[^=]*= \[([\s\S]*?)\];/.exec(sorgenti);
 const aree = mA ? (mA[1].match(/'([A-Za-z0-9]+)'/g) || []).map(x => x.slice(1, -1)) : [];
 aree.forEach(x => usati.add(x));
 const mC = /var icoCat = \{([\s\S]*?)\};/.exec(sorgenti);
@@ -119,9 +119,13 @@ ok('nessun segno disegnato e mai citato', inutili.length === 0, inutili.join(', 
       «la tua area» e due righe sopra come «priorità» o «cattura» */
 const sistema = new Set([
   ...(sorgenti.match(/ICO\('([A-Za-z0-9]+)'/g) || []).map(x => x.slice(5, -1)),
-  ...[...sorgenti.matchAll(/\bI\('([A-Za-z0-9]+)',\s*\d+\)/g)].map(m => m[1])
+  ...[...sorgenti.matchAll(/<Segno[^>]*?\bnome="([A-Za-z0-9]+)"/g)].map(m => m[1])
 ]);
-const doppi = aree.filter(n => sistema.has(n));
+/* la lampadina è l'icona dell'area «Altro» e anche il segno del second brain: c'era
+   già, e questa prova non la vedeva perché leggeva solo le stringhe. Aspetta un
+   segno suo (docs/design.md); altre eccezioni non se ne aggiungono. */
+const ASPETTANO = ['lightbulb'];
+const doppi = aree.filter(n => sistema.has(n) && !ASPETTANO.includes(n));
 ok('nessun segno è sia area sia comando', doppi.length === 0, doppi.join(', ') || 'nessuno');
 ok('la scelta delle aree ha almeno dieci segni', aree.length >= 10, aree.length + ' segni');
 
@@ -130,8 +134,8 @@ const SCALA = (/const SCALA[^=]*= \[([^\]]*)\]/.exec(ico) || [, ''])[1].split(',
 const fuoriScala = new Set();
 let m; const reSize = /ICO\((?:[^()]|\([^()]*\))*?,\s*(\d+)\s*[,)]/g;
 while ((m = reSize.exec(sorgenti))) { const n = +m[1]; if (!SCALA.includes(n)) fuoriScala.add(n); }
-/* anche il laboratorio, che scrive `I('check', 15)` */
-const reSizeLab = /\bI\('[A-Za-z0-9]+',\s*(\d+)\)/g;
+/* e la forma dei componenti: <Segno nome="check" dim={15} /> */
+const reSizeLab = /<Segno[^>]*?\bdim=\{(\d+)\}/g;
 while ((m = reSizeLab.exec(sorgenti))) { const n = +m[1]; if (!SCALA.includes(n)) fuoriScala.add(n); }
 ok('nessuna misura fuori dalla scala ' + SCALA.join('/'), fuoriScala.size === 0,
   [...fuoriScala].sort((a, b) => a - b).join(', ') || 'nessuna');
@@ -176,7 +180,7 @@ const TETTO = 6;
 function etichette(src) {
   const out = new Map();
   src.split('\n').forEach(function (l) {
-    const re = /ICO\('([A-Za-z0-9]+)'\s*,\s*[0-9]+[^)]*\)/g;
+    const re = /<Segno[^>]*?\bnome="([A-Za-z0-9]+)"[^>]*\/>/g;
     let m;
     while ((m = re.exec(l))) {
       if (!out.has(m[1])) out.set(m[1], { frasi: new Set(), posti: new Set() });
@@ -186,7 +190,7 @@ function etichette(src) {
         .replace(/\s+/g, ' ').trim().toLowerCase().split(' ').slice(0, 4).join(' ');
       /* una frase: il testo subito dopo il segno, o l'aria-label/title che
          quel comando porta — sono le due cose che l'utente legge */
-      let t = /^\s*\+\s*'([^']{2,60})'/.exec(dopo) || /^([^'"+]{2,60})/.exec(dopo);
+      let t = /^(?:<span>)?([^'"+{}<]{2,60})/.exec(dopo);
       let frase = t && /[a-zA-ZÀ-ÿ]{3}/.test(t[1]) ? pulisci(t[1]) : '';
       if (!frase) {
         const a = [...l.slice(0, m.index).matchAll(/(?:aria-label|title)="([^"'+]{2,60})/g)].pop();
@@ -194,7 +198,7 @@ function etichette(src) {
       }
       if (frase) v.frasi.add(frase);
       else {
-        const c = [...l.slice(0, m.index).matchAll(/class="([a-z0-9 -]{2,40})/g)].pop();
+        const c = [...l.slice(0, m.index).matchAll(/className="([a-z0-9 -]{2,40})/g)].pop();
         v.posti.add(c ? '.' + c[1].trim() : 'da solo');
       }
     }

@@ -89,7 +89,7 @@ function guida(ap: Anteprima | null): void {
   if (!g || g.parentNode !== (ap.host.querySelector<HTMLElement>('.tl-blocks') || ap.host)) {
     if (g) g.remove();
     g = document.createElement('div'); g.id = 'trasc-guida'; g.className = 'trasc-guida';
-    g.innerHTML = '<span></span>';
+    g.append(document.createElement('span'));
     (ap.host.querySelector<HTMLElement>('.tl-blocks') || ap.host).appendChild(g);
   }
   const pxh = +(ap.host.getAttribute('data-pxh') || '60') || 60;
@@ -158,7 +158,7 @@ function prendi(el: HTMLElement, id: string, x: number, y: number): void {
   const r = el.getBoundingClientRect();
   const f = document.createElement('div');
   f.className = 'trasc-fantasma';
-  f.innerHTML = '<b></b><i></i>';
+  f.append(document.createElement('b'), document.createElement('i'));
   const nomeEl = el.querySelector<HTMLElement>('.tl-blk-t, .gio-so-testo, .lista-tit');
   presa(f.querySelector<HTMLElement>('b')).textContent = (el.getAttribute('title') || (nomeEl && nomeEl.textContent) || el.textContent || '').trim().slice(0, 44);
   f.style.width = Math.min(260, Math.max(160, r.width)) + 'px';

@@ -8,7 +8,7 @@ import type { Giorno } from '../../tipi/stato';
 import { abilitaTrascina } from '../../gesti/trascina';
 import { Segno } from '../../componenti/componenti';
 import { usaAdesso } from '../../componenti/usaAdesso';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { toast } from '../../app/messaggi';
 import { suona } from '../../app/suoni';

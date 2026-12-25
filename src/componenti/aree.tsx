@@ -1,6 +1,7 @@
 /* LE AREE, come si vedono: il segno colorato e la scelta in un menu. */
 import { LM } from '../dati/dati';
-import { areeAttive } from '../app/righe';
+import { areeAttive } from '../app/aree';
+import { segnoNoto } from '../grafica/icone';
 import type { Area } from '../tipi/stato';
 import { Segno } from './componenti';
 
@@ -10,7 +11,7 @@ import { Segno } from './componenti';
 export function SegnoArea({ area, dim = 13, piu }: { area: Area | null | undefined; dim?: number; piu?: string }) {
   if (!area) return null;
   return <span className={'segno-area' + (piu ? ' ' + piu : '')} role="img" aria-label={'Area: ' + area.nome} title={area.nome}
-    style={{ '--c-area': LM.coloreArea(area) }}><Segno nome={area.icona} dim={dim} /></span>;
+    style={{ '--c-area': LM.coloreArea(area) }}><Segno nome={segnoNoto(area.icona)} dim={dim} /></span>;
 }
 
 /* `nessuna`: l'area è facoltativa, e c'è la voce per non dirne una. «Le liste

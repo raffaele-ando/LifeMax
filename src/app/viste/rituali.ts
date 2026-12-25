@@ -1,5 +1,6 @@
 /* I RITUALI: quali sono, a che punto sono, e quando l'app chiede da sé. Le
    schermate stanno in schermi/rituali/. */
+import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { $sheet, chiudiSheet } from '../fogli';
 import { apriFoglio } from '../iscrizioni';
@@ -41,7 +42,7 @@ export const GRUPPI_RIT: GruppoRit[] = [
 ];
 
 /* un rituale: il segno, il nome, e se è una cosa del giorno o di ogni tanto */
-export interface Rituale { id: string; ico: string; nome: string; quando: 'giorno' | 'ogni tanto' }
+export interface Rituale { id: string; ico: NomeSegno; nome: string; quando: 'giorno' | 'ogni tanto' }
 export const RITUALI: Rituale[] = [
   { id: 'mattina',   ico: 'sun',      nome: 'Piano del giorno',      quando: 'giorno' },
   { id: 'registro',  ico: 'ritmo',    nome: 'Sonno e pasti', quando: 'giorno' },
@@ -99,7 +100,7 @@ export function statoRituale(id: string): StatoRit {
    riduce la tendenza a rifugiarsi nel 3. */
 export type Voto = 'energia' | 'focus' | 'umore';
 export const FACCE = ['😫', '😕', '😐', '🙂', '🤩'];
-export const DOMANDE: { id: Voto; eti: string; ico: string; domanda: string; ancore: string[] }[] = [
+export const DOMANDE: { id: Voto; eti: string; ico: NomeSegno; domanda: string; ancore: string[] }[] = [
   { id: 'energia', eti: 'Energia', ico: 'batteria', domanda: 'Quanta energia hai?', ancore: ['molto bassa', 'bassa', 'normale', 'alta', 'molto alta'] },
   { id: 'focus', eti: 'Concentrazione', ico: 'mirino', domanda: 'Quanto riesci a concentrarti?', ancore: ['molto bassa', 'bassa', 'normale', 'alta', 'molto alta'] },
   { id: 'umore', eti: 'Umore', ico: 'smile', domanda: 'Come ti senti?', ancore: ['molto basso', 'basso', 'normale', 'buono', 'molto buono'] }

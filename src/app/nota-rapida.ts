@@ -1,65 +1,49 @@
 /* LA NOTA RAPIDA: il tasto +, il tasto C. */
 import { LM } from '../dati/dati';
-import { ICO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
 import { render } from './app';
 import { bloccaSfondo, entraFuoco, esceFuoco, verificaModalita } from './fogli';
 import { toast } from './messaggi';
-import { aggiornaNav } from './navigazione';
+import { disegnaPezzo } from './iscrizioni';
 import { perId } from './nodi';
 
 /* ---------- cattura istantanea ---------- */
 
 export const $ovl = perId('overlay-cattura');
-const $inp = perId<HTMLInputElement>('input-cattura');
+/* a ogni apertura il campo riparte vuoto */
+export let aperture = 0;
 
 export function apriCattura(): void {
   /* se era già aperto non si entra una seconda volta nella modalità:
      si entrerebbe due volte e si uscirebbe una sola, e la pila resterebbe
      con dentro un livello che non se ne va più */
-  var giaAperto = !$ovl.hidden;
+  const giaAperto = !$ovl.hidden;
+  aperture++;
+  disegnaPezzo('nota-rapida', $ovl);
   $ovl.hidden = false;
   document.body.classList.add('cattura-su');
   bloccaSfondo(true);
-  $inp.value = '';
-  aggiornaSalvaCattura();
-  if (giaAperto) $inp.focus();
+  if (giaAperto) perId('input-cattura').focus();
   else entraFuoco(presa($ovl.querySelector<HTMLElement>('.pannello-cattura')), true);
 }
-function chiudiCattura(): void { $ovl.hidden = true; document.body.classList.remove('cattura-su'); bloccaSfondo(false); esceFuoco(); verificaModalita(); }
-
-const $sideCatt = perId('side-cattura');
-let giuDentroCatt = false;
-function salvaCattura(): void {
-  const t = $inp.value.trim();
+export function chiudiCattura(): void { $ovl.hidden = true; document.body.classList.remove('cattura-su'); bloccaSfondo(false); esceFuoco(); verificaModalita(); }
+export function salvaCattura(testo: string): void {
+  const t = testo.trim();
   if (!t) return;
   const xp = LM.cattura(t);
   toast('Salvato.', xp, 'inbox');
   chiudiCattura();
-  aggiornaNav(); render();
+  render();
 }
-/* «Salva» con niente da salvare non si può premere */
-function aggiornaSalvaCattura(): void { (perId('cattura-salva') as HTMLButtonElement).disabled = !$inp.value.trim(); }
 
 /* ---------- gli ascoltatori di questo file: li mette app.ts ---------- */
 export function avviaNotaRapida(): void {
-  perId('corpo-cattura').insertAdjacentHTML('afterbegin', ICO('bolt', 18));
-  presa($sideCatt.querySelector<HTMLElement>('.cattura-cta-testo')).innerHTML = ICO('bolt', 15) + ' Aggiungi una nota';
-  $sideCatt.addEventListener('click', apriCattura);
-  $ovl.addEventListener('pointerdown', function (e) { giuDentroCatt = e.target !== $ovl; }, true);
+  let giuDentro = false;
+  $ovl.addEventListener('pointerdown', function (e) { giuDentro = e.target !== $ovl; }, true);
   $ovl.addEventListener('click', function (e) {
-    var dentro = giuDentroCatt; giuDentroCatt = false;
+    const dentro = giuDentro; giuDentro = false;
     if (e.target === $ovl && !dentro) chiudiCattura();
   });
-  /* col dito non c'era NESSUNA via d'uscita visibile: toccare fuori funziona
-     ma non si vede, e la nota che parlava di «Esc» era per la tastiera */
-  perId('cattura-chiudi').addEventListener('click', chiudiCattura);
-  $inp.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') salvaCattura();
-    if (e.key === 'Escape') chiudiCattura();
-  });
-  perId('cattura-salva').addEventListener('click', salvaCattura);
-  $inp.addEventListener('input', aggiornaSalvaCattura);
 
   document.addEventListener('keydown', function (e) {
     const digitando = /input|textarea|select/i.test((document.activeElement && document.activeElement.tagName) || '');

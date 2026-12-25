@@ -13,7 +13,7 @@ import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { CampoOra } from '../../componenti/CampoOra';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { usaAdesso } from '../../componenti/usaAdesso';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import type { Nodo } from '../../app/stato';
 import { toast } from '../../app/messaggi';

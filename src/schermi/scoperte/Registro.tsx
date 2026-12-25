@@ -11,20 +11,21 @@
      più grossa di quella che è, e chi tiene alla precisione non scrive niente.
    · SI GIRA. Una cosa che funzionava smette di funzionare: il tasto a sinistra
      sposta la riga nell'altro mucchio senza aprire niente. */
+import type { NomeSegno } from '../../grafica/icone';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import type { Lezione, Verso } from '../../tipi/stato';
-import { illoFlask } from '../../grafica/illustrazioni';
+import { IlloFlask } from '../../grafica/Illustrazioni';
 import { Etichetta, Segno } from '../../componenti/componenti';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { Vuoto } from '../../componenti/Vuoto';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { toast } from '../../app/messaggi';
 import { apriFoglio } from '../../app/iscrizioni';
 import { render } from '../../app/app';
 
-const VERSI: Record<Verso, { ico: string; eti: string }> = {
+const VERSI: Record<Verso, { ico: NomeSegno; eti: string }> = {
   si: { ico: 'funziona', eti: 'Funziona' }, no: { ico: 'nonFunziona', eti: 'Non funziona' }
 };
 
@@ -89,7 +90,7 @@ export function Registro() {
       ] : null))}
       {/* a registro vuoto restava solo il campo, su una pagina bianca: non si
           capiva cosa scriverci */}
-      {mucchi.every((m) => !m.righe.length) ? <Vuoto illo={illoFlask} titolo="Nessuna scoperta."
+      {mucchi.every((m) => !m.righe.length) ? <Vuoto illo={IlloFlask} titolo="Nessuna scoperta."
         frase="Scrivi cosa hai notato su di te. Per esempio: «se cammino dopo pranzo, il pomeriggio rendo di più»." /> : null}
     </div>
   );

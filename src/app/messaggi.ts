@@ -1,11 +1,12 @@
 /* I MESSAGGI CHE PASSANO E GLI AVVISI CHE CHIEDONO, con «Annulla». */
 import { LM } from '../dati/dati';
 import { flyXp } from '../gesti/animazioni';
-import { ICO } from '../grafica/icone';
+import type { NomeSegno } from '../grafica/icone';
 import { presa } from '../tipi/presa';
 import { render } from './app';
 import { $sheet, bloccaSfondo, entraFuoco, esceFuoco, verificaModalita } from './fogli';
-import { esc, perId } from './nodi';
+import { disegnaPezzo, smontaPezzo } from './iscrizioni';
+import { perId } from './nodi';
 import { festeggia } from './suoni';
 
 /* ---------- avvisi ----------
@@ -29,55 +30,46 @@ export interface OpzAvviso {
   annulla?: string;
   pericolo?: boolean;
 }
+/* quello che la domanda aperta sta chiedendo: lo disegna cornice/Avviso.tsx */
+export let domanda: OpzAvviso | null = null;
+export let rispondi: (si: boolean) => void = function () { /* nessuna domanda */ };
+
 export function avviso(opz: OpzAvviso, onSi?: () => void, onNo?: () => void): void {
   if (avvisoAperto) { if (onNo) onNo(); return; }
   const ovl = document.createElement('div');
   ovl.className = 'avviso-ovl';
-  ovl.innerHTML = '<div class="avviso" role="alertdialog" aria-modal="true" aria-labelledby="avv-tit"' +
-    (opz.testo ? ' aria-describedby="avv-txt"' : '') + ' tabindex="-1">' +
-    '<h2 id="avv-tit">' + esc(opz.titolo) + '</h2>' +
-    (opz.testo ? '<p id="avv-txt">' + esc(opz.testo) + '</p>' : '') +
-    '<div class="avviso-azioni">' +
-    '<button class="btn btn-grande avv-no">' + esc(opz.annulla || 'Annulla') + '</button>' +
-    '<button class="btn btn-grande ' + (opz.pericolo ? 'btn-pericolo' : 'btn-primario') + ' avv-si">' + esc(opz.azione || 'Continua') + '</button>' +
-    '</div></div>';
   document.body.appendChild(ovl);
   avvisoAperto = ovl;
-  const pannello = presa(ovl.querySelector<HTMLElement>('.avviso'));
   /* se l'avviso arriva sopra un pannello, anche quello diventa inerte */
   const sottostante = $sheet.hidden ? null : $sheet;
   if (sottostante) sottostante.setAttribute('inert', '');
   bloccaSfondo(true);
-  entraFuoco(pannello);
-  let risposto = false;
-  function chiudi(conSi?: boolean) {
-    if (!avvisoAperto) return;
-    avvisoAperto = null;
+  domanda = opz;
+  rispondi = function (si) {
+    if (avvisoAperto !== ovl) return;
+    avvisoAperto = null; domanda = null;
+    document.removeEventListener('keydown', viaEsc);
+    smontaPezzo(ovl);
     ovl.remove();
-    if (!conSi && !risposto && onNo) { risposto = true; onNo(); }
+    if (!si && onNo) onNo();
     if (sottostante) sottostante.removeAttribute('inert');
     bloccaSfondo(false);
     esceFuoco();
     verificaModalita();
-  }
-  presa(ovl.querySelector<HTMLElement>('.avv-no')).addEventListener('click', function () { chiudi(false); });
-  presa(ovl.querySelector<HTMLElement>('.avv-si')).addEventListener('click', function () {
-    risposto = true; chiudi(true); if (onSi) onSi();
-  });
+    if (si && onSi) onSi();
+  };
+  disegnaPezzo('avviso', ovl);
+  entraFuoco(presa(ovl.querySelector<HTMLElement>('.avviso')));
   /* fuori dall'avviso e Esc = annulla: la via d'uscita non deve mai mancare */
   let giuDentro = false;
   ovl.addEventListener('pointerdown', function (e) { giuDentro = e.target !== ovl; }, true);
   ovl.addEventListener('click', function (e) {
     const d = giuDentro; giuDentro = false;
-    if (e.target === ovl && !d) chiudi();
+    if (e.target === ovl && !d) rispondi(false);
   });
-  ovl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); chiudi(); } });
-  /* la funzione ha un nome perché si stacca da sé: si chiama `viaEsc` e non
-     `esc`, che in questo file è la fuga dell'HTML e la copriva */
-  document.addEventListener('keydown', function viaEsc(e) {
-    if (e.key === 'Escape' && avvisoAperto === ovl) { chiudi(); document.removeEventListener('keydown', viaEsc); }
-    if (!avvisoAperto) document.removeEventListener('keydown', viaEsc);
-  });
+  ovl.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); rispondi(false); } });
+  function viaEsc(e: KeyboardEvent) { if (e.key === 'Escape') rispondi(false); }
+  document.addEventListener('keydown', viaEsc);
 }
 
 /* ---------- toast ---------- */
@@ -87,34 +79,22 @@ export interface AzioneToast { eti: string; fai: () => void }
 /* SUL TELEFONO I MESSAGGI STANNO IN BASSO, sopra la barra: in alto coprivano
    le linguette per tre secondi (sette con «Annulla»), e «Annulla» era il
    punto più lontano dal pollice. La misura è la stessa del foglio di stile. */
-function inBasso(): boolean { return window.matchMedia('(max-width: 860px)').matches; }
-export function toast(testo: string, xp?: number, icona?: string, azione?: AzioneToast): void {
-  const zona = perId('toast-zona');
-  const t = document.createElement('div');
-  t.className = 'toast' + (azione ? ' toast-lungo' : '');
-  t.innerHTML = (icona ? ICO(icona, 15) : ICO('check', 15)) + '<span>' + esc(testo) + '</span>' +
-    (xp ? ' <span class="xp">+' + xp + ' punti</span>' : '') +
-    (azione ? '<button class="toast-azione">' + esc(azione.eti) + '</button>' : '');
-  zona.appendChild(t);
-  let ty0 = -1, tdy = 0;
-  t.addEventListener('touchstart', function (e) { const p = e.touches[0]; ty0 = p ? p.clientY : -1; tdy = 0; t.style.transition = 'none'; }, { passive: true });
-  t.addEventListener('touchmove', function (e) {
-    const p = e.touches[0]; if (!p || ty0 < 0) return;
-    /* si butta via verso il bordo da cui è arrivato: giù sul telefono, su
-       sul computer */
-    tdy = inBasso() ? Math.max(0, p.clientY - ty0) : Math.min(0, p.clientY - ty0);
-    if (e.cancelable) e.preventDefault();
-    t.style.transform = 'translateY(' + tdy + 'px)'; t.style.opacity = String(Math.max(0, 1 - Math.abs(tdy) / 80));
-  }, { passive: false });
-  t.addEventListener('touchend', function () {
-    ty0 = -1; t.style.transition = '';
-    if (Math.abs(tdy) > 24) t.remove(); else { t.style.transform = ''; t.style.opacity = ''; }
-  });
-  if (azione) {
-    const tasto = t.querySelector<HTMLElement>('.toast-azione');
-    if (tasto) tasto.addEventListener('click', function () { t.remove(); azione.fai(); });
-  }
-  setTimeout(function () { t.remove(); }, azione ? 7000 : 3000);
+export function inBasso(): boolean { return window.matchMedia('(max-width: 860px)').matches; }
+/* quelli in vista adesso: li disegna cornice/Messaggi.tsx */
+export interface Messaggio { id: number; testo: string; xp: number; icona: NomeSegno; azione: AzioneToast | undefined }
+export let messaggi: Messaggio[] = [];
+let ultimo = 0;
+function disegna(): void { disegnaPezzo('messaggi', perId('toast-zona')); }
+export function togliMessaggio(id: number): void {
+  if (!messaggi.some(function (m) { return m.id === id; })) return;
+  messaggi = messaggi.filter(function (m) { return m.id !== id; });
+  disegna();
+}
+export function toast(testo: string, xp?: number, icona?: NomeSegno, azione?: AzioneToast): void {
+  const id = ++ultimo;
+  messaggi = messaggi.concat({ id: id, testo: testo, xp: xp || 0, icona: icona || 'check', azione: azione });
+  disegna();
+  setTimeout(function () { togliMessaggio(id); }, azione ? 7000 : 3000);
 }
 
 /* Le linee guida Apple preferiscono l'annulla alla domanda: chiedere
@@ -128,7 +108,7 @@ export function toast(testo: string, xp?: number, icona?: string, azione?: Azion
    e «Annulla» la cancellava ovunque. Adesso si tiene solo la differenza che
    il gesto ha fatto, e si disfa quella; se nel frattempo una delle cose
    toccate è cambiata altrove, non si tocca niente e lo si dice. */
-export function conAnnulla(testo: string, icona: string, fai: () => void): void {
+export function conAnnulla(testo: string, icona: NomeSegno, fai: () => void): void {
   const foto = LM.fotografa();
   fai();
   const cambio = LM.cambioDa(foto);
@@ -141,7 +121,7 @@ export function conAnnulla(testo: string, icona: string, fai: () => void): void 
 
 /* feedback per una spunta: XP che volano + toast quando si completa;
    avviso «spunta tolta» (con gli XP restituiti) quando si annulla per errore */
-export function feedbackSpunta(ev: { currentTarget: EventTarget | null }, xp: number, doneMsg: string, icona?: string): void {
+export function feedbackSpunta(ev: { currentTarget: EventTarget | null }, xp: number, doneMsg: string, icona?: NomeSegno): void {
   if (xp > 0) {
     const dove = ev.currentTarget as HTMLElement | null;
     if (!dove) return;

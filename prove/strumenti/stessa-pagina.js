@@ -31,6 +31,8 @@ const LEGGI = () => {
     const a = [...n.attributes].map((x) => { let v = x.value; if (x.name === 'style') v = stile(n.style.cssText || v); if (x.name === 'class') v = v.trim().split(/\s+/).sort().join(' '); return v === '' && /^(style|class)$/.test(x.name) ? '' : x.name + '="' + v + '"'; }).filter((x) => x && !/^(value|checked|selected)=/.test(x)).sort().join(' ');
     const v = /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName) ? ' valore=' + JSON.stringify(n.type === 'checkbox' || n.type === 'radio' ? n.checked : n.value) : '';
     righe.push({ liv, tag: '<' + n.tagName.toLowerCase() + (a ? ' ' + a : '') + v + '>' + (n === document.activeElement ? ' [fuoco]' : '') });
+    /* un pannello chiuso non si vede e non si raggiunge: che cosa tiene in serbo non conta */
+    if (n.hidden && /overlay/.test(n.className)) return;
     n.childNodes.forEach((x) => giu(x, liv + 1));
   };
   giu(document.body, 0);
@@ -38,15 +40,15 @@ const LEGGI = () => {
   return { pagina: righe.map((r) => (r.testo !== undefined ? (r.testo.trim() ? '  '.repeat(r.liv) + r.testo.trim() : '') : '  '.repeat(r.liv) + r.tag)).filter(Boolean), dati: st, dove: location.hash };
 };
 /* un comando per ogni «tipo»: stesso tag, stesse classi, stessi nomi di attributo */
-const TIPI = () => [...document.querySelectorAll('button,a[href],input[type=checkbox],input[type=radio],select,summary,[role=button]')].map((n, i) => {
-  if (n.disabled || !n.getClientRects().length || /^https?:/.test(n.getAttribute('href') || '')) return null;
+const TIPI = () => [...document.querySelectorAll('button,a[href],input[type=checkbox],input[type=radio],select,summary,[role=button]')].filter((n) => n.getClientRects().length).map((n, i) => {
+  if (n.disabled || /^https?:/.test(n.getAttribute('href') || '')) return null;
   const casa = n.closest('[id]:not([id="' + n.id + '"])');
   return { i, tipo: [n.tagName, n.id.replace(/\d+/g, '0'), (n.className.baseVal || n.className || '').toString().split(/\s+/).filter((c) => !/^(on|attiva|aperto|fatta|sel)$/.test(c)).sort().join('.'), [...n.attributes].map((a) => a.name).filter((x) => /^data-/.test(x)).sort().join(), casa ? casa.id : ''].join('|') };
 }).filter(Boolean);
-const TOCCA = (i) => { const n = document.querySelectorAll('button,a[href],input[type=checkbox],input[type=radio],select,summary,[role=button]')[i]; if (!n) return 'manca'; if (n.tagName === 'SELECT') { n.selectedIndex = (n.selectedIndex + 1) % n.options.length; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); } else n.click(); return ''; };
+const TOCCA = (i) => { const n = [...document.querySelectorAll('button,a[href],input[type=checkbox],input[type=radio],select,summary,[role=button]')].filter((x) => x.getClientRects().length)[i]; if (!n) return 'manca'; if (n.tagName === 'SELECT') { n.selectedIndex = (n.selectedIndex + 1) % n.options.length; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); } else n.click(); return ''; };
 /* gli id portano dentro il millisecondo in cui sono nati, e gli orari pure: si
    chiamano per ordine di comparsa, così due corse uguali danno due testi uguali */
-const neutro = (r) => { const m = new Map(), f = (t) => t.replace(/(?:id|ses-|es-)m[a-z0-9]{9,}/g, (x) => { if (!m.has(x)) m.set(x, 'ID' + m.size); return m.get(x); }).replace(/\b1[678]\d{11}\b/g, 'ORA').replace(/(\|[^"|]*)\|[a-z0-9]{4,8}(?=")/g, '$1|IMPRONTA').replace(/(id="|url\(#)(?:lg|sg|il)[\w:]*/g, '$1SFUMATURA').replace(/\bvista-enter ?/g, '').replace(/ +(?=")/g, '').replace(/\d\d:\d\d:\d\d\.\d{3}/g, 'ISTANTE').replace(/^( *LifeMax — registro per).*/, '$1');
+const neutro = (r) => { const m = new Map(), f = (t) => t.replace(/(?:id|ses-|es-)m[a-z0-9]{9,}/g, (x) => { if (!m.has(x)) m.set(x, 'ID' + m.size); return m.get(x); }).replace(/\b1[678]\d{11}\b/g, 'ORA').replace(/(\|[^"|]*)\|[a-z0-9]{4,8}(?=")/g, '$1|IMPRONTA').replace(/(id="|url\(#)(?:lg|sg|il)[\w:]*/g, '$1SFUMATURA').replace(/\b(?:vista-enter|anim-[ab]|sez-enter) ?/g, '').replace(/ +(?=")/g, '').replace(/\d\d:\d\d:\d\d\.\d{3}/g, 'ISTANTE').replace(/^( *LifeMax — registro per).*/, '$1');
   const pagina = r.pagina.map(f), chiavi = (d) => (Array.isArray(d) ? d.map(chiavi) : d && typeof d === 'object' ? Object.fromEntries(Object.entries(d).filter(([k]) => !/^(updatedAt|orologi|_o|lapidi|visto|esempio|ts|doneAt|at|creato|creatoIl|inizio|fine)$/.test(k)).map(([k, v]) => [k, chiavi(v)])) : d);
   return { ...r, pagina, dati: f(JSON.stringify(chiavi(r.dati), null, 1)).split('\n'), errori: r.errori.map(f) }; };
 const diverse = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) return '\n      prima: ' + (a[i] || '(niente)').trim().slice(0, 260) + '\n      dopo:  ' + (b[i] || '(niente)').trim().slice(0, 260); return ''; };

@@ -1,8 +1,9 @@
+import type { NomeSegno } from '../../grafica/icone';
 import { useEffect, useRef } from 'react';
 import { LM } from '../../dati/dati';
 import type { Nota, Stato } from '../../tipi/stato';
 import { Etichetta, Segno } from '../../componenti/componenti';
-import { areeAttive, areaNuova } from '../../app/righe';
+import { areeAttive, areaNuova } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { animaIngresso } from '../../app/fogli';
 import { conAnnulla, toast } from '../../app/messaggi';
@@ -13,7 +14,7 @@ import { render } from '../../app/app';
    Il lavoro è svuotare una coda: per ogni nota, una decisione fra tre. */
 const MOSTRA = 4;
 type Esito = 'azione' | 'backlog' | 'scarta';
-const PORTE: { fai: Esito; ico: string; che: string; nota: string; piu: string }[] = [
+const PORTE: { fai: Esito; ico: NomeSegno; che: string; nota: string; piu: string }[] = [
   { fai: 'azione', ico: 'target', che: 'Oggi', nota: 'da fare oggi', piu: ' sm-porta-si' },
   { fai: 'backlog', ico: 'lista', che: 'Da fare', nota: 'da fare più avanti', piu: '' },
   { fai: 'scarta', ico: 'trash', che: 'Scarta', nota: 'non serve', piu: ' sm-porta-no' }

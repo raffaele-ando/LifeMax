@@ -1,5 +1,5 @@
 /* IL LABORATORIO DEL DESIGN, caricato solo quando si apre. */
-import type { Lab } from '../lab/lab';
+import type { ComponentType } from 'react';
 
 /* ============================================================
    VISTA: DESIGN LAB — dieci vestiti per gli stessi elementi
@@ -21,14 +21,14 @@ import type { Lab } from '../lab/lab';
    `import()`: Vite lo riconosce, mette quel codice e quello stile in un
    pezzo a parte, e del nome col trattino si occupa lui. Una tabella in meno
    da tenere allineata a mano. */
-let labChiesto: Promise<Lab> | null = null;
-export function caricaLab(): Promise<Lab> {
+let labChiesto: Promise<ComponentType> | null = null;
+export function caricaLab(): Promise<ComponentType> {
   if (labChiesto) return labChiesto;
   labChiesto = Promise.all([
-    import('../lab/lab'),
+    import('../lab/Vetrina'),
     import('../stile/lab.css')
   ]).then(function (parti) {
-    return parti[0].LM_LAB;
+    return parti[0].Vetrina;
   }).catch(function (e) {
     /* se la rete è caduta a metà, la prossima volta si riprova: tenere in
        mano una promessa rifiutata vorrebbe dire che il laboratorio resta

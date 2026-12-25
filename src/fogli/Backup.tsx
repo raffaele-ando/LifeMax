@@ -70,7 +70,7 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
           void puo.profilo(b.id, !!b.vecchia).then((fatto) => {
             if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('ripristinare il profilo', vai); return; }
             chiudiSheet(); applicaTema(); render();
-            toast(fatto ? 'Profilo ripristinato.' : 'Profilo non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'alert');
+            toast(fatto ? 'Profilo ripristinato.' : 'Profilo non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
       }} />
@@ -83,7 +83,7 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
           void puo.riprendi(b.id, !!b.vecchia).then((fatto) => {
             if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('aggiungere i dati mancanti', vai); return; }
             chiudiSheet(); render();
-            toast(fatto ? 'Dati mancanti aggiunti.' : 'Dati non aggiunti. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'alert');
+            toast(fatto ? 'Dati mancanti aggiunti.' : 'Dati non aggiunti. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
       }} />
@@ -97,7 +97,7 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
             if (!fatto && LM.motivoFermo() === 'spazio') { senzaSpazio('sostituire i dati', vai); return; }
             chiudiSheet(); applicaTema(); render();
             toast(fatto ? 'Dati sostituiti con il backup.' : 'Dati non sostituiti. Riprova.',
-              0, fatto ? 'cloudCheck' : 'alert');
+              0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
       }} />
@@ -182,7 +182,7 @@ export default function Backup() {
                 /* senza spazio per la copia di adesso non si ripristina (V4-02) */
                 if (!LM.restoreBackup(b.ts)) {
                   if (LM.motivoFermo() === 'spazio') senzaSpazio('ripristinare il backup', ripristina);
-                  else toast('Backup non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, 'alert');
+                  else toast('Backup non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, 'avviso');
                   return;
                 }
                 chiudiSheet(); applicaTema(); render();

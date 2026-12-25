@@ -1,5 +1,6 @@
 /* PROFILO E IMPOSTAZIONI: aprire i pannelli, esportare, caricare l'esempio,
    eliminare, e come sta il salvataggio in parole. */
+import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { render } from '../app';
 import { applicaTema } from '../aspetto';
@@ -121,7 +122,7 @@ export function apriDiagnostica() {
    vogliono già dire priorità, serie, cattura, esperimenti, «Oggi» e «extra».
    Un'area con la stella finiva accanto alla stella della priorità, e le due
    figure identiche dicevano due cose diverse nella stessa riga. */
-export const ICONE_AREA = ['book', 'heart', 'users', 'wallet', 'landmark', 'rocket', 'briefcase',
+export const ICONE_AREA: NomeSegno[] = ['book', 'heart', 'users', 'wallet', 'landmark', 'rocket', 'briefcase',
   'lightbulb', 'casa', 'musica', 'globo', 'pesi', 'user', 'shield'];
 
 export function apriAree() {

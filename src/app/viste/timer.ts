@@ -1,4 +1,5 @@
 /* IL TIMER e lo schermo della concentrazione. */
+import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { LM_PROMEMORIA as P } from '../../promemoria/promemoria';
 import type { ImpostazioniTimer, Timer as TimerVivo } from '../../tipi/stato';
@@ -47,7 +48,7 @@ import { festeggia } from '../suoni';
 export interface TipoTimer {
   nome: string;
   min: number;
-  ico: string;
+  ico: NomeSegno;
   dice: string;
   eti?: string;
   /* «Solo per partire»: cinque minuti, e poi va avanti da sé di questi */
@@ -236,7 +237,7 @@ export function minutiDiQuesta(id: string): string {
   return fermaTimer(true) ? ' ' + m + (m === 1 ? ' minuto registrato.' : ' minuti registrati.') : '';
 }
 /* dopo aver fermato: i minuti scritti, e la strada per correggerli */
-function dopoFermato(id: string | null, testo: string, icona: string, xp?: number): void {
+function dopoFermato(id: string | null, testo: string, icona: NomeSegno, xp?: number): void {
   toast(testo, xp || 0, icona, id ? { eti: 'Modifica', fai: function () { apriSessioni(); } } : undefined);
 }
 export function apriSessioni(): void { apriFoglio('Sessioni del timer', 'sessioni', {}); }

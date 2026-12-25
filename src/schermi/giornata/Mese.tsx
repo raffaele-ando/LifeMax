@@ -6,7 +6,7 @@ import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
 import type { Giorno } from '../../tipi/stato';
 import { Segno } from '../../componenti/componenti';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { etichettaGiorno } from '../../app/tempo';
 import { render } from '../../app/app';

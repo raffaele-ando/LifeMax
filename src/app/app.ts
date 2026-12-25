@@ -6,23 +6,22 @@
 import { LM } from '../dati/dati';
 import { avviaScorrimento } from '../gesti/scorri';
 import { nascondiSuggerimento } from '../grafica/suggerimento';
-import { ICO, LOGO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
-import { avviaAccount, bandaDemo, footerSidebar, nomeMio, wireFooterSidebar } from './account';
+import { avviaAccount, bandaDemo } from './account';
 import { applicaTema, avviaAspetto } from './aspetto';
 import { avviaCampi } from './campi';
-import { $sheet, animaIngresso, avviaFogli, chiudiSheet, scriviSe } from './fogli';
+import { $sheet, animaIngresso, avviaFogli, chiudiSheet, disegnaTestaFoglio } from './fogli';
 import { SCHERMI } from './iscrizioni';
 import { avviaMessaggi, avviso, avvisoAperto, toast } from './messaggi';
-import { aggiornaNav, gruppoDi, navTre, vistaById, vistaCorrente } from './navigazione';
-import { $vista, perId } from './nodi';
+import { aggiornaNav, gruppoDi, vistaCorrente } from './navigazione';
+import { $vista } from './nodi';
 import { $ovl, avviaNotaRapida } from './nota-rapida';
 import { schermo } from './stato';
 import { avviaSuoni } from './suoni';
 import { fuocoScelto, ultimoFuocoKey } from './viste/adesso';
 import { apriBenvenuto, benvenutoAperto, chiudiBenvenuto } from './viste/benvenuto';
 import { apriDiagnostica, apriEsempio } from './viste/impostazioni';
-import { avviaRituali, chiediQuandoAllineato, chiudiDomandaRisposta, mettiVistoPrima, ritualeDellOra, statoRituale } from './viste/rituali';
+import { avviaRituali, chiediQuandoAllineato, chiudiDomandaRisposta, mettiVistoPrima } from './viste/rituali';
 import { apriConcentrazione, battitoTimerAvvia, chiudiConcentrazione, concentrazioneAperta, disegnaConcentrazione, passoTimer, timerOra } from './viste/timer';
 
 /* GLI ASCOLTATORI, IN ORDINE. Ogni file dice i suoi in una funzione, e qui si
@@ -45,134 +44,6 @@ avviaRituali();
    "sfarfallare" e sparire/riapparire. Qui la si concede solo alla vera
    navigazione, e si conserva la posizione di scorrimento quando la pagina
    è la stessa — così gli elementi restano fermi sotto il dito. */
-/* La riga di linguette della porta corrente. Sta SOTTO al titolo, non
-   sopra: prima leggi dove sei, poi vedi cos'altro c'è dentro. Se la porta
-   ha una schermata sola (Attività) non compare niente — una linguetta che
-   non porta da nessuna parte è solo un'altra cosa da guardare. */
-/* C'è un rituale da fare in questo momento? Il mattino e le review si fanno
-   una volta e poi sono fatte; il check-in si può rifare, quindi conta come
-   «da fare» solo se non l'hai ancora fatto oggi. */
-function rituliDaFare() {
-  var rid = ritualeDellOra();
-  var st = statoRituale(rid);
-  return !st.fatto;
-}
-
-/* LA PORTA DELLE IMPOSTAZIONI, su telefono.
-   È stata in due posti sbagliati, per due ragioni opposte. Prima nella testa
-   di «Panoramica»: l'unica porta dell'app stava nell'angolo di UNA schermata,
-   e per trovarla bisognava già sapere che era là. Poi nella barra in basso,
-   accanto alle tre porte: trovabile sì, ma la barra in basso è il posto delle
-   cose che si toccano venti volte al giorno, e le impostazioni si aprono
-   forse una volta al mese. Un quarto della barra — la fascia più preziosa
-   dello schermo, quella che il pollice raggiunge senza spostare la mano —
-   spesa per una cosa che quasi non si usa.
-   Adesso sta dove l'ha messa tutto il resto del mondo: in alto a destra,
-   l'angolo più lontano dal pollice, lo stesso su ogni schermata. Fuori dalla
-   strada, e sempre nello stesso punto. Sul desktop non c'è: là la colonna la
-   tiene già in fondo, che è lo stesso ragionamento. */
-
-function sottoNav(v: string): void {
-  /* SOLO la riga che ha creato questa funzione: `.sez-nav` è la classe
-     condivisa dello stile e ce l'hanno anche le linguette proprie di
-     Attività e Andamento — cercandola qui le si cancellava a ogni ridisegno */
-  var vecchia = $vista.querySelector<HTMLElement>('.testa-porta');
-  if (vecchia) vecchia.remove();
-  document.documentElement.style.setProperty('--sottonav-h', '0px');
-  /* il Diario è del Profilo: niente linguette dell'Andamento sopra */
-  if (v === 'plancia' && schermo.sezPlancia === 'diario') return;
-  var g = gruppoDi(v);
-  var lista = g.viste.slice();
-  /* se sei in una schermata «di passaggio» (Scienza, Design lab) la
-     sua linguetta si aggiunge in fondo, attiva: non c'è normalmente, ma
-     mentre ci sei dentro dice dove sei e ti riporta indietro */
-  if ((g.anche || []).indexOf(v) >= 0) {
-    /* si usa il nome breve se ce n'è uno: la linguetta è quella su cui SEI
-       e il titolo sopra lo scrive già per intero. Quando la pagina della
-       scienza si chiamava «Perché funziona» quel nome da solo si mangiava
-       cento pixel e mandava la riga a scorrere sul telefono — adesso i nomi
-       sono nomi, e ci stanno. */
-    var vi = vistaById(v);
-    lista.push({ id: v, eti: (vi && (vi.breve || vi.nome)) || v });
-  }
-  /* La riga delle sezioni è LA STESSA di tutte le altre pagine. Prima qui
-     c'erano linguette sottolineate e in Attività e Andamento pastiglie a
-     segmenti: due controlli per lo stesso mestiere («scegli una sezione di
-     questa pagina»), e chi li usa non ha modo di sapere che sotto uno ci
-     sono tre indirizzi e sotto l'altro tre pannelli. Il commento di
-     `.segmenti.tabs-fisse` diceva già «vale per TUTTE le barre di sezione»:
-     mancava solo che questa la usasse. */
-  var riga = document.createElement('div');
-  riga.className = 'testa-porta';
-  var bar = document.createElement('nav');
-  bar.className = 'segmenti sez-nav porta-nav tabs-fisse' + (lista.length === 2 ? ' tabs-due' : '');
-  bar.setAttribute('aria-label', 'Sezioni di ' + g.nome);
-  bar.innerHTML = lista.map(function (x) {
-    /* la stessa icona della barra in basso e della colonna sul desktop: è
-       la stessa destinazione, quindi è lo stesso segno. Prima qui c'era
-       solo la parola, e la riga di linguette non somigliava a nessuna
-       delle altre due navigazioni. */
-    var vi = vistaById(x.id);
-    /* Se in «Rituali» c'è qualcosa da fare adesso, lo dice una pastiglia
-       sulla linguetta. Prima lo diceva un pulsante in fondo alla schermata
-       («Check-in — adesso →»), che portava esattamente dove porta questa
-       linguetta: un bersaglio in più e l'ultimo doppione rimasto. Il numero
-       sta dove sta la destinazione, come per «Attività». */
-    var bollo = (x.id === 'rituali' && x.id !== v && rituliDaFare()) ? '<span class="att-badge att-badge-punto" aria-label="C’è un rituale da completare"></span>' : '';
-    return '<a class="' + (x.id === v ? 'attivo' : '') + '" href="#/' + x.id + '"' +
-      (x.id === v ? ' aria-current="page"' : '') + '>' +
-      '<span class="seg-ico">' + ((vi && vi.icona) ? ICO(vi.icona, 15) : '') + bollo + '</span>' +
-      '<span class="seg-eti">' + x.eti + '</span></a>';
-  }).join('');
-  /* la riga delle sezioni è SEMPRE il primo blocco della pagina. Prima
-     veniva dopo la testa quando c'era una testa, e da quando le teste sono
-     rimaste solo dove tengono un comando il contenuto cominciava sessanta
-     pixel più in basso su tre pagine e in cima sulle altre sette: cambiando
-     porta la pagina saltava. La barra di strumenti, se c'è, viene dopo. */
-  var conNav = navTre() && lista.length >= 2;
-  if (conNav) riga.appendChild(bar);
-  else {
-    /* NIENTE RIGA VUOTA CON UN INGRANAGGIO IN FONDO.
-       «Attività» è una porta con una stanza sola, quindi di linguette di
-       porta non ne ha: l'ingranaggio si ritrovava da solo su una riga sua,
-       sopra le linguette della pagina — più in alto che su ogni altra
-       schermata, e attaccato a niente. Qui la riga se la prende in prestito:
-       la fila di sezioni che la pagina ha già disegnato (Da sistemare · Da
-       fare · Abitudini) sale accanto all'ingranaggio, e l'angolo in alto a
-       destra torna a essere lo stesso posto dappertutto.
-       Funziona perché `sottoNav` gira DOPO che la pagina si è disegnata: la
-       fila esiste già, e si sposta senza rifarla — i suoi fili restano
-       attaccati. */
-    var sua = $vista.querySelector<HTMLElement>(':scope > .segmenti.sez-nav');
-    if (sua) riga.appendChild(sua);
-    else riga.className += ' testa-porta-sola';
-  }
-  if (!riga.firstElementChild) return;
-  /* TU, in cima a ogni pagina, accanto alle linguette */
-  if (v !== 'profilo') {
-    const nomeTuo = nomeMio() || 'Tu';
-    const av = document.createElement('a');
-    av.className = 'casa-avatar nav-avatar'; av.href = '#/profilo'; av.setAttribute('aria-label', 'Profilo');
-    av.textContent = nomeTuo.charAt(0).toUpperCase();
-    riga.appendChild(av);
-  }
-  /* la riga delle sezioni è SEMPRE il primo blocco della pagina */
-  $vista.prepend(riga);
-  /* niente più sfumatura di scorrimento: a colonne uguali la riga ci sta per
-     costruzione a qualunque larghezza, come nelle altre pagine */
-  /* L'ALTEZZA SI MISURA UNA VOLTA PER FORMA, non a ogni ridisegno.
-     `offsetHeight` qui costringe il browser a impaginare tutta la pagina
-     appena riscritta, e questa riga è alta sempre uguale: dipende dalla
-     larghezza della finestra e da quante linguette ci sono, e da nient'altro.
-     Col profilatore `sottoNav` era 88 ms su dodici cambi di schermata, quasi
-     tutti qui. */
-  var chiave = innerWidth + '|' + lista.length + '|' + (conNav ? 1 : 0);
-  if (chiave !== sottonavChiave) {
-    sottonavChiave = chiave;
-    document.documentElement.style.setProperty('--sottonav-h', (riga.offsetHeight + 14) + 'px');
-  }
-}
-
 /* dove stava la sezione di prima nella sua riga di linguette: serve a
    sapere da che parte deve entrare quella nuova */
 var postoSezione = -1;
@@ -182,9 +53,6 @@ function postoDi(id: string): number {
   for (var i = 0; i < g.viste.length; i++) if (presa(g.viste[i]).id === id) return i;
   return -1;
 }
-
-var sottonavChiave = '';
-window.addEventListener('resize', function () { sottonavChiave = ''; });
 
 var vistaMostrata = '';
 
@@ -221,7 +89,6 @@ export function render() {
      la linguetta «Da fare» che restava bianca. */
   var disegna = SCHERMI[v];
   if (disegna) disegna($vista);
-  sottoNav(v);
   $vista.classList.toggle('vista-oggi', v === 'oggi');
   vistaMostrata = v;
   /* lo schermo della concentrazione è una schermata anche lui: se è aperto
@@ -266,8 +133,6 @@ window.addEventListener('lm:auth', function () {
   const stesso = firma === accountVisto;
   accountVisto = firma;
   if (stesso && !inOnboarding) {
-    const fondo = perId('sidebar-fondo');
-    if (fondo && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
     return;
   }
   /* il benvenuto si aggiorna da sé (usaAccount) */
@@ -344,16 +209,6 @@ document.addEventListener('change', function (e) {
   }
 });
 
-/* stato del salvataggio cloud: aggiorna la riga dell'account in fondo alla
-   barra di lato, senza ridisegnare la vista (non disturba ciò che stai
-   facendo). NIENT'ALTRO (sync silenziosa): qui partivano «Salvato qui, non
-   ancora nel cloud» a ogni rete che va e viene e l'errore a ogni giro non
-   riuscito. Lo stato si legge, quando lo si cerca, nella riga dell'account
-   (qui e in Impostazioni) e nel Registro tecnico. */
-window.addEventListener('lm:sync', function () {
-  var fondo = perId('sidebar-fondo');
-  if (fondo && (window.LM_AUTH || {}).user && scriviSe(fondo, footerSidebar())) wireFooterSidebar();
-});
 /* il cloud rifiuta da un pezzo e serve qualcosa da te: una volta, con la
    strada per vedere il dettaglio (la pazienza e il «una volta» li decide
    `problema` in nuvola.ts) */
@@ -381,9 +236,6 @@ document.addEventListener('lm:copia-non-scritta', function () {
     toast('Backup non creato: lo spazio del browser è pieno. Vai in Impostazioni e tocca «Esporta dati».', 0, 'avviso');
   }, 0);
 });
-
-/* chrome statico */
-perId('logo-blocco').innerHTML = LOGO(30) + ' LifeMax <span class="logo-tag">Beta</span>';
 
 /* OROLOGIO VIVO: ogni 15s aggiorna la barra della giornata e la linea
    "adesso", così vedi che ora è e in che punto del piano sei senza dover
@@ -503,6 +355,7 @@ if (forseVV) {
    ============================================================ */
 export function avvia(): void {
   applicaTema();
+  disegnaTestaFoglio();
   /* lo sfoglio di lato: gli si dice come si riconosce «c'è qualcosa aperto
      sopra», che è l'unica cosa dell'app che gli serve sapere */
   avviaScorrimento(qualcosaSopra);

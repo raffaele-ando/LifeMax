@@ -6,12 +6,14 @@
    partenza, il timer): una domanda che non serve a niente è solo un passo in più
    prima di cominciare. In fondo il riepilogo e — solo lì, quando c'è già qualcosa
    da perdere — l'invito a salvarlo in un account. */
+import { segnoNoto } from '../grafica/icone';
+import type { NomeSegno } from '../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
-import { GOOGLE_G, LOGO } from '../grafica/icone';
+import { Google, Marchio } from '../grafica/Marchi';
 import { presa } from '../tipi/presa';
-import { Disegno, Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/componenti';
 import { usaAccount } from '../componenti/Salvataggio';
 import { applicaTema } from '../app/aspetto';
 import { toast } from '../app/messaggi';
@@ -20,7 +22,7 @@ import { render } from '../app/app';
 import { benvenutoAperto, chiudiBenvenuto } from '../app/viste/benvenuto';
 
 type Difficolta = 'cominciare' | 'concentrazione' | 'costanza' | 'ricordare' | 'capire';
-const DIFFICOLTA: { id: Difficolta; ico: string; nome: string; desc: string; parti: string; consiglio: string }[] = [
+const DIFFICOLTA: { id: Difficolta; ico: NomeSegno; nome: string; desc: string; parti: string; consiglio: string }[] = [
   { id: 'cominciare', ico: 'play', nome: 'Iniziare', desc: 'So cosa fare, ma non inizio.', parti: 'oggi',
     consiglio: 'Se fai fatica a iniziare, tocca «Timer». Dopo cinque minuti decidi se continuare.' },
   { id: 'concentrazione', ico: 'mirino', nome: 'Mantenere la concentrazione', desc: 'Inizio e mi distraggo a metà.', parti: 'oggi',
@@ -41,7 +43,7 @@ interface Scelte { nome: string; visione: string; aree: string[]; difficolta: Di
 const cloudPronto = (): boolean => !!(window.LMCloud && window.LMCloud.available) || !!(window.LM_AUTH && window.LM_AUTH.available);
 const accedi = () => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); };
 
-function Perche({ ico, tit, testo }: { ico: string; tit: string; testo: string }) {
+function Perche({ ico, tit, testo }: { ico: NomeSegno; tit: string; testo: string }) {
   return <div className="bv-perche-voce"><span className="bv-perche-ico"><Segno nome={ico} dim={18} /></span><div><b>{tit}</b><p>{testo}</p></div></div>;
 }
 
@@ -65,10 +67,9 @@ function Anteprima() {
 
 function Porta({ onInizia }: { onInizia: () => void }) {
   const chi = usaAccount().user, cloud = cloudPronto();
-  const [logo] = useState(() => LOGO(28));
   return (
     <div className="bv bv-porta">
-      <header className="bv-alto"><span className="bv-logo"><Disegno svg={logo} /> LifeMax</span>
+      <header className="bv-alto"><span className="bv-logo"><Marchio dim={28} /> LifeMax</span>
         {cloud && !chi ? <button className="bv-link-alto" data-bv="accedi" onClick={accedi}>Accedi</button> : null}</header>
       <main className="bv-eroe">
         <Anteprima />
@@ -117,7 +118,7 @@ function Aree({ s, cambia }: { s: Scelte; cambia: (p: Partial<Scelte>) => void }
     const on = s.aree.includes(a.id);
     return <button className={'bv-tessera' + (on ? ' on' : '')} data-area={a.id} aria-pressed={on} style={{ '--c-area': LM.coloreArea(a) }} key={a.id}
       onClick={() => cambia({ aree: on ? s.aree.filter((x) => x !== a.id) : s.aree.concat(a.id) })}>
-      <span className="bv-tessera-ico"><Segno nome={a.icona} dim={26} /></span><span className="bv-tessera-nome">{a.nome}</span>
+      <span className="bv-tessera-ico"><Segno nome={segnoNoto(a.icona)} dim={26} /></span><span className="bv-tessera-nome">{a.nome}</span>
       <span className="bv-spunta"><Segno nome="check" dim={13} /></span></button>;
   })}</div>;
 }
@@ -142,7 +143,7 @@ function Pronto({ s }: { s: Scelte }) {
     </ul>
     {chi ? <p className="bv-salvato"><Segno nome="cloudCheck" /> Dati salvati nel tuo account e disponibili su tutti i dispositivi.</p>
       : cloudPronto() ? <div className="bv-conto"><b>Usa LifeMax su più dispositivi</b><p>Con un account Google trovi gli stessi dati su telefono e computer.</p>
-        <button className="bv-google" data-bv="accedi" onClick={accedi}><Disegno svg={GOOGLE_G(18)} /> Continua con Google</button></div> : null}
+        <button className="bv-google" data-bv="accedi" onClick={accedi}><Google dim={18} /> Continua con Google</button></div> : null}
   </>;
 }
 

@@ -1,6 +1,7 @@
 /* ASPETTO: il tema e tre interruttori. Le scelte di prima (stile, forma di Oggi,
    barra, scorrimento) restano nei dati di chi le aveva fatte, ma non chiedono più
    niente a nessuno. */
+import type { NomeSegno } from '../grafica/icone';
 import { LM } from '../dati/dati';
 import type { Stato } from '../tipi/stato';
 import { Segno } from '../componenti/componenti';
@@ -9,9 +10,9 @@ import { usaLM } from '../componenti/usaLM';
 import { setEffetti, setModo } from '../app/aspetto';
 import { suona, vibra } from '../app/suoni';
 
-const TEMI: [Stato['profilo']['modo'], string, string][] = [['auto', 'automatico', 'Automatico'], ['light', 'sun', 'Chiaro'], ['dark', 'moon', 'Scuro']];
+const TEMI: [Stato['profilo']['modo'], NomeSegno, string][] = [['auto', 'automatico', 'Automatico'], ['light', 'sun', 'Chiaro'], ['dark', 'moon', 'Scuro']];
 
-function Riga({ eti, ico, acceso, onCambia }: { eti: string; ico: string; acceso: boolean; onCambia: () => void }) {
+function Riga({ eti, ico, acceso, onCambia }: { eti: string; ico: NomeSegno; acceso: boolean; onCambia: () => void }) {
   return <div className="lista-riga sc-riga int-riga"><span className="sc-eti"><Segno nome={ico} /> {eti}</span>
     <Interruttore acceso={acceso} etichetta={eti} onCambia={onCambia} /></div>;
 }

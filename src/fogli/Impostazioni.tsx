@@ -10,15 +10,15 @@
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
-import { GOOGLE_G } from '../grafica/icone';
-import { Disegno, Etichetta, Riga, Segno } from '../componenti/componenti';
+import { Google } from '../grafica/Marchi';
+import { Etichetta, Riga, Segno } from '../componenti/componenti';
 import { Salvataggio, usaAccount } from '../componenti/Salvataggio';
 import { usaLM } from '../componenti/usaLM';
 import { applicaTema } from '../app/aspetto';
 import { chiudiSheet } from '../app/fogli';
 import { apriFoglio } from '../app/iscrizioni';
 import { avviso, toast } from '../app/messaggi';
-import { areaById, areeAttive } from '../app/righe';
+import { areaById, areeAttive } from '../app/aree';
 import { render } from '../app/app';
 import { apriAspetto, apriBackups, apriDiagnostica, apriEsempio, apriGuida, azzeraTutto, caricaDemo, esportaDati, senzaSpazio } from '../app/viste/impostazioni';
 import { TIPI_TIMER } from '../app/viste/timer';
@@ -40,7 +40,7 @@ function Account() {
   </>;
   if (a.available) return <>
     <button className="btn btn-accedi" id="imp-accedi" style={{ width: '100%', justifyContent: 'center' }}
-      onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Disegno svg={GOOGLE_G(15)} /> Accedi con Google</button>
+      onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</button>
     <p className="lista-nota">I dati sono su questo dispositivo. Accedi per averli su tutti.</p>
   </>;
   return <div className="lista"><div className="lista-riga sc-riga"><span className="sc-eti"><Segno nome="soloQui" /> Sincronizzazione</span><span className="sc-val">su questo dispositivo</span></div></div>;

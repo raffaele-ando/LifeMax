@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
 import { Segno } from '../../componenti/componenti';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import type { Disposto, NodiDelGiorno, Nodo } from '../../app/stato';
 import { feedbackSpunta } from '../../app/messaggi';
 import { fmtMin } from '../../app/tempo';

@@ -71,10 +71,10 @@ export function registraFoglio<K extends NomeFoglio>(id: K, monta: MontaFoglio<K
   FOGLI[id] = monta as FoglioChiuso;
 }
 
-/* I PEZZI CHE STANNO FUORI DALLA SCHERMATA: lo schermo del timer, il primo
-   avvio. Hanno un contenitore loro in pagina, e chi li disegna si iscrive qui
+/* I PEZZI CHE STANNO FUORI DALLA SCHERMATA: la cornice (colonna, barra, messaggi,
+   testa dei pannelli), lo schermo del timer, il primo avvio. Hanno un contenitore loro in pagina, e chi li disegna si iscrive qui
    come tutti. */
-export type NomePezzo = 'concentrazione' | 'benvenuto';
+export type NomePezzo = 'concentrazione' | 'benvenuto' | 'colonna' | 'barra' | 'banda' | 'messaggi' | 'avviso' | 'testa-foglio' | 'nota-rapida';
 const PEZZI: Partial<Record<NomePezzo, (dove: HTMLElement) => void>> = {};
 export function registraPezzo(id: NomePezzo, monta: (dove: HTMLElement) => void): void { PEZZI[id] = monta; }
 export function disegnaPezzo(id: NomePezzo, dove: HTMLElement): void { const monta = PEZZI[id]; if (monta) monta(dove); }
@@ -84,12 +84,13 @@ export function disegnaPezzo(id: NomePezzo, dove: HTMLElement): void { const mon
    buttarli via senza dirglielo vuol dire che al giro dopo riconcilia contro
    nodi che non esistono più. Non è un import: questo file non conosce
    React, ed è la stessa scelta del registro qui sopra. */
-export const ganci: { smontaFoglio: () => void } = { smontaFoglio: function () { /* lo riempie chi monta */ } };
+export const ganci: { smontaFoglio: () => void; smontaPezzo: (dove: HTMLElement) => void } = { smontaFoglio: function () { /* lo riempie chi monta */ }, smontaPezzo: function () { /* idem */ } };
+export function smontaPezzo(dove: HTMLElement): void { ganci.smontaPezzo(dove); }
 /* Aprire un pannello. Stessa porta di sempre — il foglio è quello, la pila
    del ritorno è quella, il gesto per chiuderlo è quello — ma il corpo lo
    possiede chi si è iscritto: si apre vuoto e ci si monta dentro. */
 export function apriFoglio<K extends NomeFoglio>(titolo: string, quale: K, props: PropDiFoglio[K], largo?: boolean, riapri?: Riapri | null): void {
-  apriSheet(titolo, '', function (root) {
+  apriSheet(titolo, function (root) {
     const monta = FOGLI[quale];
     if (monta) (monta as MontaFoglio<K>)(root, props);
   }, largo, riapri);

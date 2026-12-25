@@ -8,6 +8,7 @@
 
    Quella riga è chiusa ogni volta che si apre la scheda: aprirla è una
    decisione, non una preferenza da ricordare. */
+import { segnoNoto } from '../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { usaCambioNativo } from '../componenti/nativo';
@@ -16,7 +17,7 @@ import { giorno as comeGiorno, ora as comeOra } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
 import { GIORNI_ORD, GIORNI_LAB, riepilogoGiorni, statoAbitudineOggi, giorniAbitudine } from '../app/viste/abitudini';
 import { DURATE } from '../app/viste/giornata';
-import { areeAttive } from '../app/righe';
+import { areeAttive } from '../app/aree';
 import { feedbackSpunta, conAnnulla, toast } from '../app/messaggi';
 import { chiudiSheet, titoloSheetModificabile } from '../app/fogli';
 import type { CasellaCatena } from '../app/viste/abitudini';
@@ -117,7 +118,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
   return (
     <div className="abd">
       <div className="abd-chi">
-        {ar ? <span className="abd-area" style={{ '--c-area': LM.coloreArea(ar) } as React.CSSProperties}><Segno nome={ar.icona} dim={13} /> {ar.nome}</span> : null}
+        {ar ? <span className="abd-area" style={{ '--c-area': LM.coloreArea(ar) } as React.CSSProperties}><Segno nome={segnoNoto(ar.icona)} dim={13} /> {ar.nome}</span> : null}
         <span>{riepilogoGiorni(h.giorni)}{h.ora ? ' · ' + h.ora : ''}</span>
       </div>
 

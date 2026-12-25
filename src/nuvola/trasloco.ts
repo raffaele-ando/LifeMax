@@ -66,7 +66,7 @@ function mostra(titolo: string, testo: string, tasti: { eti: string; primo?: boo
     scheda.setAttribute('aria-labelledby', 'lm-tr-tit');
     document.body.appendChild(scheda);
   }
-  scheda.innerHTML = '';
+  scheda.replaceChildren();
   const h = el('h2', titolo); h.id = 'lm-tr-tit';
   scheda.appendChild(h);
   scheda.appendChild(el('p', testo));

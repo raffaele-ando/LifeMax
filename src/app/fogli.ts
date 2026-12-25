@@ -1,9 +1,8 @@
 /* I PANNELLI: aprirli, chiuderli, trascinarli, e la modalità. */
-import { ICO } from '../grafica/icone';
 import { presa } from '../tipi/presa';
-import { ganci } from './iscrizioni';
+import { disegnaPezzo, ganci } from './iscrizioni';
 import { avvisoAperto } from './messaggi';
-import { $vista, esc, perId } from './nodi';
+import { $vista, perId } from './nodi';
 import { $ovl } from './nota-rapida';
 import { $conc, chiudiConcentrazione, concentrazioneAperta } from './viste/timer';
 
@@ -25,7 +24,6 @@ let giuDentroSheet = false;
    cadere sul velo, e il foglio si richiudeva appena scelto l'orario */
 let campoToccato = 0;
 
-let wireSheet: ((root: HTMLElement) => void) | null = null;
 const $sheetPanel = $sheet.querySelector<HTMLElement>('.sheet');
 /* CHI SCORRE dentro il pannello. Non è più il pannello: il pannello sta
    fermo (testata e maniglia comprese) e scorre il suo corpo. Chi ha
@@ -45,35 +43,8 @@ const $sheetScorre = $sheet.querySelector<HTMLElement>('.sheet-corpo');
    cosa: da fuori è una ricarica. Nelle altre pagine (Attività, Andamento)
    si anima solo il corpo e l'intestazione sta ferma. Ora fanno tutte così:
    `sezione` lascia in pace il titolo e le linguette. */
-/* Scrive solo se il contenuto è davvero cambiato. La colonna a sinistra, la
-   barra in basso e il fondo della colonna venivano ricostruiti a OGNI
-   ridisegno — cioè anche quando spunti una cosa, e la barra in basso è
-   sempre in vista: la pastiglia col numero si buttava via e si rifaceva per
-   tornare identica. Confrontare due stringhe costa niente rispetto a
-   distruggere e ricreare trenta elementi. */
-/* DUE COSE APPESE A UN NODO, e stanno qui perché è dove si usano.
-   `__ultimoHtml` è l'HTML che ci abbiamo scritto NOI l'ultima volta;
-   `__timerAnim` è la clessidra che toglie la classe dell'animazione. Sono
-   proprietà nostre su un elemento del DOM: senza dichiararle il compilatore
-   ha ragione a dire che non esistono. */
-interface NodoConMemoria extends HTMLElement {
-  __ultimoHtml?: string;
-  __timerAnim?: ReturnType<typeof setTimeout>;
-}
-
-export function scriviSe(el: HTMLElement | null, html: string): boolean {
-  if (!el) return false;
-  const n = el as NodoConMemoria;
-  /* Il confronto è con la stringa che abbiamo scritto NOI, non con
-     `innerHTML` riletto: il browser aggiunge `xmlns` a ogni <svg> quando
-     serializza, e in quest'app di icone ce n'è in ogni riga. Rileggendo, la
-     barra in basso tornava 66 caratteri più lunga di com'era stata scritta,
-     il confronto non era mai vero e il guard non serviva a niente. */
-  if (n.__ultimoHtml === html) return false;
-  n.innerHTML = html;
-  n.__ultimoHtml = html;
-  return true;
-}
+/* la clessidra che toglie la classe dell'animazione, appesa al nodo stesso */
+interface NodoConMemoria extends HTMLElement { __timerAnim?: ReturnType<typeof setTimeout> }
 
 /* RIPARTIRE SENZA RIFARE I CONTI DELL'IMPAGINAZIONE.
    Per far ripartire un'animazione CSS il modo che si trova scritto ovunque
@@ -194,8 +165,7 @@ let staTornandoSheet = false;
 
 export function apriSheet(
   titolo: string,
-  html: string,
-  onWire?: ((root: HTMLElement) => void) | null,
+  monta: (root: HTMLElement) => void,
   largo?: boolean,
   riapri?: Riapri | null
 ): void {
@@ -214,16 +184,11 @@ export function apriSheet(
   else if (!staTornandoSheet && !stessoDiPrima && riapriCorrente) pilaSheet.push(riapriCorrente);
   riapriCorrente = riapri || null;
   scriviTestaSheet(titolo);
-  /* se il corpo di prima era di React, va staccato PRIMA di riscriverlo:
-     `innerHTML` gli porterebbe via i nodi da sotto e la sua radice
-     resterebbe attaccata a roba che non esiste più */
-  ganci.smontaFoglio();
-  perId('sheet-corpo').innerHTML = html;
+  /* il corpo di prima si stacca da solo: `monta` smonta e rimonta */
   if ($sheetPanel) $sheetPanel.classList.toggle('sheet-largo', !!largo);
   $sheet.hidden = false;
   bloccaSfondo(true);
-  wireSheet = onWire || null;
-  if (wireSheet) wireSheet(perId('sheet-corpo'));
+  monta(perId('sheet-corpo'));
   if (giaAperto) { if ($sheetScorre) $sheetScorre.scrollTop = 0; if ($sheetPanel) $sheetPanel.focus({ preventScroll: true }); }
   else { animaIngressoSheet(); if ($sheetPanel) entraFuoco($sheetPanel); }
 }
@@ -244,27 +209,17 @@ function animaIngressoSheet(): void {
   setTimeout(via, 500);
 }
 
-/* la testa del pannello: il nome di dove sei, e — se ci sei entrato da un
-   altro pannello — la via per tornare da dove venivi. Il nome del posto di
-   prima sta scritto sul tasto: «‹ Impostazioni» dice dove torni, una
-   freccia sola no. */
-function scriviTestaSheet(titolo: string): void {
-  const t = perId('sheet-titolo');
-  const b = perId('sheet-indietro');
-  t.textContent = titolo;
-  if (!b) return;
-  if (pilaSheet.length) {
-    const dove = presa(pilaSheet[pilaSheet.length - 1]);
-    b.hidden = false;
-    b.innerHTML = ICO('chevronGiu', 15) + '<span>' + esc(dove.nome || 'Indietro') + '</span>';
-    b.setAttribute('aria-label', 'Torna a ' + (dove.nome || 'indietro'));
-  } else {
-    b.hidden = true;
-    b.innerHTML = '';
-  }
+/* la testa del pannello: la disegna cornice/TestaFoglio.tsx. `giro` cambia a ogni
+   pannello, così il campo del nome riparte da capo. */
+export let testaFoglio: { titolo: string; indietro: string | null; modifica: ((v: string) => void) | null; giro: number } = { titolo: '', indietro: null, modifica: null, giro: 0 };
+function scriviTestaSheet(titolo: string, modifica?: (v: string) => void): void {
+  const prima = pilaSheet[pilaSheet.length - 1];
+  testaFoglio = { titolo: titolo, indietro: prima ? prima.nome : null, modifica: modifica || null, giro: testaFoglio.giro + 1 };
+  disegnaTestaFoglio();
 }
+export function disegnaTestaFoglio(): void { disegnaPezzo('testa-foglio', presa($sheet.querySelector<HTMLElement>('.sheet-testa'))); }
 
-function tornaIndietroSheet(): void {
+export function tornaIndietroSheet(): void {
   const dove = pilaSheet.pop();
   if (!dove) { chiudiSheet(); return; }
   riapriCorrente = null;
@@ -275,35 +230,10 @@ function tornaIndietroSheet(): void {
 /* Il nome di una cosa si cambia dove lo si legge: nel titolo del
    pannello. Prima c'era una riga «Nome» con dentro un campo, cioè lo
    stesso testo scritto due volte a tre centimetri di distanza. */
-export function titoloSheetModificabile(valore: string, onCambio: (v: string) => void): void {
-  const t = perId('sheet-titolo');
-  if (!t) return;
-  let nome = valore;
-  t.innerHTML = '';
-  /* una casella di testo, non un campo a riga sola: i nomi lunghi devono
-     andare a capo come faceva il titolo, non scomparire a destra */
-  const inp = document.createElement('textarea');
-  inp.className = 'sheet-titolo-inp';
-  inp.rows = 1;
-  inp.value = nome;
-  inp.setAttribute('aria-label', 'Nome');
-  t.appendChild(inp);
-  function adatta() { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; }
-  adatta();
-  inp.addEventListener('input', adatta);
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
-  inp.addEventListener('change', function () {
-    const v = inp.value.replace(/\s+/g, ' ').trim();
-    if (!v) { inp.value = nome; adatta(); return; }
-    nome = v;
-    inp.value = v;
-    adatta();
-    onCambio(v);
-  });
-}
+export function titoloSheetModificabile(valore: string, onCambio: (v: string) => void): void { scriviTestaSheet(valore, onCambio); }
 
 export function chiudiSheet(): void {
-  $sheet.hidden = true; wireSheet = null;
+  $sheet.hidden = true;
   ganci.smontaFoglio();
   document.dispatchEvent(new CustomEvent('lm:sheet-chiuso'));
   if ($sheetPanel) $sheetPanel.classList.remove('sheet-largo');
@@ -347,9 +277,6 @@ export function bloccaSfondo(attiva: boolean): void {
 
 /* ---------- gli ascoltatori di questo file: li mette app.ts ---------- */
 export function avviaFogli(): void {
-  perId('sheet-chiudi').innerHTML = ICO('x', 18);
-  perId('sheet-chiudi').addEventListener('click', chiudiSheet);
-  perId('sheet-indietro').addEventListener('click', tornaIndietroSheet);
   /* la maniglia è il comando di chiusura col dito: si trascina giù, e se la
      si tocca chiude. Non è una decorazione accanto a una x. */
   perId('sheet-maniglia').addEventListener('click', chiudiSheet);

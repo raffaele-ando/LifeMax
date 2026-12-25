@@ -1,12 +1,13 @@
 /* ATTIVITÀ — i due lavori: svuotare la coda delle note appena scritte, e
    scegliere cosa fare da una lista. Le abitudini stanno accanto. */
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import type { NomeSegno } from '../grafica/icone';
+import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
 import { animaIngresso } from '../app/fogli';
+import { render } from '../app/app';
 import { DaSistemare } from './attivita/DaSistemare';
 import { DaFare } from './attivita/DaFare';
 import { Abitudini } from './attivita/Abitudini';
@@ -16,7 +17,7 @@ import { Abitudini } from './attivita/Abitudini';
    sempre a zero è una parola in più da scartare ogni volta. */
 type Tab = 'sistemare' | 'dafare' | 'abitudini';
 function Linguetta({ id, ico, eti, n, attiva, onScegli }: {
-  id: Tab; ico: string; eti: string; n: number; attiva: boolean; onScegli: (t: Tab) => void;
+  id: Tab; ico: NomeSegno; eti: string; n: number; attiva: boolean; onScegli: (t: Tab) => void;
 }) {
   return (
     <button data-att={id} className={attiva ? 'attivo' : ''} onClick={() => onScegli(id)}>
@@ -27,32 +28,28 @@ function Linguetta({ id, ico, eti, n, attiva, onScegli }: {
   );
 }
 
+/* «Da sistemare» esiste solo con una coda da svuotare: se ci si stava dentro e la
+   coda finisce, si scivola su «Da fare» */
+function linguettaAperta(coda: number): Tab {
+  const t = schermo.att.tab as Tab | undefined;
+  return t && (t !== 'sistemare' || coda) ? t : coda ? 'sistemare' : 'dafare';
+}
+/* stanno nella riga in cima (cornice/TestaPorta.tsx) */
+export function LingueAttivita() {
+  const s = usaLM((lm) => lm.load()), n = s.inbox.length, quale = linguettaAperta(n);
+  const vai = (t: Tab) => { schermo.att.tab = t; render(); };
+  return (
+    <div id="att-tabs" className={'segmenti sez-nav tabs-fisse' + (n ? '' : ' tabs-due') + ' att-tabs'}>
+      {n ? <Linguetta id="sistemare" ico="inbox" eti="Da sistemare" n={n} attiva={quale === 'sistemare'} onScegli={vai} /> : null}
+      <Linguetta id="dafare" ico="lista" eti="Da fare" n={s.backlog.length} attiva={quale === 'dafare'} onScegli={vai} />
+      <Linguetta id="abitudini" ico="refresh" eti="Abitudini" n={LM.abitudiniDiOggi().filter((h) => !h.fatti[LM.todayKey()]).length} attiva={quale === 'abitudini'} onScegli={vai} />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ LA SCHERMATA */
-/* La fila delle linguette la crea il registro come figlia diretta di #vista,
-   perché `sottoNav` la sposta appena dopo. Qui si dice solo com'è fatta.
-   Il numero di note in coda decide fra tre linguette e due, e quello si sa
-   solo leggendo i dati: per questo è una funzione. */
-export const lingueAttivita = () => ({
-  id: 'att-tabs',
-  classi: 'segmenti sez-nav tabs-fisse' +
-    (LM.load().inbox.length ? '' : ' tabs-due') + ' att-tabs'
-});
-
-export default function Attivita({ fila }: { fila: HTMLElement | null }) {
-  const s = usaLM((lm) => lm.load());
-  const nInbox = s.inbox.length;
-
-  /* «Da sistemare» esiste solo con una coda da svuotare: se ci si stava
-     dentro e la coda finisce, si scivola su «Da fare» invece di restare su
-     una linguetta che non c'è più */
-  const ammessi: Record<string, boolean> = { dafare: true, abitudini: true, sistemare: nInbox > 0 };
-  const [tab, setTab] = useState<Tab>(() => {
-    const t = schermo.att.tab;
-    return (t && t !== 'sistemare' && ammessi[t]) || (t === 'sistemare' && nInbox)
-      ? t as Tab
-      : (nInbox ? 'sistemare' : 'dafare');
-  });
-  const quale: Tab = ammessi[tab] ? tab : (nInbox ? 'sistemare' : 'dafare');
+export default function Attivita() {
+  const s = usaLM((lm) => lm.load()), nInbox = s.inbox.length, quale = linguettaAperta(nInbox);
   useEffect(() => { schermo.att.tab = quale; }, [quale]);
 
   /* il corpo entra quando cambia linguetta */
@@ -67,19 +64,8 @@ export default function Attivita({ fila }: { fila: HTMLElement | null }) {
     vistaPrima.current = quale;
   }, [quale]);
 
-  const nAb = LM.abitudiniDiOggi().filter((h) => !h.fatti[LM.todayKey()]).length;
-
   return (
     <>
-      {/* le linguette vivono nel loro contenitore, ovunque sottoNav lo porti */}
-      {fila && createPortal(<>
-        {nInbox ? <Linguetta id="sistemare" ico="inbox" eti="Da sistemare" n={nInbox}
-          attiva={quale === 'sistemare'} onScegli={setTab} /> : null}
-        <Linguetta id="dafare" ico="lista" eti="Da fare" n={s.backlog.length}
-          attiva={quale === 'dafare'} onScegli={setTab} />
-        <Linguetta id="abitudini" ico="refresh" eti="Abitudini" n={nAb}
-          attiva={quale === 'abitudini'} onScegli={setTab} />
-      </>, fila)}
       <Testa titolo="Attività" giaNellaNav />
       <div id="att-corpo" ref={corpo}>
         {quale === 'sistemare' && nInbox ? <DaSistemare st={s} /> : null}

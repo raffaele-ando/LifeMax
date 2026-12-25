@@ -1,8 +1,9 @@
 /* PRIMI PASSI — cosa fa l'app, in tre passaggi e poi il resto. */
+import type { NomeSegno } from '../grafica/icone';
 import type { ReactNode } from 'react';
 import { Segno } from '../componenti/componenti';
 
-function Voce({ ico, tit, testo }: { ico: string; tit: string; testo: ReactNode }) {
+function Voce({ ico, tit, testo }: { ico: NomeSegno; tit: string; testo: ReactNode }) {
   return (
     <div className="guida-voce">
       <span className="guida-ico"><Segno nome={ico} /></span>
@@ -11,7 +12,7 @@ function Voce({ ico, tit, testo }: { ico: string; tit: string; testo: ReactNode 
   );
 }
 
-const VOCI: [string, string, ReactNode][] = [
+const VOCI: [NomeSegno, string, ReactNode][] = [
   ['bolt', '1. Aggiungi una nota', <>Tocca + (o premi <kbd>C</kbd>) e scrivi. La trovi in <b>Attività</b>, in «Da sistemare».</>],
   ['lista', '2. Sistema le note', <>In <b>Attività</b> scegli per ogni nota: <b>Oggi</b>, <b>Da fare</b> o <b>Scarta</b>. Le attività in «Da fare» restano lì finché non le sposti in Oggi.</>],
   ['target', '3. Completa un’attività alla volta', <><b>Oggi</b> mostra l’attività da fare adesso. Al mattino scegli le priorità in <b>Rituali</b>. La sera compila <b>Fine giornata</b>.</>],

@@ -30,7 +30,7 @@
      scrive il <link> qui in cima da sé: uno che scade fra un anno invece di
      uno che il browser richiede ogni dieci minuti. Un `<link>` scritto a
      mano a un nome fisso non lo si può cachare per sempre. -->
-  <script type="module" crossorigin src="./pacco/index-CkmbwYsc.js"></script>
+  <script type="module" crossorigin src="./pacco/index-BLLW20_T.js"></script>
   <link rel="stylesheet" crossorigin href="./pacco/index-Lg7heWGb.css">
 </head>
 <body>
@@ -44,11 +44,6 @@
   <!-- navigazione desktop -->
   <aside class="sidebar" aria-label="Navigazione principale">
     <div class="logo" id="logo-blocco">LifeMax <span class="logo-tag">Beta</span></div>
-    <button class="cattura-cta" id="side-cattura" title="Aggiungi una nota (tasto C)">
-      <span class="cattura-cta-testo"></span><kbd>C</kbd>
-    </button>
-    <nav id="nav-lato" aria-label="Sezioni"></nav>
-    <div class="sidebar-fondo" id="sidebar-fondo"></div>
   </aside>
 
   <!-- contenuto -->
@@ -68,37 +63,12 @@
          tocca), col mouse la x. Averle entrambe insieme erano due comandi
          per la stessa cosa nello stesso angolo. -->
     <button class="sheet-maniglia" id="sheet-maniglia" aria-label="Chiudi"></button>
-    <!-- se sei entrato qui da un altro pannello, la via del ritorno porta
-         scritto il nome del posto da cui vieni -->
-    <div class="sheet-testa">
-      <div class="sheet-testa-sx">
-        <button class="sheet-indietro" id="sheet-indietro" hidden></button>
-        <h2 id="sheet-titolo"></h2>
-      </div>
-      <button class="sheet-chiudi" id="sheet-chiudi" aria-label="Chiudi"></button>
-    </div>
+    <div class="sheet-testa"></div>
     <div class="sheet-corpo" id="sheet-corpo"></div>
   </div>
 </div>
 
-<div class="overlay" id="overlay-cattura" hidden>
-  <div class="pannello-cattura" role="dialog" aria-modal="true" aria-label="Nuova nota" tabindex="-1">
-    <div class="corpo-cattura" id="corpo-cattura">
-      <input type="text" id="input-cattura" placeholder="Scrivi una nota" aria-label="Scrivi una nota" autocomplete="off" enterkeyhint="done">
-      <!-- col dito non c'è nessun tasto Invio a portata: serve un pulsante -->
-      <button class="btn btn-primario cattura-salva" id="cattura-salva" type="button">Salva</button>
-    </div>
-    <!-- Una nota sola. Le due classi che sceglievano fra tastiera e dito
-         erano rimaste nel markup dopo una ripulitura del CSS, quindi sul
-         telefono si leggeva «Invio salva nell'inbox · Esc chiude»: le
-         istruzioni per due tasti che lì non esistono. Quello che serve
-         sapere è dove finisce la nota, e vale in tutti i casi. -->
-    <div class="piede">
-      <span></span>
-      <button type="button" class="cattura-chiudi" id="cattura-chiudi">Chiudi</button>
-    </div>
-  </div>
-</div>
+<div class="overlay" id="overlay-cattura" hidden></div>
 
 <div class="toast-zona" id="toast-zona" aria-live="polite"></div>
 

@@ -1,4 +1,5 @@
 /* LO STATO DI VISTA: che cosa si sta guardando (non i dati), e i suoi tipi. */
+import type { NomeSegno } from '../grafica/icone';
 import { LM } from '../dati/dati';
 import type { GiornoDiDiario } from '../dati/dati';
 import type { NomeFoglio, PropDiFoglio } from '../fogli/porte';
@@ -51,7 +52,7 @@ export interface Nodo {
   nome?: string;
   areaId?: string;
   pastoId?: string;
-  icona?: string;
+  icona?: NomeSegno;
   fatto?: boolean | undefined;
   done?: boolean | undefined;
   mit?: boolean | undefined;

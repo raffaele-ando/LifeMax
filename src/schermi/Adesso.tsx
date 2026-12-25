@@ -12,8 +12,8 @@ import { RigaAggiunta } from '../componenti/RigaAggiunta';
 import { Vuoto } from '../componenti/Vuoto';
 import { LM } from '../dati/dati';
 import type { Azione } from '../tipi/stato';
-import { illoSole, illoTramonto } from '../grafica/illustrazioni';
-import { areaById, areaNuova } from '../app/righe';
+import { IlloSole, IlloTramonto } from '../grafica/Illustrazioni';
+import { areaById, areaNuova } from '../app/aree';
 import { feedbackSpunta } from '../app/messaggi';
 import { render } from '../app/app';
 import { altreAperte, cosaAdesso, mostraAltre, scegliFuoco } from '../app/viste/adesso';
@@ -30,7 +30,7 @@ const Spunta = ({ a }: { a: Azione }) => <button className="lista-azione spunta"
    chiedere di scegliere. */
 function Vuota({ finita }: { finita: boolean }) {
   return <>
-    {finita ? <Vuoto key="f" illo={illoTramonto} titolo="Hai completato tutte le attività di oggi." /> : <Vuoto key="v" illo={illoSole} titolo="Cosa fai oggi?" />}
+    {finita ? <Vuoto key="f" illo={IlloTramonto} titolo="Hai completato tutte le attività di oggi." /> : <Vuoto key="v" illo={IlloSole} titolo="Cosa fai oggi?" />}
     <div className="focus-azioni-riga">
       {finita ? <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="sera" onClick={() => vaiAlRituale('sera')}><Segno nome="moon" dim={18} /> Fine giornata</button> : <>
         <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina" onClick={() => vaiAlRituale('mattina')}><Segno nome="sun" dim={18} /> Piano del giorno</button>

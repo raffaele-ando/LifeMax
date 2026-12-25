@@ -1,5 +1,6 @@
 /* LA TESTA DELLA CASA: che giorno è, a che punto sei, e il rituale dell'ora se non
    è ancora fatto — una porta sola, quella giusta. */
+import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
 import { schermo } from '../../app/stato';
@@ -8,7 +9,7 @@ import { apriCheckinVeloce, ritualeDellOra, statoRituale } from '../../app/viste
 const GIORNI = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 /* gli stessi nomi che i rituali hanno nella loro pagina */
-const RITI: Record<string, [string, string, string]> = {
+const RITI: Record<string, [NomeSegno, string, string]> = {
   mattina: ['sun', 'Piano del giorno', 'Circa 1 minuto'],
   checkin: ['polso', 'Check-in', 'Circa 10 secondi'],
   sera: ['moon', 'Fine giornata', 'Circa 2 minuti']

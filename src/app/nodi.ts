@@ -1,8 +1,5 @@
-/* PRENDERE UN NODO DALLA PAGINA, e scrivere testo senza rischi. */
-import { esc as escapa } from '../componenti/stringhe';
+/* PRENDERE UN NODO DALLA PAGINA. */
 import { presa } from '../tipi/presa';
-
-export const esc = escapa;
 
 /* ------------------------------------------------------------ PRENDERE UN NODO
    Due modi, e la differenza è tutta.
@@ -18,22 +15,6 @@ export const esc = escapa;
    file capita spesso (una schermata cambia mentre un timer sta girando).  */
 export function perId<T extends HTMLElement = HTMLElement>(id: string): T {
   return presa(document.getElementById(id)) as T;
-}
-
-/* E UN CAMPO, che non è un elemento qualunque.
-   `querySelector` torna un `HTMLElement`, e `value` non sta lì: sta su
-   `HTMLInputElement`. Qui dentro un selettore come `'#prom-server'` è un
-   campo per costruzione — l'HTML lo abbiamo scritto noi tre righe sopra — e
-   scrivere il tipo esatto in venti punti sarebbe venti volte la stessa
-   informazione. Queste due funzioni la dicono una volta.  */
-export function campo(dove: ParentNode, sel: string): HTMLInputElement {
-  return presa(dove.querySelector<HTMLInputElement>(sel));
-}
-export function campoSe(dove: ParentNode, sel: string): HTMLInputElement | null {
-  return dove.querySelector<HTMLInputElement>(sel);
-}
-export function campoId(id: string): HTMLInputElement | null {
-  return document.getElementById(id) as HTMLInputElement | null;
 }
 
 export const $vista = perId('vista');

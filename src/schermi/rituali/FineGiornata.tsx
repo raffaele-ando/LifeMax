@@ -1,9 +1,10 @@
 /* FINE GIORNATA: un voto alle aree, che cosa è andato bene, che cosa ha
    ostacolato. Le aree toccate oggi stanno in cima. */
+import { segnoNoto } from '../../grafica/icone';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
-import { areeAttive } from '../../app/righe';
+import { areeAttive } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { scordaBozza } from '../../app/bozze';
 import { toast } from '../../app/messaggi';
@@ -29,7 +30,7 @@ export function FineGiornata() {
       <div id="voti-aree">
         {areeAttive().slice().sort((a, b) => prima(a.id) - prima(b.id)).map((a) => (
           <div className="voto-area" data-area={a.id} style={{ '--c-area': LM.coloreArea(a) }} key={a.id}>
-            <span className="nome"><Segno nome={a.icona} /> {a.nome}</span>
+            <span className="nome"><Segno nome={segnoNoto(a.icona)} /> {a.nome}</span>
             <span className="stelline">{[1, 2, 3, 4, 5].map((v) => <button key={v} data-v={v} className={voti[a.id] === v ? 'sel' : ''}
               onClick={() => { LM.valutaArea(a.id, v); rifai((n) => n + 1); }}>{v}</button>)}</span>
           </div>

@@ -26,13 +26,20 @@ import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { StrictMode, createElement } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import { registraSchermo, registraFoglio, registraPezzo, ganci } from './iscrizioni';
 import type { NomePezzo } from './iscrizioni';
 import type { PropDiFoglio, NomeFoglio } from '../fogli/porte';
 
-import Attivita, { lingueAttivita } from '../schermi/Attivita';
+import { Avviso } from '../cornice/Avviso';
+import { BandaDemo } from '../cornice/BandaDemo';
+import { Messaggi } from '../cornice/Messaggi';
+import { NotaRapida } from '../cornice/NotaRapida';
+import { TestaFoglio } from '../cornice/TestaFoglio';
+import { TestaPorta } from '../cornice/TestaPorta';
+import { Barra, Colonna } from '../cornice/Voci';
+import Attivita, { LingueAttivita } from '../schermi/Attivita';
 import Scienza from '../schermi/Scienza';
 import Scoperte from '../schermi/Scoperte';
 import Giornata from '../schermi/Giornata';
@@ -71,48 +78,16 @@ import Benvenuto from '../schermi/Benvenuto';
 import VoceGiornata from '../fogli/VoceGiornata';
 import { CheckinVeloce, Pasti, Sonno } from '../fogli/Chiede';
 
-/* ================================================================
-   LE LINGUETTE, E PERCHÉ STANNO IN UN PORTALE
-
-   `sottoNav()` in `app.ts`, dopo che la pagina si è disegnata, PRENDE il
-   nodo delle linguette della vista e lo SPOSTA dentro a una riga nuova,
-   accanto all'ingranaggio. Il commento là lo dice: «la fila esiste già, e
-   si sposta senza rifarla — i suoi fili restano attaccati».
-
-   Per React è un problema serio: gli si porta via un figlio dall'albero, e
-   al ridisegno dopo, quando deve infilare un fratello accanto a quel nodo,
-   `insertBefore` lo cerca in un padre in cui non c'è più.
-
-   Il portale è la porta che React apre apposta per questo. Il contenitore
-   delle linguette lo si crea a mano, come figlio diretto di #vista — così
-   `sottoNav` lo trova dove se lo aspetta — e React ci disegna DENTRO
-   attraverso un portale. Il nodo può finire dove vuole: React continua a
-   scrivere lì, perché di un portale gli importa il contenitore, non dove
-   quel contenitore sta appeso.
-
-   E `flushSync`, perché React di suo disegna quando gli pare: `render()`
-   chiama qui e subito dopo `sottoNav`, che deve trovare il nodo già in
-   pagina.
-   ================================================================ */
-
-/* come vuole essere fatta la fila delle linguette di una schermata: le
-   classi le decide lei, perché dipendono da quante linguette ha */
-interface Fila { id: string; classi: string }
-/* una schermata riceve il contenitore delle sue linguette, quando ne ha */
-type Schermo = ComponentType<{ fila: HTMLElement | null }>;
-
-const SCHERMI: Record<string, Schermo> = {
+const SCHERMI: Record<string, ComponentType> = {
   inbox: Attivita, scienza: Scienza, esperimenti: Scoperte,
   giornata: Giornata, plancia: Panoramica, rituali: Rituali, oggi: Adesso,
-  /* il laboratorio si disegna da sé dentro al suo contenitore, ma passa da
-     qui come tutti: `#vista` deve avere un padrone solo */
   lab: Lab,
   profilo: Profilo
 };
 
-/* quali schermate hanno una fila di linguette propria, e com'è fatta.
-   Solo Attività: le altre le prende `sottoNav` dalle viste della porta. */
-const LINGUE: Record<string, () => Fila> = { inbox: lingueAttivita };
+/* le linguette proprie di una schermata: solo Attività, le altre sono le sezioni
+   della porta */
+const LINGUE: Record<string, ComponentType> = { inbox: LingueAttivita };
 
 /* I QUINDICI PANNELLI, ognuno col tipo delle SUE proprietà.
    La tabella è scritta così — un tipo mappato su `PropDiFoglio` — perché in
@@ -141,57 +116,17 @@ const FOGLI: Pannelli = {
    (un campo a metà, un elenco aperto) proprio come faceva il ridisegno
    totale che si è tolto di mezzo */
 const radici = new WeakMap<HTMLElement, Root>();
-const fileDi = new WeakMap<HTMLElement, HTMLElement>();
 
-function fila(dove: HTMLElement, chiede: Fila | null): HTMLElement | null {
-  if (!chiede) return null;
-  const gia = fileDi.get(dove);
-  /* LA FILA VA RIPORTATA A CASA PRIMA DI OGNI DISEGNO.
-     `sottoNav()` comincia togliendo la `.testa-porta` del giro prima — e
-     dentro a quella riga c'è la nostra fila, perché ce l'ha messa lui. Al
-     secondo `render()` sparirebbe, e `sottoNav` non trovando nessun
-     `.sez-nav` marcherebbe la riga come «testa-porta-sola»: le linguette
-     scomparivano dalla schermata.
-     Basta pretendere che sia figlia DIRETTA del contenitore: se sta dentro a
-     una testa-porta, si riprende prima che quella venga buttata. */
-  if (gia) {
-    gia.className = chiede.classi;
-    if (gia.parentNode !== dove) dove.appendChild(gia);
-    return gia;
-  }
-  const f = document.createElement('div');
-  f.className = chiede.classi;
-  if (chiede.id) f.id = chiede.id;
-  dove.appendChild(f);
-  fileDi.set(dove, f);
-  return f;
-}
-
-function montaSchermo(quale: string, Schermata: Schermo, dove: HTMLElement): void {
+function disegnaIn(dove: HTMLElement, che: ReactNode): void {
   let r = radici.get(dove);
-  const primaVolta = !r;
   if (!r) { r = createRoot(dove); radici.set(dove, r); }
   const radice = r;
-  const chiede = LINGUE[quale] ? (LINGUE[quale] as () => Fila)() : null;
-
-  /* AL PRIMO MONTAGGIO SI DISEGNA DUE VOLTE, e c'è un motivo.
-     `createRoot(...).render()` la prima volta SVUOTA il contenitore: una fila
-     appesa prima se la porterebbe via. Quindi prima si lascia che React
-     riempia il contenitore, poi ci si appende la fila accanto, e si ridisegna
-     perché il portale ci finisca dentro. Tutt'e due i giri sono `flushSync`,
-     quindi fra l'uno e l'altro non c'è nessun disegno sullo schermo: chi
-     guarda non vede niente. Dal secondo montaggio in poi la fila c'è già —
-     spostata da `sottoNav`, ma c'è — e il giro è uno solo. */
-  if (primaVolta) {
-    flushSync(() => { radice.render(<StrictMode><Schermata fila={null} /></StrictMode>); });
-  }
-  const suaFila = fila(dove, chiede);
-  flushSync(() => { radice.render(<StrictMode><Schermata fila={suaFila} /></StrictMode>); });
+  flushSync(() => { radice.render(<StrictMode>{che}</StrictMode>); });
 }
 
 Object.keys(SCHERMI).forEach(function (quale) {
-  const Schermata = SCHERMI[quale] as Schermo;
-  registraSchermo(quale, function (dove) { montaSchermo(quale, Schermata, dove); });
+  const Schermata = SCHERMI[quale] as ComponentType;
+  registraSchermo(quale, function (dove) { disegnaIn(dove, <><TestaPorta vista={quale} Lingue={LINGUE[quale]} /><Schermata /></>); });
 });
 
 /* ================================================================
@@ -199,9 +134,7 @@ Object.keys(SCHERMI).forEach(function (quale) {
 
    Un pannello non vive quanto una schermata: si apre, si guarda, si chiude.
    Quindi niente radice tenuta da parte — se ne fa una all'apertura e la si
-   butta alla chiusura. Tenerla sarebbe anche peggio che inutile: `apriSheet`
-   riscrive `#sheet-corpo` con `innerHTML` ogni volta che apre qualcosa, e
-   una radice rimasta appesa punterebbe a nodi che non esistono più.
+   butta alla chiusura.
 
    `flushSync` perché chi apre il foglio si aspetta il contenuto in pagina
    subito dopo la chiamata: mette a fuoco, misura, scorre in cima.
@@ -241,13 +174,12 @@ function iscriviFoglio<K extends NomeFoglio>(quale: K): void {
 ganci.smontaFoglio = smontaFoglio;
 
 /* i pezzi fuori dalla schermata: una radice per contenitore, tenuta */
-const PEZZI: Record<NomePezzo, ComponentType> = { concentrazione: Concentrazione, benvenuto: Benvenuto };
+const PEZZI: Record<NomePezzo, ComponentType> = {
+  concentrazione: Concentrazione, benvenuto: Benvenuto, colonna: Colonna, barra: Barra, banda: BandaDemo,
+  messaggi: Messaggi, avviso: Avviso, 'testa-foglio': TestaFoglio, 'nota-rapida': NotaRapida
+};
 (Object.keys(PEZZI) as NomePezzo[]).forEach(function (quale) {
   const Pezzo = PEZZI[quale];
-  registraPezzo(quale, function (dove) {
-    let r = radici.get(dove);
-    if (!r) { r = createRoot(dove); radici.set(dove, r); }
-    const radice = r;
-    flushSync(() => { radice.render(<StrictMode><Pezzo /></StrictMode>); });
-  });
+  registraPezzo(quale, function (dove) { disegnaIn(dove, <Pezzo />); });
 });
+ganci.smontaPezzo = function (dove) { const r = radici.get(dove); if (r) { radici.delete(dove); r.unmount(); } };

@@ -3,12 +3,12 @@ import { useEffect, useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
 import type { Attivita, Stato } from '../../tipi/stato';
-import { illoInbox, illoLente } from '../../grafica/illustrazioni';
+import { IlloInbox, IlloLente } from '../../grafica/Illustrazioni';
 import { Riga, Segno } from '../../componenti/componenti';
 import { SceltaArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { Vuoto } from '../../componenti/Vuoto';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { toast } from '../../app/messaggi';
 import { aggiornaNav } from '../../app/navigazione';
@@ -167,7 +167,7 @@ function Risultati({ st, query, onVia }: { st: Stato; query: string; onVia: () =
   return <>
     <div className="lista-eti">{ris.length + (ris.length === 1 ? ' risultato' : ' risultati')}</div>
     {ris.length ? <div className="lista">{ris.map((b) => <RigaAttivita key={b.id} b={b} />)}</div>
-      : <Vuoto illo={illoLente} titolo="Nessun risultato." frase={'Nessuna attività contiene «' + query.trim() + '».'}
+      : <Vuoto illo={IlloLente} titolo="Nessun risultato." frase={'Nessuna attività contiene «' + query.trim() + '».'}
         tasto={<button className="btn" data-viaricerca="" onClick={onVia}>Cancella ricerca</button>} />}
   </>;
 }
@@ -180,7 +180,7 @@ export function DaFare({ st }: { st: Stato }) {
     return (<>
       <Nuova key="nuova" />
       <DalSecondBrain />
-      <div><Vuoto illo={illoInbox} titolo="Nessuna attività." frase={'Aggiungi un’attività' + (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.')} /></div>
+      <div><Vuoto illo={IlloInbox} titolo="Nessuna attività." frase={'Aggiungi un’attività' + (st.inbox.length ? ', o sistema le note in «Da sistemare».' : '.')} /></div>
       <div><Completate /></div>
     </>);
   }

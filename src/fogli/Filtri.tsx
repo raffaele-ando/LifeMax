@@ -2,11 +2,13 @@
 
    Un elenco di voci, una spunta su quella scelta, e toccarne una chiude il
    foglio. È il pannello più piccolo che esista qui dentro. */
+import { segnoNoto } from '../grafica/icone';
+import type { NomeSegno } from '../grafica/icone';
 import type { CSSProperties } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
-import { areaById } from '../app/righe';
+import { areaById } from '../app/aree';
 import { chiudiSheet } from '../app/fogli';
 
 /* `--c-area` è il colore dell'area: una proprietà personalizzata, che nel
@@ -16,7 +18,7 @@ type StileArea = CSSProperties & { '--c-area': string };
 /* una voce dell'elenco: la spunta (o il posto vuoto dov'è, così le righe
    restano allineate), il nome con la sua icona, e quante ce ne sono */
 function Voce({ id, ico, eti, n, scelto, onScegli }: {
-  id: string; ico: string; eti: string; n: number; scelto: boolean; onScegli: (id: string) => void;
+  id: string; ico: NomeSegno | 'area'; eti: string; n: number; scelto: boolean; onScegli: (id: string) => void;
 }) {
   const area = ico === 'area' ? areaById(id) : null;
   return (
@@ -26,7 +28,7 @@ function Voce({ id, ico, eti, n, scelto, onScegli }: {
         <span className="lista-corpo"><span className="lista-tit">
           {ico ? (
             <span className="tit-area" style={area ? { '--c-area': LM.coloreArea(area) } as StileArea : undefined}>
-              <Segno nome={area ? area.icona : ico} dim={13} />
+              <Segno nome={ico === 'area' ? segnoNoto(area ? area.icona : '') : ico} dim={13} />
             </span>
           ) : null}
           {eti}
@@ -49,7 +51,7 @@ export default function Filtri({ dopo }: { dopo?: (() => void) | undefined }) {
     chiudiSheet();
     if (dopo) dopo();
   };
-  const v = (id: string, ico: string, eti: string, n: number) =>
+  const v = (id: string, ico: NomeSegno | 'area', eti: string, n: number) =>
     <Voce key={id} id={id} ico={ico} eti={eti} n={n} scelto={schermo.att.area === id} onScegli={scegli} />;
 
   return (

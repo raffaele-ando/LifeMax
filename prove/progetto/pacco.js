@@ -115,8 +115,8 @@ try {
     ok('il Design lab resta fuori dal pezzo principale',
       testo.indexOf('Due colonne') < 0,
       'sessantun kilobyte analizzati a ogni avvio per una pagina in cui non entra quasi nessuno');
-    ok('ma c’è, in un pezzo suo', pezzi.some((f) => /^lab-.*\.js$/.test(f)),
-      pezzi.filter((f) => /^lab-/.test(f)).join(', ') || 'nessuno');
+    ok('ma c’è, in un pezzo suo', pezzi.some((f) => /^Vetrina-.*\.js$/.test(f)),
+      pezzi.filter((f) => /^Vetrina-/.test(f)).join(', ') || 'nessuno');
 
     /* LA NUVOLA VA A PRENDERE L'SDK DI FIREBASE DALLA RETE, e l'app
        funziona lo stesso senza — solo su questo dispositivo. Nel pezzo

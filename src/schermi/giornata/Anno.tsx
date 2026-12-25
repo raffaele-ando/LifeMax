@@ -5,7 +5,7 @@ import { giorno as comeGiorno } from '../../tipi/stato';
 import { presa } from '../../tipi/presa';
 import { Segno } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { scadInfo } from '../../app/tempo';
 import { setOrizzonte } from '../../app/viste/giornata';

@@ -1,5 +1,6 @@
 /* ADESSO: qual è la prossima cosa, a che punto è, e che cosa fanno i suoi tasti.
    La disegna schermi/adesso/. */
+import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
 import { flyXp } from '../../gesti/animazioni';
@@ -48,7 +49,7 @@ function distanza(q: number, prima: string, dopo: string): string {
      · più tardi      binario vuoto: il blocco c'è ma non è cominciato;
      · a un'ora, senza durata   un segno solo: è un istante;
      · quando vuoi    binario tratteggiato: nessun confine. */
-export interface StatoScena { parola: string; dett: string; cls: string; barra: string; quota: number; ico: string | null }
+export interface StatoScena { parola: string; dett: string; cls: string; barra: string; quota: number; ico: NomeSegno | null }
 export function statoScena(a: CosaAdesso, q: VoceAdesso): StatoScena {
   const ora = LM.oraDelGiorno(), da = a.min ?? 0, fine = a.fine ?? 0;
   switch (a.stato) {

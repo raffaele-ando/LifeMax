@@ -8,8 +8,8 @@
    Le impostazioni NON stanno qui dentro: da quando l'ingranaggio è in alto a
    destra su ogni schermata, un pulsante «Impostazioni» qui sarebbe un secondo
    modo di aprire la stessa porta. */
-import { Segno, Disegno } from '../componenti/componenti';
-import { GOOGLE_G } from '../grafica/icone';
+import { Segno } from '../componenti/componenti';
+import { Google } from '../grafica/Marchi';
 import { vociMenu } from '../app/viste/impostazioni';
 import { Salvataggio, usaAccount } from '../componenti/Salvataggio';
 import { chiudiSheet } from '../app/fogli';
@@ -51,7 +51,7 @@ function Account() {
     return (<>
       <button className="btn btn-accedi" id="menu-accedi" style={{ width: '100%', justifyContent: 'center' }}
         onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}>
-        <Disegno svg={GOOGLE_G(15)} /> Accedi con Google
+        <Google /> Accedi con Google
       </button>
       <div className="imp-nota">Accedi per avere i tuoi dati su tutti i dispositivi.</div>
     </>);

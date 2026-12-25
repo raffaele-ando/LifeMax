@@ -7,7 +7,7 @@ import { LM } from '../../dati/dati';
 import type { Attivita } from '../../tipi/stato';
 import { Segno } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { conAnnulla, toast } from '../../app/messaggi';
 import { aggiornaNav } from '../../app/navigazione';
 import { etichettaGiorno, scadInfo } from '../../app/tempo';

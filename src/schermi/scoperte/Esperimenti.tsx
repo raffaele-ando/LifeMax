@@ -8,11 +8,11 @@ import { LM } from '../../dati/dati';
 import type { Esperimento, Verso } from '../../tipi/stato';
 import { PrimaEDopo, fmtNum } from '../../grafica/Grafici';
 import type { EsitoProva } from '../../grafica/Grafici';
-import { illoFlask } from '../../grafica/illustrazioni';
+import { IlloFlask } from '../../grafica/Illustrazioni';
 import { Segno } from '../../componenti/componenti';
 import { SceltaArea } from '../../componenti/aree';
 import { Vuoto } from '../../componenti/Vuoto';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import type { ModuloEsperimento } from '../../app/stato';
 import { toast } from '../../app/messaggi';
@@ -139,7 +139,7 @@ export function Esperimenti() {
      sola, dentro il vuoto che spiega cosa manca */
   if (!lista.length) return (
     <div className="card">{spiega}{zona}
-      <div {...griglia}><Vuoto illo={illoFlask} titolo="Nessun esperimento." frase="Per esempio, verifica se fare sport al mattino ti aiuta a concentrarti."
+      <div {...griglia}><Vuoto illo={IlloFlask} titolo="Nessun esperimento." frase="Per esempio, verifica se fare sport al mattino ti aiuta a concentrarti."
         tasto={<button className="btn btn-primario" id="btn-primo-exp" onClick={apriModulo}><Segno nome="plus" /> Crea il primo esperimento</button>} /></div>
     </div>
   );

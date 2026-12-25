@@ -1,4 +1,5 @@
 /* LE FORME che esistono solo nel livello dati. Quelle salvate stanno in tipi/stato.ts. */
+import type { NomeSegno } from '../grafica/icone';
 import type { Giorno, GiornoSettimana, Mancata, Ora, PassoDi } from '../tipi/stato';
 
 /* ---------------------------------------------------------------- ADESSO
@@ -45,7 +46,7 @@ export interface VoceDiario {
   ts: number;
   tipo: 'registro' | 'azione' | 'checkin' | 'mattina' | 'sera' | 'settimana' | 'cattura' | 'cosa';
   /* le voci `cosa`: abitudini, timer, voti, sonno, scoperte, archivio… */
-  ico?: string;
+  ico?: NomeSegno;
   titolo?: string;
   sec?: string;
   /* la voce d'archivio dietro alla riga: si può rimettere al suo posto */

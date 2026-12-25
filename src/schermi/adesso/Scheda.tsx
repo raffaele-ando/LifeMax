@@ -4,7 +4,7 @@ import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { chiediMancata } from '../../app/viste/attivita';
 import { GIORNI_ORD } from '../../app/viste/abitudini';
 import { fattoAdesso, nonAdesso, scegliFuoco, statoScena } from '../../app/viste/adesso';

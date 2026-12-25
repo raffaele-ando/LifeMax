@@ -1,4 +1,5 @@
 /* IL DIARIO: scriverci una riga, e ricostruire la cronologia dai dati. */
+import type { NomeSegno } from '../grafica/icone';
 import { giorno } from '../tipi/stato';
 import type { Abitudine, Disfa, Giorno, VoceArchivio, VoceRegistro } from '../tipi/stato';
 import { puntoDiRitorno } from './annulla';
@@ -92,7 +93,7 @@ export function diario(giorniMax: number, tutto?: boolean, cerca?: string) {
   };
   var nomeArea = function (id: string | null | undefined) { var a = id ? areaDiAllora(id) : null; return a ? a.nome : ''; };
   var dove = function (k: string) { return /^\d{4}-\d\d-\d\d$/.test(k); };
-  var cosa = function (k: string, ts: number, ico: string, titolo: string, testo: string, piu?: Partial<VoceDiario>) {
+  var cosa = function (k: string, ts: number, ico: NomeSegno, titolo: string, testo: string, piu?: Partial<VoceDiario>) {
     if (dove(k)) agg(giorno(k), Object.assign({ ts: ts, tipo: 'cosa', ico: ico, titolo: titolo, testo: testo, imp: true } as VoceDiario, piu || {}));
   };
   /* le abitudini di ogni giorno, anche quelle eliminate: in una riga */

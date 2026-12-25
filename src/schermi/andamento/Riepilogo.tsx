@@ -4,7 +4,7 @@ import { LM } from '../../dati/dati';
 import { Costanza } from '../../grafica/Grafici';
 import { Riga, Segno } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { fmtOre } from '../../app/tempo';
 import { render } from '../../app/app';

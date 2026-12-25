@@ -6,7 +6,7 @@ import { LM } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { scordaBozza } from '../../app/bozze';
 import { toast } from '../../app/messaggi';
 import { render } from '../../app/app';

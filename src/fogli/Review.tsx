@@ -10,8 +10,8 @@
    roba. */
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
-import { html } from '../componenti/grezzo';
-import { illoLuna, vuoto } from '../grafica/illustrazioni';
+import { Vuoto } from '../componenti/Vuoto';
+import { IlloLuna } from '../grafica/Illustrazioni';
 
 export default function Review() {
   const righe = LM.tutteLeReview();
@@ -32,7 +32,7 @@ export default function Review() {
           ))}
         </div>
       ) : (
-        <div {...html(vuoto(illoLuna(), 'Nessuna riflessione.', 'Compaiono qui quando completi Fine giornata o il Bilancio della settimana.'))} />
+        <div><Vuoto illo={IlloLuna} titolo="Nessuna riflessione." frase="Compaiono qui quando completi Fine giornata o il Bilancio della settimana." /></div>
       )}
     </div>
   );

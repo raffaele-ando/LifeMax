@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { LM } from '../../dati/dati';
 import { countUp } from '../../gesti/animazioni';
-import { illoBarre } from '../../grafica/illustrazioni';
+import { IlloBarre } from '../../grafica/Illustrazioni';
 import { Segno } from '../../componenti/componenti';
 import { Vuoto } from '../../componenti/Vuoto';
 
@@ -31,7 +31,7 @@ export function Eroe() {
     const quante = LM.quanteFatte();
     return (
       <div className="card som">
-        <Vuoto illo={illoBarre} titolo="Dati non ancora sufficienti." frase={quante
+        <Vuoto illo={IlloBarre} titolo="Dati non ancora sufficienti." frase={quante
           ? 'Hai completato ' + quante + ' attività. La percentuale compare dopo il primo giorno concluso.'
           : 'Aggiungi un’attività a un giorno. Da domani qui vedi i risultati.'} />
       </div>

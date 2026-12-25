@@ -1,4 +1,5 @@
 /* GRAFICI: i check-in nel tempo e i minuti per area, sullo stesso periodo. */
+import { segnoNoto } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { Barre, PiuLinee } from '../../grafica/Grafici';
 import { Segno } from '../../componenti/componenti';
@@ -32,7 +33,7 @@ export function Tendenze() {
     <div className="card mt" style={{ '--i': 1 }}>
       <h2><Segno nome="tempospeso" /> Tempo per area</h2>
       <Barre id="hbar-minuti" unita="min" voci={LM.minutiSettimanaPerArea(periodo, fine).sort((a, b) => b.minuti - a.minuti)
-        .map((r) => ({ nome: r.area.nome, valore: r.minuti, colore: LM.coloreArea(r.area), icona: <Segno nome={r.area.icona} /> }))} />
+        .map((r) => ({ nome: r.area.nome, valore: r.minuti, colore: LM.coloreArea(r.area), icona: <Segno nome={segnoNoto(r.area.icona)} /> }))} />
     </div>
   </>;
 }

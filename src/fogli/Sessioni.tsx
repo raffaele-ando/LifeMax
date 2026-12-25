@@ -7,11 +7,11 @@
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
-import { areaById, areeAttive } from '../app/righe';
+import { areaById, areeAttive } from '../app/aree';
 import { etichettaGiorno, fmtOre } from '../app/tempo';
 import { Segno } from '../componenti/componenti';
-import { html } from '../componenti/grezzo';
-import { illoTimer, vuoto } from '../grafica/illustrazioni';
+import { Vuoto } from '../componenti/Vuoto';
+import { IlloTimer } from '../grafica/Illustrazioni';
 
 const PEZZO = 14;
 
@@ -53,7 +53,7 @@ export default function Sessioni() {
   const giorni: Giorno[] = LM.giorniConTempo();
   return (
     <div className="sc">
-      {giorni.length ? null : <div {...html(vuoto(illoTimer(), 'Nessuna sessione.', 'Avvia un timer da Oggi. Qui trovi le sessioni e i minuti.'))} />}
+      {giorni.length ? null : <div><Vuoto illo={IlloTimer} titolo="Nessuna sessione." frase="Avvia un timer da Oggi. Qui trovi le sessioni e i minuti." /></div>}
       {giorni.slice(0, quanti).map((g) => {
         const lista = LM.sessioniDi(g), prima = LM.minutiDiPrima(g);
         const tot = Object.values(LM.minutiDi(g)).reduce((n, x) => n + x, 0) + lista.reduce((n, x) => n + (x.areaId ? 0 : x.minuti || 0), 0);

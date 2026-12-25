@@ -19,7 +19,7 @@ import { Segno } from '../../componenti/componenti';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { usaCambioNativo } from '../../componenti/nativo';
-import { areaById, areaNuova } from '../../app/righe';
+import { areaById, areaNuova } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import type { Precisione } from '../../app/stato';
 import { conAnnulla, toast } from '../../app/messaggi';

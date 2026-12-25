@@ -1,5 +1,6 @@
 /* SCOPERTE — due sezioni: il registro di quello che hai capito su di te, e gli
    esperimenti. */
+import type { NomeSegno } from '../grafica/icone';
 import type { ReactNode } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
@@ -7,10 +8,10 @@ import { schermo } from '../app/stato';
 import { render } from '../app/app';
 import { Registro } from './scoperte/Registro';
 import { Esperimenti } from './scoperte/Esperimenti';
-import { areaNuova } from '../app/righe';
+import { areaNuova } from '../app/aree';
 
 function Linguetta({ id, ico, eti, quanti, attiva, onScegli }: {
-  id: string; ico: string; eti: ReactNode; quanti: number | null;
+  id: string; ico: NomeSegno; eti: ReactNode; quanti: number | null;
   attiva: boolean; onScegli: (id: string) => void;
 }) {
   return (

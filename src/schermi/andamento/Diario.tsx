@@ -1,15 +1,16 @@
 /* IL DIARIO: gli eventi giorno per giorno, e «Annulla» da lì. */
+import type { NomeSegno } from '../../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { VoceDiario } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
-import { illoDiario, illoLente } from '../../grafica/illustrazioni';
+import { IlloDiario, IlloLente } from '../../grafica/Illustrazioni';
 import { Segno } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
 import { Vuoto } from '../../componenti/Vuoto';
 import { usaCambioNativo } from '../../componenti/nativo';
-import { areaById } from '../../app/righe';
+import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { avviso, toast } from '../../app/messaggi';
 import { etichettaGiorno, oraDi } from '../../app/tempo';
@@ -34,7 +35,7 @@ function conAnnullaSulla(giorni: { eventi: VoceDiario[] }[]): Set<VoceDiario> {
 
 /* Nel diario ogni riga porta il segno della cosa di cui parla, gli stessi segni
    del resto dell'app: il registro si legge a colpo d'occhio. */
-const SEGNO_DI: Record<string, string> = { azione: 'target', abitudine: 'refresh', backlog: 'lista', inbox: 'inbox',
+const SEGNO_DI: Record<string, NomeSegno> = { azione: 'target', abitudine: 'refresh', backlog: 'lista', inbox: 'inbox',
   area: 'aree', giornata: 'giornata', focus: 'mirino', impostazioni: 'ingranaggio', dati: 'dati',
   /* due categorie e non una: si deve vedere da lontano se quella riga racconta
      una cosa che funziona o una che no */
@@ -43,7 +44,7 @@ const SEGNO_DI: Record<string, string> = { azione: 'target', abitudine: 'refresh
 const Sec = ({ children }: { children: ReactNode }) => <span className="diario-sec">{children}</span>;
 
 /* che segno, che testo, e se è una riga minore */
-function racconto(ev: VoceDiario): { ico: string; testo: ReactNode; minore?: boolean; ok?: boolean } {
+function racconto(ev: VoceDiario): { ico: NomeSegno; testo: ReactNode; minore?: boolean; ok?: boolean } {
   switch (ev.tipo) {
     case 'azione': return { ico: 'check', ok: true, testo: <>Completata · <b>{ev.testo}</b>{ev.mit ? <> <span className="tag-mit"><Segno nome="star" dim={11} />Priorità</span></> : null}</> };
     /* il check-in ha il suo segno (il battito): il fulmine è la nota rapida */
@@ -161,8 +162,8 @@ export function Diario() {
     <div className="card diario">
       <Testata primo={primo && primo.data} saltato={inizio > 0 || !!da} />
       {!giorni.length ? (cerca
-        ? <Vuoto key="q" illo={illoLente} titolo="Nessun risultato." frase={'Nessuna voce del Diario contiene «' + cerca + '».'} />
-        : <Vuoto key="v" illo={illoDiario} titolo="Il Diario è vuoto." frase="Qui trovi quello che fai, giorno per giorno." />
+        ? <Vuoto key="q" illo={IlloLente} titolo="Nessun risultato." frase={'Nessuna voce del Diario contiene «' + cerca + '».'} />
+        : <Vuoto key="v" illo={IlloDiario} titolo="Il Diario è vuoto." frase="Qui trovi quello che fai, giorno per giorno." />
       ) : <>
         {inizio > 0 ? <button className="lista-altre" id="diario-dopo" onClick={() => {
           const k = tutti[Math.max(0, inizio - 21)]; vaiAl(k && inizio > 21 ? k.data : '');

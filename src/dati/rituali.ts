@@ -1,4 +1,5 @@
 /* CHECK-IN, PIANO DEL GIORNO, FINE GIORNATA, BILANCIO DELLA SETTIMANA. */
+import type { NomeSegno } from '../grafica/icone';
 import { giorno } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
 import { fmtShort, todayKey, weekKey, weekdayShort } from './date';
@@ -54,7 +55,7 @@ export function valutaArea(areaId: string, voto: number, quando?: Giorno) {
    campo che non esiste */
 interface RigaReview {
   tipo: 'mattina' | 'sera' | 'settimana';
-  ico: string;
+  ico: NomeSegno;
   k: string;
   quando: string;
   campi: { eti: string; val: string }[];
