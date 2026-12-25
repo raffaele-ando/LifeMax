@@ -350,7 +350,7 @@ const CONTROLLI = `(function (conToken) {` + AIUTI + `
        --pagina del tema, e questa prova lo controlla.
    Le icone PNG/SVG in icone/ sono immagini, non codice, e non si leggono. */
 const ECCEZIONI_HEX = {
-  'src/grafica/icone.ts': ['#ea4335', '#4285f4', '#fbbc05', '#34a853']
+  'src/grafica/Marchi.tsx': ['#ea4335', '#4285f4', '#fbbc05', '#34a853']
 };
 function statico() {
   const RAMO = path.join(import.meta.dirname, '..', '..');

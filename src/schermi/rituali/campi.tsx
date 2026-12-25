@@ -33,8 +33,8 @@ export function Campo({ id, chiave, eti, salvato, largo, segnaposto, testi, scop
   const gia = !!scoperta && LM.load().lezioni.some((l) => l.verso === scoperta.verso && l.testo.toLowerCase() === pulito.toLowerCase());
   return <>
     <label className="campo" htmlFor={id}>{eti}</label>
-    {largo ? <textarea id={id} value={testo} onChange={cambia} />
-      : <input type="text" id={id} value={testo} placeholder={segnaposto} onChange={cambia} />}
+    {largo ? <textarea id={id} defaultValue={testo} onInput={cambia} />
+      : <input type="text" id={id} defaultValue={testo} placeholder={segnaposto} onInput={cambia} />}
     {scoperta ? <button className="btn btn-mini" id={scoperta.id} hidden={!pulito || gia} onClick={tieni}>
       <Segno nome={scoperta.verso === 'si' ? 'funziona' : 'nonFunziona'} /> Salva in Scoperte</button> : null}
   </>;
