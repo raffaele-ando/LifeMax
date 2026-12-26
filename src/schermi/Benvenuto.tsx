@@ -29,7 +29,7 @@ const DIFFICOLTA: { id: Difficolta; ico: NomeSegno; nome: string; desc: string; 
     consiglio: 'Il timer alterna 25 minuti di lavoro e 5 di pausa.' },
   { id: 'costanza', ico: 'flame', nome: 'Essere costante', desc: 'Inizio bene, poi smetto dopo qualche giorno.', parti: 'rituali',
     consiglio: 'Inizia dai rituali: un minuto al mattino e due la sera, ogni giorno.' },
-  { id: 'ricordare', ico: 'bolt', nome: 'Ricordarmi le cose', desc: 'Idee e impegni mi sfuggono.', parti: 'inbox',
+  { id: 'ricordare', ico: 'nota', nome: 'Ricordarmi le cose', desc: 'Idee e impegni mi sfuggono.', parti: 'inbox',
     consiglio: 'Quando ti viene in mente qualcosa, tocca «+» e scrivi una nota. La sistemi dopo.' },
   { id: 'capire', ico: 'flask', nome: 'Capire cosa funziona', desc: 'Non so cosa mi aiuta davvero.', parti: 'plancia',
     consiglio: 'In Andamento vedi come vanno le tue aree. Dopo qualche giorno puoi provare un esperimento.' }
@@ -86,7 +86,7 @@ function Porta({ onInizia }: { onInizia: () => void }) {
         </div>
       </main>
       <section className="bv-perche" aria-label="Cosa fa LifeMax">
-        <Perche ico="bolt" tit="Aggiungi note in un secondo" testo="Salvi una nota con un tocco. Decidi dopo cosa farne." />
+        <Perche ico="nota" tit="Aggiungi note in un secondo" testo="Salvi una nota con un tocco. Decidi dopo cosa farne." />
         <Perche ico="target" tit="Un’attività alla volta" testo="Vedi la prossima attività, non un elenco lungo." />
         <Perche ico="flask" tit="Scopri cosa ti aiuta" testo="Piccoli esperimenti sui tuoi dati, non sulle medie degli altri." />
       </section>

@@ -1692,8 +1692,9 @@ function spia(): void {
   el.setAttribute('aria-label', t);
   el.setAttribute('aria-expanded', 'false');
   /* l'aspetto sta nel foglio di stile (`#lm-spia-cloud`), coi token */
-  el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-    '<path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z"/><path d="M3 3l18 18"/></svg><span hidden></span>';
+  /* la nuvola delle icone (strumenti/segni/disegna.ts) con la barra di «spento» */
+  el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.67" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M7.6 19C4.9 19 3 17.2 3 14.7c0-2.2 1.5-3.9 3.6-4.3C7.2 7.3 9.5 5 12.5 5c3.1 0 5.5 2.2 5.9 5.2 1.6.6 2.6 2.1 2.6 3.9 0 2.8-1.9 4.9-4.6 4.9zM3.5 3.5l17 17"/></svg><span hidden></span>';
   const sp = el.querySelector('span');
   if (sp) sp.textContent = t;
   el.addEventListener('click', function () {

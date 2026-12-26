@@ -5,6 +5,7 @@
    file di questa cartella sono già pronti quando il suo corpo gira. */
 import { LM } from '../dati/dati';
 import { avviaScorrimento } from '../gesti/scorri';
+import { avviaIcone } from '../gesti/icone';
 import { nascondiSuggerimento } from '../grafica/suggerimento';
 import { presa } from '../tipi/presa';
 import { avviaAccount, bandaDemo } from './account';
@@ -359,6 +360,7 @@ export function avvia(): void {
   /* lo sfoglio di lato: gli si dice come si riconosce «c'è qualcosa aperto
      sopra», che è l'unica cosa dell'app che gli serve sapere */
   avviaScorrimento(qualcosaSopra);
+  avviaIcone();
   /* si segna la visita PRIMA del disegno e si tiene da parte quella di prima:
      è l'unico modo di sapere se in mezzo c'è stata una notte */
   mettiVistoPrima(LM.segnaVisto());

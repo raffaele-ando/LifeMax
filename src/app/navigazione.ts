@@ -43,13 +43,13 @@ export const VISTE: Vista[] = [
      modi di rispondere alla domanda che uno si fa davvero — «questa cosa a
      me funziona?». L'altro è dirlo e basta, e quello è il modo che si usa
      novantacinque volte su cento. Il nome della pagina è la domanda; il
-     segno è il verdetto, e la beuta resta il segno degli esperimenti là
-     dentro. */
-  { id: 'esperimenti', nome: 'Scoperte', icona: 'funziona', gruppo: 'secondaria', livello: 'extra' },
+     segno è una bussola; i pollici restano al verdetto e la beuta agli
+     esperimenti, là dentro. */
+  { id: 'esperimenti', nome: 'Scoperte', icona: 'scoperte', gruppo: 'secondaria', livello: 'extra' },
   { id: 'scienza',     nome: 'Basi scientifiche',      icona: 'atom',      gruppo: 'secondaria', livello: 'extra' },
   /* stanza a parte: dieci vestiti per gli stessi elementi, da confrontare
      per scegliere la base grafica di tutto il sito */
-  { id: 'lab',         nome: 'Design lab',  breve: 'Lab', icona: 'palette',  gruppo: 'secondaria', livello: 'extra' }
+  { id: 'lab',         nome: 'Design lab',  breve: 'Lab', icona: 'schermoGrande',  gruppo: 'secondaria', livello: 'extra' }
 ];
 /* le 4 destinazioni quotidiane nella tab bar mobile; le altre primarie
    (es. Giornata) e le secondarie stanno nel menu "Altro" */
@@ -68,20 +68,21 @@ export interface Porta {
   id: string;
   nome: string;
   icona: NomeSegno;
-  viste: { id: string; eti: string }[];
+  /* `icona` solo dove la linguetta non è la porta: due cose diverse, due icone */
+  viste: { id: string; eti: string; icona?: NomeSegno }[];
   anche?: string[];
   nascosta?: boolean;
 }
 
 const GRUPPI: Porta[] = [
   { id: 'oggi', nome: 'Oggi', icona: 'target', viste: [
-    { id: 'oggi', eti: 'Adesso' }, { id: 'giornata', eti: 'La giornata' }, { id: 'rituali', eti: 'Rituali' }
+    { id: 'oggi', eti: 'Adesso', icona: 'adesso' }, { id: 'giornata', eti: 'La giornata' }, { id: 'rituali', eti: 'Rituali' }
   ] },
   { id: 'inbox', nome: 'Attività', icona: 'lista', viste: [
     { id: 'inbox', eti: 'Attività' }
   ] },
   { id: 'plancia', nome: 'Andamento', icona: 'dashboard', viste: [
-    { id: 'plancia', eti: 'Riepilogo' }, { id: 'esperimenti', eti: 'Scoperte' }
+    { id: 'plancia', eti: 'Riepilogo', icona: 'riepilogo' }, { id: 'esperimenti', eti: 'Scoperte' }
   ],
     /* Queste due appartengono alla porta ma NON stanno fra le linguette:
        si leggono una volta e poi mai più, e una linguetta che non si tocca

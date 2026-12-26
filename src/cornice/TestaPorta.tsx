@@ -36,7 +36,7 @@ export function TestaPorta({ vista: v, Lingue }: { vista: string; Lingue?: Compo
           const vi = vistaById(x.id), qui = x.id === v;
           /* un rituale da fare adesso lo dice un punto sulla sua linguetta */
           return <a key={x.id} className={qui ? 'attivo' : ''} href={'#/' + x.id} aria-current={qui ? 'page' : undefined}>
-            <span className="seg-ico"><Segno nome={vi && vi.icona} />{x.id === 'rituali' && !qui && !statoRituale(ritualeDellOra()).fatto ? <span className="att-badge att-badge-punto" aria-label="C’è un rituale da completare" /> : null}</span>
+            <span className="seg-ico"><Segno nome={x.icona || (vi && vi.icona)} acceso={qui} />{x.id === 'rituali' && !qui && !statoRituale(ritualeDellOra()).fatto ? <span className="att-badge att-badge-punto" aria-label="C’è un rituale da completare" /> : null}</span>
             <span className="seg-eti">{x.eti}</span></a>;
         })}
       </nav> : Lingue ? <Lingue /> : null}

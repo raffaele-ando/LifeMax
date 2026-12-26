@@ -68,10 +68,10 @@ export default function VoceGiornata({ k, id, tipo, spuntabile }: PropVoceGiorna
       </div>
       <div className="gr ig-azioni">
         {az ? <>
-          <button className="gr-riga gr-agg ig-indietro" onClick={() => { LM.azioneInBacklog(id); toast(e.passoDi ? 'Passo rimosso dal giorno. Resta nel progetto.' : 'Attività spostata in «Da fare».', 0, 'lista'); chiudi(); }}><Segno nome="lista" />{e.passoDi ? ' Rimuovi dal giorno' : ' Sposta in Da fare'}</button>
+          <button className="gr-riga gr-agg ig-indietro" onClick={() => { LM.azioneInBacklog(id); toast(e.passoDi ? 'Passo rimosso dal giorno. Resta nel progetto.' : 'Attività spostata in «Da fare».', 0, 'lista'); chiudi(); }}><Segno nome="daFare" />{e.passoDi ? ' Rimuovi dal giorno' : ' Sposta in Da fare'}</button>
           <button className="gr-riga gr-agg gr-rosso ig-rimuovi" onClick={() => { conAnnulla('Attività rimossa da oggi.', 'trash', () => { LM.rimuoviAzione(id); }); chiudi(); }}><Segno nome="trash" /> Elimina</button>
         </> : <>
-          <button className="gr-riga gr-agg ig-salta" onClick={() => { LM.saltaGiornoAbitudine(id, k); toast('Attività rimossa da questo giorno.', 0, 'x'); chiudi(); }}><Segno nome="x" /> Salta {giorno.toLowerCase()}</button>
+          <button className="gr-riga gr-agg ig-salta" onClick={() => { LM.saltaGiornoAbitudine(id, k); toast('Attività rimossa da questo giorno.', 0, 'x'); chiudi(); }}><Segno nome="salta" /> Salta {giorno.toLowerCase()}</button>
           <button className="gr-riga gr-agg gr-rosso ig-finequi" onClick={() => {
             const h = LM.load().abitudini.find((x) => x.id === id);
             LM.impostaPeriodoAbitudine(id, h ? h.da : null, k);

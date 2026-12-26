@@ -1,59 +1,38 @@
-# Il pacco dei segni
+# Le icone
 
-1776 icone, ferme qui e mai spedite al browser.
+Le disegniamo noi, tutte, in **`disegna.ts`**: un programma, non un disegno a occhio.
+Cerchi, riquadri, calendari e nuvole sono lo stesso pezzo ovunque compaiano. Le regole
+stanno in testa al file, il perché in `docs/design.md`, «Le icone».
 
-Sono di [Lucide](https://lucide.dev) (licenza ISC, il testo sta in
-`LICENZA-lucide.txt`): griglia 24px, tratto 2, terminali arrotondati — le
-stesse scelte dei segni che LifeMax aveva già disegnati a mano, per cui i
-due insiemi stanno insieme senza stridere.
+## Aggiungerne una
 
-## A che serve tenerlo qui
-
-Il problema che risolve non è «mancano le icone». È questo: quando serve un
-significato nuovo e il set ne ha solo ottanta, la strada breve è riusare
-quello che sembra più vicino. Così `check` è finito a dire insieme «fatto»,
-«scelto fra tanti» e «salvato», e `clock` a dire un'ora, una durata e
-«aspetta, non ci sono abbastanza dati». Con il pacco a portata di mano
-prenderne uno nuovo costa mezzo minuto, e la strada breve smette di essere
-la più breve.
-
-## Come si usa
-
-Cercare, per parola (le parole del pacco sono in inglese):
+1. una riga in `DISEGNI`, in `disegna.ts`;
+2. che cosa vuol dire, in `SENSO` (`src/grafica/icone.ts`): una cosa sola;
+3. come si muove, in `src/gesti/icone.ts`: `STATI` se resta accesa, `SCENE` se no;
+4. poi, sempre:
 
 ```sh
-node strumenti/segni/cerca.ts orologio        # niente: prova in inglese
-node strumenti/segni/cerca.ts clock
-node strumenti/segni/cerca.ts deadline calendar
-```
-
-Per ogni candidato dice se è **già preso** e con che significato: così non
-si sceglie due volte la stessa figura per due cose diverse.
-
-Portarne uno dentro l'app:
-
-```sh
-node strumenti/segni/prendi.ts calendar-clock scadenza "una data entro cui"
-```
-
-Scrive il tracciato in `src/grafica/icone.ts`, in fondo, con accanto da dove
-viene e che cosa vuol dire. Quel commento non è decorazione: `cerca.mjs` lo
-legge per dire «già preso», e `prove/design/icone.ts` per controllare che ogni
-segno abbia un significato e che nessun significato sia scritto due volte.
-
-Dopo, sempre:
-
-```sh
+node strumenti/segni/disegna.ts
 node prove/design/icone.ts
+node prove/design/icone-in-moto.ts
 ```
+
+E guardarla: a 13 e 18 px, a riposo e accesa, accanto a quelle con cui divide lo schermo.
 
 ## Cosa NON fare
 
-- Non aggiungere una voce a `PATHS` a mano: senza il commento di provenienza
-  il segno diventa invisibile ai due controlli qui sopra.
-- Non caricare `lucide.json` nel browser. Sono 360 kB per ottanta segni usati:
-  `src/grafica/icone.ts` ne pesa venti e contiene solo quelli che servono.
-- Non riusare un segno «che ci sta abbastanza». Costa meno prenderne uno.
+- Non toccare i disegni dentro `src/grafica/icone.ts`: li riscrive `disegna.ts`.
+- Non usare una che «ci sta abbastanza» per una cosa nuova: la prova si ferma.
+
+## La libreria di Lucide
+
+`lucide.json` contiene 1776 segni di [Lucide](https://lucide.dev) (licenza ISC, in
+`LICENZA-lucide.txt`). Fino a dicembre 2026 parte delle icone veniva da lì. Adesso serve
+solo a vedere come altri hanno risolto una figura, e non arriva mai al browser:
+
+```sh
+node strumenti/segni/cerca.ts clock
+```
 
 ## Aggiornare il pacco
 
@@ -61,11 +40,6 @@ node prove/design/icone.ts
 npm pack lucide-static && tar xzf lucide-static-*.tgz
 node strumenti/segni/aggiorna.ts ./package
 ```
-
-I segni già presi restano dove sono: `src/grafica/icone.ts` è un file a sé e non
-si rigenera. Se un tracciato cambia a monte, cambia solo per chi lo prende da
-quel momento in poi — e se un segno che stiamo usando sparisce dal pacco,
-`aggiorna.mjs` lo dice subito invece di lasciarlo scoprire a chi lo cerca.
 
 ## La forma degli angoli
 

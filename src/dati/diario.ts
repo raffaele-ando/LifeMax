@@ -136,7 +136,7 @@ export function diario(giorniMax: number, tutto?: boolean, cerca?: string) {
     if (a.mancata) {
       var mc = a.mancata, q = QUANTO_FATTO.find(function (x) { return x.id === mc.quanto; }), pq = PERCHE_MANCATA.find(function (x) { return x.id === mc.perche; });
       cosa(a.data, mc.ts && dayKey(new Date(mc.ts)) === a.data ? mc.ts : alle(a.data, a.ora, 20), 'annulla', q ? q.eti : 'Non completata', a.testo, { sec: [pq ? pq.eti.toLowerCase() : '', mc.nota || ''].filter(Boolean).join(': '), areaId: a.areaId });
-    } else if (tutto && a.data < oggiK) cosa(a.data, alle(a.data, a.ora, 20), 'lista', 'Non completata', a.testo, { imp: false, areaId: a.areaId });
+    } else if (tutto && a.data < oggiK) cosa(a.data, alle(a.data, a.ora, 20), 'daFare', 'Non completata', a.testo, { imp: false, areaId: a.areaId });
   });
   s.lezioni.forEach(function (l) { if (l.creata) cosa(dayKey(new Date(l.creata)), l.creata, l.verso === 'si' ? 'funziona' : 'nonFunziona', 'Scoperta', l.testo); });
   s.esperimenti.forEach(function (e) { if (e.inizioBaseline) cosa(e.inizioBaseline, alle(giorno(e.inizioBaseline), null, 9), 'flask', 'Esperimento, inizio', e.nome); });

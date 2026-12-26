@@ -257,7 +257,7 @@
 
   /* la freccia delle tendine: un'immagine, quindi niente var() dentro —
      ce n'è una per tema, del colore di --testo-3 */
-  --freccia-tendina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e6370' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --freccia-tendina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235e6370' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5.8 9l6.2 6.2L18.2 9'/%3E%3C/svg%3E");
 
   /* quanto pesa il velo sotto un pannello in questo tema */
   --velo-forza: 45%;
@@ -446,7 +446,7 @@
   --rampa-3: var(--oro-72);
   --rampa-4: var(--oro-86);
 
-  --freccia-tendina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23979797' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --freccia-tendina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23979797' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5.8 9l6.2 6.2L18.2 9'/%3E%3C/svg%3E");
 
   /* al buio un'ombra chiara non esiste: nera, e più forte */
   --e1: 0 1px 2px color-mix(in srgb, var(--nero) 50%, transparent);

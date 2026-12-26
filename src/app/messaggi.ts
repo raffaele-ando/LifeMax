@@ -113,7 +113,7 @@ export function conAnnulla(testo: string, icona: NomeSegno, fai: () => void): vo
   fai();
   const cambio = LM.cambioDa(foto);
   toast(testo, 0, icona, { eti: 'Annulla', fai: function () {
-    if (!LM.disfa(cambio)) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
+    if (!LM.disfa(cambio)) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'avviso'); return; }
     render();
     toast('Ripristinato.', 0, 'annulla');
   } });

@@ -36,7 +36,7 @@ export default function Giornata() {
     <div className="segmenti mini-seg sotto-seg" id="orizz-nav">
       {SCALE.map((x) => (
         <button key={x.id} data-orizz={x.id} className={quale === x.id ? 'attivo' : ''} onClick={() => setOrizzonte(x.id)}>
-          <span className="seg-ico"><Segno nome={x.ico} dim={13} /></span>
+          <span className="seg-ico"><Segno nome={x.ico} dim={13} acceso={x.id === quale} /></span>
           <span className="seg-eti">{x.eti}</span>
         </button>
       ))}

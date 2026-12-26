@@ -16,7 +16,7 @@ const MOSTRA = 4;
 type Esito = 'azione' | 'backlog' | 'scarta';
 const PORTE: { fai: Esito; ico: NomeSegno; che: string; nota: string; piu: string }[] = [
   { fai: 'azione', ico: 'target', che: 'Oggi', nota: 'da fare oggi', piu: ' sm-porta-si' },
-  { fai: 'backlog', ico: 'lista', che: 'Da fare', nota: 'da fare più avanti', piu: '' },
+  { fai: 'backlog', ico: 'daFare', che: 'Da fare', nota: 'da fare più avanti', piu: '' },
   { fai: 'scarta', ico: 'trash', che: 'Scarta', nota: 'non serve', piu: ' sm-porta-no' }
 ];
 
@@ -75,7 +75,7 @@ export function DaSistemare({ st }: { st: Stato }) {
 
     if (esito === 'scarta') { conAnnulla('Nota scartata.', 'trash', fatto); return; }
     toast(esito === 'azione' ? 'Nota aggiunta a Oggi.' : 'Attività aggiunta a «Da fare».',
-      LM.XP_EVENTI.triage, esito === 'azione' ? 'arrowRight' : 'lista');
+      LM.XP_EVENTI.triage, esito === 'azione' ? 'arrowRight' : 'daFare');
     fatto();
   };
 

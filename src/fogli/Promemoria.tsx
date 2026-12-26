@@ -52,7 +52,7 @@ function Stato({ rifai }: { rifai: () => void }) {
   const spegni = () => { metti(true); void P.spegni().then(() => { toast('Promemoria spenti.', 0, 'campanaOff'); fine(); }); };
   return (
     <div className={'prom-stato' + (acceso ? ' on' : st === 'bloccati' ? ' prom-bloccato' : '')} id="prom-stato">
-      <span className="prom-stato-ico"><Segno nome={acceso ? 'campana' : 'campanaOff'} dim={26} /></span>
+      <span className="prom-stato-ico"><Segno nome="campana" dim={26} acceso={acceso} /></span>
       <div className="prom-stato-testo"><b>{acceso ? 'Accesi' : st === 'bloccati' ? 'Notifiche bloccate' : st.charAt(0).toUpperCase() + st.slice(1)}</b>
         {testo ? <span>{testo}</span> : null}</div>
       {st === 'accesi' ? <button className="btn btn-mini" id="imp-prom-off" disabled={occupato} onClick={spegni}><Segno nome="campanaOff" /> Spegni</button> : null}

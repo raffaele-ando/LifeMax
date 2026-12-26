@@ -151,6 +151,49 @@ modo, cioè che niente galleggiava. Una scheda sta *sulla* pagina: la separa un
 filo. L'ombra resta dov'è un'informazione — questa cosa sta sopra a quella, e
 sotto ci torni.
 
+## Le icone
+
+Le disegniamo noi, tutte, in un programma solo: `strumenti/segni/disegna.ts`. Prima
+erano due famiglie accostate, 64 a mano e 39 di Lucide, con misure e curve diverse.
+Lucide così com'è è stata provata il 25 dicembre 2026 e scartata da chi usa l'app.
+
+**Il disegno**
+
+- Nate per 11 e 13 px, le misure più usate, e poi ingrandite. A 13 px la linea è 2,3
+  unità su 24: due linee vicine stanno ad almeno 4,2, se no si impastano.
+- Linea sola. Un angolo solo, con la curva dell'app. Le cose uguali sono lo stesso pezzo.
+- Il centro si controlla a occhio e non solo col compasso: il primo bersaglio di
+  «Oggi» era centrato nei numeri e storto da vedere.
+- **Un'icona, una cosa.** Lo tiene fermo `prove/design/icone.ts`, che legge i nomi delle
+  voci: Andamento e Riepilogo avevano lo stesso disegno.
+- L'icona di un'area non scende sotto 13: può essere una figura fitta.
+- Prima di entrare, un'icona si mostra **senza nome** a chi non sa che cos'è. Se dice
+  un'altra cosa, si cambia idea, non si ritocca.
+
+**Due stati**
+
+- In barra, linguette e interruttori l'icona ha una forma a riposo e una accesa, che
+  resta: la freccia piantata nel bersaglio, il sole pieno. Così la voce attiva non si
+  riconosce solo dal colore (WCAG 1.4.1).
+- **Accesa vuol dire una piccola parte piena o in più.** A riposo il pieno non c'è mai:
+  sembrerebbe selezionata.
+- Le azioni (esporta, elimina, salta) si muovono e tornano com'erano: se restassero
+  accese sembrerebbero ancora in corso.
+
+**Il movimento** (`src/gesti/icone.ts`)
+
+- Si muove la parte che dice che cosa fa, non tutta l'icona. Una freccia corre sulla sua
+  linea, dove punta: in «Abitudini» le due frecce si scambiano il posto lungo l'anello.
+- Una breve rincorsa, il gesto, l'assestamento. Nessun pezzo salta: si parte da dove ci
+  si trova, anche cambiando idea a metà.
+- Una alla volta, solo dopo un tocco, mai all'apertura di una schermata e mai in ciclo.
+  Chi si spegne ci mette 200 ms, senza scena.
+- Con «Animazioni» spente o «riduci movimento» lo stato cambia lo stesso, da fermo.
+- **Costo:** durano da 0,7 a 1,2 secondi. Nielsen Norman Group consiglia 100–500 ms, e
+  Apple di non animare quello che si tocca spesso. È una scelta di chi usa l'app; in
+  cambio la pagina cambia subito e non aspetta mai l'icona.
+- **Costo:** ogni icona nuova va disegnata, invece che presa già pronta.
+
 ## Le illustrazioni
 
 Una famiglia sola (`src/grafica/Illustrazioni.tsx`), nata dal sole di «Oggi» e dai

@@ -61,11 +61,11 @@ export type NomeTimer = 'avvio' | 'blocco' | 'pomodoro' | 'libero';
 export const TIPI_TIMER: Record<NomeTimer, TipoTimer> = {
   avvio:    { nome: 'Avvio rapido', min: 5,  eti: '5 min',  ico: 'play', poi: 25,
               dice: '5 minuti, poi altri 25 in automatico.' },
-  blocco:   { nome: 'Sessione',        min: 25, eti: '25 min', ico: 'clock',
+  blocco:   { nome: 'Sessione',        min: 25, eti: '25 min', ico: 'sessione',
               dice: 'Un tempo di lavoro con una durata fissa.' },
-  pomodoro: { nome: 'Pomodoro',         min: 25, pausa: 5, ico: 'refresh',
+  pomodoro: { nome: 'Pomodoro',         min: 25, pausa: 5, ico: 'pomodoro',
               dice: '25 minuti di lavoro e 5 di pausa, a ripetizione.' },
-  libero:   { nome: 'Cronometro',       min: 0,  ico: 'durata',
+  libero:   { nome: 'Cronometro',       min: 0,  ico: 'cronometro',
               dice: 'Conta il tempo finché non lo fermi.' }
 };
 
@@ -290,7 +290,7 @@ export function passoTimer(): void {
       fine: ora + t.durata * 60000, ciclo: (t.ciclo || 1) + 1 }, io));
     if (qui) {
       festeggia('leggero');
-      toast('Pausa finita. Inizia la sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'refresh');
+      toast('Pausa finita. Inizia la sessione ' + ((t.ciclo || 1) + 1) + '.', 0, 'pomodoro');
       avvisoFuori('Pausa finita', 'Inizia una nuova sessione.');
     }
     disegnaConcentrazione(); render();

@@ -35,7 +35,7 @@ function conAnnullaSulla(giorni: { eventi: VoceDiario[] }[]): Set<VoceDiario> {
 
 /* Nel diario ogni riga porta il segno della cosa di cui parla, gli stessi segni
    del resto dell'app: il registro si legge a colpo d'occhio. */
-const SEGNO_DI: Record<string, NomeSegno> = { azione: 'target', abitudine: 'refresh', backlog: 'lista', inbox: 'inbox',
+const SEGNO_DI: Record<string, NomeSegno> = { azione: 'target', abitudine: 'refresh', backlog: 'daFare', inbox: 'inbox',
   area: 'aree', giornata: 'giornata', focus: 'mirino', impostazioni: 'ingranaggio', dati: 'dati',
   /* due categorie e non una: si deve vedere da lontano se quella riga racconta
      una cosa che funziona o una che no */
@@ -51,7 +51,7 @@ function racconto(ev: VoceDiario): { ico: NomeSegno; testo: ReactNode; minore?: 
     case 'checkin': return { ico: 'polso', testo: <>Check-in · energia <b>{ev.energia}</b> · concentrazione <b>{ev.focus}</b> · umore <b>{ev.umore}</b></> };
     case 'mattina': return { ico: 'sun', testo: <>Piano del giorno{ev.intenzione ? <> · <Sec>{ev.intenzione}</Sec></> : null}</> };
     case 'sera': return { ico: 'moon', testo: <>Fine giornata{ev.vittoria ? <> · <Sec>{'andata bene: ' + ev.vittoria}</Sec></> : null}{ev.blocco ? <> · <Sec>{'ostacolo: ' + ev.blocco}</Sec></> : null}</> };
-    case 'settimana': return { ico: 'calendar', testo: <>Bilancio della settimana{ev.imparato ? <> · <Sec>{ev.imparato}</Sec></> : null}</> };
+    case 'settimana': return { ico: 'bilancio', testo: <>Bilancio della settimana{ev.imparato ? <> · <Sec>{ev.imparato}</Sec></> : null}</> };
     case 'registro': return { ico: SEGNO_DI[ev.cat || ''] || 'lista', minore: !ev.imp, testo: <span className="diario-log">{ev.testo}</span> };
     case 'cosa': return { ico: ev.ico || 'lista', minore: !ev.imp, testo: <>{ev.titolo} · {ev.imp ? <b>{ev.testo}</b> : ev.testo}{ev.sec ? <> · <Sec>{ev.sec}</Sec></> : null}</> };
     default: return { ico: 'inbox', testo: <>Annotato · <b>{ev.testo}</b></> };
@@ -86,7 +86,7 @@ function Evento({ ev, padrone }: { ev: VoceDiario; padrone: boolean }) {
       </div>
       {ev.arc ? <button className="btn btn-mini btn-ghost diario-rimetti" data-rimetti={ev.arc} onClick={() => {
         const fatto = LM.ripristinaArchivio(ev.arc || '');
-        render(); toast(fatto ? 'Voce ripristinata.' : 'Questa voce è già presente.', 0, fatto ? 'check' : 'aiuto');
+        render(); toast(fatto ? 'Voce ripristinata.' : 'Questa voce è già presente.', 0, fatto ? 'check' : 'avviso');
       }}>Ripristina</button> : null}
       {mostra ? <button className="diario-annulla" data-annulla={ev.ts} data-tipo={ev.chiave ? ev.tipoDisfa || ev.tipo : undefined} data-chiave={ev.chiave || undefined}
         aria-label="Annulla" title="Annulla questa modifica" onClick={annulla}><Segno nome="annulla" dim={13} /><span className="da-eti">Annulla</span></button> : null}
@@ -194,12 +194,12 @@ function annullaDalDiario(ts: number, etichetta: string, tipo?: string, chiave?:
      solo quello che l'annulla ha cambiato (V4-01) */
   const conRipeti = (fai: () => boolean) => {
     const foto = LM.fotografa();
-    if (!fai()) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
+    if (!fai()) { toast(LM.motivoRifiuto() || 'Questa modifica non si può più annullare.', 0, 'avviso'); return; }
     const cambio = LM.cambioDa(foto);
     render();
     toast('Annullato.', 0, 'annulla', { eti: 'Ripeti', fai: () => {
       if (!LM.disfa(cambio, 'Ripetuta la modifica: «' + etichetta + '»')) {
-        toast(LM.motivoRifiuto() || 'Questa modifica non si può più ripetere.', 0, 'aiuto'); return;
+        toast(LM.motivoRifiuto() || 'Questa modifica non si può più ripetere.', 0, 'avviso'); return;
       }
       render();
       toast('Ripristinato.', 0, 'check');
@@ -207,7 +207,7 @@ function annullaDalDiario(ts: number, etichetta: string, tipo?: string, chiave?:
   };
   if (tipo && chiave) { conRipeti(() => LM.annullaRecord(tipo, chiave)); return; }
   const punto = LM.puntoDiRitorno(ts);
-  if (!punto) { toast('Questa modifica non si può più annullare.', 0, 'aiuto'); return; }
+  if (!punto) { toast('Questa modifica non si può più annullare.', 0, 'avviso'); return; }
   const fallo = () => { conRipeti(() => LM.tornaAlPunto(ts, etichetta)); };
   /* l'ultima cosa fatta si annulla senza chiedere: non tocca nient'altro */
   if (!punto.dopo) { fallo(); return; }

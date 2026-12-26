@@ -6,6 +6,8 @@
 import fs from 'fs';
 import path from 'path';
 import { RAMO, tuttoIlCodice } from '../comune/dove.ts';
+import { DISEGNI, disegnoFinito, pezziDi } from '../../strumenti/segni/disegna.ts';
+import { SCENE, STATI } from '../../src/gesti/icone.ts';
 const ico = fs.readFileSync(path.join(RAMO, 'src', 'grafica', 'icone.ts'), 'utf8');
 /* TUTTO src, e non un elenco di file: da quando le schermate sono componenti
    un `ICO('flame')` sta in venti file invece di tre, e un elenco scritto a
@@ -55,6 +57,16 @@ segni.forEach((d, n) => { if (!perDisegno.has(d)) perDisegno.set(d, []); perDise
 const gemelli = [...perDisegno.values()].filter(v => v.length > 1);
 ok('nessun disegno esiste sotto due nomi', gemelli.length === 0,
   gemelli.map(v => v.join('=')).join(', ') || 'nessuno');
+
+/* una famiglia sola: i disegni nascono tutti da `strumenti/segni/disegna.ts`, con gli
+   stessi pezzi e le stesse regole. Uno ritoccato a mano in icone.ts si vede qui. */
+const stonati = [...new Set([...segni.keys(), ...Object.keys(DISEGNI)])].filter((n) => !DISEGNI[n] || segni.get(n) !== disegnoFinito(n));
+ok('i disegni sono quelli della fonte (node strumenti/segni/disegna.ts)', stonati.length === 0, stonati.join(', ') || segni.size + ' icone');
+/* il movimento si aggancia ai pezzi per numero: un pezzo in più o in meno lo sposterebbe */
+const scollati = Object.keys(DISEGNI).filter((n) => { const k = pezziDi(n); return STATI[n] ? STATI[n].length !== k : SCENE[n] ? Math.max(...SCENE[n]().flatMap((t) => t.p)) >= k : true; });
+ok('ogni icona ha il suo movimento, e i pezzi tornano', scollati.length === 0, scollati.join(', ') || 'tutte');
+const persi = [...Object.keys(STATI), ...Object.keys(SCENE)].filter((n) => !DISEGNI[n]);
+ok('nessun movimento senza icona', persi.length === 0, persi.join(', ') || 'nessuno');
 
 /* 2. tutti i nomi usati esistono, e tutti i segni servono a qualcosa */
 const usati = new Set();
@@ -211,6 +223,25 @@ console.log('');
 const larghi = [...usi.entries()].filter(function (e) { return !generici.has(e[0]) && e[1].frasi.size >= TETTO; });
 ok('nessun segno preciso accanto a ' + TETTO + ' frasi diverse', larghi.length === 0,
   larghi.map(function (e) { return e[0] + ' (' + e[1].frasi.size + ': ' + [...e[1].frasi].sort().join(', ') + ')'; }).join(' — ') || 'nessuno');
+
+/* 8. LA STESSA ICONA SU DUE COSE. «Andamento» e «Riepilogo» avevano lo stesso disegno, e
+      nessuno dei controlli di sopra lo vedeva: guardano il codice accanto all'icona, non i
+      nomi delle voci. Qui si raccolgono le voci (pagine, linguette, righe, tipi) con la loro
+      icona. Due nomi sulla stessa icona vanno dichiarati qui sotto, e solo se la cosa è la
+      stessa detta in due modi. */
+const STESSA_COSA: Record<string, string[]> = {
+  aiuto: ['primi passi', 'guida'], aree: ['aree', 'area predefinita', 'per area'], durata: ['timer', 'sessioni del timer'],
+  target: ['oggi', 'una cosa alla volta'], sparkles: ['dati di esempio', 'rimuovi dati di esempio', 'carica dati di esempio'],
+  play: ['avvio rapido', 'iniziare'], user: ['profilo', 'account'], clock: ['senza orario', 'più tardi'],
+  flask: ['esperimenti', 'capire cosa funziona'], mirino: ['concentrazione', 'mantenere la concentrazione'],
+  dashboard: ['andamento', 'panoramica']   /* la seconda è il nome che ha nel laboratorio */
+};
+const voci = new Map();
+const voce = (n, t) => { if (!segni.has(n) || !t) return; const k = t.toLowerCase().replace(/^la /, '').trim(); if (!voci.has(n)) voci.set(n, new Set()); voci.get(n).add(k); };
+for (const m of sorgenti.matchAll(/<[A-Z][^<>]*?>/g)) { const i = /\bico="(\w+)"/.exec(m[0]), t = /\b(?:eti|testo)="([^"]+)"/.exec(m[0]); if (i && t && t[1].length < 32) voce(i[1], t[1]); }
+for (const m of sorgenti.matchAll(/\{[^{}]*\bico(?:na)?: '(\w+)'[^{}]*/g)) { const t = /\b(?:eti|nome|parola): '([^']+)'/.exec(m[0]); if (t) voce(m[1], t[1]); }
+const doppie = [...voci.entries()].filter(([n, v]) => v.size > 1 && ![...v].every((x: any) => (STESSA_COSA[n] || []).includes(x)));
+ok('nessuna icona su due cose diverse', doppie.length === 0 && voci.size > 30, doppie.map(([n, v]) => n + ' (' + [...v].join(', ') + ')').join(' — ') || voci.size + ' icone con un nome accanto');
 
 /* (il controllo che gli strumenti di `strumenti/segni/` puntino a file che esistono
    stava qui, ed è passato a `prove/progetto/riferimenti.ts`: là dentro vale per tutte

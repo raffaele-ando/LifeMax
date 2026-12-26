@@ -43,7 +43,7 @@ export default function Concentrazione() {
         <div className="conc-altri">
           {musica ? <button className="btn btn-mini btn-ghost" id="conc-musica" onClick={() => apriMusica(musica)}><Segno nome="cuffie" /> Musica</button> : null}
           {/* il nuovo prende il posto di questo: i minuti fatti restano */}
-          <button className="btn btn-mini btn-ghost" id="conc-cambia" onClick={() => scegliTimer(t.azioneId, t.areaId, t.testo, undefined, true)}><Segno nome="refresh" /> Cambia timer</button>
+          <button className="btn btn-mini btn-ghost" id="conc-cambia" onClick={() => scegliTimer(t.azioneId, t.areaId, t.testo, undefined, true)}><Segno nome="durata" /> Cambia timer</button>
         </div>
       </div>
     </div>

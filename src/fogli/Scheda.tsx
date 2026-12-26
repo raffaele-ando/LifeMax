@@ -59,7 +59,7 @@ function Passo({ b, st, onRidisegna }: { b: Attivita; st: UnPasso; onRidisegna: 
       <span className="lista-corpo">
         <span className="lista-tit">{st.testo}</span>
         {inAg ? <span className="lista-sub">pianificato per {etichettaGiorno(inAg.data).toLowerCase()}
-          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'lista'); onRidisegna(); }}>togli</button></span> : null}
+          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'daFare'); onRidisegna(); }}>togli</button></span> : null}
       </span>
       {st.done ? null : (
         <button className="icona-btn" data-stepquando={st.id} title="Scegli il giorno"
@@ -182,7 +182,7 @@ export default function Scheda({ id }: { id: string }) {
         </label>
       </div>
 
-      <div className="lista-eti"><Segno nome="lista" dim={11} />Passi{av ? <> <span>{av.fatti + ' di ' + av.tot}</span></> : null}</div>
+      <div className="lista-eti"><Segno nome="daFare" dim={11} />Passi{av ? <> <span>{av.fatti + ' di ' + av.tot}</span></> : null}</div>
       <div className="lista">
         {(b.steps || []).map((st) => <Passo key={st.id} b={b} st={st} onRidisegna={ridisegna} />)}
         <form className="lista-riga sc-agg" id="sc-passo-add" onSubmit={aggiungiPasso}>
@@ -257,10 +257,10 @@ export default function Scheda({ id }: { id: string }) {
         {b.mancata ? (
           <button className="lista-riga sc-riga sc-tocca" id="sc-rimetti" onClick={() => {
             LM.togliMancata(b.id);
-            toast('Attività spostata in «Da fare».', 0, 'riprova');
+            toast('Attività spostata in «Da fare».', 0, 'daFare');
             ridisegna();
           }}>
-            <span className="sc-eti"><Segno nome="riprova" /> Sposta in «Da fare»</span>
+            <span className="sc-eti"><Segno nome="daFare" /> Sposta in «Da fare»</span>
             <span className="sc-val">{etichettaQuanto(b.mancata)}</span>
           </button>
         ) : (

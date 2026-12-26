@@ -53,8 +53,8 @@ export interface StatoScena { parola: string; dett: string; cls: string; barra: 
 export function statoScena(a: CosaAdesso, q: VoceAdesso): StatoScena {
   const ora = LM.oraDelGiorno(), da = a.min ?? 0, fine = a.fine ?? 0;
   switch (a.stato) {
-    case 'scelta': return { parola: 'Scelta da te', dett: a.min != null ? 'In programma alle ' + fmtMin(da) : 'Quando vuoi', cls: 'ora', barra: 'scelta', quota: 1, ico: 'target' };
-    case 'corso': return { parola: 'Adesso', dett: fmtMin(da) + ' → ' + fmtMin(fine) + ' · restano ' + Math.max(0, fine - ora) + ' min', cls: 'ora', barra: 'corso', ico: 'target',
+    case 'scelta': return { parola: 'Scelta da te', dett: a.min != null ? 'In programma alle ' + fmtMin(da) : 'Quando vuoi', cls: 'ora', barra: 'scelta', quota: 1, ico: 'scelto' };
+    case 'corso': return { parola: 'Adesso', dett: fmtMin(da) + ' → ' + fmtMin(fine) + ' · restano ' + Math.max(0, fine - ora) + ' min', cls: 'ora', barra: 'corso', ico: 'adesso',
       quota: Math.max(0.02, Math.min(1, (ora - da) / Math.max(1, fine - da))) };
     case 'ritardo': return { parola: 'In ritardo', dett: 'Prevista alle ' + fmtMin(da) + distanza(ora - fine, '', ' fa'), cls: 'ritardo', barra: 'ritardo', quota: 1, ico: 'avviso' };
     case 'programmata': return { parola: 'Più tardi', dett: 'Alle ' + fmtMin(da) + (q.durata ? ' · ' + q.durata + ' min' : '') + distanza(da - ora, 'tra ', ''), cls: 'dopo', barra: q.durata ? 'dopo' : 'punto', quota: 0, ico: 'clock' };

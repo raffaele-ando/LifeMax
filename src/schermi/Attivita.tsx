@@ -21,7 +21,7 @@ function Linguetta({ id, ico, eti, n, attiva, onScegli }: {
 }) {
   return (
     <button data-att={id} className={attiva ? 'attivo' : ''} onClick={() => onScegli(id)}>
-      <span className="seg-ico"><Segno nome={ico} /></span>
+      <span className="seg-ico"><Segno nome={ico} acceso={attiva} /></span>
       <span className="seg-eti">{eti}</span>
       {n ? <span className="att-badge">{n}</span> : null}
     </button>
@@ -41,7 +41,7 @@ export function LingueAttivita() {
   return (
     <div id="att-tabs" className={'segmenti sez-nav tabs-fisse' + (n ? '' : ' tabs-due') + ' att-tabs'}>
       {n ? <Linguetta id="sistemare" ico="inbox" eti="Da sistemare" n={n} attiva={quale === 'sistemare'} onScegli={vai} /> : null}
-      <Linguetta id="dafare" ico="lista" eti="Da fare" n={s.backlog.length} attiva={quale === 'dafare'} onScegli={vai} />
+      <Linguetta id="dafare" ico="daFare" eti="Da fare" n={s.backlog.length} attiva={quale === 'dafare'} onScegli={vai} />
       <Linguetta id="abitudini" ico="refresh" eti="Abitudini" n={LM.abitudiniDiOggi().filter((h) => !h.fatti[LM.todayKey()]).length} attiva={quale === 'abitudini'} onScegli={vai} />
     </div>
   );

@@ -28,7 +28,7 @@ function SchedaCostanza() {
      in mezza riga riempiva un terzo della sua scheda */
   return (
     <div className="card" style={{ '--i': 1 }}>
-      <h2><Segno nome="trendUp" /> Costanza</h2>
+      <h2><Segno nome="costanza" /> Costanza</h2>
       <SfogliaTempo id="costanza-nav" da={da} a={fine} prima={da > LM.primoGiorno()} dopo={indietro > 0} onVai={(v) => vai(indietro + v)} />
       <div id="heatmap" ref={dove}>{sett ? <Costanza giorni={giorni} /> : null}</div>
     </div>
@@ -97,7 +97,7 @@ export function Riepilogo() {
         qui: in Rituali sarebbero una porta sul passato in mezzo alle cose da
         fare adesso */}
     <div className="lista mt">
-      <Riga mestiere="porta" id="riep-review" ico="archivio" eti="Riflessioni passate" valore={riviste ? String(riviste) : ''} onClick={apriArchivioReview} />
+      <Riga mestiere="porta" id="riep-review" ico="riflessioni" eti="Riflessioni passate" valore={riviste ? String(riviste) : ''} onClick={apriArchivioReview} />
       <Riga mestiere="porta" id="riep-tempo" ico="durata" eti="Sessioni del timer" valore={minuti ? fmtOre(minuti) + ' oggi' : ''} onClick={apriSessioni} />
       <Riga mestiere="porta" id="riep-aree" ico="aree" eti="Aree" onClick={apri('aree')} />
       <Riga mestiere="porta" id="riep-grafici" ico="trendUp" eti="Grafici" onClick={apri('andamento')} />

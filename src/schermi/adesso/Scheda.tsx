@@ -47,12 +47,12 @@ function Comandi({ a, q }: { a: CosaAdesso; q: VoceAdesso }) {
   const dopo = a.stato === 'programmata';
   return <>
     <div className="focus-primaria">
-      {dopo ? <button className="btn btn-primario btn-grande" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="target" dim={18} /> Inizia adesso</button>
+      {dopo ? <button className="btn btn-primario btn-grande" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="adesso" dim={18} /> Inizia adesso</button>
         : <button className="btn btn-ok btn-grande" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" dim={18} /> Fatto</button>}
     </div>
     <div className="focus-secondarie">
       {dopo ? <button className="btn btn-mini" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" /> Fatto</button>
-        : timerDiQuesta(q.id) ? <button className="btn btn-mini" id="btn-concentra" key="torna" onClick={apriConcentrazione}><Segno nome="target" /> Torna al timer</button>
+        : timerDiQuesta(q.id) ? <button className="btn btn-mini" id="btn-concentra" key="torna" onClick={apriConcentrazione}><Segno nome="durata" /> Torna al timer</button>
           : <button className="btn btn-mini" id="btn-timer" key="timer" data-min={minutiTimer(q)} onClick={avviaTimer(q)}><Segno nome="play" /> Timer</button>}
       {q.tipo === 'abitudine' ? <button className="btn btn-mini btn-ghost" id="btn-salta" onClick={() => nonAdesso(q)}>Salta oggi <Segno nome="salta" /></button> : <>
         <button className="btn btn-mini btn-ghost" id="btn-nonora" onClick={() => nonAdesso(q)}>Più tardi <Segno nome="rimanda" /></button>

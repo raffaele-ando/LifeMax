@@ -25,7 +25,7 @@ function CartaOggi({ h, oggi }: { h: Abitudine; oggi: Giorno }) {
         onClick={(e) => { feedbackSpunta(e, LM.completaAbitudine(h.id), 'Abitudine completata', 'flame'); render(); }}><Segno nome="check" dim={13} /></button>
       <button className="ab-apri" data-abdett={h.id} onClick={() => apriDettaglioAbitudine(h.id, render)}>
         <span className="ab-nome">{h.testo}</span>
-        <span className="ab-sub">{ora ? <><b className="ab-ora">{ora}</b><span className="ab-punto">·</span></> : null}<Segno nome={segnoNoto(ar.icona)} dim={11} />{ar.nome}
+        <span className="ab-sub">{ora ? <><b className="ab-ora">{ora}</b><span className="ab-punto">·</span></> : null}<Segno nome={segnoNoto(ar.icona)} dim={13} />{ar.nome}
           {serie > 0 ? <span className="ab-serie"><Segno nome="flame" dim={11} piu="fiamma" />{serie}</span> : null}</span>
       </button>
     </div>

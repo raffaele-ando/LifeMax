@@ -34,7 +34,7 @@ function Vuota({ finita }: { finita: boolean }) {
     <div className="focus-azioni-riga">
       {finita ? <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="sera" onClick={() => vaiAlRituale('sera')}><Segno nome="moon" dim={18} /> Fine giornata</button> : <>
         <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina" onClick={() => vaiAlRituale('mattina')}><Segno nome="sun" dim={18} /> Piano del giorno</button>
-        <button className="btn btn-mini btn-ghost" data-vai="inbox" onClick={() => { location.hash = '#/inbox'; }}><Segno nome="inbox" /> Scegli dalle attività</button>
+        <button className="btn btn-mini btn-ghost" data-vai="inbox" onClick={() => { location.hash = '#/inbox'; }}><Segno nome="lista" /> Scegli dalle attività</button>
       </>}
     </div>
     <div className="focus-agg"><RigaAggiunta id="agg-rapida" segnaposto="Nuova attività" onInvio={(testo) => { LM.aggiungiAzione(testo, areaNuova(), { mit: LM.serveMit() }); render(); }} /></div>
@@ -49,7 +49,7 @@ function Poi({ voci }: { voci: Azione[] }) {
       {voci.map((a) => { const ar = areaById(a.areaId); return (
         <div className="lista-riga casa-riga" key={a.id}><Spunta a={a} />
           <button className="lista-apri" data-fa-fuoco={a.id} onClick={() => scegliFuoco(a.id)}><span className="lista-corpo"><span className="lista-tit">{a.testo}</span>
-            <span className="lista-sub"><SegnoArea area={ar} dim={11} piu="tit-area" />{ar.nome + (a.ora ? ' · ' + a.ora : '')}</span></span></button></div>
+            <span className="lista-sub"><SegnoArea area={ar} dim={13} piu="tit-area" />{ar.nome + (a.ora ? ' · ' + a.ora : '')}</span></span></button></div>
       ); })}
     </div></div>
   );

@@ -70,6 +70,10 @@ genera le chiavi, in un browser vero).
   cinque pannelli che si aprono da dentro «Impostazioni» devono avere un tasto
   che porta scritto il nome del posto da cui vieni e che ti riporta lì — non
   che chiude tutto. Prima non c'era: si chiudeva e si riapriva.
+- **design/icone-in-moto.ts** — le icone nell'app vera, col browser. Ogni pezzo resta
+  nel disegno, a riposo e acceso; le frecce non escono dal loro percorso; finita la scena
+  l'icona è com'era; tocchi veloci non si accumulano; niente si muove da solo, né con le
+  animazioni spente.
 - **design/icone.ts** — un segno, una cosa. Non guarda i pixel: legge il codice.
   Nessun disegno esiste sotto due nomi; nessun segno è invocato senza
   esistere né disegnato senza servire; un'icona delle aree non è mai anche

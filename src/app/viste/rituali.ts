@@ -48,7 +48,7 @@ export const RITUALI: Rituale[] = [
   { id: 'registro',  ico: 'ritmo',    nome: 'Sonno e pasti', quando: 'giorno' },
   { id: 'checkin',   ico: 'polso',    nome: 'Check-in',               quando: 'giorno' },
   { id: 'sera',      ico: 'moon',     nome: 'Fine giornata',          quando: 'giorno' },
-  { id: 'settimana', ico: 'calendar', nome: 'Bilancio della settimana', quando: 'ogni tanto' }
+  { id: 'settimana', ico: 'bilancio', nome: 'Bilancio della settimana', quando: 'ogni tanto' }
 ];
 export function ritualeDellOra() {
   var ora = new Date().getHours();

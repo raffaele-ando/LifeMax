@@ -20,7 +20,7 @@ export function Settimana() {
   const salva = () => {
     const xp = LM.salvaReviewSettimana({ vittorie: detto('w-vittorie'), blocchi: detto('w-blocchi'), imparato: detto('w-imparato'), prossima: detto('w-prossima') });
     scordaBozza(chiave);
-    toast('Bilancio della settimana salvato', xp, 'calendar');
+    toast('Bilancio della settimana salvato', xp, 'bilancio');
     if (xp) { festa(); schermo.ritualiAperti = null; location.hash = '#/oggi'; }
     render();
   };

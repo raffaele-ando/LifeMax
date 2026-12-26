@@ -57,7 +57,7 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
         {gia ? (
           <button className="btn btn-mini btn-ghost" id="qp-togli" onClick={() => {
             LM.azioneInBacklog(gia.id);
-            toast('Passo rimosso dal giorno.', 0, 'lista');
+            toast('Passo rimosso dal giorno.', 0, 'daFare');
             chiudiSheet(); aggiornaNav(); render();
           }}><Segno nome="x" dim={13} /> Rimuovi dal giorno ({etichettaGiorno(gia.data).toLowerCase()})</button>
         ) : null}

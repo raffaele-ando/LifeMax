@@ -240,6 +240,9 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
    blocco, che l'altezza in pixel ce l'ha in mano. */
 .tl-grid-mini .tl-blk-t { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--righe, 3); line-clamp: var(--righe, 3); overflow: hidden; font-size: var(--f-micro); line-height: var(--i-display); font-weight: var(--peso-forte); }
 .tl-grid-mini .tl-blk { align-items: stretch; }
+/* un pasto qui è solo la sua icona, in un blocco che può essere alto quanto lei: in mezzo,
+   se no la tazza della colazione resta tagliata sotto */
+.tl-grid-mini .tl-blk-pasto { align-items: center; padding-block: 0; }
 
 /* mese: calendario a "calore" + mattoncini per area */
 /* `minmax(0, 1fr)` e non `1fr`, in tutte e due le griglie: `1fr` vuol dire

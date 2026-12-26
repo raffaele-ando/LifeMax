@@ -21,7 +21,7 @@ export const Scuro: Interfaccia = {
           <button className="k7-btn k7-pieno"><Segno nome="plus" dim={15} />Aggiungi</button>
         </header>
         <section className="k7-ades">
-          <span className="k7-eti"><Segno nome="bolt" dim={13} />Adesso · {C.mitTra}</span>
+          <span className="k7-eti"><Segno nome="nota" dim={13} />Adesso · {C.mitTra}</span>
           <h2>{C.mit}</h2>
           <p>{C.mitOra} · {C.mitArea}</p>
           <div className="k7-azioni">

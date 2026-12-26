@@ -50,7 +50,7 @@ function Nuova() {
       const g = comeGiorno(s.quando);
       LM.backlogInOggi(nuova.id, g);
       toast('«' + testo + '» pianificata ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
-    } else toast('«' + testo + '» aggiunta a «Da fare».', 0, 'lista');
+    } else toast('«' + testo + '» aggiunta a «Da fare».', 0, 'daFare');
     scegli('');
     aggiornaNav(); render();
   };
@@ -83,7 +83,7 @@ function DalSecondBrain() {
         return (
           <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={pr ? pr.titolo : undefined} coda={<>
             <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Ignora</button>
-            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Attività aggiunta a «Da fare».', 0, 'lista'); aggiornaNav(); }}>Aggiungi</button>
+            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Attività aggiunta a «Da fare».', 0, 'daFare'); aggiornaNav(); }}>Aggiungi</button>
           </>} />
         );
       })}
@@ -110,7 +110,7 @@ function Completate() {
         return <Riga key={v.id} mestiere="ferma" titolo={b.testo}
           sotto={new Date(v.ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) + (n ? ' · ' + n + (n === 1 ? ' passo' : ' passi') : '')}
           coda={<button className="btn btn-mini btn-ghost" data-riapri={v.id} onClick={() => {
-            LM.ripristinaArchivio(v.id); toast('Attività riaperta.', 0, 'lista'); aggiornaNav(); render();
+            LM.ripristinaArchivio(v.id); toast('Attività riaperta.', 0, 'daFare'); aggiornaNav(); render();
           }}>Riapri</button>} />;
       }) : null}
     </div>

@@ -48,11 +48,11 @@ export function Fascia({ a, q }: { a: CosaAdesso; q: VoceAdesso }) {
       {!ab && (a.stato === 'corso' || a.stato === 'ritardo') ? <div className="fuoco-mancata"><button className="btn-mancata" id="btn-mancata" onClick={() => chiediMancata(q.id, q.testo)}>Non completata</button></div> : null}
       <div className={'fascia-barra fascia-' + (dopo ? 'dopo' : a.stato === 'ritardo' ? 'ritardo' : 'ora')}>
         {dopo ? <>
-          <button className="fascia-primo" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="target" dim={18} /><b>Inizia adesso</b></button>
+          <button className="fascia-primo" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="adesso" dim={18} /><b>Inizia adesso</b></button>
           {slot('btn-fatto', 'Segna come fatta', 'check', (t) => fattoAdesso(q, t))}
         </> : <>
           <button className="fascia-primo" id="btn-fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" dim={18} /><b>Fatto</b></button>
-          {timerDiQuesta(q.id) ? slot('btn-concentra', 'Torna al timer', 'target', apriConcentrazione) : slot('btn-timer', 'Timer', 'play', avviaTimer(q), minutiTimer(q))}
+          {timerDiQuesta(q.id) ? slot('btn-concentra', 'Torna al timer', 'durata', apriConcentrazione) : slot('btn-timer', 'Timer', 'play', avviaTimer(q), minutiTimer(q))}
         </>}
         {ab ? slot('btn-salta', 'Salta oggi', 'salta', () => nonAdesso(q)) : slot('btn-nonora', 'Rimanda a più tardi', 'rimanda', () => nonAdesso(q))}
       </div>

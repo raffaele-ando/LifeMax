@@ -102,7 +102,7 @@ export function tutteLeReview(): RigaReview[] {
       { eti: 'Cosa hai imparato', val: v.imparato },
       { eti: 'Prossima settimana', val: v.prossima }
     ]);
-    if (campi.length) out.push({ tipo: 'settimana', ico: 'calendar', k: k, quando: 'Settimana del ' + fmtShort(giorno(k)), campi: campi });
+    if (campi.length) out.push({ tipo: 'settimana', ico: 'bilancio', k: k, quando: 'Settimana del ' + fmtShort(giorno(k)), campi: campi });
   });
   out.sort(function (a, b) { return a.k < b.k ? 1 : (a.k > b.k ? -1 : 0); });
   return out;

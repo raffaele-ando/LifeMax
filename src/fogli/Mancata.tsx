@@ -67,7 +67,7 @@ export default function Mancata({ id, testo, dopo }: PropMancata) {
       <div className="lista-eti"><Segno nome="durata" dim={11} />Quanto hai completato</div>
       <Chips id="mancata-quanto" voci={LM.QUANTO_FATTO} attributo="data-quanto"
         scelto={quanto} onScegli={(v) => { scelte.current.quanto = v; setQuanto(v); }} />
-      <div className="lista-eti"><Segno nome="aiuto" dim={11} />Motivo</div>
+      <div className="lista-eti"><Segno nome="motivo" dim={11} />Motivo</div>
       <Chips id="mancata-perche" voci={LM.PERCHE_MANCATA} attributo="data-perche"
         scelto={perche} onScegli={(v) => { scelte.current.perche = v; setPerche(v); }} />
       <div className="sc-gruppo"><label className="sc-campo"><span>Nota (facoltativa)</span>

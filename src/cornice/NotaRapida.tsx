@@ -8,7 +8,7 @@ function Campo() {
   const salva = () => { if (rif.current) salvaCattura(rif.current.value); };
   return (
     <div className="corpo-cattura" id="corpo-cattura">
-      <Segno nome="bolt" dim={18} />
+      <Segno nome="nota" dim={18} />
       <input type="text" id="input-cattura" placeholder="Scrivi una nota" aria-label="Scrivi una nota" autoComplete="off" enterKeyHint="done" ref={rif}
         onInput={(e) => metti(!e.currentTarget.value.trim())} onKeyDown={(e) => { if (e.key === 'Enter') salva(); if (e.key === 'Escape') chiudiCattura(); }} />
       {/* col dito non c'è nessun tasto Invio a portata; con niente da salvare non si

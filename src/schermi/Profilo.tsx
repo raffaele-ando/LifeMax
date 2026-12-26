@@ -25,7 +25,7 @@ export default function Profilo() {
   const numeri: [string, string, string][] = [
     ['flame', String(LM.streak().corrente), 'giorni di fila'],
     ['check', String(LM.quanteFatte()), 'attività fatte in tutto'],
-    ['trendUp', bil.messe ? Math.round(bil.tasso * 100) + '%' : '—', 'fatte negli ultimi 30 giorni']
+    ['costanza', bil.messe ? Math.round(bil.tasso * 100) + '%' : '—', 'fatte negli ultimi 30 giorni']
   ];
 
   return (<>

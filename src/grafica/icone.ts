@@ -37,173 +37,131 @@
      righe sotto a dire un'altra cosa.
 
    DA DOVE VENGONO
-   Una parte è disegnata qui. Il resto viene da Lucide (ISC, vedi
-   strumenti/segni/LICENZA-lucide.txt): stessa griglia, stesso tratto, stessa idea di
-   disegno, e accanto a ognuno c'è scritto da quale segno del pacco arriva.
-   Il pacco intero — 1776 segni — sta in segni/, e nel browser non arriva
-   mai: si cerca con `node strumenti/segni/cerca.ts <parola>` e si porta dentro con
-   `node strumenti/segni/prendi.ts <nome-lucide> <nomeNostro> "che cosa vuol dire"`.
-   Così quando serve un significato nuovo la risposta è prenderne uno nuovo,
-   che costa mezzo minuto, invece di riusare quello che sembra più vicino.
+   Le disegna `strumenti/segni/disegna.ts`, che riscrive `PATHS` qui sotto: non si toccano
+   a mano. Ogni disegno è a pezzi numerati (`data-p`): li muove `src/gesti/icone.ts`.
    ============================================================ */
 import { presa } from '../tipi/presa';
 
-/* I TRACCIATI SONO DATI, non codice: li scrive `strumenti/segni/prendi.ts`. Il nome
+/* I TRACCIATI SONO DATI, non codice: li scrive `strumenti/segni/disegna.ts`. Il nome
    però è un tipo (`NomeSegno`): un segno che non esiste non compila. */
 const PATHS = {
-  /* navigazione */
-  target: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.4" fill="currentColor" stroke="none"/>',
-  dashboard: '<rect x="3" y="3" width="7.2" height="9.4" rx="2"/><rect x="13.8" y="3" width="7.2" height="5.4" rx="2"/><rect x="13.8" y="11.6" width="7.2" height="9.4" rx="2"/><rect x="3" y="15.6" width="7.2" height="5.4" rx="2"/>',
-  sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
-  moon: '<path d="M20.2 14.2A8.3 8.3 0 1 1 9.8 3.8a6.8 6.8 0 0 0 10.4 10.4z"/>',
-  inbox: '<path d="M21 12.6V17a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-4.4M3 12.6 5.6 5A2 2 0 0 1 7.5 3.6h9A2 2 0 0 1 18.4 5L21 12.6M3 12.6h5l1.6 2.8h4.8l1.6-2.8h5"/>',
-  flask: '<path d="M9.4 3h5.2M10.2 3v5.6l-5.5 9.3A1.8 1.8 0 0 0 6.3 20.6h11.4a1.8 1.8 0 0 0 1.6-2.7l-5.5-9.3V3"/><path d="M7.4 14.4h9.2"/>',
-  atom: '<circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.2" ry="3.9"/><ellipse cx="12" cy="12" rx="9.2" ry="3.9" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.2" ry="3.9" transform="rotate(120 12 12)"/>',
-
-  /* ---------- i segni delle aree ----------
-     Questi nominano un pezzo di vita, e servono SOLO come icona di un'area.
-     Fuori da qui non vogliono dire niente, e per il motivo opposto nessuno
-     dei segni di sistema (la stella della priorità, la fiamma della serie,
-     il fulmine della cattura, la provetta degli esperimenti) può finire
-     nella scelta di un'area: l'icona di un'area comparirebbe accanto alla
-     stessa figura che, due righe sopra, vuol dire un'altra cosa. */
-  book: '<path d="M4.5 19.2V5.6A2.6 2.6 0 0 1 7.1 3h12.4v15.4H7.1a2.6 2.6 0 0 0-2.6 2.6 2.6 2.6 0 0 0 2.6 2.6h12.4v-2.6"/><path d="M8.6 7.2h6.8"/>',
-  heart: '<path d="M12 20.4 4.3 13a4.9 4.9 0 0 1 6.9-6.9l.8.8.8-.8a4.9 4.9 0 0 1 6.9 6.9z"/><path d="M6.6 12.4h2.6l1.3-2.4 2 4.4 1.4-2h3"/>',
-  users: '<circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.8c.8-3.2 3.3-4.9 6.2-4.9s5.4 1.7 6.2 4.9"/><circle cx="17.2" cy="9.2" r="2.6"/><path d="M17.8 15.2c2.1.4 3.4 1.8 3.9 4.1"/>',
-  wallet: '<path d="M19 7.5V6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H19a2 2 0 0 0 2-2v-8.5a2 2 0 0 0-2-2zM3 6.5C3 7.9 4.1 9 5.5 9H21"/><circle cx="16.4" cy="14.4" r="1" fill="currentColor" stroke="none"/>',
-  landmark: '<path d="M3 21h18M5.4 21v-10M9.8 21v-10M14.2 21v-10M18.6 21v-10M2.8 10.4 12 3.4l9.2 7z"/>',
-  rocket: '<path d="M12.4 14.6 9.4 11.6C10 9 11.5 6.4 13.9 4.3 16.4 2.1 19.9 2.4 20.8 3.2s1.1 4.4-1.1 6.9c-2.1 2.4-4.7 3.9-7.3 4.5z"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M9.4 11.6c-1.6.3-3 1.2-3.9 2.7M12.4 14.6c-.3 1.6-1.2 3-2.7 3.9M5.2 16.2c-1.5 1.5-1.9 4.6-1.9 4.6s3.1-.4 4.6-1.9"/>',
-  briefcase: '<rect x="3" y="7.4" width="18" height="13" rx="2.4"/><path d="M9 7.4V6a2.4 2.4 0 0 1 2.4-2.4h1.2A2.4 2.4 0 0 1 15 6v1.4M3 12.4h18"/>',
-  casa: '<path d="M3.4 10.6 12 3.6l8.6 7v8.8a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.4 21.2v-6h5.2v6"/>',
-  musica: '<circle cx="6.4" cy="17.6" r="2.8"/><circle cx="17.6" cy="15.4" r="2.8"/><path d="M9.2 17.6V6.2l11.2-2.2v11.4"/>',
-  globo: '<circle cx="12" cy="12" r="8.8"/><path d="M3.4 12h17.2"/><path d="M12 3.2c2.4 2.5 3.6 5.4 3.6 8.8s-1.2 6.3-3.6 8.8c-2.4-2.5-3.6-5.4-3.6-8.8S9.6 5.7 12 3.2z"/>',
-  pesi: '<path d="M4.2 9.4v5.2M7 7.6v8.8M17 7.6v8.8M19.8 9.4v5.2M7 12h10"/>',
-  sparkles: '<path d="M11 4.6l1.5 3.9 3.9 1.5-3.9 1.5L11 15.4 9.5 11.5 5.6 10l3.9-1.5z"/><path d="M18.6 14.6l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
-
-  /* azioni e stato */
-  plus: '<path d="M12 5v14M5 12h14"/>',
-  check: '<path d="M4.5 12.8 9.6 18 19.5 6.5"/>',
-  x: '<path d="M6 6l12 12M18 6 6 18"/>',
-  arrowRight: '<path d="M4.5 12h15M13.5 6l6 6-6 6"/>',
-  flame: '<path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"/>',  /* lucide:flame — la serie di giorni: quella disegnata a mano si leggeva come una goccia */
-  bolt: '<path d="M13.2 2.4 4.8 13.6h6l-1.6 8 8.4-11.2h-6z"/>',
-  star: '<path d="m12 3.2 2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.6l6-.9z"/>',
-  smile: '<circle cx="12" cy="12" r="8.6"/><path d="M8.4 14.2a4.6 4.6 0 0 0 7.2 0M9.2 9.4h.01M14.8 9.4h.01"/>',
-  play: '<path d="M8.2 5.4v13.2L18.6 12z"/>',
-  pause: '<path d="M8.5 5.5v13M15.5 5.5v13"/>',
-  clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/>',
-  refresh: '<path d="M20.6 12a8.6 8.6 0 1 1-2.5-6"/><path d="M20.8 3.2v5h-5"/>',
-  /* annulla: la freccia che torna indietro. Sta separata da `refresh`
-     perché quella nell'app vuol dire «si ripete» (abitudini, «diventa
-     un'abitudine», tema automatico) e la usava anche l'annulla: lo stesso
-     segno per due cose diverse, e da quando il diario ha un annulla su
-     ogni riga era il segno più visto di tutti. */
-  annulla: '<path d="M3.4 8.6h9.6a5.7 5.7 0 0 1 0 11.4H7.2"/><path d="M7.7 4.3 3.4 8.6l4.3 4.3"/>',
-  /* impostazioni: l'ingranaggio. Prima qui c'era il sole, che vuol dire
-     «tema chiaro» e non «impostazioni»: sei denti, valli ad arco, stessa
-     griglia e stesso spessore del resto del set. */
-  ingranaggio: '<path d="M9.89 2.84L14.11 2.84L14.47 5.56A6.9 6.9 0 0 1 16.34 6.64L18.87 5.59L20.99 9.25L18.82 10.92A6.9 6.9 0 0 1 18.82 13.08L20.99 14.75L18.87 18.41L16.34 17.36A6.9 6.9 0 0 1 14.47 18.44L14.11 21.16L9.89 21.16L9.53 18.44A6.9 6.9 0 0 1 7.66 17.36L5.13 18.41L3.01 14.75L5.18 13.08A6.9 6.9 0 0 1 5.18 10.92L3.01 9.25L5.13 5.59L7.66 6.64A6.9 6.9 0 0 1 9.53 5.56Z"/><circle cx="12" cy="12" r="3.3"/>',
-  trash: '<path d="M3.6 6.4h16.8M8.6 6.4V5a1.8 1.8 0 0 1 1.8-1.8h3.2A1.8 1.8 0 0 1 15.4 5v1.4M18.6 6.4l-.9 12.7a2.2 2.2 0 0 1-2.2 2.1H8.5a2.2 2.2 0 0 1-2.2-2.1L5.4 6.4M10 10.6v6M14 10.6v6"/>',
-  palette: '<path d="M12 3a9 9 0 1 0 .9 17.95c1.3-.13 1.75-1.3 1.2-2.3-.6-1.2.15-2.65 1.6-2.65H18a3.9 3.9 0 0 0 3.9-3.9C21.9 6.6 17.4 3 12 3z"/><circle cx="7.8" cy="10.2" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="7.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="16.2" cy="10.2" r="1.05" fill="currentColor" stroke="none"/>',
-  trendUp: '<path d="M3.4 17.4l5.4-5.4 3.6 3.6 8.2-8.2"/><path d="M15.4 7.4h5.2v5.2"/>',
-  /* lo stesso segno rovesciato: una percentuale che scende deve avere la
-     forma di una che scende, se no il colore è l'unica cosa che lo dice — e
-     il colore non lo vede tutti */
-  calendar: '<rect x="3.4" y="4.8" width="17.2" height="16" rx="2.4"/><path d="M8 2.8v4M16 2.8v4M3.4 10h17.2"/>',
-  lightbulb: '<path d="M9.2 18.2v-1.4c0-1-.6-1.8-1.3-2.6a6.4 6.4 0 1 1 8.2 0c-.7.8-1.3 1.6-1.3 2.6v1.4z"/><path d="M9.6 21.2h4.8"/>',
-  shield: '<path d="M12 2.8s6.4 2.2 8 3.2c0 9.2-4.4 13.6-8 15.2-3.6-1.6-8-6-8-15.2 1.6-1 8-3.2 8-3.2z"/><path d="M8.8 12l2.4 2.4 4-4.8"/>',
-  cloud: '<path d="M7 18.5a4.2 4.2 0 0 1-.5-8.37 5.6 5.6 0 0 1 10.86-1.2A3.9 3.9 0 0 1 17.4 18.5z"/>',
-  cloudCheck: '<path d="M7 18.5a4.2 4.2 0 0 1-.5-8.37 5.6 5.6 0 0 1 10.86-1.2A3.9 3.9 0 0 1 17.4 18.5z"/><path d="M9.6 13.6l1.8 1.8 3.4-3.6"/>',
-  logout: '<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3M16 17l5-5-5-5M21 12H9"/>',
-  user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.7-3.4 3.4-5.2 7-5.2s6.3 1.8 7 5.2"/>',
-  download: '<path d="M12 3.5v11M7.7 10.2 12 14.5l4.3-4.3"/><path d="M4.8 20h14.4"/>',
-  upload: '<path d="M12 15.5v-11M7.7 8.8 12 4.5l4.3 4.3"/><path d="M4.8 20h14.4"/>',
-  save: '<path d="M6 20h12a2 2 0 0 0 2-2V8.5L15.5 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/><path d="M8 4v5h6.5M8 20v-6h8v6"/>',
-  /* imbuto: «guarda solo…». Tre linee che si restringono e una goccia
-     sotto — la stessa idea del filtro di Promemoria, disegnata col tratto
-     delle altre icone. */
-  /* lente: la ricerca aveva l'icona del bersaglio, che vuol dire un'altra cosa */
-  lente: '<circle cx="11" cy="11" r="6.5"/><path d="M15.8 15.8L21 21"/>',
-  imbuto: '<path d="M4 5h16l-6 7v5.5l-4 2.5V12L4 5z"/>',
-  lista: '<path d="M9 6.5h11M9 12h11M9 17.5h11"/><path d="M4.6 6.5l.9.9 1.6-1.9M4.6 12l.9.9 1.6-1.9M4.6 17.5l.9.9 1.6-1.9"/>',
-  /* presa: la maniglia per trascinare. Prima era «dots», tre puntini in
-     fila, che in ogni interfaccia del mondo vuol dire «altre opzioni»: chi
-     la vedeva cercava un menu e trovava un trascinamento. */
-  presa: '<circle cx="9" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="17.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="17.5" r="1.4" fill="currentColor" stroke="none"/>',
-  /* polso: il check-in. Prima usava il fulmine — lo stesso segno della
-     cattura rapida E della scala «quanta energia hai» dentro la scheda
-     stessa: nello stesso riquadro compariva due volte per due cose. */
-  polso: '<path d="M2.6 12.4h4.2l2.2-5.6 3.4 10.4 2.4-4.8h6.6"/>',
-  /* mirino: la concentrazione. Prima era il bersaglio, che in quest'app è
-     «Oggi» e «l'azione più importante» — e stava nella riga sotto, nella
-     barra, mentre lo si usava per «quanto riesci a concentrarti». */
-  mirino: '<circle cx="12" cy="12" r="3"/><path d="M4 8.4V6a2 2 0 0 1 2-2h2.4M15.6 4H18a2 2 0 0 1 2 2v2.4M20 15.6V18a2 2 0 0 1-2 2h-2.4M8.4 20H6a2 2 0 0 1-2-2v-2.4"/>',
-  /* batteria: l'energia del check-in. Prima era il fulmine, che in questa
-     app vuol dire «cattura rapida» ed era già preso. */
-  batteria: '<rect x="2.4" y="7.4" width="16.2" height="9.2" rx="2.4"/><path d="M21.2 10.6v2.8"/><path d="M5.8 10.4v3.2M9.2 10.4v3.2M12.6 10.4v3.2"/>',
-  /* ancora: il gancio dell'intenzione, «alle 9:00, appena mi siedo». Non è
-     né un orario né un luogo: è la cosa a cui agganci l'azione. */
-  ancora: '<circle cx="12" cy="4.9" r="2.3"/><path d="M12 7.2v13.4"/><path d="M7.6 10.6h8.8"/><path d="M4 14.4a8.2 8.2 0 0 0 8 6.4 8.2 8.2 0 0 0 8-6.4"/>',
-  /* salta: scavalca oggi e riprende domani. Prima era la luna, che nell'app
-     vuol dire «la sera». */
-  salta: '<path d="M5.4 6l8 6-8 6z"/><path d="M18.2 5.4v13.2"/>',
-  /* fonte: lo studio citato in «Scienza». Prima era il libro, che è
-     anche l'icona dell'area «Studio»: la stessa figura per «la tua area» e
-     per «la ricerca da cui viene questa scelta». */
-  fonte: '<path d="M13.6 3.2H7A2 2 0 0 0 5 5.2v13.6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.6z"/><path d="M13.4 3.3v5.3H19"/><path d="M8.6 13h6.8M8.6 16.6h4.4"/>',
-  /* quaderno: il diario. Prima usava il libro, che è anche l'icona
-     dell'area «Studio»: la stessa figura per due cose diverse. */
-  quaderno: '<rect x="5" y="3" width="14.4" height="18" rx="2.4"/><path d="M5 8H2.8M5 12H2.8M5 16H2.8"/><path d="M9.2 8.6h6M9.2 12.4h6M9.2 16.2h3.4"/>',
-  /* aree: le aree di vita, la torta divisa. Prima «Gestisci le aree» usava
-     le stelline, che vogliono dire «extra» e «dati di esempio». */
-  aree: '<circle cx="12" cy="12" r="8.8"/><path d="M12 3.2v17.6M3.2 12h17.6"/>',
-  aiuto: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 0 1 5.2 1c0 1.7-2.6 2.1-2.6 3.9"/><path d="M12 17.4h.01"/>',
-  chevronGiu: '<path d="M6 9.5l6 6 6-6"/>',
-  copy: '<rect x="9" y="9" width="11.5" height="11.5" rx="2.4"/><path d="M15.6 5.8V5.4A2.4 2.4 0 0 0 13.2 3H6a2.4 2.4 0 0 0-2.4 2.4v7.2A2.4 2.4 0 0 0 6 15h.4"/>',
-  share: '<circle cx="18" cy="5.6" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.4" r="2.6"/><path d="M8.3 10.8 15.7 6.8M8.3 13.2l7.4 4"/>',
-  terminale: '<rect x="3" y="4" width="18" height="16" rx="2.6"/><path d="M7.2 9.6 9.8 12l-2.6 2.4M12.4 15h4.2"/>',
-  /* giornata: pasti e sonno */
-  utensils: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 10v11M17.5 3c-1.6 0-2.5 1.8-2.5 4.5S15.9 12 17.5 12V3zM17.5 12v9"/>',
-  coffee: '<path d="M4 8h13v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M17 9.5h1.6a2.4 2.4 0 0 1 0 4.8H17"/><path d="M7.5 3.2c-.4.7-.4 1.3 0 2M11 3.2c-.4.7-.4 1.3 0 2"/>',
-  bed: '<path d="M3 6v13M3 12h18a0 0 0 0 1 0 0v7M21 19v-4a3 3 0 0 0-3-3H3M6.5 12v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>',
-  /* ---------- presi dal pacco ---------- */
-  cervello: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/>',  /* lucide:brain — il second brain */
-  calendarioCollegato: '<path d="M11 10v4h4"/><path d="m11 14 1.535-1.605a5 5 0 018 1.5"/><path d="M16 2v3"/><path d="m21 18-1.535 1.605a5 5 0 01-8-1.5"/><path d="M21 22v-4h-4"/><path d="M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517"/><path d="M3 9h4"/><path d="M8 2v3"/>',  /* lucide:calendar-sync — un calendario esterno collegato, e ciò che ne arriva */
-  nonFunziona: '<path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/><path d="M17 14V2"/>',  /* lucide:thumbs-down — una cosa che non ti funziona */
-  funziona: '<path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/><path d="M7 10v12"/>',  /* lucide:thumbs-up — una cosa che ti funziona (verdetto tuo su di te) */
-  cuffie: '<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',  /* lucide:headphones — la musica sotto il lavoro */
-  notaFissa: '<path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/>',  /* lucide:sticky-note — la nota che resta fra le notifiche */
-  altreOpzioni: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>',  /* lucide:ellipsis-vertical — le altre cose che puoi fare su questa riga */
-  schermoPiccolo: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',  /* lucide:smartphone — la larghezza di un telefono */
-  schermoGrande: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',  /* lucide:monitor — la larghezza di un monitor */
-  soloQui: '<path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/>',  /* lucide:hard-drive — i dati stanno solo su questo dispositivo */
-  avviso: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',  /* lucide:triangle-alert — qualcosa non è andato */
-  riepilogo: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/><path d="M14 4h7"/><path d="M14 9h7"/><path d="M14 15h7"/><path d="M14 20h7"/>',  /* lucide:layout-list — il riepilogo, tutto in breve */
-  unAnno: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',  /* lucide:chart-column — l’arco di un anno */
-  unMese: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>',  /* lucide:grid-3x3 — l’arco di un mese: la griglia 2×2 si confondeva con la plancia */
-  unaSettimana: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/>',  /* lucide:columns-3 — l’arco di una settimana */
-  unGiorno: '<rect width="12" height="20" x="6" y="2" rx="2"/>',  /* lucide:rectangle-vertical — l’arco di un giorno */
-  automatico: '<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',  /* lucide:contrast — segue il sistema */
-  dati: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',  /* lucide:database — i tuoi dati, tutti insieme */
-  rituali: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',  /* lucide:route — i momenti fissi della giornata */
-  giornata: '<path d="M10 6h8"/><path d="M12 16h6"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 11h7"/>',  /* lucide:chart-gantt — la giornata ora per ora */
-  solito: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',  /* lucide:gauge — il tuo livello di solito */
-  confronto: '<path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/>',  /* lucide:scale — prima e dopo messi a confronto */
-  rimanda: '<path d="M12 6v6l2 1"/><path d="M13.5 21.885A10 10 0 1 1 22 12"/><path d="M14 18h8"/><path d="m18 22 4-4-4-4"/>',  /* lucide:clock-arrow-right — sposta a più tardi, o a un altro giorno */
-  campana: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',  /* lucide:bell — i promemoria */
-  campanaOff: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M17 17H4a1 1 0 0 1-.74-1.673C4.59 13.956 6 12.499 6 8a6 6 0 0 1 .258-1.742"/><path d="m2 2 20 20"/><path d="M8.668 3.01A6 6 0 0 1 18 8c0 2.687.77 4.653 1.707 6.05"/>',  /* lucide:bell-off — spegni i promemoria */
-  durata: '<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',  /* lucide:timer — quanto dura */
-  ritmo: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/><path d="M6.38 18.7 4 21"/><path d="M17.64 18.67 20 21"/>',  /* lucide:alarm-clock — il ritmo di base: sonno e pasti */
-  attesa: '<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',  /* lucide:hourglass — non ci sono ancora abbastanza dati */
-  tempospeso: '<path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>',  /* lucide:chart-pie — come è andato il tempo */
-  archivio: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',  /* lucide:archive — i backup */
-  altro: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',  /* lucide:ellipsis — il menu delle altre pagine */
-  riprova: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',  /* lucide:rotate-cw — riprova adesso */
-  pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',  /* lucide:pin — tenuta in cima */
-  concluso: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',  /* lucide:flag — un esperimento chiuso */
-  scelto: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',  /* lucide:circle-check — questo è quello scelto, fra tanti */
-  fineperiodo: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m14 13-4 4"/><path d="m10 13 4 4"/>',  /* lucide:calendar-x — il periodo finisce qui */
-  scadenza: '<path d="M16 14v2.2l1.6 1"/><path d="M16 2v3"/><path d="M21 7.338V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h2.338"/><path d="M3 9h5.859"/><path d="M8 2v3"/><circle cx="16" cy="16" r="6"/>',  /* lucide:calendar-clock — una data con una scadenza */
+  target: '<circle data-p="0" cx="12" cy="12" r="9"/><circle data-p="1" cx="12" cy="12" r="4.4"/><circle data-p="2" cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path data-p="3" opacity="0" d="M10.7 13.3 20.9 3.1"/><path data-p="4" opacity="0" d="M17.3 3.1v3.6h3.6"/>',
+  giornata: '<path data-p="0" d="M3 6.9h3"/><path data-p="1" d="M3 12.45h3"/><path data-p="2" d="M3 18h3"/><path data-p="3" d="M13.58 3H17.92C20.01 3 21 3.99 21 6.08V7.72C21 9.81 20.01 10.8 17.92 10.8H13.58C11.49 10.8 10.5 9.81 10.5 7.72V6.08C10.5 3.99 11.49 3 13.58 3z"/><path data-p="4" d="M13.3 15H18.2C20.1 15 21 15.9 21 17.8V18.2C21 20.1 20.1 21 18.2 21H13.3C11.4 21 10.5 20.1 10.5 18.2V17.8C10.5 15.9 11.4 15 13.3 15z"/><path data-p="5" opacity="0" d="M13.3 15H18.2C20.1 15 21 15.9 21 17.8V18.2C21 20.1 20.1 21 18.2 21H13.3C11.4 21 10.5 20.1 10.5 18.2V17.8C10.5 15.9 11.4 15 13.3 15z" fill="currentColor" stroke="none"/>',
+  lista: '<path data-p="0" pathLength="1" d="M19.425 4.575C20.475 5.625 21 7.2 21 9.3v5.4C21 18.9 18.9 21 14.7 21H9.3C5.1 21 3 18.9 3 14.7V9.3C3 5.1 5.1 3 9.3 3h5.4C16.8 3 18.375 3.525 19.425 4.575z"/><path data-p="1" pathLength="1" stroke-dasharray="0.63 2" stroke-dashoffset="0" d="M7.3 11.8l3.5 3.5L21.3 4.8"/>',
+  inbox: '<path data-p="0" d="M8.54 4H15.46C19.23 4 21 5.77 21 9.54V14.96C21 18.73 19.23 20.5 15.46 20.5H8.54C4.77 20.5 3 18.73 3 14.96V9.54C3 5.77 4.77 4 8.54 4z"/><path data-p="1" d="M3 13h3.9c1 0 1.5.5 2 1.3.6 1 1.3 1.5 3.1 1.5s2.5-.5 3.1-1.5c.5-.8 1-1.3 2-1.3H21"/><path data-p="2" opacity="0" d="M9 8.5h6"/><path data-p="3" opacity="0" d="M3 13h3.9c1 0 1.5.5 2 1.3.6 1 1.3 1.5 3.1 1.5s2.5-.5 3.1-1.5c.5-.8 1-1.3 2-1.3H21v1.9C21 18.4 19 20.5 14.9 20.5H9.1C5 20.5 3 18.4 3 14.9z" fill="currentColor" stroke="none"/>',
+  rituali: '<path data-p="0" d="M6.3 17a5.7 5.7 0 0 1 11.4 0"/><path data-p="1" d="M2.9 17h.2"/><path data-p="2" d="M20.9 17h.2"/><path data-p="3" d="M3 21h18"/><path data-p="4" d="M12 3.5v3.6"/><path data-p="5" d="M4.2 9.2l1.7 1.7"/><path data-p="6" d="M19.8 9.2l-1.7 1.7"/><path data-p="7" opacity="0" d="M6.3 17a5.7 5.7 0 0 1 11.4 0z" fill="currentColor"/>',
+  dashboard: '<path data-p="0" d="M5.8 3H6.8C8.7 3 9.6 3.9 9.6 5.8V18.2C9.6 20.1 8.7 21 6.8 21H5.8C3.9 21 3 20.1 3 18.2V5.8C3 3.9 3.9 3 5.8 3z"/><path data-p="1" d="M16.5 3H18.2C20.1 3 21 3.9 21 5.8V7.2C21 9.1 20.1 10 18.2 10H16.5C14.6 10 13.7 9.1 13.7 7.2V5.8C13.7 3.9 14.6 3 16.5 3z"/><path data-p="2" d="M16.5 14H18.2C20.1 14 21 14.9 21 16.8V18.2C21 20.1 20.1 21 18.2 21H16.5C14.6 21 13.7 20.1 13.7 18.2V16.8C13.7 14.9 14.6 14 16.5 14z"/><path data-p="3" opacity="0" d="M16.5 3H18.2C20.1 3 21 3.9 21 5.8V7.2C21 9.1 20.1 10 18.2 10H16.5C14.6 10 13.7 9.1 13.7 7.2V5.8C13.7 3.9 14.6 3 16.5 3z" fill="currentColor" stroke="none"/>',
+  quaderno: '<path data-p="0" d="M9.97 3H15.53C18.57 3 20 4.43 20 7.47V16.53C20 19.57 18.57 21 15.53 21H9.97C6.93 21 5.5 19.57 5.5 16.53V7.47C5.5 4.43 6.93 3 9.97 3z"/><path data-p="1" d="M3 8h4.8"/><path data-p="2" d="M3 16h4.8"/><path data-p="3" pathLength="1" d="M12 8h4"/><path data-p="4" pathLength="1" d="M12 12.5h4"/>',
+  flask: '<path data-p="0" d="M8.3 3h7.4"/><path data-p="1" d="M9.6 3v5.7L4.7 17c-1.2 2.1-.2 4 2.2 4h10.2c2.4 0 3.4-1.9 2.2-4l-4.9-8.3V3"/><path data-p="2" d="M7 14.2h10"/><path data-p="3" opacity="0" d="M6.4 14.2h11.2l1.7 2.8c1.2 2.1.2 4-2.2 4H6.9c-2.4 0-3.4-1.9-2.2-4z" fill="currentColor" stroke="none"/>',
+  atom: '<g data-p="0"><g transform="rotate(45 12 12)"><ellipse cx="12" cy="12" rx="10" ry="4.5"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/></g></g><circle data-p="1" cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  palette: '<path data-p="0" d="M12 21a9 9 0 1 1 9-9c0 2.6-1.7 4-4 4h-1.5c-1.6 0-2.3 1.3-1.5 2.6.7 1.2-.3 2.4-2 2.4z"/><circle data-p="1" cx="8" cy="12.5" r="1.5" fill="currentColor" stroke="none"/><circle data-p="2" cx="10.5" cy="8" r="1.5" fill="currentColor" stroke="none"/><circle data-p="3" cx="15.5" cy="8.8" r="1.5" fill="currentColor" stroke="none"/>',
+  ingranaggio: '<path data-p="0" d="M12 2.9L12.67 3.01L13.31 3.33L13.77 4.25L14.1 5.18L14.51 5.6L14.95 5.87L15.44 6.04L16.02 6.1L16.96 5.78L17.96 5.58L18.61 5.86L19.11 6.33L19.45 6.92L19.59 7.62L19.16 8.55L18.64 9.39L18.57 9.97L18.63 10.49L18.8 10.97L19.12 11.47L19.95 12L20.74 12.65L20.92 13.34L20.87 14.02L20.62 14.66L20.16 15.2L19.16 15.45L18.18 15.57L17.68 15.88L17.32 16.24L17.04 16.68L16.85 17.23L16.96 18.22L16.94 19.24L16.51 19.81L15.95 20.2L15.3 20.4L14.58 20.37L13.77 19.75L13.06 19.06L12.51 18.86L12 18.8L11.49 18.86L10.94 19.06L10.23 19.75L9.42 20.37L8.7 20.4L8.05 20.2L7.49 19.81L7.06 19.24L7.04 18.22L7.15 17.23L6.96 16.68L6.68 16.24L6.32 15.88L5.82 15.57L4.84 15.45L3.84 15.2L3.38 14.66L3.13 14.02L3.08 13.34L3.26 12.65L4.05 12L4.88 11.47L5.2 10.97L5.37 10.49L5.43 9.97L5.36 9.39L4.84 8.55L4.41 7.62L4.55 6.92L4.89 6.33L5.39 5.86L6.04 5.58L7.04 5.78L7.98 6.1L8.56 6.04L9.05 5.87L9.49 5.6L9.9 5.18L10.23 4.25L10.69 3.33L11.33 3.01z"/><circle data-p="1" cx="12" cy="12" r="2.9"/>',
+  aree: '<path data-p="0" d="M10.5 4.1c.7-1.2 2.3-1.2 3 0l2.7 4.5c.7 1.2-.1 2.4-1.5 2.4H9.3c-1.4 0-2.2-1.2-1.5-2.4z"/><path data-p="1" d="M5.66 14.2H7.14C8.95 14.2 9.8 15.05 9.8 16.86V18.34C9.8 20.15 8.95 21 7.14 21H5.66C3.85 21 3 20.15 3 18.34V16.86C3 15.05 3.85 14.2 5.66 14.2z"/><circle data-p="2" cx="17.4" cy="17.6" r="3.5"/>',
+  aiuto: '<path data-p="0" d="M7 8.3C7.2 5 9.1 3 12.2 3c3 0 5 1.9 5 4.6 0 4.1-5.2 4.1-5.2 8.2"/><circle data-p="1" cx="12" cy="20.3" r="1.7" fill="currentColor" stroke="none"/>',
+  terminale: '<path data-p="0" d="M8.54 4H15.46C19.23 4 21 5.77 21 9.54V14.96C21 18.73 19.23 20.5 15.46 20.5H8.54C4.77 20.5 3 18.73 3 14.96V9.54C3 5.77 4.77 4 8.54 4z"/><path data-p="1" d="M7.5 9l3.2 3-3.2 3"/><path data-p="2" d="M13.8 15.5H17"/>',
+  altro: '<circle data-p="0" cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle data-p="1" cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle data-p="2" cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+  altreOpzioni: '<circle data-p="0" cx="12" cy="5" r="1.8" fill="currentColor" stroke="none"/><circle data-p="1" cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle data-p="2" cx="12" cy="19" r="1.8" fill="currentColor" stroke="none"/>',
+  presa: '<circle data-p="0" cx="8.8" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="1" cx="15.2" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="2" cx="8.8" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="3" cx="15.2" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="4" cx="8.8" cy="19" r="1.7" fill="currentColor" stroke="none"/><circle data-p="5" cx="15.2" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
+  cuffie: '<path data-p="0" d="M3 16.5V12a9 9 0 0 1 18 0v4.5"/><path data-p="1" d="M5.6 13H5.6C7.37 13 8.2 13.83 8.2 15.6V18.2C8.2 19.97 7.37 20.8 5.6 20.8H5.6C3.83 20.8 3 19.97 3 18.2V15.6C3 13.83 3.83 13 5.6 13z"/><path data-p="2" d="M18.4 13H18.4C20.17 13 21 13.83 21 15.6V18.2C21 19.97 20.17 20.8 18.4 20.8H18.4C16.63 20.8 15.8 19.97 15.8 18.2V15.6C15.8 13.83 16.63 13 18.4 13z"/>',
+  calendarioCollegato: '<path data-p="0" d="M21 11V10.7C21 6.5 18.9 4.4 14.7 4.4H9.3C5.1 4.4 3 6.5 3 10.7v4C3 18.9 5.1 21 9.3 21h1.7"/><path data-p="1" d="M3 10.3h7"/><path data-p="2" d="M21 21l-6.3-6.3"/><path data-p="3" d="M14.7 19.5v-4.8h4.8"/><path data-p="4" d="M8 2.8v3.2"/><path data-p="5" d="M16 2.8v3.2"/>',
+  notaFissa: '<path data-p="0" d="M12 4H9C5 4 3 6 3 10v5c0 4 2 6 6 6h5c4 0 6-2 6-6v-3"/><path data-p="1" pathLength="1" d="M8 11.5h7"/><path data-p="2" pathLength="1" d="M8 16h4"/><circle data-p="3" cx="18.2" cy="5.8" r="3" fill="currentColor" stroke="none"/>',
+  fonte: '<path data-p="0" d="M12.5 3H10C6.6 3 5 4.6 5 8v8c0 3.4 1.6 5 5 5h4c3.4 0 5-1.6 5-5V9.5z"/><path data-p="1" d="M12.5 3v3.5c0 2 1 3 3 3H19"/><path data-p="2" pathLength="1" d="M9.5 15.2h5"/>',
+  funziona: '<path data-p="0" d="M7.8 10.6l3.5-6.4c.4-.8 1-1.2 1.8-1.2 1.5 0 2.4 1.3 2.1 2.9L14.6 9H18c2.2 0 3.4 1.6 2.9 3.7l-1.2 4.9C19.1 20 17.8 21 15.6 21H7.8z"/><path data-p="1" d="M7.8 10.6H5.6c-1.6 0-2.3.7-2.3 2.3v5.8c0 1.6.7 2.3 2.3 2.3h2.2"/>',
+  nonFunziona: '<g data-p="0"><g transform="rotate(180 12 12)"><path d="M7.8 10.6l3.5-6.4c.4-.8 1-1.2 1.8-1.2 1.5 0 2.4 1.3 2.1 2.9L14.6 9H18c2.2 0 3.4 1.6 2.9 3.7l-1.2 4.9C19.1 20 17.8 21 15.6 21H7.8zM7.8 10.6H5.6c-1.6 0-2.3.7-2.3 2.3v5.8c0 1.6.7 2.3 2.3 2.3h2.2"/></g></g>',
+  sun: '<circle data-p="0" cx="12" cy="12" r="3.7"/><path data-p="1" d="M12 3.9L12 2.7"/><path data-p="2" d="M17.73 6.27L18.58 5.42"/><path data-p="3" d="M20.1 12L21.3 12"/><path data-p="4" d="M17.73 17.73L18.58 18.58"/><path data-p="5" d="M12 20.1L12 21.3"/><path data-p="6" d="M6.27 17.73L5.42 18.58"/><path data-p="7" d="M3.9 12L2.7 12"/><path data-p="8" d="M6.27 6.27L5.42 5.42"/><circle data-p="9" opacity="0" cx="12" cy="12" r="3.7" fill="currentColor" stroke="none"/>',
+  moon: '<path data-p="0" d="M20.6 14.6A9 9 0 1 1 9.4 3.4a7.2 7.2 0 0 0 11.2 11.2z"/><path data-p="1" opacity="0" d="M20.6 14.6A9 9 0 1 1 9.4 3.4a7.2 7.2 0 0 0 11.2 11.2z" fill="currentColor" stroke="none"/>',
+  automatico: '<circle data-p="0" cx="12" cy="12" r="9"/><path data-p="1" d="M12 7.3a4.7 4.7 0 0 1 0 9.4z" fill="currentColor"/>',
+  clock: '<circle data-p="0" cx="12" cy="12" r="9"/><path data-p="1" d="M12 7v5l3.5 2"/>',
+  durata: '<circle data-p="0" cx="12" cy="13.9" r="7.1"/><path data-p="1" d="M9.5 2.8h5"/><path data-p="2" d="M12 2.8v4"/><path data-p="3" d="M12 13.9l2.7-2.7"/>',
+  ritmo: '<circle data-p="0" cx="12" cy="13.5" r="7.4"/><path data-p="1" d="M2.9 6l3-2.9"/><path data-p="2" d="M21.1 6l-3-2.9"/><path data-p="3" d="M12 9.5v4l2.6 1.6"/>',
+  calendar: '<path data-p="0" d="M8.54 4.4H15.46C19.23 4.4 21 6.17 21 9.94V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V9.94C3 6.17 4.77 4.4 8.54 4.4z"/><path data-p="1" d="M8 2.8v3.2"/><path data-p="2" d="M16 2.8v3.2"/><path data-p="3" d="M3 10.3h18"/>',
+  scadenza: '<path data-p="0" d="M8.5 21C4.8 20.7 3 18.6 3 14.7v-4C3 6.5 5.1 4.4 9.3 4.4h5.4c3 0 5 1.1 5.9 3.4"/><path data-p="1" d="M3 10.3h5.5"/><path data-p="2" d="M16 13.7v2.5l1.9 1.1"/><path data-p="3" d="M8 2.8v3.2"/><path data-p="4" d="M16 2.8v3.2"/><circle data-p="5" cx="16" cy="16" r="5.2"/>',
+  fineperiodo: '<path data-p="0" d="M8.9 3h6.2c.6 0 1 .2 1.4.6l3.9 3.9c.4.4.6.8.6 1.4v6.2c0 .6-.2 1-.6 1.4l-3.9 3.9c-.4.4-.8.6-1.4.6H8.9c-.6 0-1-.2-1.4-.6l-3.9-3.9c-.4-.4-.6-.8-.6-1.4V8.9c0-.6.2-1 .6-1.4l3.9-3.9C7.9 3.2 8.3 3 8.9 3z"/><path data-p="1" d="M8.3 12h7.4"/>',
+  unGiorno: '<path data-p="0" d="M8.54 3H15.46C19.23 3 21 4.77 21 8.54V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V8.54C3 4.77 4.77 3 8.54 3z"/><path data-p="1" d="M10 9.3l2.6-1.7v8.8"/>',
+  unaSettimana: '<path data-p="0" d="M8.54 3H15.46C19.23 3 21 4.77 21 8.54V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V8.54C3 4.77 4.77 3 8.54 3z"/><path data-p="1" d="M9 3v18"/><path data-p="2" d="M15 3v18"/><path data-p="3" opacity="0" d="M9 3h6v18H9z" fill="currentColor" stroke="none"/>',
+  unMese: '<path data-p="0" d="M8.54 3H15.46C19.23 3 21 4.77 21 8.54V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V8.54C3 4.77 4.77 3 8.54 3z"/><path data-p="1" d="M9 3v18"/><path data-p="2" d="M15 3v18"/><path data-p="3" d="M3 9h18"/><path data-p="4" d="M3 15h18"/><path data-p="5" opacity="0" d="M9 9h6v6H9z" fill="currentColor" stroke="none"/>',
+  unAnno: '<circle data-p="0" cx="3.8" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="1" cx="9.3" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="2" cx="14.7" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="3" cx="20.2" cy="5.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="4" cx="3.8" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="5" cx="9.3" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="6" cx="14.7" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="7" cx="20.2" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle data-p="8" cx="3.8" cy="18.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="9" cx="9.3" cy="18.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="10" cx="14.7" cy="18.5" r="1.7" fill="currentColor" stroke="none"/><circle data-p="11" cx="20.2" cy="18.5" r="1.7" fill="currentColor" stroke="none"/>',
+  riepilogo: '<path data-p="0" d="M8.54 3H15.46C19.23 3 21 4.77 21 8.54V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V8.54C3 4.77 4.77 3 8.54 3z"/><path data-p="1" pathLength="1" stroke-dasharray="0.28 2" stroke-dashoffset="0" d="M7.7 16.3V7.3"/><path data-p="2" pathLength="1" stroke-dasharray="0.56 2" stroke-dashoffset="0" d="M12 16.3V7.3"/><path data-p="3" pathLength="1" stroke-dasharray="0.42 2" stroke-dashoffset="0" d="M16.3 16.3V7.3"/>',
+  schermoGrande: '<path data-p="0" d="M6.92 3.5H17.08C19.75 3.5 21 4.75 21 7.42V12.38C21 15.05 19.75 16.3 17.08 16.3H6.92C4.25 16.3 3 15.05 3 12.38V7.42C3 4.75 4.25 3.5 6.92 3.5z"/><path data-p="1" d="M12 16.3v4.5"/><path data-p="2" d="M8 20.8h8"/>',
+  schermoPiccolo: '<path data-p="0" d="M10.2 2.8H13.8C16.66 2.8 18 4.14 18 7V17C18 19.86 16.66 21.2 13.8 21.2H10.2C7.34 21.2 6 19.86 6 17V7C6 4.14 7.34 2.8 10.2 2.8z"/><path data-p="1" d="M11.2 17h1.6"/>',
+  rimanda: '<path data-p="0" d="M21 12a9 9 0 1 0-9.5 9"/><path data-p="1" d="M12 7v5l2 1.2"/><path data-p="2" d="M14.5 18H21"/><path data-p="3" d="M18 15l3 3-3 3"/>',
+  salta: '<path data-p="0" pathLength="1" d="M3 14.3C4 9.3 7.4 6.3 11.8 6.3c3.9 0 7 2.5 8.9 6.8"/><path data-p="1" d="M20.9 7.5v5.8h-5.8"/><circle data-p="2" cx="12" cy="17" r="1.9" fill="currentColor" stroke="none"/>',
+  bed: '<path data-p="0" d="M3 4.5V20"/><path data-p="1" d="M3 16h18"/><path data-p="2" d="M21 20v-5.5C21 11 19.5 9.5 16 9.5H3"/>',
+  coffee: '<path data-p="0" d="M4 9.5h13v4.7c0 4.6-2 6.8-6.5 6.8S4 18.8 4 14.2z"/><path data-p="1" d="M17 11h.8a2.7 2.7 0 0 1 0 5.4h-.9"/><path data-p="2" d="M8.3 2.9v2.5"/><path data-p="3" d="M12.7 2.9v2.5"/>',
+  utensils: '<path data-p="0" d="M3 3v4.5c0 2.7 1.5 4 4.5 4s4.5-1.3 4.5-4V3"/><path data-p="1" d="M7.5 3v18"/><path data-p="2" d="M20.7 21V3c-2.9 1-4.3 4-4.3 8.5v2.5h4.3"/>',
+  ancora: '<circle data-p="0" cx="12" cy="5.4" r="2.5"/><path data-p="1" d="M12 7.9V21"/><path data-p="2" d="M8.7 12h6.6"/><path data-p="3" d="M3.5 12.9c0 5 3.2 8.1 8.5 8.1s8.5-3.1 8.5-8.1"/>',
+  play: '<path data-p="0" d="M6.8 6.3c0-2.3 1.6-3.2 3.5-2L18.9 9.8c1.8 1.1 1.8 3.3 0 4.4l-8.6 5.5c-1.9 1.2-3.5.3-3.5-2z"/>',
+  pause: '<path data-p="0" d="M6.86 4H7.14C8.95 4 9.8 4.85 9.8 6.66V17.34C9.8 19.15 8.95 20 7.14 20H6.86C5.05 20 4.2 19.15 4.2 17.34V6.66C4.2 4.85 5.05 4 6.86 4z"/><path data-p="1" d="M16.86 4H17.14C18.95 4 19.8 4.85 19.8 6.66V17.34C19.8 19.15 18.95 20 17.14 20H16.86C15.05 20 14.2 19.15 14.2 17.34V6.66C14.2 4.85 15.05 4 16.86 4z"/>',
+  attesa: '<path data-p="0" d="M12 3v3.5"/><path data-p="1" d="M12 17.5V21"/><path data-p="2" d="M3 12h3.5"/><path data-p="3" d="M17.5 12H21"/><path data-p="4" d="M5.64 5.64l2.47 2.47"/><path data-p="5" d="M15.89 15.89l2.47 2.47"/><path data-p="6" d="M5.64 18.36l2.47-2.47"/><path data-p="7" d="M15.89 8.11l2.47-2.47"/>',
+  tempospeso: '<path data-p="0" d="M9.5 4.7a8.3 8.3 0 1 0 9.8 9.8"/><path data-p="1" d="M14.3 3v6.7H21C20.7 6 18 3.3 14.3 3z"/>',
+  polso: '<path data-p="0" d="M3 5.5h10.5"/><path data-p="1" d="M19.5 5.5H21"/><path data-p="2" d="M3 12h1.5"/><path data-p="3" d="M10.5 12H21"/><path data-p="4" d="M3 18.5h7.5"/><path data-p="5" d="M16.5 18.5H21"/><circle data-p="6" cx="16.5" cy="5.5" r="2.6"/><circle data-p="7" cx="7.5" cy="12" r="2.6"/><circle data-p="8" cx="13.5" cy="18.5" r="2.6"/>',
+  batteria: '<path data-p="0" d="M6.7 6H15.2C18.06 6 19.4 7.34 19.4 10.2V13.8C19.4 16.66 18.06 18 15.2 18H6.7C3.84 18 2.5 16.66 2.5 13.8V10.2C2.5 7.34 3.84 6 6.7 6z"/><path data-p="1" d="M21.9 10.7v2.6"/><path data-p="2" d="M6.95 10.3v3.4"/><path data-p="3" d="M10.95 10.3v3.4"/><path data-p="4" d="M14.95 10.3v3.4"/>',
+  mirino: '<path data-p="0" d="M3 8.3C3.1 4.7 4.7 3.1 8.3 3"/><path data-p="1" d="M15.7 3c3.6.1 5.2 1.7 5.3 5.3"/><path data-p="2" d="M21 15.7c-.1 3.6-1.7 5.2-5.3 5.3"/><path data-p="3" d="M8.3 21c-3.6-.1-5.2-1.7-5.3-5.3"/><circle data-p="4" cx="12" cy="12" r="3.2"/>',
+  smile: '<circle data-p="0" cx="12" cy="12" r="9"/><circle data-p="1" cx="8.9" cy="9.8" r="1.4" fill="currentColor" stroke="none"/><circle data-p="2" cx="15.1" cy="9.8" r="1.4" fill="currentColor" stroke="none"/><path data-p="3" d="M7.7 13.9c1.7 3.7 6.9 3.7 8.6 0"/>',
+  trendUp: '<path data-p="0" pathLength="1" d="M3 17.5l5.7-5.7 4 4L21 7.5"/><path data-p="1" d="M15.5 6.5H21V12"/>',
+  solito: '<path data-p="0" d="M5 19.3a9 9 0 1 1 14 0"/><path data-p="1" d="M12 15l3.9-4.5"/><circle data-p="2" cx="12" cy="15" r="1.8" fill="currentColor" stroke="none"/>',
+  confronto: '<path data-p="0" d="M12 3v18"/><path data-p="1" d="M7.5 21h9"/><path data-p="2" d="M4.5 6.5h15"/><path data-p="3" d="M6 6.5l-3.2 7.3c.9 2.7 5.5 2.7 6.4 0z"/><path data-p="4" d="M18 6.5l-3.2 7.3c.9 2.7 5.5 2.7 6.4 0z"/>',
+  flame: '<path data-p="0" d="M12.3 2.9c.5 3.7 6.7 6.1 6.7 11.7 0 3.9-3 6.5-7 6.5s-7-2.6-7-6.5c0-2.3 1-4.1 2.5-5.6.3 1.6 1.1 2.5 2.3 2.7-.5-3.3.2-6.6 2.5-8.8z"/>',
+  concluso: '<path data-p="0" d="M5.8 3h7.4"/><path data-p="1" d="M7.1 3v5.7L2.9 16.6C1.8 18.9 2.8 21 5.4 21h4.3"/><path data-p="2" d="M11.9 3v5.7l2.2 3.9"/><path data-p="3" pathLength="1" d="M12.8 17.2l3 3 5.4-6"/>',
+  plus: '<path data-p="0" d="M12 4.5v15"/><path data-p="1" d="M4.5 12h15"/>',
+  check: '<path data-p="0" pathLength="1" d="M4.3 12.7l5 5L19.7 6.7"/>',
+  x: '<path data-p="0" d="M6 6l12 12"/><path data-p="1" d="M18 6 6 18"/>',
+  scelto: '<circle data-p="0" cx="12" cy="12" r="9"/><path data-p="1" pathLength="1" d="M8 12.3l2.8 2.8L16 9.5"/>',
+  trash: '<path data-p="0" d="M3.7 6.9h16.6"/><path data-p="1" d="M8.5 6.9V5.8c0-2 .9-2.9 2.9-2.9h1.2c2 0 2.9.9 2.9 2.9v1.1"/><path data-p="2" d="M5.6 6.9l.6 10.2C6.4 19.9 7.6 21 10.3 21h3.4c2.7 0 3.9-1.1 4.1-3.9l.6-10.2"/><path data-p="3" d="M12 11.5v4.8"/>',
+  save: '<path data-p="0" d="M14.2 3H7.4C4.2 3 3 4.2 3 7.4v9.2C3 19.8 4.2 21 7.4 21h9.2c3.2 0 4.4-1.2 4.4-4.4V9.8z"/><path data-p="1" d="M8 21v-5.7h8V21"/><path data-p="2" d="M8 3v4.7h4.3"/>',
+  annulla: '<path data-p="0" d="M8.5 4.5 4 9l4.5 4.5"/><path data-p="1" pathLength="1" d="M4 9h10.7a5.7 5.7 0 0 1 0 11.4H9"/>',
+  riprova: '<path data-p="0" d="M20.7 3.5v5.2h-5.2"/><path data-p="1" pathLength="1" d="M20.3 8.5A9 9 0 1 0 21 13"/>',
+  refresh: '<path data-p="0" pathLength="1" stroke-dasharray="0.3333 2" stroke-dashoffset="0" d="M3.5 11.2C3.5 7.7 5.2 6 8.7 6H15.3C18.8 6 20.5 7.7 20.5 11.2V12.8C20.5 16.3 18.8 18 15.3 18H3.7"/><path data-p="1" pathLength="1" d="M15.3 6H20.3"/><path data-p="2" d="M16.7 2.7 20.3 6l-3.6 3.3"/><path data-p="3" pathLength="1" stroke-dasharray="0.3333 2" stroke-dashoffset="0" d="M20.5 12.8C20.5 16.3 18.8 18 15.3 18H8.7C5.2 18 3.5 16.3 3.5 12.8V11.2C3.5 7.7 5.2 6 8.7 6H20.3"/><path data-p="4" pathLength="1" d="M8.7 18H3.7"/><path data-p="5" d="M7.3 14.7 3.7 18l3.6 3.3"/><path data-p="6" opacity="0" d="M16.7 2.7 20.3 6l-3.6 3.3z" fill="currentColor"/><path data-p="7" opacity="0" d="M7.3 14.7 3.7 18l3.6 3.3z" fill="currentColor"/>',
+  arrowRight: '<path data-p="0" d="M4 12h16"/><path data-p="1" d="M13.7 5.7 20 12l-6.3 6.3"/>',
+  chevronGiu: '<path data-p="0" d="M5.8 9l6.2 6.2L18.2 9"/>',
+  lente: '<circle data-p="0" cx="10.5" cy="10.5" r="7.5"/><path data-p="1" d="M16 16l5 5"/>',
+  imbuto: '<path data-p="0" d="M3 5.5h18"/><path data-p="1" d="M7 12h10"/><path data-p="2" d="M10.7 18.5h2.6"/>',
+  star: '<path data-p="0" d="M11.55 3.92Q12 3 12.45 3.92L14.54 8.15Q14.82 8.72 15.45 8.81L20.12 9.48Q21.13 9.63 20.4 10.34L17.03 13.63Q16.57 14.08 16.68 14.71L17.47 19.36Q17.64 20.37 16.74 19.89L12.56 17.7Q12 17.4 11.44 17.7L7.26 19.89Q6.36 20.37 6.53 19.36L7.32 14.71Q7.43 14.08 6.97 13.63L3.6 10.34Q2.87 9.63 3.88 9.48L8.55 8.81Q9.18 8.72 9.46 8.15z"/>',
+  pin: '<path data-p="0" d="M7.8 3h8.4"/><path data-p="1" d="M9 3v5.2l-3.8 4v3.6h13.6v-3.6l-3.8-4V3"/><path data-p="2" d="M12 15.8v5.4"/>',
+  sparkles: '<path data-p="0" d="M3 7C3.2 4.3 4.3 3.2 7 3"/><path data-p="1" d="M17 3c2.7.2 3.8 1.3 4 4"/><path data-p="2" d="M21 17c-.2 2.7-1.3 3.8-4 4"/><path data-p="3" d="M7 21c-2.7-.2-3.8-1.3-4-4"/><path data-p="4" d="M11 3h2"/><path data-p="5" d="M11 21h2"/><path data-p="6" d="M3 11v2"/><path data-p="7" d="M21 11v2"/><path data-p="8" pathLength="1" d="M8.3 9.9h7.4"/><path data-p="9" pathLength="1" d="M8.3 14.3h4"/>',
+  cervello: '<path data-p="0" d="M12 5.8C12 4 10.9 3 9.4 3 7.8 3 6.7 4 6.6 5.6 4.7 5.9 3.6 7.2 3.6 9c0 .9.3 1.7.8 2.3C3.5 12 3 13.1 3 14.3c0 1.9 1.2 3.3 3 3.7.2 1.8 1.5 3 3.2 3 1.7 0 2.8-1.1 2.8-2.8z"/><path data-p="1" d="M12 5.8C12 4 13.1 3 14.6 3c1.6 0 2.7 1 2.8 2.6 1.9.3 3 1.6 3 3.4 0 .9-.3 1.7-.8 2.3.9.7 1.4 1.8 1.4 3 0 1.9-1.2 3.3-3 3.7-.2 1.8-1.5 3-3.2 3-1.7 0-2.8-1.1-2.8-2.8"/><path data-p="2" d="M4.4 11.3c.9-.6 1.9-.7 3-.3"/><path data-p="3" d="M19.6 11.3c-.9-.6-1.9-.7-3-.3"/>',
+  dati: '<ellipse data-p="0" cx="12" cy="6" rx="8" ry="3"/><path data-p="1" d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path data-p="2" d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  download: '<path data-p="0" d="M12 3v11.5"/><path data-p="1" d="M7.2 10l4.8 4.8 4.8-4.8"/><path data-p="2" d="M3.5 15.8v.7C3.5 19.5 5 21 8 21h8c3 0 4.5-1.5 4.5-4.5v-.7"/>',
+  upload: '<path data-p="0" d="M12 14.8V3.3"/><path data-p="1" d="M7.2 7.8 12 3l4.8 4.8"/><path data-p="2" d="M3.5 15.8v.7C3.5 19.5 5 21 8 21h8c3 0 4.5-1.5 4.5-4.5v-.7"/>',
+  archivio: '<path data-p="0" d="M5.38 3.5H18.62C20.24 3.5 21 4.26 21 5.88V6.42C21 8.04 20.24 8.8 18.62 8.8H5.38C3.76 8.8 3 8.04 3 6.42V5.88C3 4.26 3.76 3.5 5.38 3.5z"/><path data-p="1" d="M4.8 8.8v8.2c0 2.9 1.1 4 4 4h6.4c2.9 0 4-1.1 4-4V8.8"/><path data-p="2" d="M10 13.5h4"/>',
+  copy: '<path data-p="0" d="M12.7 8.5H16.8C19.66 8.5 21 9.84 21 12.7V16.8C21 19.66 19.66 21 16.8 21H12.7C9.84 21 8.5 19.66 8.5 16.8V12.7C8.5 9.84 9.84 8.5 12.7 8.5z"/><path data-p="1" d="M4.7 15.2C3.5 14.5 3 13.5 3 12V7.2C3 4.2 4.2 3 7.2 3H12c1.5 0 2.5.5 3.2 1.7"/>',
+  share: '<circle data-p="0" cx="6" cy="12" r="2.9"/><circle data-p="1" cx="17.8" cy="5.9" r="2.9"/><circle data-p="2" cx="17.8" cy="18.1" r="2.9"/><path data-p="3" pathLength="1" d="M8.6 10.7l6.6-3.5"/><path data-p="4" pathLength="1" d="M8.6 13.3l6.6 3.5"/>',
+  cloud: '<path data-p="0" d="M7.6 19C4.9 19 3 17.2 3 14.7c0-2.2 1.5-3.9 3.6-4.3C7.2 7.3 9.5 5 12.5 5c3.1 0 5.5 2.2 5.9 5.2 1.6.6 2.6 2.1 2.6 3.9 0 2.8-1.9 4.9-4.6 4.9z"/>',
+  cloudCheck: '<path data-p="0" d="M7.6 19C4.9 19 3 17.2 3 14.7c0-2.2 1.5-3.9 3.6-4.3C7.2 7.3 9.5 5 12.5 5c3.1 0 5.5 2.2 5.9 5.2 1.6.6 2.6 2.1 2.6 3.9 0 2.8-1.9 4.9-4.6 4.9z"/><path data-p="1" pathLength="1" d="M9 13l2.2 2.2 4-4.2"/>',
+  soloQui: '<path data-p="0" d="M6.88 4H17.12C18.74 4 19.5 4.76 19.5 6.38V12.62C19.5 14.24 18.74 15 17.12 15H6.88C5.26 15 4.5 14.24 4.5 12.62V6.38C4.5 4.76 5.26 4 6.88 4z"/><path data-p="1" d="M4.9 14.6 2.7 18.3c-.5.9 0 1.7 1 1.7h16.6c1 0 1.5-.8 1-1.7l-2.2-3.7"/>',
+  avviso: '<path data-p="0" d="M9.4 4.7c1.2-2.1 4-2.1 5.2 0l6 10.8c1.2 2.2-.1 4.5-2.6 4.5H6c-2.5 0-3.8-2.3-2.6-4.5z"/><path data-p="1" d="M12 8.8v3.7"/><circle data-p="2" cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/>',
+  logout: '<path data-p="0" d="M10.5 3H9.3C5.1 3 3 5.1 3 9.3v5.4C3 18.9 5.1 21 9.3 21h1.2"/><path data-p="1" d="M9.5 12H21"/><path data-p="2" d="M16.5 7.5 21 12l-4.5 4.5"/>',
+  campana: '<path data-p="0" d="M12 3C8.5 3 6.3 5.4 6.2 8.7 6 12.3 5.3 13 4.2 14.4c-.9 1.2-.4 2.5 1.1 2.5h13.4c1.5 0 2-1.3 1.1-2.5-1.1-1.4-1.8-2.1-2-5.7C17.7 5.4 15.5 3 12 3z"/><path data-p="1" d="M10.2 21.2h3.6"/><path data-p="2" opacity="0" d="M2.2 7.9c.2-2.1 1-3.9 2.3-5.3"/><path data-p="3" opacity="0" d="M21.8 7.9c-.2-2.1-1-3.9-2.3-5.3"/>',
+  campanaOff: '<path data-p="0" d="M12 3C8.5 3 6.3 5.4 6.2 8.7 6 12.3 5.3 13 4.2 14.4c-.9 1.2-.4 2.5 1.1 2.5h13.4c1.5 0 2-1.3 1.1-2.5-1.1-1.4-1.8-2.1-2-5.7C17.7 5.4 15.5 3 12 3z"/><path data-p="1" d="M10 21.2h3.6"/><path data-p="2" d="M3.2 3.8 19.5 21"/>',
+  book: '<path data-p="0" d="M12 6.7C10.6 5 8.2 4.2 3 4.2v14c5.2 0 7.6.8 9 2.6"/><path data-p="1" d="M12 6.7C13.4 5 15.8 4.2 21 4.2v14c-5.2 0-7.6.8-9 2.6"/><path data-p="2" d="M12 6.7v14.1"/><path data-p="3" d="M12 6.7C13.4 5 15.8 4.2 21 4.2v14c-5.2 0-7.6.8-9 2.6" opacity="0"/><path data-p="4" d="M12 6.7C13.4 5 15.8 4.2 21 4.2v14c-5.2 0-7.6.8-9 2.6" opacity="0"/>',
+  heart: '<path data-p="0" d="M12 20.8C8.8 18.6 3 14.7 3 9.5 3 6.5 5.2 4.4 7.8 4.4c1.8 0 3.3.9 4.2 2.5.9-1.6 2.4-2.5 4.2-2.5 2.6 0 4.8 2.1 4.8 5.1 0 5.2-5.8 9.1-9 11.3z"/>',
+  users: '<circle data-p="0" cx="9" cy="7.4" r="3.9"/><path data-p="1" d="M3 20.7c0-3.8 2-6 6-6s6 2.2 6 6"/><path data-p="2" d="M15.9 3.8a3.9 3.9 0 0 1 0 7.2"/><path data-p="3" d="M18.4 15.3c1.7.9 2.6 2.7 2.6 5.4"/>',
+  user: '<circle data-p="0" cx="12" cy="7.3" r="4.3"/><path data-p="1" d="M4.5 21c0-4.1 2.5-6.3 7.5-6.3s7.5 2.2 7.5 6.3"/><circle data-p="2" opacity="0" cx="12" cy="7.3" r="4.3" fill="currentColor" stroke="none"/>',
+  wallet: '<path data-p="0" d="M7.7 7H16.3C19.49 7 21 8.51 21 11.7V16.3C21 19.49 19.49 21 16.3 21H7.7C4.51 21 3 19.49 3 16.3V11.7C3 8.51 4.51 7 7.7 7z"/><path data-p="1" d="M3 10.5V8.7c0-2.2.9-3.3 3.1-3.8l7.9-1.8c2-.4 3.3.6 3.3 2.6V7"/><circle data-p="2" cx="16.5" cy="14" r="1.7" fill="currentColor" stroke="none"/>',
+  landmark: '<path data-p="0" d="M4 9.3 10.6 4c1-.8 1.8-.8 2.8 0L20 9.3z"/><path data-p="1" d="M3 21h18"/><path data-p="2" d="M6 9.3V21"/><path data-p="3" d="M12 9.3V21"/><path data-p="4" d="M18 9.3V21"/>',
+  rocket: '<g data-p="0"><g transform="rotate(45 12 12)"><path d="M12 1.3c3 2.3 4.5 5.5 4.5 9.3 0 1.8-.3 3.5-.9 5.2H8.4c-.6-1.7-.9-3.4-.9-5.2 0-3.8 1.5-7 4.5-9.3zM7.5 11.2 4.6 14v4.2l3.8-2.4M16.5 11.2l2.9 2.8v4.2l-3.8-2.4M12 19.8v1.7"/><circle cx="12" cy="9" r="1.6" fill="currentColor" stroke="none"/></g></g>',
+  briefcase: '<path data-p="0" d="M7.76 7H16.24C19.48 7 21 8.52 21 11.76V16.04C21 19.28 19.48 20.8 16.24 20.8H7.76C4.52 20.8 3 19.28 3 16.04V11.76C3 8.52 4.52 7 7.76 7z"/><path data-p="1" d="M8 7V6c0-2.1 1-3.1 3.1-3.1h1.8C15 2.9 16 3.9 16 6v1"/><path data-p="2" d="M3 13.3h18"/>',
+  lightbulb: '<path data-p="0" d="M9.2 16.8c0-1.9-.8-2.8-1.8-3.9-1.1-1.1-1.7-2.3-1.7-3.8C5.7 5.6 8.4 3 12 3s6.3 2.6 6.3 6.1c0 1.5-.6 2.7-1.7 3.8-1 1.1-1.8 2-1.8 3.9z"/><path data-p="1" d="M10.3 21.2h3.4"/>',
+  casa: '<path data-p="0" d="M3 11.8c0-1.4.4-2.3 1.5-3.3l4.4-3.9c2.2-2 4-2 6.2 0l4.4 3.9c1.1 1 1.5 1.9 1.5 3.3v3.5c0 4-1.7 5.7-5.7 5.7H8.7C4.7 21 3 19.3 3 15.3z"/><path data-p="1" d="M9.3 21v-3.7c0-1.8.9-2.8 2.7-2.8s2.7 1 2.7 2.8V21"/>',
+  musica: '<circle data-p="0" cx="6.2" cy="18" r="3"/><circle data-p="1" cx="17.6" cy="15.8" r="3"/><path data-p="2" d="M9.2 18V6.2l11.4-2.4v12"/>',
+  globo: '<circle data-p="0" cx="12" cy="12" r="9"/><ellipse data-p="1" cx="12" cy="12" rx="4.3" ry="9"/><path data-p="2" d="M3 12h18"/>',
+  pesi: '<g data-p="0"><g transform="rotate(-45 12 12)"><path d="M6.2 5.5H6.2C7.9 5.5 8.7 6.3 8.7 8V16C8.7 17.7 7.9 18.5 6.2 18.5H6.2C4.5 18.5 3.7 17.7 3.7 16V8C3.7 6.3 4.5 5.5 6.2 5.5z"/><path d="M17.8 5.5H17.8C19.5 5.5 20.3 6.3 20.3 8V16C20.3 17.7 19.5 18.5 17.8 18.5H17.8C16.1 18.5 15.3 17.7 15.3 16V8C15.3 6.3 16.1 5.5 17.8 5.5z"/><path d="M8.7 12h6.6M.9 12h2.8M20.3 12h2.8"/></g></g>',
+  shield: '<path data-p="0" d="M12 3c2 1.7 4.5 2.5 7.7 2.6v6.2c0 4.6-2.7 7.6-7.7 9.4-5-1.8-7.7-4.8-7.7-9.4V5.6C7.5 5.5 10 4.7 12 3z"/>',
+  adesso: '<circle data-p="0" cx="12" cy="12" r="9"/><path data-p="1" d="M9.3 8.9c0-1.3 1-1.8 2-1.1l4.3 3c.9.6.9 1.8 0 2.4l-4.3 3c-1 .7-2 .2-2-1.1z"/><path data-p="2" opacity="0" d="M9.3 8.9c0-1.3 1-1.8 2-1.1l4.3 3c.9.6.9 1.8 0 2.4l-4.3 3c-1 .7-2 .2-2-1.1z" fill="currentColor" stroke="none"/>',
+  daFare: '<circle data-p="0" cx="6.2" cy="6.5" r="3.2"/><circle data-p="1" cx="6.2" cy="17.5" r="3.2"/><path data-p="2" d="M13.7 6.5H21"/><path data-p="3" d="M13.7 17.5H21"/><circle data-p="4" opacity="0" cx="6.2" cy="6.5" r="3.2" fill="currentColor" stroke="none"/>',
+  scoperte: '<circle data-p="0" cx="12" cy="12" r="9"/><path data-p="1" d="M16.5 7.5l-2.7 6.3-6.3 2.7 2.7-6.3z"/><path data-p="2" opacity="0" d="M16.5 7.5l-2.7 6.3-6.3 2.7 2.7-6.3z" fill="currentColor" stroke="none"/>',
+  registro: '<path data-p="0" d="M6 8C6 4.4 7.4 3 11 3h2c3.6 0 5 1.4 5 5v13l-6-4.5L6 21z"/><path data-p="1" opacity="0" d="M6 8C6 4.4 7.4 3 11 3h2c3.6 0 5 1.4 5 5v13l-6-4.5L6 21z" fill="currentColor" stroke="none"/>',
+  suoni: '<path data-p="0" d="M3 9.2v5.6h3.5l5.5 4.7v-15L6.5 9.2z"/><path data-p="1" d="M16.2 9.5l5 5"/><path data-p="2" d="M21.2 9.5l-5 5"/><path data-p="3" opacity="0" d="M15.8 8.4c2.2 1.9 2.2 5.3 0 7.2"/><path data-p="4" opacity="0" d="M18.7 5.3c3.4 3.5 3.4 9.9 0 13.4"/>',
+  vibrazione: '<path data-p="0" d="M10.86 3H13.14C15.42 3 16.5 4.08 16.5 6.36V17.64C16.5 19.92 15.42 21 13.14 21H10.86C8.58 21 7.5 19.92 7.5 17.64V6.36C7.5 4.08 8.58 3 10.86 3z"/><path data-p="1" d="M11.5 16.8h1"/><path data-p="2" d="M3 9v6"/><path data-p="3" d="M21 9v6"/>',
+  movimento: '<path data-p="0" d="M11 4.8c1 5.5 2.6 7.2 8 8.2-5.4 1-7 2.7-8 8.2-1-5.5-2.6-7.2-8-8.2 5.4-1 7-2.7 8-8.2z"/><path data-p="1" d="M19 2.8v4.4"/><path data-p="2" d="M16.8 5h4.4"/>',
+  riflessioni: '<path data-p="0" d="M8.7 3.5h6.6c4 0 5.7 1.7 5.7 5.5v2.5c0 3.8-1.7 5.5-5.7 5.5H12l-5 4v-4.2C4.2 16.4 3 14.7 3 11.5V9c0-3.8 1.7-5.5 5.7-5.5z"/><path data-p="1" pathLength="1" d="M8 8.3h8"/><path data-p="2" pathLength="1" d="M8 12.5h4.5"/>',
+  costanza: '<path data-p="0" d="M8.54 4.4H15.46C19.23 4.4 21 6.17 21 9.94V15.46C21 19.23 19.23 21 15.46 21H8.54C4.77 21 3 19.23 3 15.46V9.94C3 6.17 4.77 4.4 8.54 4.4z"/><path data-p="1" d="M8 2.8v3.2"/><path data-p="2" d="M16 2.8v3.2"/><path data-p="3" pathLength="1" d="M8 13l2.8 2.8 5.2-5.6"/>',
+  bilancio: '<path data-p="0" d="M8 4.6C5.9 4.8 5 6 5 8.8v7.4C5 19.6 6.6 21 10 21h4c3.4 0 5-1.4 5-4.8V8.8c0-2.8-.9-4-3-4.2"/><path data-p="1" pathLength="1" d="M9 11.5h6"/><path data-p="2" pathLength="1" d="M9 16h3.5"/><path data-p="3" d="M10.6 2.8H13.4C14.83 2.8 15.5 3.47 15.5 4.9V4.9C15.5 6.33 14.83 7 13.4 7H10.6C9.17 7 8.5 6.33 8.5 4.9V4.9C8.5 3.47 9.17 2.8 10.6 2.8z"/>',
+  pomodoro: '<path data-p="0" d="M12 7.4c5.9-1.3 9 1.5 9 5.9 0 4.6-3.7 7.7-9 7.7s-9-3.1-9-7.7c0-4.4 3.1-7.2 9-5.9z"/><path data-p="1" d="M12 7.4V3"/><path data-p="2" d="M7.8 4.6 12 7.4l4.2-2.8"/>',
+  cronometro: '<path data-p="0" pathLength="1" d="M6.5 7.5c-2.5 0-3.7 2-3.7 4.5s1.2 4.5 3.7 4.5c4.5 0 6.5-9 11-9 2.5 0 3.7 2 3.7 4.5s-1.2 4.5-3.7 4.5c-4.5 0-6.5-9-11-9z"/>',
+  sessione: '<path data-p="0" d="M5 3h14"/><path data-p="1" d="M5 21h14"/><path data-p="2" d="M7 3v2.5C7 8.8 9 10.3 12 12c3-1.7 5-3.2 5-6.5V3"/><path data-p="3" d="M7 21v-2.5c0-3.3 2-4.8 5-6.5 3 1.7 5 3.2 5 6.5V21"/>',
+  motivo: '<path data-p="0" d="M12.2 3H18c2 0 3 1 3 3v5.8c0 1.3-.4 2.1-1.3 3l-4.9 4.9c-1.7 1.7-3.3 1.7-5 0l-5.5-5.5c-1.7-1.7-1.7-3.3 0-5l4.9-4.9c.9-.9 1.7-1.3 3-1.3z"/><circle data-p="1" cx="16" cy="8" r="1.6" fill="currentColor" stroke="none"/>',
+  nota: '<path data-p="0" d="M21 10.5V9.3C21 5.1 18.9 3 14.7 3H9.3C5.1 3 3 5.1 3 9.3v5.4C3 18.9 5.1 21 9.3 21h1.2"/><path data-p="1" d="M17.3 14v7"/><path data-p="2" d="M13.8 17.5h7"/><path data-p="3" pathLength="1" d="M8 9h8"/>'
 } satisfies Record<string, string>;
 export type NomeSegno = keyof typeof PATHS;
 
@@ -219,8 +177,12 @@ export type NomeSegno = keyof typeof PATHS;
 export const SENSO: Record<NomeSegno, string> = {
   /* le pagine */
   target: 'Oggi, e portare una cosa in Oggi',
+  adesso: 'la cosa da fare in questo momento',
+  daFare: '«Da fare», e rimettere una cosa lì',
+  scoperte: 'le scoperte: che cosa funziona per te',
+  registro: 'il registro delle scoperte',
   giornata: 'la giornata ora per ora',
-  lista: '«Da fare», e rimettere una cosa lì',
+  lista: 'Attività: tutto quello che c’è da fare',
   inbox: 'le note prese al volo, ancora da sistemare',
   rituali: 'i momenti fissi della giornata',
   dashboard: 'l’andamento, tutto insieme',
@@ -250,17 +212,17 @@ export const SENSO: Record<NomeSegno, string> = {
   moon: 'la sera, e il tema scuro',
   automatico: 'segue il sistema',
   clock: 'un’ora del giorno',
-  durata: 'quanto dura',
+  durata: 'il timer, e quanto dura',
   calendar: 'una data precisa',
   unGiorno: 'l’arco di un giorno',
   unaSettimana: 'l’arco di una settimana',
   unMese: 'l’arco di un mese',
   unAnno: 'l’arco di un anno',
-  riepilogo: 'il riepilogo, tutto in breve',
+  riepilogo: 'il riepilogo, i numeri in breve',
   schermoGrande: 'la larghezza di un monitor',
   schermoPiccolo: 'la larghezza di un telefono',
   scadenza: 'una data entro cui',
-  fineperiodo: 'il periodo finisce qui',
+  fineperiodo: 'finisce qui',
   rimanda: 'spostare a più tardi',
   salta: 'scavalcare oggi',
   ritmo: 'il ritmo di base: sonno e pasti',
@@ -269,12 +231,19 @@ export const SENSO: Record<NomeSegno, string> = {
   utensils: 'gli altri pasti',
   ancora: 'il gancio dell’intenzione: quando e dove',
   play: 'far partire il timer',
+  sessione: 'il timer con una durata fissa',
+  pomodoro: 'il timer a pomodoro',
+  cronometro: 'il timer senza fine',
   pause: 'fermare il timer',
   attesa: 'non ci sono ancora abbastanza dati',
   tempospeso: 'come è andato il tempo',
 
   /* le misure */
   polso: 'il check-in',
+  costanza: 'la costanza: i giorni in cui le cose si fanno',
+  bilancio: 'il bilancio della settimana',
+  riflessioni: 'le riflessioni scritte in passato',
+  motivo: 'il motivo, scelto fra tanti',
   batteria: 'l’energia',
   mirino: 'la concentrazione',
   smile: 'l’umore',
@@ -299,7 +268,7 @@ export const SENSO: Record<NomeSegno, string> = {
   presa: 'trascinare',
   lente: 'cercare',
   imbuto: 'filtrare',
-  bolt: 'prendere una nota al volo',
+  nota: 'aggiungere una nota al volo',
   star: 'la priorità del giorno',
   pin: 'tenuta in cima',
   sparkles: 'i dati di esempio',
@@ -307,18 +276,21 @@ export const SENSO: Record<NomeSegno, string> = {
 
   /* i dati e l’account */
   dati: 'i tuoi dati, tutti insieme',
-  download: 'esportare',
-  upload: 'importare',
+  download: 'far arrivare un file qui: importare, scaricare',
+  upload: 'mandare fuori i dati: esportare, inviare',
   archivio: 'i backup',
   copy: 'copiare',
   share: 'condividere',
   cloud: 'il cloud',
   soloQui: 'i dati stanno solo su questo dispositivo',
   avviso: 'qualcosa non è andato',
-  cloudCheck: 'i dati sono legati al tuo account',
+  cloudCheck: 'i dati sono salvati nel tuo account',
   logout: 'uscire',
 
   /* i promemoria */
+  suoni: 'i suoni',
+  vibrazione: 'la vibrazione',
+  movimento: 'le animazioni',
   campana: 'i promemoria',
   campanaOff: 'spegnere i promemoria',
 

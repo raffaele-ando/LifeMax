@@ -264,7 +264,9 @@ small { color: var(--inchiostro-2); }
    l'unico posto dove serve saperlo. */
 [tabindex="-1"]:focus, [tabindex="-1"]:focus-visible { outline: none; }
 
-.ico { vertical-align: -3px; flex: none; }
+.ico { vertical-align: -3px; flex: none; overflow: visible; }
+/* i pezzi di un'icona girano attorno a un punto del disegno, non a sé stessi (gesti/icone.ts) */
+.ico [data-p] { transform-box: view-box; transform-origin: 12px 12px; }
 .ico-pallino { width: 8px; height: 8px; border-radius: var(--r-tondo); background: currentColor; display: inline-block; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -539,7 +541,7 @@ kbd { margin-left: auto; }
   .tabbar button.attivo .tab-ico { transform: translateY(-2px) scale(1.12); }
   .tabbar button .tab-ico { position: relative; display: inline-flex; transition: transform var(--t-media); }
   .tabbar button .tab-ico .nav-badge {
-    position: absolute; top: -5px; left: 11px;
+    position: absolute; top: -9px; left: 15px;  /* fuori dall'icona: copriva la punta della spunta */
     font-size: var(--f-micro); font-weight: var(--peso-display); line-height: 1;
     background: var(--testo-1); color: var(--pagina);
     border-radius: var(--r-tondo); padding: var(--s0) var(--s1); box-shadow: var(--e1);

@@ -16,7 +16,7 @@ function Linguetta({ id, ico, eti, quanti, attiva, onScegli }: {
 }) {
   return (
     <button data-scop={id} className={attiva ? 'attivo' : ''} onClick={() => onScegli(id)}>
-      <span className="seg-ico"><Segno nome={ico} dim={13} /></span>
+      <span className="seg-ico"><Segno nome={ico} dim={13} acceso={attiva} /></span>
       <span className="seg-eti">{eti}{quanti ? <> <span className="seg-n">{quanti}</span></> : null}</span>
     </button>
   );
@@ -40,7 +40,7 @@ export default function Scoperte() {
   return (<>
     <Testa titolo="Scoperte" giaNellaNav />
     <div className="segmenti mini-seg sotto-seg" id="sez-scoperte">
-      <Linguetta id="registro" ico="funziona" eti="Registro"
+      <Linguetta id="registro" ico="registro" eti="Registro"
         quanti={s.lezioni.length || null} attiva={quale === 'registro'} onScegli={scegli} />
       <Linguetta id="esperimenti" ico="flask" eti="Esperimenti"
         quanti={s.esperimenti.length || null} attiva={quale === 'esperimenti'} onScegli={scegli} />

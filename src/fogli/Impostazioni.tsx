@@ -93,8 +93,8 @@ export default function Impostazioni() {
       </div>
       <Etichetta testo="I tuoi dati" ico="dati" />
       <Gruppo>
-        <Riga id="imp-esporta" ico="download" eti="Esporta dati" onClick={esportaDati} />
-        <Riga id="imp-importa" ico="upload" eti="Importa dati" onClick={() => { if (file.current) file.current.click(); }} />
+        <Riga id="imp-esporta" ico="upload" eti="Esporta dati" onClick={esportaDati} />
+        <Riga id="imp-importa" ico="download" eti="Importa dati" onClick={() => { if (file.current) file.current.click(); }} />
         <Riga mestiere="porta" id="imp-backup" ico="archivio" eti="Backup e ripristino" valore={backup ? String(backup) : 'nessuno'} onClick={apriBackups} />
       </Gruppo>
       <input type="file" id="imp-file" ref={file} accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) leggiFile(f); }} />
@@ -104,7 +104,7 @@ export default function Impostazioni() {
         <Riga mestiere="porta" id="imp-scienza" ico="atom" eti="Basi scientifiche" onClick={() => { chiudiSheet(); location.hash = '#/scienza'; }} />
         <Riga mestiere="porta" id="imp-diag" ico="terminale" eti="Registro tecnico" onClick={apriDiagnostica} />
       </Gruppo>
-      <Etichetta testo="Dati di esempio" ico="riprova" />
+      <Etichetta testo="Dati di esempio" ico="sparkles" />
       <Gruppo>
         {LM.contaEsempio() ? <Riga id="imp-togli-esempio" ico="sparkles" eti="Rimuovi dati di esempio" onClick={apriEsempio} />
           : <Riga id="imp-demo" ico="sparkles" eti="Carica dati di esempio" onClick={caricaDemo} />}

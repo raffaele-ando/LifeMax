@@ -3,10 +3,8 @@
      node strumenti/segni/aggiorna.ts ./package
 
    Riscrive lucide.json (nome → frammento SVG) e parole.json (nome → parole
-   per cercarlo). Non tocca src/grafica/icone.ts: i segni già presi restano quelli
-   che sono, perché un tracciato che cambia a monte non deve cambiare l'app
-   sotto i piedi. Se un giorno serve aggiornarne uno preso, si ripassa da
-   prendi.ts a mano. */
+   per cercarlo). Non tocca le icone dell'app, che si disegnano
+   in disegna.ts: la libreria serve a vedere come altri hanno risolto una figura. */
 import fs from 'fs';
 import path from 'path';
 const QUI = path.dirname(new URL(import.meta.url).pathname);
