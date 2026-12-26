@@ -63,7 +63,7 @@ function Piede({ k, restano }: { k: Data; restano: number }) {
     const n = LM.rimandaNonFatte(k, domani), decidi = LM.riunioniDaDecidere(k).length;
     apri(decidi ? k : null); mettiSposta('');
     toast((n === 1 ? 'Attività spostata al giorno dopo.' : n ? n + ' attività spostate al giorno dopo.' : 'Nessuna attività spostata.') +
-      (decidi ? (decidi === 1 ? ' Per una riunione devi scegliere tu.' : ' ' + decidi + ' riunioni da decidere.') : ''), 0, 'rimanda');
+      (decidi ? (decidi === 1 ? ' Una riunione non si sposta in automatico: scegli cosa farne.' : ' ' + decidi + ' riunioni non si spostano in automatico: scegli cosa farne.') : ''), 0, 'rimanda');
     render();
   };
   const fai = (f: () => void) => () => { f(); mettiSposta(''); render(); };
@@ -76,7 +76,7 @@ function Piede({ k, restano }: { k: Data; restano: number }) {
         <div className="tl-riu" data-riu={x.id} key={x.id}>
           <div className="tl-riu-testo"><b>{x.testo}</b>{x.ora ? <> <span className="tl-riu-ora">{x.ora}</span></> : null}<span className="tl-riu-perche">{x.perche}</span></div>
           <div className="tl-riu-tasti">
-            <Tasto misura="mini" data-riu-fatta={x.id} onClick={fai(() => { LM.completaAzione(x.id); })}>Fatta</Tasto>
+            <Tasto misura="mini" data-riu-fatta={x.id} onClick={fai(() => { LM.completaAzione(x.id); })}>Fatto</Tasto>
             <Tasto misura="mini" data-riu-saltata={x.id} onClick={fai(() => { LM.segnaMancata(x.id, 'altro', '', 'niente'); })}>Saltata</Tasto>
             <Tasto misura="mini" data-riu-sposta={x.id} onClick={() => mettiSposta(sposta === x.id ? '' : x.id)}>Sposta</Tasto>
           </div>

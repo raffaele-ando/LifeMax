@@ -29,7 +29,11 @@ const GIORNI = ['2026-09-19', '2026-09-28', '2026-10-03', '2026-10-19', '2026-10
 /* l'esempio caricato l'11 novembre 2026, com'era il 23 dicembre 2026. Se
    cambia, chi ha ancora l'esempio di prima non si riconosce più: un testo
    nuovo va in TESTI_DI_PRIMA, l'ordine del generatore non si tocca. */
-const IMPRONTA = '4c83fd6a4401e4d52eec3d58';
+const IMPRONTA = '80cb40570b5dcac70dcf7beb';
+/* i testi cambiati nel tempo, letti da dove stanno: nuovo → com'era scritto */
+const CAMBIATI: [string, string[]][] = [...fs.readFileSync(path.join(import.meta.dirname, '../../src/dati/esempio.ts'), 'utf8').matchAll(/^  '([^']+)': \[('.*')\],?$/gm)].map((m) => [m[1], m[2].slice(1, -1).split("', '")]);
+/* `quanti` passi indietro: 0 è il testo di oggi */
+const indietro = (json: string, quanti: number) => CAMBIATI.reduce((t, [nuovo, prima]) => t.split(JSON.stringify(nuovo)).join(JSON.stringify(prima[Math.min(quanti, prima.length) - 1] ?? nuovo)), json);
 let guai = 0;
 const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (!c && d !== undefined ? '  → ' + (typeof d === 'string' ? d : JSON.stringify(d)) : '')); };
 const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, ordina(x[k])])) : x;
@@ -66,7 +70,7 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   /* L'ACCOUNT COM'ERA: dell'esempio restano nove giorni, coi testi di prima,
      e in mezzo c'è la vita vera */
   const account = (extra?: any) => {
-    const e = JSON.parse(JSON.stringify(nato.solo).replace(/30 min\)/g, '30′)').replace(/90 minuti senza/g, '90′ senza'));
+    const e = JSON.parse(indietro(JSON.stringify(nato.solo), 9));
     const tieni = (m, f?: any) => Object.fromEntries(Object.entries(m).filter(([g, v]) => GIORNI.includes(g) && (!f || f(v))));
     const ts = (g, h2) => new Date(g + 'T' + h2 + ':00+02:00').getTime();
     const vere = {
@@ -109,7 +113,7 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const vede = await q.evaluate(() => [...document.querySelectorAll('.es-gruppo')].map((x) => [x.dataset.esempio, x.innerText.replace(/\s+/g, ' ')]));
   const di = Object.fromEntries(vede);
   ok('si vedono tutti i giorni che se ne vanno, uno per uno', JSON.stringify(vede.map((x) => x[0])) === JSON.stringify(GIORNI), vede.map((x) => x[0]));
-  ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) fatta/.test(di['2026-10-25']) && /Studio e università \d+ minuti · voto \d su 5/.test(di['2026-10-25']) && /Fine giornata, ostacoli Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
+  ok('con dentro ogni cosa: attività, ore, voti, frasi', /Ripasso attivo con flashcard \(30′\) Fatta/.test(di['2026-10-25']) && /Studio e università \d+ minuti · voto \d su 5/.test(di['2026-10-25']) && /Fine giornata, ostacoli Troppe cose in lista, paralisi da scelta/.test(di['2026-10-26']) && /Finita la sessione da 90′/.test(di['2026-10-26']), di['2026-10-25'] + ' | ' + di['2026-10-26']);
   ok('le cose tue non compaiono', !/nonni|Vinted|gestionale/.test(JSON.stringify(vede)));
   ok('dice quando erano stati caricati, e che cosa sono minuti e voto', /caricati l’11 nov\. I tuoi dati.*I minuti indicano.*i voti vengono/s.test(await q.innerText('#es-nota')));
   ok('e niente esce di lato', await q.evaluate(() => [...document.querySelectorAll('.es-gruppo *')].every((x) => x.getBoundingClientRect().right <= 391)));
@@ -189,6 +193,21 @@ const ordina = (x) => Array.isArray(x) ? x.map(ordina) : x && typeof x === 'obje
   const ar2 = await arc(u);
   ok('recuperando dai backup non torna in archivio', ar2.finte.length === 0, ar2);
   ok('…e non diventa una sessione del timer da recuperare', rec === 0, rec);
+
+  console.log('\n7. L’ESEMPIO DI OGNI VERSIONE SE NE VA TUTTO');
+  ok('so com’erano scritti i testi cambiati', CAMBIATI.length > 25, CAMBIATI.length);
+  const spariti: string[] = [];
+  for (const passi of [0, 1, 2]) {
+    const v = await apri('2026-12-23T18:40:00Z');
+    const r = await v.evaluate((x) => {
+      const st = LM.load(); Object.assign(st, x, { demo: false, esempio: null, cancellati: [], onboarded: true }); LM.save();
+      LM.togliEsempio(); const d = LM.load();
+      return JSON.stringify(['azioni', 'inbox', 'backlog', 'abitudini', 'lezioni', 'esperimenti'].map((k) => [k, d[k].length, d[k].slice(0, 2).map((y) => y.testo || y.nome)])) + ' ' + Object.keys(d.reviewSera).length;
+    }, JSON.parse(indietro(JSON.stringify(nato.solo), passi)));
+    spariti.push(r); await v.context().close();
+  }
+  const niente = '[["azioni",0,[]],["inbox",0,[]],["backlog",0,[]],["abitudini",0,[]],["lezioni",0,[]],["esperimenti",0,[]]] 0';
+  ok('coi testi di oggi, di dicembre 2026 e di prima: non resta niente', spariti.every((x) => x === niente), spariti);
 
   ok('nessun errore in pagina', !errori.length, errori);
   await b.close(); srv.close();

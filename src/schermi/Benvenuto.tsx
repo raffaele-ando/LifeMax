@@ -165,7 +165,7 @@ function fine(scelte: Scelte, conDemo: boolean): void {
   applicaTema();
   render();
   toast(conDemo ? 'Questi sono dati di esempio. Per rimuoverli, tocca «Rimuovi» in alto.'
-    : scelte.nome ? 'Benvenuto, ' + scelte.nome + '.' : 'Benvenuto.', 0, 'sparkles');
+    : scelte.nome ? 'Tutto pronto, ' + scelte.nome + '.' : 'Tutto pronto.', 0, 'sparkles');
 }
 
 function Percorso() {

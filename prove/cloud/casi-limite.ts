@@ -197,7 +197,7 @@ const { ok, guai } = em.conto();
       await di.waitForFunction(() => window.LM, null, { timeout: 20000 });
       await di.waitForFunction(() => /account/.test((document.getElementById('lm-trasloco') || {}).textContent || ''), null, { timeout: 10000 }).catch(() => {});
       const chiede = await di.evaluate(() => (document.getElementById('lm-trasloco') || {}).textContent || '');
-      ok('m12 sul nuovo indirizzo c’è un account: prima di aggiungere i dati di github.io si chiede, dicendo quanti sono', /Aggiungo/.test(chiede) && /1 elemento/.test(chiede), chiede);
+      ok('m12 sul nuovo indirizzo c’è un account: prima di aggiungere i dati di github.io si chiede, dicendo quanti sono', /Aggiungere i dati/.test(chiede) && /1 elemento/.test(chiede), chiede);
       await di.click('#lm-trasloco button:not(.lm-tr-primo)').catch(() => {});
       await B.calma(di, 2500);
       ok('m12 …e dicendo di no, nell’account non entra niente', !(await azCloud(dario)).includes('di qualcun altro, su github.io') && !(await di.evaluate(() => LM.load().azioni.some((a) => /qualcun altro/.test(a.testo)))), await azCloud(dario));

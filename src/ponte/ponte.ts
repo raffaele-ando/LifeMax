@@ -99,7 +99,7 @@ async function chiama<T>(via: string, corpo: Record<string, unknown>): Promise<T
     if (r.status === 401 && giro === 0) continue;
     const e = j.errore || '';
     if (e === 'revocato' || e === 'token') throw new ErrorePonte('revocato', 'Collegamento scaduto. Tocca «Ricollega».');
-    if (e === 'permesso') throw new ErrorePonte('permesso', 'Questo Project ID non appartiene a questo second brain.');
+    if (e === 'permesso') throw new ErrorePonte('permesso', 'Il Project ID non è quello di questo second brain. Controllalo e riprova.');
     throw new ErrorePonte(e || 'altro', e === 'rete' || r.status >= 500 ? 'Il second brain non risponde. L’app riprova in automatico.' : 'Sincronizzazione non riuscita. Riprova.');
   }
 }
@@ -274,7 +274,7 @@ export async function scollega(): Promise<void> {
   try { await chiama('scollega', {}); } catch { /* di qua è già spento */ }
 }
 const ESITI: Record<string, string> = {
-  negato: 'Permesso non concesso.', scaduto: 'Collegamento scaduto. Riprova.',
+  negato: 'Permesso non concesso. Riprova e consenti l’accesso.', scaduto: 'Collegamento scaduto. Riprova.',
   'altro-browser': 'Collegamento bloccato per sicurezza. La richiesta viene da un altro dispositivo o account.'
 };
 

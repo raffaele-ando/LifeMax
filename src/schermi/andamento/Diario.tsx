@@ -55,7 +55,7 @@ function racconto(ev: VoceDiario): { ico: NomeSegno; testo: ReactNode; minore?: 
     case 'settimana': return { ico: 'bilancio', testo: <>Bilancio della settimana{ev.imparato ? <> · <Sec>{ev.imparato}</Sec></> : null}</> };
     case 'registro': return { ico: SEGNO_DI[ev.cat || ''] || 'lista', minore: !ev.imp, testo: <span className="diario-log">{ev.testo}</span> };
     case 'cosa': return { ico: ev.ico || 'lista', minore: !ev.imp, testo: <>{ev.titolo} · {ev.imp ? <b>{ev.testo}</b> : ev.testo}{ev.sec ? <> · <Sec>{ev.sec}</Sec></> : null}</> };
-    default: return { ico: 'inbox', testo: <>Annotato · <b>{ev.testo}</b></> };
+    default: return { ico: 'inbox', testo: <>Nota · <b>{ev.testo}</b></> };
   }
 }
 

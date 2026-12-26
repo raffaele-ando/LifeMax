@@ -115,8 +115,8 @@ function RigaPasto({ pa, rifai }: { pa: Pasto; rifai: () => void }) {
       <span className="sc-eti"><Segno nome="utensils" /> {pa.nome}
         <small className="rec-solito">{risp === true ? (altra ? 'alle ' : 'verso le ') + pa.ora : risp === false ? 'saltato' : 'di solito alle ' + pa.ora}</small></span>
       <span className="sc-val q-chips" ref={riga} key={String(risp) + pa.ora}>
-        <Pastiglia scelta={risp === true && !altra} data-pfatto="si" onClick={() => segna(true, pa.ora || null, 'circa')}>sì</Pastiglia>
-        <Pastiglia scelta={risp === false} data-pfatto="no" onClick={() => segna(false, null, 'circa')}>no</Pastiglia>
+        <Pastiglia scelta={risp === true && !altra} data-pfatto="si" onClick={() => segna(true, pa.ora || null, 'circa')}>Sì</Pastiglia>
+        <Pastiglia scelta={risp === false} data-pfatto="no" onClick={() => segna(false, null, 'circa')}>No</Pastiglia>
         <span className={'rec-alt' + (altra ? ' on' : '')}><span className="rec-alt-eti">a un’altra ora</span>
           <input type="time" className="sc-inline rec-ora" data-poraval="1" required aria-label={pa.nome + ' a un’altra ora'} />
           <span className="rec-ico" aria-hidden="true"><Segno nome="clock" /></span></span>

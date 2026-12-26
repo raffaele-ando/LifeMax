@@ -2,6 +2,7 @@
    macchina ha il permesso di interromperti, e quella decisione merita una
    schermata sola. Il permesso si chiede QUI, quando lo chiedi tu: chiederlo
    all'apertura è il modo più sicuro di farselo negare per sempre. */
+import { maiuscola } from '../app/parole';
 import { Tasto } from '../componenti/Tasto';
 import { RigaGruppo } from '../componenti/righe';
 import { useRef, useState } from 'react';
@@ -26,14 +27,14 @@ function salva(patch: Parameters<typeof LM.impostaPromemoria>[0]): void { LM.imp
 function nota(stato: string): ReactNode {
   if (stato === 'non disponibili') return 'Questo browser non supporta le notifiche. Prova con un altro browser.';
   if (stato === 'da installare') return 'Su iPhone i promemoria funzionano solo dalla schermata Home. Tocca Condividi, poi «Aggiungi a schermata Home». Apri LifeMax da lì e torna in Promemoria.';
-  if (stato === 'bloccati') return 'Per attivarle, apri le impostazioni del browser e consenti le notifiche di LifeMax.';
+  if (stato === 'bloccati') return 'Per ricevere i promemoria, apri le impostazioni del browser e consenti le notifiche di LifeMax.';
   if (stato === 'accesi') {
     if (!P.configurato()) return 'Notifiche consentite. Ora ricevi solo l’avviso di fine timer. Per gli altri promemoria collega il server delle notifiche.';
     const n = P.piano().filter((v) => v.id !== 'stato').length;
     return n ? <>Oggi ne restano <b>{n}</b>.</> : null;
   }
   return P.configurato() ? 'Ricevi promemoria per i rituali e per le abitudini con un orario.'
-    : 'Se li accendi, ricevi l’avviso di fine timer. Per i promemoria a orario serve anche il server delle notifiche.';
+    : 'Con i promemoria accesi ricevi l’avviso di fine timer. Per i promemoria a orario serve anche il server delle notifiche.';
 }
 
 /* in cima: come stanno, e il tasto per cambiarlo */
@@ -55,7 +56,7 @@ function Stato({ rifai }: { rifai: () => void }) {
   return (
     <div className={'prom-stato' + (acceso ? ' on' : st === 'bloccati' ? ' prom-bloccato' : '')} id="prom-stato">
       <span className="prom-stato-ico"><Segno nome="campana" dim={26} acceso={acceso} /></span>
-      <div className="prom-stato-testo"><b>{acceso ? 'Accesi' : st === 'bloccati' ? 'Notifiche bloccate' : st.charAt(0).toUpperCase() + st.slice(1)}</b>
+      <div className="prom-stato-testo"><b>{acceso ? 'Accesi' : st === 'bloccati' ? 'Notifiche bloccate' : maiuscola(st)}</b>
         {testo ? <span>{testo}</span> : null}</div>
       {st === 'accesi' ? <Tasto misura="mini" id="imp-prom-off" disabled={occupato} onClick={spegni}><Segno nome="campanaOff" /> Spegni</Tasto> : null}
       {st === 'spenti' ? <Tasto tipo="tinta" misura="mini" id="imp-prom-on" disabled={occupato} onClick={accendi}><Segno nome="campana" /> Accendi i promemoria</Tasto> : null}
@@ -140,7 +141,7 @@ function spiegaProva(j: RispostaProva, stato: number): ReactNode {
   if (s === 429) return <>Troppe richieste (<code>429</code>). Riprova tra un minuto.{detto}</>;
   if (s >= 500) return <>Il servizio di Apple o Google ha un problema ({n}). Riprova tra qualche minuto.{detto}</>;
   if (j.errore) return <>Errore del server: <code>{j.errore}</code></>;
-  return <>Notifica non inviata. Codice di errore: {n}.{detto}</>;
+  return <>Notifica non inviata. Riprova più tardi. Codice di errore: {n}.{detto}</>;
 }
 
 /* il server: si imposta una volta, quindi sta chiuso in fondo */
@@ -190,7 +191,7 @@ function Server({ rifai }: { rifai: () => void }) {
   };
   return (
     <details className="gr gr-dettagli">
-      <summary className="gr-riga"><span className="gr-eti"><Segno nome="cloudCheck" /> Server delle notifiche</span><span className="gr-fisso">{collegato ? 'collegato' : 'da collegare'}</span></summary>
+      <summary className="gr-riga"><span className="gr-eti"><Segno nome="cloudCheck" /> Server delle notifiche</span><span className="gr-fisso">{collegato ? 'Collegato' : 'Da collegare'}</span></summary>
       <div className="gr-dentro">
         <label className="campo" htmlFor="prom-server">Indirizzo</label>
         <input type="url" id="prom-server" ref={indirizzo} inputMode="url" autoCapitalize="off" spellCheck={false} placeholder="https://….workers.dev" defaultValue={c.server} />

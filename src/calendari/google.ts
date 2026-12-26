@@ -120,7 +120,7 @@ function chiedi(g: Gis, prompt: string, hint: string): Promise<string> {
       scope: S_ELENCO + ' ' + S_EVENTI,
       include_granted_scopes: true,
       callback: function (r) {
-        if (r.error || !r.access_token) { ko(new ErroreCalendario('token', r.error_description || r.error || 'Permesso di Google non concesso.')); return; }
+        if (r.error || !r.access_token) { ko(new ErroreCalendario('token', (r.error !== 'access_denied' && (r.error_description || r.error)) || 'Permesso di Google non concesso. Riprova e consenti l’accesso.')); return; }
         /* IL PERMESSO A METÀ. Nella finestra di Google le due caselle si
            possono togliere una per una: senza la seconda LifeMax vede i
            calendari ma non gli eventi, e ogni giro finirebbe in un errore
@@ -176,7 +176,7 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown): Promise<
     throw new ErroreCalendario('rete', 'Google ha troppe richieste. L’app riprova tra poco.', r.status);
   }
   if (r.status === 403) throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo calendario di Google.', 403);
-  throw new ErroreCalendario('altro', 'Google ha un problema. Codice di errore: ' + r.status + (motivo ? ' (' + motivo + ')' : '') + '.', r.status);
+  throw new ErroreCalendario('altro', 'Google ha un problema. Riprova più tardi. Codice di errore: ' + r.status + (motivo ? ' (' + motivo + ')' : '') + '.', r.status);
 }
 
 /* ------------------------------------------------------------ la traduzione */

@@ -45,7 +45,7 @@ function Account() {
       onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</Tasto>
     <p className="lista-nota">I dati sono su questo dispositivo. Accedi per averli su tutti.</p>
   </>;
-  return <div className="lista"><RigaSc eti={<><Segno nome="soloQui" /> Sincronizzazione</>}><span className="sc-val">su questo dispositivo</span></RigaSc></div>;
+  return <div className="lista"><RigaSc eti={<><Segno nome="soloQui" /> Sincronizzazione</>}><span className="sc-val">Su questo dispositivo</span></RigaSc></div>;
 }
 
 function leggiFile(f: File): void {
@@ -60,10 +60,10 @@ function leggiFile(f: File): void {
        dire, perché toglie la voglia di controllare. */
     if (r.tagliati) avviso({
       titolo: 'Importazione parziale',
-      testo: r.tagliati + ' elementi non sono stati importati perché precedono l’ultima eliminazione di tutti i dati.<br><br>I dati di prima dell’importazione sono in «Backup e ripristino».',
+      testo: (r.tagliati === 1 ? '1 elemento non importato: è precedente' : r.tagliati + ' elementi non importati: sono precedenti') + ' all’ultima volta che hai eliminato tutti i dati.<br><br>I dati di prima dell’importazione sono in «Backup e ripristino».',
       azione: 'OK'
     });
-    else toast('Importati ' + r.ricchezza + ' elementi.', 0, 'upload');
+    else toast(r.ricchezza === 1 ? 'Importato 1 elemento.' : 'Importati ' + r.ricchezza + ' elementi.', 0, 'upload');
   };
   reader.readAsText(f);
 }
@@ -89,15 +89,15 @@ export default function Impostazioni() {
             <option value="">Automatica</option><option value="-">Nessuna</option>
             {areeAttive().map((a) => <option value={a.id} key={a.id}>{a.nome}</option>)}
           </select></span></RigaSc>
-        <Riga mestiere="porta" id="imp-timer" ico="durata" eti="Timer" valore={pred ? TIPI_TIMER[pred].nome.toLowerCase() : 'chiedi sempre'} onClick={() => apriFoglio('Timer', 'imp-timer', {})} />
-        <Riga mestiere="porta" id="imp-musica" ico="cuffie" eti="Musica" valore={musica && (musica.predefinita || Object.keys(musica.aree || {}).length) ? 'impostata' : 'nessuna'} onClick={() => apriFoglio('Musica', 'musica', {})} />
-        <Riga mestiere="porta" id="imp-aspetto" ico="palette" eti="Aspetto" valore={p.modo === 'dark' ? 'scuro' : p.modo === 'light' ? 'chiaro' : 'automatico'} onClick={apriAspetto} />
+        <Riga mestiere="porta" id="imp-timer" ico="durata" eti="Timer" valore={pred ? TIPI_TIMER[pred].nome : 'Chiedi sempre'} onClick={() => apriFoglio('Timer', 'imp-timer', {})} />
+        <Riga mestiere="porta" id="imp-musica" ico="cuffie" eti="Musica" valore={musica && (musica.predefinita || Object.keys(musica.aree || {}).length) ? 'Impostata' : 'Nessuna'} onClick={() => apriFoglio('Musica', 'musica', {})} />
+        <Riga mestiere="porta" id="imp-aspetto" ico="palette" eti="Aspetto" valore={p.modo === 'dark' ? 'Scuro' : p.modo === 'light' ? 'Chiaro' : 'Automatico'} onClick={apriAspetto} />
       </div>
       <Etichetta testo="I tuoi dati" ico="dati" />
       <Gruppo>
         <Riga id="imp-esporta" ico="upload" eti="Esporta dati" onClick={esportaDati} />
         <Riga id="imp-importa" ico="download" eti="Importa dati" onClick={() => { if (file.current) file.current.click(); }} />
-        <Riga mestiere="porta" id="imp-backup" ico="archivio" eti="Backup e ripristino" valore={backup ? String(backup) : 'nessuno'} onClick={apriBackups} />
+        <Riga mestiere="porta" id="imp-backup" ico="archivio" eti="Backup e ripristino" valore={backup ? String(backup) : 'Nessuno'} onClick={apriBackups} />
       </Gruppo>
       <input type="file" id="imp-file" ref={file} accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files && e.target.files[0]; if (f) leggiFile(f); }} />
       <Etichetta testo="Guida" ico="aiuto" />

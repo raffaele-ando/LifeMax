@@ -4,6 +4,7 @@
    poterla scrivere anche dopo averla vista una volta sola. Senza quel campo
    l'unico posto dove mettere una cosa capita sarebbe un esperimento — due
    settimane di base e due di intervento — e allora non la scrive nessuno. */
+import { maiuscola } from '../app/parole';
 import { Riga, RigaSc } from '../componenti/righe';
 import { Pastiglia } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
@@ -42,7 +43,7 @@ export default function Lezione({ id }: { id: string }) {
       <div className="q-chips">
         {LM.FORZE_LEZIONE.map((f) => (
           <Pastiglia key={f.id} scelta={f.id === riga.forza} data-forza={f.id}
-            onClick={() => { LM.modificaLezione(id, { forza: f.id }); ridisegna(); }}>{f.eti}</Pastiglia>
+            onClick={() => { LM.modificaLezione(id, { forza: f.id }); ridisegna(); }}>{maiuscola(f.eti)}</Pastiglia>
         ))}
       </div>
 
@@ -52,10 +53,10 @@ export default function Lezione({ id }: { id: string }) {
           <span className="sc-val q-chips">
             <Pastiglia scelta={riga.verso === 'si'} data-verso="si"
               onClick={() => { LM.modificaLezione(id, { verso: 'si' }); ridisegna(); }}>
-              <Segno nome="funziona" dim={13} /> funziona</Pastiglia>
+              <Segno nome="funziona" dim={13} /> Funziona</Pastiglia>
             <Pastiglia scelta={riga.verso === 'no'} data-verso="no"
               onClick={() => { LM.modificaLezione(id, { verso: 'no' }); ridisegna(); }}>
-              <Segno nome="nonFunziona" dim={13} /> non funziona</Pastiglia>
+              <Segno nome="nonFunziona" dim={13} /> Non funziona</Pastiglia>
           </span>
         </RigaSc>
         <RigaSc eti="Area">

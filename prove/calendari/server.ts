@@ -289,7 +289,7 @@ export async function runTransaction(db, f) { const tx = { get: () => Promise.re
     const riu = await p.evaluate(() => [...document.querySelectorAll('.tl-riu')].map((x) => ({
       t: (x.querySelector('.tl-riu-testo b') || {}).textContent, perche: (x.querySelector('.tl-riu-perche') || {}).textContent,
       tasti: [...x.querySelectorAll('.tl-riu-tasti button')].map((y) => y.textContent) })));
-    ok('restano lì sotto, tutte e due, con le tre risposte', riu.length === 2 && riu.every((x) => x.tasti.join('|') === 'Fatta|Saltata|Sposta'), JSON.stringify(riu.map((x) => x.t)));
+    ok('restano lì sotto, tutte e due, con le tre risposte', riu.length === 2 && riu.every((x) => x.tasti.join('|') === 'Fatto|Saltata|Sposta'), JSON.stringify(riu.map((x) => x.t)));
     const r1: any = riu.find((x) => /squadra/.test(x.t)) || {}, r2: any = riu.find((x) => /Luca/.test(x.t)) || {};
     ok('con il perché in una riga: «altri invitati»', /altri invitati/.test(r1.perche || ''), r1.perche);
     ok('e «è di un’altra persona»', /un’altra persona/.test(r2.perche || ''), r2.perche);

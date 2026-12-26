@@ -357,9 +357,9 @@ export function importJson(text: string) {
   hydrate(st, false, undefined, undefined, 'file importato');
   eventoRegistro('import', { quanti: quanti, tagliati: tagliati });
   registra('dati', tagliati
-    ? 'Dati importati da file (' + quanti + ' elementi; ' + tagliati +
+    ? 'Dati importati da file (' + quanti + (quanti === 1 ? ' elemento; ' : ' elementi; ') + tagliati +
       ' precedenti all\u2019eliminazione dei dati non importati)'
-    : 'Dati importati da file (' + quanti + ' elementi, aggiunti a quelli presenti)', true);
+    : 'Dati importati da file (' + (quanti === 1 ? '1 elemento, aggiunto' : quanti + ' elementi, aggiunti') + ' a quelli presenti)', true);
   mettiSenzaLapidi(senzaLapidi + 1);
   save();
   mettiSenzaLapidi(senzaLapidi - 1);

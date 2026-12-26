@@ -140,7 +140,7 @@ async function scambia(corpo: Record<string, string>): Promise<Permesso> {
   }
   const j = await r.json().catch(function () { return {}; }) as { access_token?: string; expires_in?: number; refresh_token?: string; error?: string; error_description?: string };
   if (!r.ok || !j.access_token) {
-    throw new ErroreCalendario('token', (j.error_description || j.error || 'Permesso di Microsoft non concesso.').split('\n')[0] || '', r.status);
+    throw new ErroreCalendario('token', (j.error_description || j.error || 'Permesso di Microsoft non concesso. Riprova e consenti l’accesso.').split('\n')[0] || '', r.status);
   }
   const p: Permesso = {
     t: j.access_token, scade: Date.now() + (Number(j.expires_in) || 3600) * 1000,
@@ -188,7 +188,7 @@ export async function completaRitorno(): Promise<string | null> {
   try { history.replaceState(null, '', ritorno() + (attesa.h || '#/profilo')); } catch { /* resta: non fa danni */ }
   if (errore) {
     throw new ErroreCalendario('token', errore === 'access_denied'
-      ? 'Permesso di Microsoft non concesso.'
+      ? 'Permesso di Microsoft non concesso. Riprova e consenti l’accesso.'
       : (q.get('error_description') || errore).split('\n')[0] || errore);
   }
   await scambia({ grant_type: 'authorization_code', code: codice || '', redirect_uri: ritorno(), code_verifier: attesa.v });
@@ -223,7 +223,7 @@ async function chiama<T>(metodo: string, via: string, corpo?: unknown, testa?: R
   if (r.status === 404 || r.status === 410) throw new ErroreCalendario('sparito', 'L’evento è stato eliminato dal calendario.', r.status);
   if (r.status === 429 || r.status >= 500) throw new ErroreCalendario('rete', 'Microsoft ha troppe richieste. L’app riprova tra poco.', r.status);
   if (r.status === 403) throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo calendario di Microsoft.', 403);
-  throw new ErroreCalendario('altro', 'Microsoft ha un problema. Codice di errore: ' + r.status + (codice ? ' (' + codice + ')' : '') + '.', r.status);
+  throw new ErroreCalendario('altro', 'Microsoft ha un problema. Riprova più tardi. Codice di errore: ' + r.status + (codice ? ' (' + codice + ')' : '') + '.', r.status);
 }
 
 /* ------------------------------------------------------------ la traduzione */

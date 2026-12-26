@@ -22,26 +22,26 @@ import { XP_EVENTI, ricalcolaXp } from './xp';
 
 export const ESEMPI = {
   azioni: {
-    studio:       ['Capitolo di Analisi II + 10 esercizi', 'Ripasso attivo con flashcard (30 min)', 'Preparare domande per il ricevimento', 'Sessione deep work biblioteca (90′)'],
-    salute:       ['Allenamento forza — gambe', 'Corsa 5 km zona 2', 'Prep pasti per 3 giorni', 'In letto entro le 23:30'],
+    studio:       ['Capitolo di Analisi II + 10 esercizi', 'Ripasso attivo con flashcard (30 min)', 'Preparare domande per il ricevimento', 'Studiare in biblioteca per 90 minuti'],
+    salute:       ['Allenamento di forza per le gambe', 'Corsa di 5 km a ritmo lento', 'Preparare i pasti per 3 giorni', 'In letto entro le 23:30'],
     relazioni:    ['Chiamare i nonni', 'Organizzare cena con il gruppo', 'Rispondere a Marco con proposta concreta'],
-    finanze:      ['Registrare spese settimana', 'Spostare 10% su conto risparmio', 'Confrontare piani telefonici'],
-    associazioni: ['Agenda per il direttivo', 'Onboarding dei due nuovi membri', 'Draft sponsorship per l’evento'],
-    founder:      ['Intervistare 2 utenti target', 'Spedire la landing v2', 'Scrivere il changelog e postarlo', 'Fix onboarding: primo utente in <60s'],
-    lavoro:       ['Chiudere il report per il cliente', 'Preparare demo di venerdì', 'Inbox a zero + piani per domani'],
+    finanze:      ['Registrare le spese della settimana', 'Spostare il 10% sul conto risparmio', 'Confrontare piani telefonici'],
+    associazioni: ['Agenda per il direttivo', 'Accogliere i due nuovi membri', 'Scrivere la bozza per gli sponsor dell’evento'],
+    founder:      ['Intervistare 2 possibili utenti', 'Pubblicare la nuova pagina del sito', 'Scrivere le novità e pubblicarle', 'Rendere più breve il primo accesso'],
+    lavoro:       ['Finire la relazione per il cliente', 'Preparare la presentazione di venerdì', 'Rispondere alle email e pianificare domani'],
     altro:        ['Provare la lezione di arrampicata', 'Leggere 20 pagine del saggio nuovo']
   } as Record<string, string[]>,
   inbox: [
-    'Idea: bot che trasforma i vocali in task',
+    'Idea: programma che trasforma i vocali in attività',
     'Chiedere a Sara del bando Erasmus+ startup',
-    'Guardare paper su spaced repetition e sonno',
+    'Leggere uno studio su ripasso e sonno',
     'Regalo per il compleanno di mamma (tra 3 settimane!)',
     'Provare a studiare al parco invece che in camera',
     'Domanda: il progetto X vale ancora la mia energia?'
   ],
   backlog: [
     ['studio', 'Recuperare i corsi di ingegneria gestionale'],
-    ['studio', 'Studiare le risposte per l’OFA di inglese'],
+    ['studio', 'Studiare per il test di inglese'],
     ['studio', 'Leggere il libro di esercizi di Analisi 1'],
     ['founder', 'Scrivere i primi 30 script per Agorà'],
     ['founder', 'Scrivere i primi 30 script per Atlas'],
@@ -54,7 +54,7 @@ export const ESEMPI = {
   abitudini: [
     ['salute', 'Leggere 20 minuti', []],
     ['studio', 'Ripasso flashcard', []],
-    ['salute', 'Camminata / movimento', [1, 2, 3, 4, 5]]
+    ['salute', 'Camminata o movimento', [1, 2, 3, 4, 5]]
   ] as [string, string, GiornoSettimana[]][],
   lezioni: [
     ['Studiare in biblioteca invece che in camera', 'si', 'ripetuto', 'studio'],
@@ -75,7 +75,31 @@ export const TESTI_DI_PRIMA: Record<string, string[]> = {
   'Alle 9:00, appena mi siedo alla scrivania, inizio dall’attività più importante senza aprire le chat.': ['Se alle 9:00 sono alla scrivania, allora inizio dalla MIT senza aprire chat.'],
   'Quando studio fuori casa rendo di più: cambiare ambiente mi aiuta a concentrarmi.': ['Il contesto batte la forza di volontà: dove studio decide quanto studio.'],
   'Dedicare la prima ora del mattino allo studio, almeno 5 giorni su 7.': ['Proteggere la prima ora del mattino, 5 giorni su 7.'],
-  'Fare sport al mattino aumenta il mio focus?': ['Sport al mattino → più focus?']
+  'Fare sport al mattino migliora la mia concentrazione?': ['Fare sport al mattino aumenta il mio focus?', 'Sport al mattino → più focus?'],
+  /* fino a dicembre 2026 */
+  'Studiare in biblioteca per 90 minuti': ['Sessione deep work biblioteca (90′)'],
+  'Allenamento di forza per le gambe': ['Allenamento forza — gambe'],
+  'Corsa di 5 km a ritmo lento': ['Corsa 5 km zona 2'],
+  'Preparare i pasti per 3 giorni': ['Prep pasti per 3 giorni'],
+  'Registrare le spese della settimana': ['Registrare spese settimana'],
+  'Spostare il 10% sul conto risparmio': ['Spostare 10% su conto risparmio'],
+  'Accogliere i due nuovi membri': ['Onboarding dei due nuovi membri'],
+  'Scrivere la bozza per gli sponsor dell’evento': ['Draft sponsorship per l’evento'],
+  'Intervistare 2 possibili utenti': ['Intervistare 2 utenti target'],
+  'Pubblicare la nuova pagina del sito': ['Spedire la landing v2'],
+  'Scrivere le novità e pubblicarle': ['Scrivere il changelog e postarlo'],
+  'Rendere più breve il primo accesso': ['Fix onboarding: primo utente in <60s'],
+  'Finire la relazione per il cliente': ['Chiudere il report per il cliente'],
+  'Preparare la presentazione di venerdì': ['Preparare demo di venerdì'],
+  'Rispondere alle email e pianificare domani': ['Inbox a zero + piani per domani'],
+  'Idea: programma che trasforma i vocali in attività': ['Idea: bot che trasforma i vocali in task'],
+  'Leggere uno studio su ripasso e sonno': ['Guardare paper su spaced repetition e sonno'],
+  'Camminata o movimento': ['Camminata / movimento'],
+  'Studiare per il test di inglese': ['Studiare le risposte per l’OFA di inglese'],
+  'Prima chiamata con un utente andata benissimo': ['Prima call utente andata benissimo'],
+  'Pomeriggio perso tra notifiche e schede aperte': ['Pomeriggio perso tra notifiche e tab aperte'],
+  'Troppe cose in lista, non sapevo cosa scegliere': ['Troppe cose in lista, paralisi da scelta'],
+  'Scrivere le frasi iniziali dei primi 10': ['Scrivere gli hook dei primi 10']
 };
 export const PROFILO_ESEMPIO = {"nome": "Raffaele", "visione": "Costruire cose che contano, imparare più veloce di chiunque, restare curioso e in salute."} as const;
 
@@ -83,21 +107,21 @@ export const PROFILO_ESEMPIO = {"nome": "Raffaele", "visione": "Costruire cose c
 export const DIARIO_ESEMPIO = {
   vittorie: [
     'Finita la sessione da 90 minuti senza telefono',
-    'Prima call utente andata benissimo',
+    'Prima chiamata con un utente andata benissimo',
     'Allenamento fatto anche se non ne avevo voglia',
     'Detto di no a una cosa che non era mia',
     'Studiato prima di aprire i social'
   ],
   blocchi: [
-    'Pomeriggio perso tra notifiche e tab aperte',
+    'Pomeriggio perso tra notifiche e schede aperte',
     'Iniziato tardi: colazione infinita',
-    'Troppe cose in lista, paralisi da scelta',
+    'Troppe cose in lista, non sapevo cosa scegliere',
     'Riunione associazione sforata di un’ora'
   ],
   intenzione: 'Alle 9:00, appena mi siedo alla scrivania, inizio dall’attività più importante senza aprire le chat.',
   imparato: 'Quando studio fuori casa rendo di più: cambiare ambiente mi aiuta a concentrarmi.',
   prossima: 'Dedicare la prima ora del mattino allo studio, almeno 5 giorni su 7.',
-  esperimenti: ['Fare sport al mattino aumenta il mio focus?', 'Telefono fuori stanza mentre studio']
+  esperimenti: ['Fare sport al mattino migliora la mia concentrazione?', 'Telefono fuori stanza mentre studio']
 } as const;
 
 
@@ -254,7 +278,7 @@ export function seedDemo(): boolean {
   var pAgora = s.backlog.find(function (b) { return /Agorà/.test(b.testo); });
   if (pAgora) pAgora.steps = [
     { id: uid() + 's1', testo: 'Definire 5 temi ricorrenti', done: true },
-    { id: uid() + 's2', testo: 'Scrivere gli hook dei primi 10', done: false },
+    { id: uid() + 's2', testo: 'Scrivere le frasi iniziali dei primi 10', done: false },
     { id: uid() + 's3', testo: 'Bozza completa 1–10', done: false },
     { id: uid() + 's4', testo: 'Bozza completa 11–30', done: false }
   ];

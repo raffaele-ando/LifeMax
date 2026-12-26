@@ -43,7 +43,7 @@ export function SonnoEPasti({ d }: { d: NodiDelGiorno }) {
           /* i segni dicono già quanti sono; il gruppo però deve avere un nome, o
              con la voce i pasti non esistono */
           pasti.length ? <span role="img" aria-label={pasti.length + (pasti.length === 1 ? ' pasto' : ' pasti')}>{pasti.slice(0, 5).map((p, i) => <Fragment key={p.id}>{i ? ' ' : null}<Segno nome={icona(p)} dim={13} /></Fragment>)}</span>
-            : <span>nessun pasto</span>}</span>
+            : <span>Nessun pasto</span>}</span>
         <span className={'bk-chevron' + (aperto ? ' aperta' : '')}><Segno nome="chevronGiu" /></span>
       </button>
       <div className="gio-sonno-corpo" hidden={!aperto}>

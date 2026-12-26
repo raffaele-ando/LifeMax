@@ -165,7 +165,7 @@ export function avviaTimer(azioneId: string | null, minuti: number | null, areaI
       titolo: 'Timer già attivo su un altro dispositivo',
       testo: '«' + ((az0 && az0.testo) || altro.testo || 'Concentrazione') + '», ' +
         (altro.tipo === 'libero' ? 'da ' : 'ancora ') + fmtCrono(timerResta(altro)) + '.',
-      azione: 'Sostituisci', annulla: 'Mostra il timer attivo'
+      azione: 'Sostituisci il timer', annulla: 'Mostra il timer attivo'
     }, function () {
       fermaTimer(true);
       avviaTimer(azioneId, minuti, areaId, tipo, testo, true);

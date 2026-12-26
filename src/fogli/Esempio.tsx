@@ -2,6 +2,7 @@
    Si guarda e basta, niente da scegliere: qui c'è solo quello che coincide con
    l'esempio (`trovaEsempio` in dati/esempio.ts). Chiedere «vuoi tenerlo?» di una cosa
    inventata faceva solo venire il dubbio che non lo fosse. */
+import { maiuscola } from '../app/parole';
 import { Tasto } from '../componenti/Tasto';
 import { RigaGruppo } from '../componenti/righe';
 import { useState } from 'react';
@@ -31,7 +32,7 @@ export default function Esempio() {
       <div className="gr es-gruppo" key={g.chiave} data-esempio={g.chiave}>
         <RigaGruppo><b>{g.titolo || (g.giorno ? LM.weekdayShort(g.giorno) + ' ' + LM.fmtShort(g.giorno) : '')}</b></RigaGruppo>
         <ul className="es-righe">
-          {g.righe.map((r, i) => <li key={i} className={r.lungo ? 'es-lungo' : undefined}><span>{r.testo}</span>{r.valore ? <span className="gr-muto">{r.valore}</span> : null}</li>)}
+          {g.righe.map((r, i) => <li key={i} className={r.lungo ? 'es-lungo' : undefined}><span>{r.testo}</span>{r.valore ? <span className="gr-muto">{maiuscola(r.valore)}</span> : null}</li>)}
         </ul>
       </div>
     ))}

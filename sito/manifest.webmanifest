@@ -1,7 +1,7 @@
 {
   "name": "LifeMax",
   "short_name": "LifeMax",
-  "description": "Organizza la giornata, un'attività alla volta.",
+  "description": "Organizza la giornata, un’attività alla volta.",
   "lang": "it",
   "dir": "ltr",
   "start_url": "./index.html#/oggi",

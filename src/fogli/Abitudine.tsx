@@ -133,7 +133,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
         ) : <>
           <Tasto tipo="chiude" misura="grande" id="abd-fatta"
             onClick={(ev) => {
-              feedbackSpunta(ev, LM.completaAbitudine(id), 'Fatta', 'flame');
+              feedbackSpunta(ev, LM.completaAbitudine(id), 'Abitudine completata.', 'flame');
               ridisegna();
             }}>
             <Segno nome="check" />{st.fatta ? ' Fatto oggi' : ' Fatto'}

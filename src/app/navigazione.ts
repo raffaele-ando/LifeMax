@@ -49,7 +49,7 @@ export const VISTE: Vista[] = [
   { id: 'scienza',     nome: 'Basi scientifiche',      icona: 'atom',      gruppo: 'secondaria', livello: 'extra' },
   /* stanza a parte: dieci vestiti per gli stessi elementi, da confrontare
      per scegliere la base grafica di tutto il sito */
-  { id: 'lab',         nome: 'Design lab',  breve: 'Lab', icona: 'schermoGrande',  gruppo: 'secondaria', livello: 'extra' }
+  { id: 'lab',         nome: 'Laboratorio', icona: 'schermoGrande',  gruppo: 'secondaria', livello: 'extra' }
 ];
 /* le 4 destinazioni quotidiane nella tab bar mobile; le altre primarie
    (es. Giornata) e le secondarie stanno nel menu "Altro" */

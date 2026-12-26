@@ -74,7 +74,7 @@ function SchedaAree() {
             const g = LM.QUANTO_FATTO.find((x) => x.id === (a.mancata ? a.mancata.quanto : ''));
             return <div className="lista-riga mancata-riga" key={a.id}>
               <span className="lista-azione mancata-segno"><Segno nome="annulla" /></span>
-              <CorpoRiga titolo={<><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</>} sotto={g ? g.eti.toLowerCase() : 'non completata'} />
+              <CorpoRiga titolo={<><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</>} sotto={g ? g.eti : 'Non completata'} />
             </div>;
           })}
         </div>

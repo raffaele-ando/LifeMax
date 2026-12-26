@@ -26,13 +26,13 @@ export default function SecondBrain() {
       <RigaGruppo eti="Stato"><span className="gr-fisso">{si ? (q.ricollega ? 'Da ricollegare' : 'Collegato') : 'Da collegare'}</span></RigaGruppo>
       {si && !q.ricollega ? <RigaGruppo eti="Aggiornato"><span className="gr-fisso">{fa(q.ultimo)}</span></RigaGruppo> : null}
       {si && n ? <RigaGruppo eti="Progetti"><span className="gr-fisso">{n}</span></RigaGruppo> : null}
-      {!si || q.ricollega ? <AzioneGruppo piu="cal-tasto" id="sb-collega" disabled={!q.accesso} onClick={() => { void collega(); }}>{si ? 'Ricollega' : 'Collega con Project ID'}</AzioneGruppo> : null}
+      {!si || q.ricollega ? <AzioneGruppo piu="cal-tasto" id="sb-collega" disabled={!q.accesso} onClick={() => { void collega(); }}>{si ? 'Ricollega' : 'Collega'}</AzioneGruppo> : null}
       {si ? <AzioneGruppo pericolo piu="cal-tasto" id="sb-scollega" onClick={() => { void scollega(); }}>Scollega</AzioneGruppo> : null}
     </div>
     {q.errore ? <p className="gr-nota" role="status" id="sb-errore">{q.errore}</p> : null}
     {!q.accesso ? <p className="gr-nota">Per collegare il second brain, accedi con Google da Impostazioni.</p> : null}
     <div className="gr-titolo">Dati condivisi</div>
-    <p className="gr-nota">LifeMax invia al second brain attività, abitudini, check-in, giornate, ore, scoperte e note. L’intelligenza artificiale del second brain li analizza. Impostazioni e calendari non vengono inviati.</p>
+    <p className="gr-nota">LifeMax invia al second brain attività, abitudini, check-in, giornate, ore, scoperte e note. L’intelligenza artificiale del second brain li analizza. LifeMax invia anche le attività nate dai calendari collegati e i compleanni. Non invia le impostazioni, gli altri eventi e i permessi dei calendari.</p>
     <p className="gr-nota">Le attività che chiedi all’intelligenza artificiale compaiono nel giorno indicato. Le sue proposte restano in «Da fare» finché non le accetti.</p>
     {si ? <p className="gr-nota">Se scolleghi il second brain, le attività ricevute restano.</p> : null}
   </>);

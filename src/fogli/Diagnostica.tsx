@@ -51,7 +51,7 @@ function Righe({ solo }: { solo: boolean }) {
     window.addEventListener('lm:log', f);
     return () => window.removeEventListener('lm:log', f);
   }, []);
-  if (!reg) return <div className="imp-nota" style={{ margin: 0 }}>Registro non disponibile.</div>;
+  if (!reg) return <div className="imp-nota" style={{ margin: 0 }}>Registro non disponibile. Ricarica la pagina.</div>;
   const righe = reg.righe().filter((x) => !solo || x.liv !== 'info');
   if (!righe.length) return <div className="diag-vuoto">{solo ? 'Nessun problema registrato.' : 'Nessun evento da mostrare.'}</div>;
   return <>{righe.map((x, i) => (
@@ -124,7 +124,7 @@ export default function Diagnostica() {
       {navigator.share ? (
         <Tasto misura="mini" id="diag-condividi" onClick={() => {
           const parti = window.LMLog && window.LMLog.perAssistenza ? window.LMLog.perAssistenza() : Promise.resolve(testoCompleto());
-          void parti.then((t) => navigator.share({ title: 'LifeMax — registro diagnostico', text: t })).catch(() => { /* annullato */ });
+          void parti.then((t) => navigator.share({ title: 'LifeMax — registro tecnico', text: t })).catch(() => { /* annullato */ });
         }}><Segno nome="share" /> Condividi</Tasto>
       ) : null}
       <Tasto misura="mini" id="diag-riprova" onClick={() => {
@@ -144,7 +144,7 @@ export default function Diagnostica() {
       <Linguetta data-filtro="problemi" attiva={solo} onClick={() => filtra(true)}>{'Solo problemi' + (nProblemi ? ' (' + nProblemi + ')' : '')}</Linguetta>
     </div>
     <div className="diag-cornice">
-      <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro diagnostico" ref={cons}><Righe solo={solo} /></div>
+      <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro tecnico" ref={cons}><Righe solo={solo} /></div>
     </div>
     <textarea id="diag-testo" className="diag-testo" ref={area} readOnly aria-label="Testo del registro da copiare" />
   </>);

@@ -33,7 +33,7 @@ export function azzeraTutto(): void {
     testo: window.LM_AUTH && window.LM_AUTH.user
       ? 'I dati si eliminano da questo dispositivo, dal tuo account e dagli altri dispositivi. Prima si crea un backup, che puoi ripristinare. Per rimuovere solo i dati di esempio, usa «Rimuovi dati di esempio».'
       : 'I dati si eliminano da questo dispositivo. Prima si crea un backup, che puoi ripristinare. Per rimuovere solo i dati di esempio, usa «Rimuovi dati di esempio».',
-    azione: 'Elimina tutto', pericolo: true
+    azione: 'Elimina tutti i dati', pericolo: true
   }, function azzera() {
     if (!LM.reset(!!(window.LM_AUTH && window.LM_AUTH.user))) { senzaSpazio('eliminare tutti i dati', azzera); return; }
     chiudiSheet(); location.hash = '#/oggi'; render();

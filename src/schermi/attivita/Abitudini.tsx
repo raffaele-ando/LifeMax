@@ -1,6 +1,7 @@
 /* ABITUDINI. Quelle di oggi con la spunta: prima chi ha un'ora, in ordine, poi
    quelle che si fanno quando capita, in fondo le fatte. Gli altri giorni e le
    finite stanno sotto, più piccole. */
+import { maiuscola } from '../../app/parole';
 import { RigaGruppo } from '../../componenti/righe';
 import { segnoNoto } from '../../grafica/icone';
 import { useRef, useState } from 'react';
@@ -40,7 +41,7 @@ function RigaAltra({ h, finita }: { h: Abitudine; finita?: boolean }) {
     <button className={'ab-altra' + (finita ? ' finita' : '')} data-abdett={h.id} style={{ '--c-area': LM.coloreArea(areaById(h.areaId)) }}
       onClick={() => apriDettaglioAbitudine(h.id, render)}>
       <span className="ab-pallino" /><span className="ab-nome">{h.testo}</span>
-      {finita ? <span className="ab-fine">finita</span>
+      {finita ? <span className="ab-fine">Terminata</span>
         : <span className="ab-sett" aria-label={riepilogoGiorni(h.giorni)}>{GIORNI_ORD.map((d) => <i key={d} className={suoi.includes(d) ? 'si' : undefined}>{GIORNI_LAB[d]}</i>)}</span>}
     </button>
   );
@@ -62,7 +63,7 @@ function Nuova() {
   return (
     <RigaAggiunta id="agg-ab" segnaposto="Nuova abitudine" onInvio={aggiungi}>
       <div className="gr agg-gr" key={giro}>
-        <RigaGruppo eti="Giorni"><span className="gr-fisso" id="agg-ab-quando">{quando.charAt(0).toUpperCase() + quando.slice(1)}</span></RigaGruppo>
+        <RigaGruppo eti="Giorni"><span className="gr-fisso" id="agg-ab-quando">{maiuscola(quando)}</span></RigaGruppo>
         <RigaGruppo piu="gr-giorni" id="agg-ab-giorni"><Giorni scelti={giorni} onCambia={mettiGiorni} /></RigaGruppo>
         <RigaGruppo eti="Ora" htmlFor="agg-ab-ora">
           <span className="gr-data"><input type="time" className="gr-val" id="agg-ab-ora" ref={ora} required aria-label="A che ora (facoltativo)" /><span className="gr-mai" aria-hidden="true">Nessuna</span></span></RigaGruppo>

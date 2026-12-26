@@ -13,6 +13,7 @@
      quello che è successo, l'altra la chiude dicendo com'è andata. Alla pari,
      chi vuole solo togliersela davanti sceglie la prima che vede — e per un
      po' la prima che vedeva era «elimina». */
+import { maiuscola } from '../app/parole';
 import { Pastiglia, Tasto } from '../componenti/Tasto';
 import { RigaSc, Riga, CorpoRiga } from '../componenti/righe';
 import { Interruttore } from '../componenti/Interruttore';
@@ -49,7 +50,7 @@ function Passo({ b, st, onRidisegna }: { b: Attivita; st: UnPasso; onRidisegna: 
           onRidisegna();
         }}><Segno nome="check" dim={13} /></button>
       <CorpoRiga titolo={st.testo} sotto={inAg ? <>pianificato per {etichettaGiorno(inAg.data).toLowerCase()}
-          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'daFare'); onRidisegna(); }}>togli</button></> : null} />
+          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'daFare'); onRidisegna(); }}>rimuovi</button></> : null} />
       {st.done ? null : (
         <button className="icona-btn" data-stepquando={st.id} title="Scegli il giorno"
           aria-label={'Scegli il giorno di «' + st.testo + '»'}
@@ -186,9 +187,9 @@ export default function Scheda({ id }: { id: string }) {
         {isProg && aperti > 1 ? (
           <RigaSc eti="Distribuisci i passi" piu="sc-riga-alta">
             <span className="sc-val q-chips">
-              <Pastiglia data-distrib="1" onClick={() => distribuisci(1)}>ogni giorno</Pastiglia>
-              <Pastiglia data-distrib="2" onClick={() => distribuisci(2)}>ogni 2 giorni</Pastiglia>
-              <Pastiglia data-distrib="7" onClick={() => distribuisci(7)}>ogni settimana</Pastiglia>
+              <Pastiglia data-distrib="1" onClick={() => distribuisci(1)}>Ogni giorno</Pastiglia>
+              <Pastiglia data-distrib="2" onClick={() => distribuisci(2)}>Ogni 2 giorni</Pastiglia>
+              <Pastiglia data-distrib="7" onClick={() => distribuisci(7)}>Ogni settimana</Pastiglia>
             </span>
           </RigaSc>
         ) : null}
@@ -203,14 +204,14 @@ export default function Scheda({ id }: { id: string }) {
           <RigaSc eti="Progetto">
             <span className="sc-val"><select className="sc-inline" id="sc-progetto" aria-label="Progetto del second brain" value={b.progetto || ''}
               onChange={(e) => { LM.cambiaProgettoBacklog(b.id, e.target.value || null); ridisegna(); }}>
-              <option value="">nessuno</option>
+              <option value="">Nessuno</option>
               {progetti().map((p) => <option key={p.slug} value={p.slug}>{p.titolo}</option>)}
               {b.progetto && !progetto(b.progetto) ? <option value={b.progetto}>{b.progetto}</option> : null}
             </select></span>
           </RigaSc>
         ) : null}
         {progetto(b.progetto)?.punto ? <p className="lista-nota sb-punto">{progetto(b.progetto)?.punto}</p> : null}
-        {/* senza scadenza la riga dice «nessuna» e il campo compare al tocco:
+        {/* senza scadenza la riga dice «Nessuna» e il campo compare al tocco:
             un «mm/gg/aaaa» vuoto in una riga di valori è l'unica cosa che si
             legge, e non dice niente */}
         {b.scadenza ? (
@@ -222,7 +223,7 @@ export default function Scheda({ id }: { id: string }) {
           </RigaSc>
         ) : (
           <RigaSc eti="Scadenza" piu="sc-tocca" data-apri-scad="1" data-apri-campo="1">
-            <span className="sc-val">nessuna</span>
+            <span className="sc-val">Nessuna</span>
             <span className="lista-chev"><Segno nome="chevronGiu" /></span>
             {campoScad}
           </RigaSc>
@@ -239,7 +240,7 @@ export default function Scheda({ id }: { id: string }) {
             if (fresca) apriDaAbitudine(fresca);
           }} />
         {b.mancata ? (
-          <Riga ico="daFare" eti="Sposta in «Da fare»" valore={etichettaQuanto(b.mancata)} id="sc-rimetti" onClick={() => {
+          <Riga ico="daFare" eti="Sposta in «Da fare»" valore={maiuscola(etichettaQuanto(b.mancata))} id="sc-rimetti" onClick={() => {
             LM.togliMancata(b.id);
             toast('Attività spostata in «Da fare».', 0, 'daFare');
             ridisegna();

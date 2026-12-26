@@ -267,7 +267,8 @@ segno e il suo nome (WCAG 1.4.1). Il colore da solo non dice mai niente.
 
 ## Le parole
 I testi dell'app seguono ISO 24495-1, le guide di Google, Microsoft e Apple e
-«Scrivere chiaro» della Commissione europea. Le controlla `prove/design/parole.ts`.
+«Scrivere chiaro» della Commissione europea. Le controlla `prove/design/parole.ts`,
+anche nelle pagine Info, Privacy e Chiavi.
 
 - **Un'idea per frase**, la più importante per prima. Si nomina la cosa: niente
   «questa», «di là», «qui sotto».
@@ -279,7 +280,9 @@ I testi dell'app seguono ISO 24495-1, le guide di Google, Microsoft e Apple e
 - **Forma neutra**: «Mantenere la concentrazione», non «restare concentrato».
 - **Niente gergo**: punti (non XP), concentrazione (non focus), sigle spiegate.
 - **I puntini solo per quello che è in corso** o per un testo tagliato.
-- Maiuscola solo la prima lettera; niente «&» e «/».
+- Maiuscola solo la prima lettera, ma sempre: anche una scelta o un valore da soli
+  («Sì», «Spenti»). Dentro a una frase o sotto a un numero restano minuscoli.
+- Niente «&», «/» e frecce nei percorsi: «vai in Impostazioni e tocca «Importa dati»».
 
 | Si dice | Non si dice |
 |---|---|

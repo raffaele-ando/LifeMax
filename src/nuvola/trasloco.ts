@@ -95,7 +95,7 @@ function scaricaFile(): void {
     a.href = URL.createObjectURL(blob);
     a.download = 'lifemax-dati-' + window.LM.todayKey() + '.json';
     document.body.appendChild(a); a.click(); a.remove();
-    mostra('File scaricato', 'Apri ' + indirizzi().nuovo.replace(/^https?:\/\//, '') + ', vai in Impostazioni → Importa dati e scegli questo file. I dati si aggiungono a quelli presenti.',
+    mostra('File scaricato', 'Apri ' + indirizzi().nuovo.replace(/^https?:\/\//, '') + ', vai in Impostazioni, tocca «Importa dati» e scegli questo file. I dati si aggiungono a quelli presenti.',
       [{ eti: 'Apri il nuovo indirizzo', primo: true, fai: function () { location.href = indirizzi().nuovo + '/'; } }, { eti: 'Chiudi', fai: chiudi }]);
   } catch {
     mostra('File non scaricato', 'Vai in Impostazioni e tocca «Esporta dati».', [{ eti: 'Chiudi', fai: chiudi }]);
@@ -138,7 +138,7 @@ function portaDati(): void {
     } else if (e.data.tipo === 'lifemax-trasloco-errore') {
       finito = true; clearTimeout(t);
       window.removeEventListener('message', ascolta);
-      mostra('File non importato al nuovo indirizzo', 'Scarica il file. Poi, al nuovo indirizzo, vai in Impostazioni → Importa dati.', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
+      mostra('File non importato al nuovo indirizzo', 'Scarica il file. Poi, al nuovo indirizzo, vai in Impostazioni e tocca «Importa dati».', [{ eti: 'Scarica il file', primo: true, fai: scaricaFile }, { eti: 'Chiudi', fai: chiudi }]);
     }
   }
   window.addEventListener('message', ascolta);
@@ -204,9 +204,9 @@ function ricevi(): void {
         const d = JSON.parse(json); const st = (d && d.stato) || d || {};
         Object.keys(st).forEach(function (k) { if (Array.isArray(st[k]) && ['registro', 'log', 'cancellati', 'aree', 'areeAttive'].indexOf(k) < 0) quanti += st[k].length; });
       } catch { quanti = 0; }
-      mostra('Aggiungo i dati del vecchio indirizzo al tuo account?',
-        'Arrivano ' + quanti + (quanti === 1 ? ' elemento' : ' elementi') + ' da LifeMax su github.io, usato in quel browser senza account. Se li aggiungo, finiscono nell’account ' +
-        (chi || 'collegato qui') + ' e su tutti i suoi dispositivi. Se non sono tuoi, non aggiungerli.',
+      mostra('Aggiungere i dati del vecchio indirizzo al tuo account?',
+        'Dal vecchio indirizzo (github.io) ' + (quanti === 1 ? 'arriva 1 elemento, salvato' : 'arrivano ' + quanti + ' elementi, salvati') + ' senza account. Se aggiungi i dati, compaiono su tutti i dispositivi dell’account ' +
+        (chi || 'collegato qui') + '. Se non sono tuoi, non aggiungerli.',
         [{ eti: 'Aggiungi all’account', primo: true, fai: function () { importa(json); } },
           { eti: 'Non aggiungere', fai: function () { genitore.postMessage({ tipo: 'lifemax-trasloco-rifiutato' }, dove.vecchio); chiudi(); } }]);
       return;

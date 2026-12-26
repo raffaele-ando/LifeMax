@@ -54,7 +54,7 @@ export default function VoceGiornata({ k, id, tipo, spuntabile }: PropVoceGiorna
         {/* DA DOVE VIENE, detto con la parola: spostarla qui la sposta anche nel
             calendario */}
         {e.esterno ? <span><Segno nome="calendarioCollegato" dim={11} /> {e.esterno === 'google' ? 'Google' : 'Outlook'}</span> : null}
-        {ok ? <span className="abd-fatta"><Segno nome="check" dim={13} /> Fatta</span> : null}
+        {ok ? <span className="abd-fatta"><Segno nome="check" dim={13} /> Completata</span> : null}
       </div>
       {spuntabile ? <Tasto tipo={ok ? 'velato' : 'chiude'} misura="grande" piu="ig-fatto" onClick={spunta}><span className="ig-fatto-ico"><Segno nome={ok ? 'annulla' : 'check'} /></span>{ok ? 'Segna come da fare' : 'Fatto'}</Tasto> : null}
       <div className="gr">

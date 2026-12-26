@@ -131,7 +131,7 @@ async function manda<T>(via: string, corpo: Record<string, unknown>, keepalive?:
     if (e === 'rete' || r.status >= 500 || e === 'non-configurato') throw new ErroreCalendario('rete', 'Il calendario non risponde. L’app riprova tra poco.', r.status);
     if (e === 'permesso') throw new ErroreCalendario('permesso', 'Non hai il permesso di modificare questo evento.', r.status);
     if (e === 'sparito') throw new ErroreCalendario('sparito', 'L’evento è stato eliminato dal calendario.', r.status);
-    throw new ErroreCalendario('altro', 'Il server dei calendari ha un problema. Codice di errore: ' + r.status + (e ? ' (' + e + ')' : '') + '.', r.status);
+    throw new ErroreCalendario('altro', 'Il server dei calendari ha un problema. Riprova più tardi. Codice di errore: ' + r.status + (e ? ' (' + e + ')' : '') + '.', r.status);
   }
   throw new ErroreCalendario('token', 'Per tenere aggiornato il calendario, accedi a LifeMax con Google.');
 }
@@ -322,7 +322,7 @@ export async function confermaCollegamento(p: Provenienza): Promise<{ esito: str
 
 export function spiegaEsito(esito: string, nome: string): string {
   if (esito === 'dal-vecchio-indirizzo') return nome + ' si collega da questo indirizzo. Accedi con lo stesso account e tocca «Collega».';
-  if (esito === 'negato') return 'Permesso di ' + nome + ' non concesso.';
+  if (esito === 'negato') return 'Permesso di ' + nome + ' non concesso. Riprova e consenti l’accesso.';
   if (esito === 'caselle') return 'Permesso non completo. Nella finestra di ' + nome + ' seleziona tutte e due le caselle: elenco dei calendari ed eventi.';
   if (esito === 'scaduto') return 'Collegamento scaduto. Riprova.';
   if (esito === 'altro-browser') return 'Collegamento bloccato per sicurezza. La richiesta viene da un altro dispositivo o account. Per collegare il calendario, tocca «Collega».';
