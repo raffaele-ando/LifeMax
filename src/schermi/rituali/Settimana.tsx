@@ -1,4 +1,5 @@
 /* BILANCIO DELLA SETTIMANA: quello che si è ripetuto, e che cosa cambiare. */
+import { Tasto } from '../../componenti/Tasto';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
@@ -39,8 +40,8 @@ export function Settimana() {
       <Campo {...comune} id="w-imparato" eti="Cosa hai imparato?" salvato={(rev && rev.imparato) || ''} />
       <Campo {...comune} id="w-prossima" eti="Cosa cambi la prossima settimana?" salvato={(rev && rev.prossima) || ''} />
       <div className="riga-flex mt">
-        <button className="btn btn-primario btn-grande" id="btn-salva-sett" onClick={salva}><Segno nome="save" />{rev ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.reviewSettimana} punti</small></button>
-        <button className="btn btn-ghost" data-vai="esperimenti" onClick={() => { location.hash = '#/esperimenti'; }}><Segno nome="flask" /> Apri Scoperte</button>
+        <Tasto tipo="pieno" misura="grande" id="btn-salva-sett" onClick={salva}><Segno nome="save" />{rev ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.reviewSettimana} punti</small></Tasto>
+        <Tasto tipo="velato" data-vai="esperimenti" onClick={() => { location.hash = '#/esperimenti'; }}><Segno nome="flask" /> Apri Scoperte</Tasto>
       </div>
     </div>
   );

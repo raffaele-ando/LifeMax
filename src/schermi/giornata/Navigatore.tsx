@@ -1,4 +1,5 @@
 /* Di che giorno (settimana, mese, anno) si sta guardando, e le frecce. */
+import { Tasto } from '../../componenti/Tasto';
 import { LM } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
 import { Segno } from '../../componenti/componenti';
@@ -29,7 +30,7 @@ export function Navigatore({ orizz, da, a, testo }: { orizz: Orizzonte; da: Gior
         {dist ? <span className={'orizz-dist' + (dist > 0 ? ' futuro' : ' passato')}>{dist === 1 ? 'domani' : dist === -1 ? 'ieri' : dist > 0 ? 'tra ' + dist + ' giorni' : -dist + ' giorni fa'}</span> : null}</span>
       <button className="icona-btn" data-nav="next" aria-label={giorno ? 'Giorno successivo' : 'Periodo successivo'} onClick={vai(1)}><Segno nome="chevronGiu" /></button>
       {/* «Oggi» compare solo se serve */}
-      {lontano ? <button className="btn btn-mini btn-primario" data-nav="oggi" onClick={vai(0)}><Segno nome="target" dim={13} /> Oggi</button> : null}
+      {lontano ? <Tasto tipo="pieno" misura="mini" data-nav="oggi" onClick={vai(0)}><Segno nome="target" dim={13} /> Oggi</Tasto> : null}
     </div>
   );
 }

@@ -11,6 +11,8 @@
      più grossa di quella che è, e chi tiene alla precisione non scrive niente.
    · SI GIRA. Una cosa che funzionava smette di funzionare: il tasto a sinistra
      sposta la riga nell'altro mucchio senza aprire niente. */
+import { CorpoRiga } from '../../componenti/righe';
+import { Pastiglia } from '../../componenti/Tasto';
 import type { NomeSegno } from '../../grafica/icone';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
@@ -50,10 +52,7 @@ function RigaLezione({ l }: { l: Lezione }) {
       <button className={'lista-azione lez-verso lez-' + l.verso} data-lezgira={l.id} title={'Sposta in «' + altro.eti + '»'}
         aria-label={'«' + l.testo + '»: sposta in «' + altro.eti + '»'} onClick={gira}><Segno nome={v.ico} /></button>
       <button className="lista-apri" data-lezapri={l.id} aria-label={'Apri «' + l.testo + '»'} onClick={() => apriLezione(l.id)}>
-        <span className="lista-corpo">
-          <span className="lista-tit">{l.testo}</span>
-          <span className="lista-sub">{area ? <><SegnoArea area={area} /> {area.nome} · </> : null}{esp ? 'misurato con «' + esp.nome + '»' : LM.forzaLezione(l.forza).eti}</span>
-        </span>
+        <CorpoRiga titolo={l.testo} sotto={<>{area ? <><SegnoArea area={area} /> {area.nome} · </> : null}{esp ? 'misurato con «' + esp.nome + '»' : LM.forzaLezione(l.forza).eti}</>} />
         <span className="lista-chev"><Segno nome="chevronGiu" /></span>
       </button>
     </div>
@@ -79,8 +78,8 @@ export function Registro() {
     <div className="card lez-card">
       <RigaAggiunta id="agg-lez" segnaposto="Nuova scoperta" onInvio={aggiungi}>
         <div className="q-chips lez-scelta-verso">
-          {(['si', 'no'] as const).map((v) => <button type="button" key={v} className={'q-chip' + (verso === v ? ' on' : '')} data-verso={v} onClick={() => scegli(v)}>
-            <Segno nome={VERSI[v].ico} dim={13} /> {VERSI[v].eti}</button>)}
+          {(['si', 'no'] as const).map((v) => <Pastiglia key={v} scelta={verso === v} data-verso={v} onClick={() => scegli(v)}>
+            <Segno nome={VERSI[v].ico} dim={13} /> {VERSI[v].eti}</Pastiglia>)}
         </div>
         <label className="agg-area"><span className="agg-eti">in</span><SceltaArea id="agg-lez-area" key={area || 'n'} area={area} nessuna onScegli={mettiArea} /></label>
       </RigaAggiunta>

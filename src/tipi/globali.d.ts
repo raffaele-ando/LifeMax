@@ -36,6 +36,8 @@ declare global {
        poi l'app funziona lo stesso su questo dispositivo */
     LM_AUTH?: StatoAuth;
     LM_SYNC?: StatoSync;
+    /* il cloud è fermo da un po': il testo da dire, o vuoto (nuvola.ts → SpiaCloud.tsx) */
+    LM_SPIA?: string;
     LMCloud?: ApiCloud;
     /* «i dati di qui sono riconciliati col cloud?»: vero appena lo sono,
        falso se non succede entro `ms` (vedi `segnaAllineato` in nuvola.ts).
@@ -84,6 +86,7 @@ declare global {
     'lm:uscita-in-attesa': CustomEvent<void>;
     /* il cloud rifiuta da un pezzo, e serve che tu faccia qualcosa: detto una
        volta per sessione (vedi `problema` in nuvola.ts) */
+    'lm:spia': CustomEvent;
     'lm:problema-cloud': CustomEvent<{ testo: string }>;
   }
   interface DocumentEventMap {

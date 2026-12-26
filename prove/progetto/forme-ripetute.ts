@@ -1,31 +1,23 @@
-/* LE FORME SI SCRIVONO UNA VOLTA SOLA — e questa prova è un cricchetto.
+/* LE FORME SI SCRIVONO UNA VOLTA SOLA.
 
-   Nel vecchio `app.js` c'erano 566 punti in cui una forma che esiste già
-   veniva riscritta a mano come stringa. Non è più lento scriverle a mano: è
-   più FRAGILE. La differenza fra due righe di elenco scritte in due punti
-   diversi non si vede finché qualcuno non cambia il CSS, e allora si rompe in
-   una schermata sola. È così che sono nati quasi tutti i difetti dell'audit —
-   tredici pesi tipografici, quattro tasti pieni insieme: nessuno aveva
-   sbagliato, semplicemente ogni punto decideva da sé.
+   Un tasto scritto a mano in trenta posti funziona in trenta posti, finché se ne corregge
+   uno. È già successo: undici scelte a pastiglia non dicevano a chi usa un lettore di
+   schermo quale fosse quella attiva, mentre le linguette, scritte altrove, sì. La regola
+   sta in docs/componenti.md: diventa un componente quello che ha un comportamento, uno
+   stato o un'accessibilità da non dimenticare, o più parti ripetute in tre posti.
 
-   Migrare 566 punti in un colpo non si fa: si sbaglia. Quindi questa prova
-   non pretende zero. Pretende che il numero NON SALGA — e ogni volta che
-   scende, si abbassa il tetto. Il debito si paga a rate, e nessuno può
-   aggiungerne senza accorgersene.
+   COM'ERA PRIMA: un cricchetto. Contava le forme a mano cercandole nel testo, con un tetto
+   che poteva solo scendere. Ne perdeva tante (cinque pastiglie viste su sedici: le altre
+   avevano la classe dentro a un'espressione). Adesso si legge la struttura del codice,
+   come fa design/parole.ts, e il tetto è zero.
 
-   COSA È CAMBIATO CON I MODULI, e perché i numeri sono più alti.
-   Il conto guardava `assets/app.js` e basta. Ma le stesse forme le
-   scrivevano anche i componenti in `react/src/`, e quelle nessuno le
-   contava: il cricchetto misurava mezzo codice. Adesso legge tutto `src/`,
-   `class="btn"` e `className="btn"` insieme, e i tetti ripartono da quello
-   che c'è davvero. Il numero è salito perché è salito il campo visivo, non
-   il debito — e un cricchetto che non vede metà del codice non è un
-   cricchetto, è un numero che rassicura.
+   Se è rossa: non aggiungere un'eccezione, usa il pezzo. Se al pezzo manca qualcosa,
+   si aggiunge al pezzo.
 
    Si lancia con: node prove/progetto/forme-ripetute.ts   (solo Node, niente browser)  */
 import fs from 'fs';
 import path from 'path';
-import { RAMO, tuttoIlCodice } from '../comune/dove.ts';
+import { RAMO } from '../comune/dove.ts';
 
 let guai = 0;
 const ok = (nome, cond, det?: any) => {
@@ -33,40 +25,56 @@ const ok = (nome, cond, det?: any) => {
   console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : ''));
 };
 
-/* IL TETTO. Si abbassa ogni volta che si migra qualcosa, mai si alza.
-   Se questa prova diventa rossa perché hai scritto una forma a mano: non
-   alzare il numero. Usa il pezzo. */
-const TETTO = {
-  btn: 72, card: 27, 'lista-riga': 25, campo: 11, 'q-chip': 5,
-  segmenti: 6, stat: 1, vuoto: 4, 'lista-nota': 9
-};
-/* `segmenti` da 13 a 8 e `lista-nota` da 23 a 14: il pannello delle
-   impostazioni scriveva a mano la stessa riga a segmenti otto volte e la
-   stessa nota tredici, e adesso passano da `rigaSegmenti()` e da `nota()`.
-   Il tetto è sceso perché è sceso il conto, che è l'unico motivo per cui
-   questo numero si muove. (Quattordici e non tredici perché la forma
-   resta scritta una volta, dentro a `nota()`: il pezzo conta come uno.) */
+/* la forma: quale tag, con quale classe, e chi la scrive al posto tuo */
+const FORME: { tag: RegExp; classe: string; usa: string; dentro?: string }[] = [
+  { tag: /^(button|a)$/, classe: 'btn', usa: 'Tasto' },
+  { tag: /^button$/, classe: 'q-chip', usa: 'Pastiglia' },
+  { tag: /^button$/, classe: 'interr', usa: 'Interruttore' },
+  { tag: /^(div|label|button)$/, classe: 'gr-riga', usa: 'RigaGruppo o AzioneGruppo' },
+  { tag: /^(div|label|button)$/, classe: 'sc-riga', usa: 'RigaSc o Riga' },
+  { tag: /^span$/, classe: 'lista-corpo', usa: 'CorpoRiga' },
+  { tag: /^(div|button)$/, classe: 'lista-eti', usa: 'Etichetta o EtichettaApre' },
+  { tag: /^button$/, classe: 'attivo', usa: 'Linguetta', dentro: 'segmenti' }
+];
+/* il laboratorio disegna apposta interfacce diverse da questa: ha pezzi suoi */
+const FUORI = /^src\/(lab|componenti)\//;
 
-const sorgente = tuttoIlCodice();
-
-/* si contano solo le forme scritte DENTRO una stringa di HTML o in un
-   attributo di JSX: quelle nei commenti e nei selettori non c'entrano.
-   `class` e `className` sono la stessa cosa scritta nei due posti. */
-function quante(forma) {
-  const re = new RegExp('<\\w+\\s+class(?:Name)?="' + forma.replace(/-/g, '\\-') + '(?=[\\s"])', 'g');
-  return (sorgente.match(re) || []).length;
+const { parseSync } = await import('vite');
+function aMano(testo: string, dove: string): { forma: string; dove: string; usa: string }[] {
+  const fuori: { forma: string; dove: string; usa: string }[] = [];
+  /* le classi stanno nelle stringhe, anche dentro a un'espressione: `'btn' + (x ? ' on' : '')` */
+  const classiDi = (o: any): string[] => {
+    const c = o.attributes.find((a) => a.name && a.name.name === 'className');
+    return !c || !c.value ? [] : c.value.type === 'Literal' ? c.value.value.split(/\s+/) : [...testo.slice(c.value.start, c.value.end).matchAll(/(['"`])(.*?)\1/gs)].flatMap((m) => m[2].split(/\s+/));
+  };
+  (function v(n: any, sopra: string[]) {
+    if (!n || typeof n !== 'object') return;
+    if (Array.isArray(n)) { n.forEach((x) => v(x, sopra)); return; }
+    if (n.type === 'JSXElement') {
+      const o = n.openingElement, tag = testo.slice(o.name.start, o.name.end), classi = classiDi(o);
+      FORME.forEach((f) => { if (f.tag.test(tag) && classi.includes(f.classe) && (!f.dentro || sopra.includes(f.dentro))) fuori.push({ forma: f.classe, usa: f.usa, dove: dove + ':' + testo.slice(0, o.start).split('\n').length }); });
+      sopra = sopra.concat(classi);
+    }
+    for (const k in n) if (k !== 'type' && typeof n[k] === 'object') v(n[k], sopra);
+  })(parseSync(dove, testo).program, []);
+  return fuori;
 }
+const file: string[] = [];
+(function giro(d: string) {
+  fs.readdirSync(path.join(RAMO, d), { withFileTypes: true }).forEach((e) => { const v = d + '/' + e.name; if (e.isDirectory()) giro(v); else if (/\.tsx$/.test(v) && !FUORI.test(v)) file.push(v); });
+})('src');
 
-console.log('LE FORME SCRITTE A MANO NON AUMENTANO');
-let totale = 0, tetto = 0;
-Object.keys(TETTO).forEach((forma) => {
-  const n = quante(forma), t = TETTO[forma];
-  totale += n; tetto += t;
-  ok('«' + forma + '» non è cresciuta', n <= t,
-    n === t ? n + ' come prima' : (n < t ? n + ' invece di ' + t + ' — abbassa il tetto a ' + n
-      : n + ' contro ' + t + ' — usa il pezzo invece di riscriverla'));
-});
-ok('e in tutto non sono aumentate', totale <= tetto, totale + ' su un tetto di ' + tetto);
+console.log('NESSUN PEZZO È SCRITTO A MANO');
+const trovate = file.flatMap((v) => aMano(fs.readFileSync(path.join(RAMO, v), 'utf8'), v));
+FORME.forEach((f) => { const q = trovate.filter((x) => x.usa === f.usa); ok('«' + f.classe + '» la scrive solo ' + f.usa, !q.length, q.slice(0, 6).map((x) => x.dove).join(', ') || ''); });
+ok('ho letto le schermate davvero', file.length > 60, file.length + ' file');
+{
+  /* controprova: una copia per forma, scritta nei modi in cui si scrive davvero */
+  const finta = `const X = () => <><button className="btn btn-mini">a</button><button className={'q-chip' + (x ? ' on' : '')} /><button className={'interr' + y} />
+    <label className="gr-riga" /><div className={'lista-riga sc-riga' + z} /><span className="lista-corpo" /><div className="lista-eti mt" /><div className="segmenti mini-seg"><button className={x ? 'attivo' : ''} /></div></>;`;
+  const viste = aMano(finta, 'finta.tsx').map((x) => x.forma);
+  ok('controprova: scritte a mano, le riconosce tutte', FORME.every((f) => viste.includes(f.classe)), viste.length + ' su ' + FORME.length);
+}
 
 /* ============================================================
    NIENTE HTML SCRITTO DENTRO A UNA STRINGA
@@ -76,13 +84,12 @@ ok('e in tutto non sono aumentate', totale <= tetto, totale + ' su un tetto di '
    non compilano. In una stringa di HTML niente di tutto questo vale. Quindi non
    ce n'è più nessuna, e questa prova impedisce che ne torni una.
 
-   Due eccezioni, col loro perché: i tracciati delle icone sono dati generati
-   (`icone.ts`), e li mette in pagina solo `Segno`; la spia del cloud
-   (`nuvola.ts`) deve poter comparire anche quando il resto dell'app non c'è.
+   Un'eccezione, col suo perché: i tracciati delle icone sono dati generati
+   (`icone.ts`), e li mette in pagina solo `Segno`.
    ============================================================ */
 console.log('\nNIENTE HTML SCRITTO DENTRO A UNA STRINGA');
 {
-  const ECCEZIONI = { 'src/grafica/icone.ts': /stringa/, 'src/nuvola/nuvola.ts': /stringa|innerHTML/, 'src/componenti/componenti.tsx': /dangerously/ };
+  const ECCEZIONI = { 'src/grafica/icone.ts': /stringa/, 'src/componenti/componenti.tsx': /dangerously/ };
   const trovati = [];
   const giro = (dir) => fs.readdirSync(path.join(RAMO, dir), { withFileTypes: true }).forEach((f) => {
     const via = dir + '/' + f.name;
@@ -101,59 +108,16 @@ console.log('\nNIENTE HTML SCRITTO DENTRO A UNA STRINGA');
 }
 
 /* ============================================================
-   I PEZZI CHE NESSUNO USA — il secondo cricchetto, e dice la stessa cosa
-   del primo dall'altro lato.
-
-   COS'ERA PRIMA: si confrontavano `assets/pezzi.js` e `react/src/pezzi.jsx`
-   — «gli stessi pezzi con gli stessi nomi» — perché finché convivevano i due
-   disegni della stessa schermata, uno che esisteva solo di là voleva dire
-   che chi convertiva se lo riscriveva a mano, e siamo daccapo. Adesso c'è un
-   set solo, e quel confronto non ha più due termini.
-
-   LA DOMANDA CHE RESTA È L'ALTRA METÀ. Sopra si conta quante volte una forma
-   è scritta a mano; qui quali pezzi esistono e non li chiama nessuno. Sono
-   la stessa cosa vista da due parti: tredici pezzi fermi e duecentotrenta
-   forme scritte a mano non sono due problemi, sono uno — le schermate
-   scrivono il markup invece di chiedere il pezzo.
-
-   E come sopra, non si pretende zero: si pretende che l'ELENCO NON CRESCA.
-   L'elenco e non il numero, apposta: un numero che scende di uno non dice
-   quale, e passare i quindici punti di «Da fare» a `Riga` è un lavoro con
-   dentro una decisione di disegno per ognuno — la riga di React e quella
-   scritta a mano non hanno lo stesso albero, e `prove/design/impronte.ts` lo
-   direbbe subito. Si fa un pezzo per volta, e questo elenco è la lista di
-   quello che resta da fare.
+   E NESSUN PEZZO RESTA FERMO: è la stessa domanda dall'altro lato. Un pezzo che esiste e non
+   lo chiama nessuno vuol dire che le schermate scrivono la forma a mano, o che non serviva.
    ============================================================ */
-console.log('\nI PEZZI CHE NESSUNO USA (ANCORA)');
-/* Da qui si TOLGONO nomi, mai se ne aggiungono. Se questa prova diventa
-   rossa perché hai scritto un pezzo nuovo: usalo, o non scriverlo. */
-const FERMI = [];
+console.log('\nI PEZZI SI USANO');
 {
-  const via = path.join(RAMO, 'src', 'componenti', 'componenti.tsx');
-  const testo = fs.readFileSync(via, 'utf8');
-  const pezzi = [...testo.matchAll(/^export function ([A-Z]\w*)/gm)].map((m) => m[1]);
-  /* si guarda tutto src TRANNE il file che li dichiara: là dentro un pezzo
-     compare per forza, e un pezzo usato solo dai suoi fratelli non è usato */
-  const fuori = (function raccogli(dir) {
-    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-      const v = path.join(dir, e.name);
-      if (e.isDirectory()) return raccogli(v);
-      if (v === via) return [];
-      return /\.(ts|tsx)$/.test(e.name) ? [fs.readFileSync(v, 'utf8')] : [];
-    });
-  })(path.join(RAMO, 'src')).join('\n');
-  const inutili = pezzi.filter((n) => !new RegExp('<' + n + '[\\s/>]').test(fuori));
-  const nuoviFermi = inutili.filter((n) => FERMI.indexOf(n) < 0);
-  const partiti = FERMI.filter((n) => inutili.indexOf(n) < 0);
-  ok('nessun pezzo nuovo resta fermo', nuoviFermi.length === 0,
-    nuoviFermi.length ? nuoviFermi.join(', ') + ' — o si usa, o non si scrive'
-      : (pezzi.length - inutili.length) + ' pezzi in uso su ' + pezzi.length);
-  ok('e l’elenco dei fermi non è cresciuto', inutili.length <= FERMI.length,
-    inutili.length === FERMI.length ? inutili.length + ' come prima'
-      : inutili.length + ' invece di ' + FERMI.length);
-  if (partiti.length) {
-    console.log('  --  entrati in uso: ' + partiti.join(', ') + ' — togli quei nomi da FERMI');
-  }
+  const dir = path.join(RAMO, 'src', 'componenti');
+  const pezzi = fs.readdirSync(dir).filter((f) => f.endsWith('.tsx')).flatMap((f) => [...fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/^export (?:function|const) ([A-Z][a-z]\w*)/gm)].map((m) => ({ nome: m[1], file: f })));
+  const tutto = (function raccogli(d: string): string[] { return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? raccogli(path.join(d, e.name)) : /\.tsx$/.test(e.name) ? [fs.readFileSync(path.join(d, e.name), 'utf8')] : []); })(path.join(RAMO, 'src')).join('\n');
+  const fermi = pezzi.filter((p) => !new RegExp('<' + p.nome + '[\\s/>]').test(tutto));
+  ok('nessun pezzo resta fermo', pezzi.length > 10 && !fermi.length, fermi.map((p) => p.nome + ' (' + p.file + ')').join(', ') || pezzi.length + ' in uso');
 }
 
 /* ============================================================

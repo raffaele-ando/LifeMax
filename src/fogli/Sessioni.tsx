@@ -4,6 +4,8 @@
 
    Guardava solo gli ultimi quattordici giorni, senza dirlo: quelle più vecchie
    c'erano e sembravano perse. In fondo si cercano quelle rimaste nelle copie. */
+import { Tasto } from '../componenti/Tasto';
+import { RigaGruppo } from '../componenti/righe';
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
@@ -29,18 +31,18 @@ function Ritrovate({ fatto }: { fatto: () => void }) {
     const dalCloud = c && c.available && c.statiDelleCopie ? c.statiDelleCopie() : Promise.resolve([]);
     void dalCloud.catch(() => []).then((st) => setTrovate(LM.sessioniNelleCopie(st)));
   };
-  if (trovate === 'no') return <button className="btn mt" id="ses-cerca" onClick={cerca}><Segno nome="archivio" dim={15} /> Cerca sessioni nei backup</button>;
+  if (trovate === 'no') return <Tasto piu="mt" id="ses-cerca" onClick={cerca}><Segno nome="archivio" dim={15} /> Cerca sessioni nei backup</Tasto>;
   if (trovate === 'cerco') return <p className="lista-nota mt" role="status">Ricerca nei backup in corso…</p>;
   if (!trovate.length) return <p className="lista-nota mt" role="status">Nessun’altra sessione nei backup.</p>;
   return (<div id="ses-ritrovate">
     <div className="gr-titolo ses-titolo"><span>Trovate nei backup</span><span className="gr-muto">{trovate.length}</span></div>
     <div className="gr">
       {trovate.map((x) => (
-        <div className="gr-riga ses-riga" key={x.id}>
+        <RigaGruppo piu="ses-riga" key={x.id}>
           <span className="ses-cosa"><b>{x.testo || 'Concentrazione'}</b>
             <small>{etichettaGiorno(x.giorno)}, {ora(x.inizio)} · {x.daConfermare ? 'minuti da indicare' : x.minuti + ' min'}</small></span>
-          <button className="btn btn-mini ses-rimetti" onClick={() => { LM.riprendiSessione(x); setTrovate(trovate.filter((y) => y.id !== x.id)); fatto(); }}>Ripristina</button>
-        </div>
+          <Tasto misura="mini" piu="ses-rimetti" onClick={() => { LM.riprendiSessione(x); setTrovate(trovate.filter((y) => y.id !== x.id)); fatto(); }}>Ripristina</Tasto>
+        </RigaGruppo>
       ))}
     </div>
   </div>);
@@ -62,7 +64,7 @@ export default function Sessioni() {
             <div className="gr-titolo ses-titolo"><span>{etichettaGiorno(g)}</span><span className="gr-muto">{fmtOre(tot)}</span></div>
             <div className="gr">
               {lista.map((x) => (
-                <div className="gr-riga ses-riga" key={x.id}>
+                <RigaGruppo piu="ses-riga" key={x.id}>
                   <span className="ses-cosa">
                     <b>{x.testo || 'Concentrazione'}</b>
                     <span className="ses-sotto">{ora(x.inizio)}
@@ -79,14 +81,14 @@ export default function Sessioni() {
                   <span className="ses-u" aria-hidden="true">min</span>
                   <button className="gr-via" aria-label="Elimina sessione"
                     onClick={() => { LM.togliSessione(x.id); rifai(); }}><Segno nome="x" dim={13} /></button>
-                </div>
+                </RigaGruppo>
               ))}
               {/* la prima versione teneva solo il totale del giorno per area */}
               {Object.keys(prima).filter((a) => (prima[a] || 0) > 0).map((a) => (
-                <div className="gr-riga ses-riga" key={'prima-' + a}>
+                <RigaGruppo piu="ses-riga" key={'prima-' + a}>
                   <span className="ses-cosa"><b>{areaById(a).nome}</b><small>Totale del giorno</small></span>
                   <span className="ses-fisso">{prima[a]} min</span>
-                </div>
+                </RigaGruppo>
               ))}
             </div>
           </div>

@@ -12,6 +12,8 @@
      scrivere il nome. Quattordici tasti aperti per un'area che non avevi
      ancora deciso di creare erano metà dei comandi della schermata spesi per
      una cosa che non esiste. */
+import { RigaGruppo } from '../componenti/righe';
+import { Interruttore } from '../componenti/Interruttore';
 import { segnoNoto } from '../grafica/icone';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
@@ -48,7 +50,7 @@ function Nome({ area }: { area: Area }) {
 function Riga({ area, attiva }: { area: Area; attiva: boolean }) {
   const rifai = () => { render(); apriAree(); };
   return (
-    <div className={'gr-riga area-riga' + (attiva ? '' : ' spenta')} style={{ '--c-area': LM.coloreArea(area) } as StileArea}>
+    <RigaGruppo piu={'area-riga' + (attiva ? '' : ' spenta')} style={{ '--c-area': LM.coloreArea(area) } as StileArea}>
       <span className="icona-area"><Segno nome={segnoNoto(area.icona)} dim={15} /></span>
       <Nome area={area} />
       <button className="gr-via" data-del-area={area.id} aria-label={'Rimuovi ' + area.nome} onClick={() => {
@@ -58,10 +60,8 @@ function Riga({ area, attiva }: { area: Area; attiva: boolean }) {
           azione: 'Rimuovi', pericolo: true
         }, () => { LM.rimuoviArea(area.id); rifai(); });
       }}><Segno nome="trash" dim={13} /></button>
-      <button className={'interr area-on' + (attiva ? ' on' : '')} data-toggle-area={area.id} role="switch"
-        aria-checked={attiva ? 'true' : 'false'} aria-label={area.nome}
-        onClick={() => { LM.toggleArea(area.id, !attiva); rifai(); }}><i /></button>
-    </div>
+      <Interruttore data-toggle-area={area.id} piu="area-on" acceso={attiva} etichetta={area.nome} onCambia={() => { LM.toggleArea(area.id, !attiva); rifai(); }} />
+    </RigaGruppo>
   );
 }
 
@@ -94,12 +94,12 @@ export default function Aree() {
     </div>
     <div className="gr-titolo">Nuova area</div>
     <form className="gr" id="area-nuova" onSubmit={crea}>
-      <div className="gr-riga">
+      <RigaGruppo>
         <span className="icona-area"><Segno nome={ico} dim={15} /></span>
         <input type="text" id="area-nuova-nome" className="ritmo-nome" placeholder="Nome" aria-label="Nome della nuova area"
           value={nome} onChange={(e) => setNome(e.target.value)} />
         <button className="sp-link" type="submit" disabled={!nome.trim()}>Aggiungi</button>
-      </div>
+      </RigaGruppo>
       {nome.trim() ? (
         <div className="ico-picker gr-icone" id="ico-picker">
           {ICONE_AREA.map((x) => (

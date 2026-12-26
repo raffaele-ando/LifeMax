@@ -2,10 +2,11 @@
 
    Due gradini della stessa famiglia: sopra si sceglie la SEZIONE della porta, qui
    un VALORE dentro la sezione. La differenza è la misura, non l'icona. */
+import { Linguetta } from '../componenti/Tasto';
 import type { NomeSegno } from '../grafica/icone';
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Segno, Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/componenti';
 import { schermo } from '../app/stato';
 import type { Orizzonte } from '../app/stato';
 import { animaIngresso } from '../app/fogli';
@@ -35,10 +36,7 @@ export default function Giornata() {
     <Testa titolo="La giornata" giaNellaNav />
     <div className="segmenti mini-seg sotto-seg" id="orizz-nav">
       {SCALE.map((x) => (
-        <button key={x.id} data-orizz={x.id} className={quale === x.id ? 'attivo' : ''} onClick={() => setOrizzonte(x.id)}>
-          <span className="seg-ico"><Segno nome={x.ico} dim={13} acceso={x.id === quale} /></span>
-          <span className="seg-eti">{x.eti}</span>
-        </button>
+        <Linguetta key={x.id} data-orizz={x.id} attiva={quale === x.id} ico={x.ico} dimIco={13} onClick={() => setOrizzonte(x.id)}>{x.eti}</Linguetta>
       ))}
     </div>
     <div id="orizz-corpo" ref={corpo}>

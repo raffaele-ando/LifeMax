@@ -1,6 +1,7 @@
 /* ABITUDINI. Quelle di oggi con la spunta: prima chi ha un'ora, in ordine, poi
    quelle che si fanno quando capita, in fondo le fatte. Gli altri giorni e le
    finite stanno sotto, più piccole. */
+import { RigaGruppo } from '../../componenti/righe';
 import { segnoNoto } from '../../grafica/icone';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
@@ -61,11 +62,11 @@ function Nuova() {
   return (
     <RigaAggiunta id="agg-ab" segnaposto="Nuova abitudine" onInvio={aggiungi}>
       <div className="gr agg-gr" key={giro}>
-        <div className="gr-riga"><span className="gr-eti">Giorni</span><span className="gr-fisso" id="agg-ab-quando">{quando.charAt(0).toUpperCase() + quando.slice(1)}</span></div>
-        <div className="gr-riga gr-giorni" id="agg-ab-giorni"><Giorni scelti={giorni} onCambia={mettiGiorni} /></div>
-        <label className="gr-riga" htmlFor="agg-ab-ora"><span className="gr-eti">Ora</span>
-          <span className="gr-data"><input type="time" className="gr-val" id="agg-ab-ora" ref={ora} required aria-label="A che ora (facoltativo)" /><span className="gr-mai" aria-hidden="true">Nessuna</span></span></label>
-        <label className="gr-riga" htmlFor="agg-ab-area"><span className="gr-eti">Area</span><SceltaArea id="agg-ab-area" area={base} piu="gr-val" onScegli={(a) => { area.current = a; }} /></label>
+        <RigaGruppo eti="Giorni"><span className="gr-fisso" id="agg-ab-quando">{quando.charAt(0).toUpperCase() + quando.slice(1)}</span></RigaGruppo>
+        <RigaGruppo piu="gr-giorni" id="agg-ab-giorni"><Giorni scelti={giorni} onCambia={mettiGiorni} /></RigaGruppo>
+        <RigaGruppo eti="Ora" htmlFor="agg-ab-ora">
+          <span className="gr-data"><input type="time" className="gr-val" id="agg-ab-ora" ref={ora} required aria-label="A che ora (facoltativo)" /><span className="gr-mai" aria-hidden="true">Nessuna</span></span></RigaGruppo>
+        <RigaGruppo eti="Area" htmlFor="agg-ab-area"><SceltaArea id="agg-ab-area" area={base} piu="gr-val" onScegli={(a) => { area.current = a; }} /></RigaGruppo>
       </div>
     </RigaAggiunta>
   );

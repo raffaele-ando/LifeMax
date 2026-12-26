@@ -2,10 +2,11 @@
 
    Un elenco di voci, una spunta su quella scelta, e toccarne una chiude il
    foglio. È il pannello più piccolo che esista qui dentro. */
+import { CorpoRiga } from '../componenti/righe';
 import { segnoNoto } from '../grafica/icone';
 import type { NomeSegno } from '../grafica/icone';
 import type { CSSProperties } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno, Etichetta } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
 import { areaById } from '../app/aree';
@@ -25,14 +26,12 @@ function Voce({ id, ico, eti, n, scelto, onScegli }: {
     <div className="lista-riga">
       <button className="lista-apri" data-filtro={id} onClick={() => onScegli(id)}>
         <span className="lista-vuoto">{scelto ? <Segno nome="scelto" /> : null}</span>
-        <span className="lista-corpo"><span className="lista-tit">
-          {ico ? (
+        <CorpoRiga titolo={<>{ico ? (
             <span className="tit-area" style={area ? { '--c-area': LM.coloreArea(area) } as StileArea : undefined}>
               <Segno nome={ico === 'area' ? segnoNoto(area ? area.icona : '') : ico} dim={13} />
             </span>
           ) : null}
-          {eti}
-        </span></span>
+          {eti}</>} />
         <span className="lista-val">{n}</span>
       </button>
     </div>
@@ -56,10 +55,10 @@ export default function Filtri({ dopo }: { dopo?: (() => void) | undefined }) {
 
   return (
     <div className="sc">
-      <div className="lista-eti">Tutto</div>
+      <Etichetta testo="Tutto" />
       <div className="lista">{v('tutte', 'lista', 'Tutte le attività', totale)}</div>
       {(conData || nProg) ? <>
-        <div className="lista-eti">Per tipo</div>
+        <Etichetta testo="Per tipo" />
         <div className="lista">
           {conData ? v('data', 'calendar', 'Con una data', conData) : null}
           {nProg ? v('progetti', 'rocket', 'Con passi', nProg) : null}
@@ -67,7 +66,7 @@ export default function Filtri({ dopo }: { dopo?: (() => void) | undefined }) {
       </> : null}
       {/* `etichetta('Per area', 'aree')` di `app/`, scritta qui: l'icona e
           poi il testo, senza niente in mezzo */}
-      <div className="lista-eti"><Segno nome="aree" dim={11} />Per area</div>
+      <Etichetta testo="Per area" ico="aree" />
       <div className="lista">
         {perArea.map((g) => v(g.area.id, 'area', g.area.nome, g.items.length))}
       </div>

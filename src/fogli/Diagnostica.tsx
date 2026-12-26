@@ -12,6 +12,7 @@
      il filo del bordo è uno pseudo-elemento assoluto: dentro un contenitore
      che scorre se ne va a spasso col contenuto, e la cornice della console
      finiva in mezzo alle righe. */
+import { Tasto, Linguetta } from '../componenti/Tasto';
 import { useEffect, useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { LM } from '../dati/dati';
@@ -118,29 +119,29 @@ export default function Diagnostica() {
   return (<>
     <StatoSalvataggio />
     <div className="diag-barra">
-      <button className="btn btn-mini btn-primario" id="diag-copia" onClick={copia}><Segno nome="copy" /> Copia per assistenza</button>
-      <button className="btn btn-mini" id="diag-scarica" onClick={scarica}><Segno nome="download" /> Scarica registro completo</button>
+      <Tasto tipo="pieno" misura="mini" id="diag-copia" onClick={copia}><Segno nome="copy" /> Copia per assistenza</Tasto>
+      <Tasto misura="mini" id="diag-scarica" onClick={scarica}><Segno nome="download" /> Scarica registro completo</Tasto>
       {navigator.share ? (
-        <button className="btn btn-mini" id="diag-condividi" onClick={() => {
+        <Tasto misura="mini" id="diag-condividi" onClick={() => {
           const parti = window.LMLog && window.LMLog.perAssistenza ? window.LMLog.perAssistenza() : Promise.resolve(testoCompleto());
           void parti.then((t) => navigator.share({ title: 'LifeMax — registro diagnostico', text: t })).catch(() => { /* annullato */ });
-        }}><Segno nome="share" /> Condividi</button>
+        }}><Segno nome="share" /> Condividi</Tasto>
       ) : null}
-      <button className="btn btn-mini" id="diag-riprova" onClick={() => {
+      <Tasto misura="mini" id="diag-riprova" onClick={() => {
         LM.save();   /* forza un giro di salvataggio: rilancia anche il push sul cloud */
         if (window.LMLog) window.LMLog.info('registro', 'Salvataggio richiesto a mano dall’utente');
         toast('Salvataggio in corso…', 0, 'riprova');
-      }}><Segno nome="riprova" /> Riprova</button>
-      <button className="btn btn-mini btn-ghost" id="diag-svuota" onClick={() => {
+      }}><Segno nome="riprova" /> Riprova</Tasto>
+      <Tasto tipo="velato" misura="mini" id="diag-svuota" onClick={() => {
         if (window.LMLog) window.LMLog.svuota();
         rifaiRighe((n) => n + 1);
-      }}><Segno nome="trash" /> Svuota registro</button>
+      }}><Segno nome="trash" /> Svuota registro</Tasto>
     </div>
     <div className="imp-nota diag-nota">Il registro elenca salvataggi, errori e modifiche su tutti i tuoi dispositivi, compresi i titoli delle attività. Password e codici di accesso sono nascosti. «Copia per assistenza» contiene le ultime 48 ore. «Scarica registro completo» contiene 15 giorni.</div>
     <div className="diag-rapporto" id="diag-rapporto" tabIndex={0} role="log" aria-label="Tutti i dispositivi"><pre>{tutti}</pre></div>
     <div className="segmenti diag-filtro" id="diag-filtro">
-      <button data-filtro="tutto" className={solo ? '' : 'attivo'} onClick={() => filtra(false)}>Tutto</button>
-      <button data-filtro="problemi" className={solo ? 'attivo' : ''} onClick={() => filtra(true)}>{'Solo problemi' + (nProblemi ? ' (' + nProblemi + ')' : '')}</button>
+      <Linguetta data-filtro="tutto" attiva={!solo} onClick={() => filtra(false)}>Tutto</Linguetta>
+      <Linguetta data-filtro="problemi" attiva={solo} onClick={() => filtra(true)}>{'Solo problemi' + (nProblemi ? ' (' + nProblemi + ')' : '')}</Linguetta>
     </div>
     <div className="diag-cornice">
       <div className="diag-console" id="diag-console" tabIndex={0} role="log" aria-label="Registro diagnostico" ref={cons}><Righe solo={solo} /></div>

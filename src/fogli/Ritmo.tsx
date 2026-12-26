@@ -6,6 +6,9 @@
    perché le domande sono esattamente su questa pagina — e non fra i
    promemoria, perché non sono notifiche: sono il pannello che si apre da solo
    dentro l'app. */
+import { AzioneGruppo, RigaGruppo } from '../componenti/righe';
+import { Interruttore } from '../componenti/Interruttore';
+import { Tasto } from '../componenti/Tasto';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Segno } from '../componenti/componenti';
@@ -46,16 +49,13 @@ function RigaChiedi({ quale, nome, v, onCambia }: {
       onChange={(e) => { if (e.target.value) onCambia(quale, campo, e.target.value); }} />
   );
   return (<>
-    <div className="gr-riga">
-      <span className="gr-eti">{nome}</span>
-      <button className={'interr' + (acceso ? ' on' : '')} data-chint={quale} role="switch" aria-checked={acceso ? 'true' : 'false'}
-        aria-label={nome} onClick={() => onCambia(quale, 'on', !acceso)}><i /></button>
-    </div>
+    <RigaGruppo eti={nome}>
+      <Interruttore data-chint={quale} acceso={acceso} etichetta={nome} onCambia={() => onCambia(quale, 'on', !acceso)} />
+    </RigaGruppo>
     {acceso ? (
-      <div className="gr-riga gr-sotto">
-        <span className="gr-eti">{v.a != null ? 'Dalle' : 'Alle'}</span>
+      <RigaGruppo eti={v.a != null ? 'Dalle' : 'Alle'} piu="gr-sotto">
         <span className="gr-valori">{ora('da', 'non prima delle', v.da)}{v.a != null ? <><span className="gr-tratto">alle</span>{ora('a', 'non dopo le', v.a)}</> : null}</span>
-      </div>
+      </RigaGruppo>
     ) : null}
   </>);
 }
@@ -70,7 +70,7 @@ function PastoRiga({ p, i, onCambia, onTogli }: {
   onTogli: (i: number) => void;
 }) {
   return (
-    <div className="gr-riga ritmo-pasto" data-pi={i}>
+    <RigaGruppo piu="ritmo-pasto" data-pi={i}>
       <input type="text" className="ritmo-nome" value={p.nome} aria-label="Nome del pasto"
         onChange={(e) => onCambia(i, { nome: e.target.value })} />
       <input type="time" className="ritmo-ora gr-val" value={p.ora} aria-label="Orario"
@@ -81,7 +81,7 @@ function PastoRiga({ p, i, onCambia, onTogli }: {
       </select>
       <button className="gr-via" data-pdel={i} aria-label={'Rimuovi ' + p.nome}
         onClick={() => onTogli(i)}><Segno nome="x" dim={13} /></button>
-    </div>
+    </RigaGruppo>
   );
 }
 
@@ -138,26 +138,26 @@ export default function Ritmo() {
   return (<>
     <div className="gr-titolo">Sonno</div>
     <div className="gr">
-      <label className="gr-riga" htmlFor="ritmo-sonno"><span className="gr-eti"><Segno nome="bed" dim={15} /> A letto</span>
-        <input type="time" id="ritmo-sonno" className="gr-val" value={sonno} onChange={(e) => setSonno(e.target.value)} /></label>
-      <label className="gr-riga" htmlFor="ritmo-sveglia"><span className="gr-eti"><Segno nome="sun" dim={15} /> Sveglia</span>
-        <input type="time" id="ritmo-sveglia" className="gr-val" value={sveglia} onChange={(e) => setSveglia(e.target.value)} /></label>
-      <div className="gr-riga"><span className="gr-eti gr-muto">Durata</span>
-        <b className="gr-fisso" id="ritmo-dorm">{fmtOre(durSonno(sonno || '23:30', sveglia || '07:30'))}</b></div>
+      <RigaGruppo eti={<><Segno nome="bed" dim={15} /> A letto</>} htmlFor="ritmo-sonno">
+        <input type="time" id="ritmo-sonno" className="gr-val" value={sonno} onChange={(e) => setSonno(e.target.value)} /></RigaGruppo>
+      <RigaGruppo eti={<><Segno nome="sun" dim={15} /> Sveglia</>} htmlFor="ritmo-sveglia">
+        <input type="time" id="ritmo-sveglia" className="gr-val" value={sveglia} onChange={(e) => setSveglia(e.target.value)} /></RigaGruppo>
+      <RigaGruppo><span className="gr-eti gr-muto">Durata</span>
+        <b className="gr-fisso" id="ritmo-dorm">{fmtOre(durSonno(sonno || '23:30', sveglia || '07:30'))}</b></RigaGruppo>
     </div>
     <div className="gr-titolo">Pasti</div>
     <div className="gr" id="ritmo-pasti">
       {pasti.map((p, i) => <PastoRiga key={i} p={p} i={i} onCambia={cambiaPasto} onTogli={togliPasto} />)}
-      <button className="gr-riga gr-agg" id="ritmo-add"
+      <AzioneGruppo id="ritmo-add"
         onClick={() => setPasti((v) => v.concat([{ nome: 'Pasto', ora: '', durata: '30' }]))}>
         <Segno nome="plus" dim={15} /> Aggiungi un pasto
-      </button>
+      </AzioneGruppo>
     </div>
     <div className="gr-titolo">Promemoria nell’app</div>
     <div className="gr">
       <RigaChiedi quale="notte" nome={'Sonno'} v={q.notte} onCambia={cambiaChiedi} />
       <RigaChiedi quale="giorno" nome={'Pasti'} v={q.giorno} onCambia={cambiaChiedi} />
     </div>
-    <button className="btn btn-primario btn-grande gr-salva" id="ritmo-salva" onClick={salva}>Salva</button>
+    <Tasto tipo="pieno" misura="grande" piu="gr-salva" id="ritmo-salva" onClick={salva}>Salva</Tasto>
   </>);
 }

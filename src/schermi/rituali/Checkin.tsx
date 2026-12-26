@@ -1,4 +1,5 @@
 /* CHECK-IN: energia, concentrazione e umore da 1 a 5, e com'è andata nei giorni. */
+import { Tasto } from '../../componenti/Tasto';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { LM } from '../../dati/dati';
@@ -19,7 +20,7 @@ export function Checkin() {
     return (
       <div className="ck-fatto">
         {DOMANDE.map((d) => <span className="ck-fatto-v" key={d.id}><i>{FACCE[diOggi[d.id] - 1]}</i>{d.eti}</span>)}
-        <button className="btn btn-mini btn-ghost" id="ck-rifai" onClick={() => mettiRifai(true)}>Modifica</button>
+        <Tasto tipo="velato" misura="mini" id="ck-rifai" onClick={() => mettiRifai(true)}>Modifica</Tasto>
       </div>
     );
   }
@@ -58,8 +59,8 @@ function Scale({ partenza: da }: { partenza: Record<Voto, number> }) {
         );
       })}
       <div className="riga-flex mt">
-        <button className="btn btn-tonale btn-grande" id="btn-salva-checkin" disabled={!pronto} onClick={salva}>
-          <Segno nome="save" /> Registra <small>+{LM.XP_EVENTI.checkin} punti</small></button>
+        <Tasto tipo="tonale" misura="grande" id="btn-salva-checkin" disabled={!pronto} onClick={salva}>
+          <Segno nome="save" /> Registra <small>+{LM.XP_EVENTI.checkin} punti</small></Tasto>
       </div>
     </div>
     <div className="card mt">

@@ -8,6 +8,8 @@
 
    Quella riga è chiusa ogni volta che si apre la scheda: aprirla è una
    decisione, non una preferenza da ricordare. */
+import { Tasto } from '../componenti/Tasto';
+import { RigaGruppo } from '../componenti/righe';
 import { segnoNoto } from '../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
@@ -124,18 +126,18 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
 
       <div className="abd-oggi">
         {st.saltata ? (
-          <button className="btn btn-grande" id="abd-rimetti"
+          <Tasto misura="grande" id="abd-rimetti"
             onClick={() => { LM.saltaGiornoAbitudine(id); ridisegna(); }}>
             <Segno nome="annulla" /> Ripristina oggi
-          </button>
+          </Tasto>
         ) : <>
-          <button className="btn btn-grande btn-ok" id="abd-fatta"
+          <Tasto tipo="chiude" misura="grande" id="abd-fatta"
             onClick={(ev) => {
               feedbackSpunta(ev, LM.completaAbitudine(id), 'Fatta', 'flame');
               ridisegna();
             }}>
             <Segno nome="check" />{st.fatta ? ' Fatto oggi' : ' Fatto'}
-          </button>
+          </Tasto>
           {prevista && !st.fatta ? (
             <button className="sp-link" id="abd-salta" onClick={() => {
               LM.saltaGiornoAbitudine(id);
@@ -160,30 +162,30 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
 
       <div className="gr-titolo">Quando</div>
       <div className="gr">
-        <div className="gr-riga gr-giorni" id="abd-giorni"><Giorni scelti={h.giorni} onCambia={(g) => { LM.modificaAbitudine(id, { giorni: g }); ridisegna(); }} /></div>
-        <label className="gr-riga" htmlFor="abd-ora"><span className="gr-eti">Ora</span>
+        <RigaGruppo piu="gr-giorni" id="abd-giorni"><Giorni scelti={h.giorni} onCambia={(g) => { LM.modificaAbitudine(id, { giorni: g }); ridisegna(); }} /></RigaGruppo>
+        <RigaGruppo eti="Ora" htmlFor="abd-ora">
           <span className="gr-valori">
             <input key={h.ora || 'niente'} type="time" className="gr-val" id="abd-ora" ref={ora} defaultValue={h.ora || ''} />
             {h.ora ? <button className="gr-via" id="abd-noora" aria-label="Rimuovi orario"
               onClick={(e) => { e.preventDefault(); LM.modificaAbitudine(id, { ora: null }); ridisegna(); }}><Segno nome="x" dim={13} /></button> : null}
-          </span></label>
-        <label className="gr-riga" htmlFor="abd-dur"><span className="gr-eti">Durata</span>
+          </span></RigaGruppo>
+        <RigaGruppo eti="Durata" htmlFor="abd-dur">
           <select key={'d' + (h.durata || '')} className="gr-val" id="abd-dur" ref={dur}
             defaultValue={String(h.durata == null ? '' : h.durata)}>
             {DURATE.map((o) => <option key={String(o.v)} value={String(o.v)}>{o.t}</option>)}
-          </select></label>
+          </select></RigaGruppo>
       </div>
 
       <div className="gr-titolo">Dettagli</div>
       <div className="gr">
-        <label className="gr-riga" htmlFor="abd-area"><span className="gr-eti">Area</span>
+        <RigaGruppo eti="Area" htmlFor="abd-area">
           <select key={'ar' + (h.areaId || '')} className="gr-val" id="abd-area" ref={area} defaultValue={h.areaId}>
             {areeAttive().map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-          </select></label>
-        <label className="gr-riga" htmlFor="abd-da" data-apri-campo="1"><span className="gr-eti">Inizio</span>
+          </select></RigaGruppo>
+        <RigaGruppo eti="Inizio" htmlFor="abd-da" data-apri-campo="1">
           <span className="gr-val gr-val-testo">{h.da ? dataLeggibile(h.da) : 'Oggi'}</span>
-          <input key={'da' + (h.da || '')} type="date" className="campo-velato" id="abd-da" ref={da} defaultValue={h.da || ''} aria-label="Inizio" /></label>
-        <div className="gr-riga"><span className="gr-eti">Fine</span>
+          <input key={'da' + (h.da || '')} type="date" className="campo-velato" id="abd-da" ref={da} defaultValue={h.da || ''} aria-label="Inizio" /></RigaGruppo>
+        <RigaGruppo eti="Fine">
           <span className="gr-valori">
             {/* il campo c'è sempre (era montato solo dopo un primo tocco, e così
                 il suo cambio non veniva mai ascoltato: la data non si salvava);
@@ -194,7 +196,7 @@ export default function Abitudine({ id, dopo }: PropAbitudine) {
             </label>
             {h.a ? <button className="gr-via" id="abd-nofine" aria-label="Senza fine"
               onClick={(e) => { e.preventDefault(); LM.impostaPeriodoAbitudine(id, h.da || null, null); ridisegna(); }}><Segno nome="x" dim={13} /></button> : null}
-          </span></div>
+          </span></RigaGruppo>
       </div>
 
       <button className="gr-pericolo" id="abd-del" onClick={() => {

@@ -2,6 +2,8 @@
    tutto, e uno per area se vuoi (lo studio con una playlist, lo sport con
    un'altra). Si apre nella sua app, che continua a suonare anche col
    telefono bloccato — una pagina web da sola non ci riesce. */
+import { RigaGruppo } from '../componenti/righe';
+import { Interruttore } from '../componenti/Interruttore';
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { Musica as MusicaDati } from '../tipi/stato';
@@ -14,7 +16,7 @@ function buono(u: string): boolean { return /^https?:\/\/\S+$/i.test(u.trim()); 
 
 function Campo({ id, eti, val, onSalva }: { id: string; eti: string; val: string; onSalva: (v: string) => void }) {
   return (
-    <div className="gr-riga mus-riga">
+    <RigaGruppo piu="mus-riga">
       <label className="gr-eti" htmlFor={id}>{eti}</label>
       <span className="gr-valori mus-valori">
         <input key={val} id={id} type="url" inputMode="url" className="mus-link" defaultValue={val}
@@ -26,7 +28,7 @@ function Campo({ id, eti, val, onSalva }: { id: string; eti: string; val: string
           }} />
         {val ? <button className="gr-via" aria-label={'Ascolta: ' + eti} onClick={() => apriMusica(val)}><Segno nome="play" dim={13} /></button> : null}
       </span>
-    </div>
+    </RigaGruppo>
   );
 }
 
@@ -48,12 +50,9 @@ export default function Musica() {
     <div className="sc">
       <div className="gr">
         <Campo id="mus-pred" eti="Playlist predefinita" val={m.predefinita || ''} onSalva={(v) => cambia({ predefinita: v })} />
-        <div className="gr-riga">
-          <span className="gr-eti">Apri all’avvio del timer</span>
-          <button className={'interr' + (m.conTimer ? ' on' : '')} id="mus-contimer" role="switch"
-            aria-checked={m.conTimer ? 'true' : 'false'} aria-label="Apri all’avvio del timer"
-            onClick={() => cambia({ conTimer: !m.conTimer })}><i /></button>
-        </div>
+        <RigaGruppo eti="Apri all’avvio del timer">
+          <Interruttore id="mus-contimer" acceso={!!m.conTimer} etichetta="Apri all’avvio del timer" onCambia={() => cambia({ conTimer: !m.conTimer })} />
+        </RigaGruppo>
       </div>
       <div className="gr-titolo">Per area</div>
       <div className="gr">

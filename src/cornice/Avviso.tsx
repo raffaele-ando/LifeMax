@@ -1,5 +1,6 @@
 /* UNA DOMANDA IMPORTANTE. La fa l'app e non il browser: il titolo è la domanda, una
    riga spiega la conseguenza, i tasti nominano l'azione (linee guida Apple, Alerts). */
+import { Tasto } from '../componenti/Tasto';
 import { domanda, rispondi } from '../app/messaggi';
 
 export function Avviso() {
@@ -10,8 +11,8 @@ export function Avviso() {
       <h2 id="avv-tit">{titolo}</h2>
       {testo ? <p id="avv-txt">{testo}</p> : null}
       <div className="avviso-azioni">
-        <button className="btn btn-grande avv-no" onClick={() => rispondi(false)}>{annulla || 'Annulla'}</button>
-        <button className={'btn btn-grande ' + (pericolo ? 'btn-pericolo' : 'btn-primario') + ' avv-si'} onClick={() => rispondi(true)}>{azione || 'Continua'}</button>
+        <Tasto misura="grande" piu="avv-no" onClick={() => rispondi(false)}>{annulla || 'Annulla'}</Tasto>
+        <Tasto tipo={pericolo ? 'pericolo' : 'pieno'} misura="grande" piu="avv-si" onClick={() => rispondi(true)}>{azione || 'Continua'}</Tasto>
       </div>
     </div>
   );

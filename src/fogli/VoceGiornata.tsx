@@ -1,4 +1,6 @@
 /* UNA COSA DELLA GIORNATA: spuntala, dàlle un orario, una durata, un'area. */
+import { Tasto } from '../componenti/Tasto';
+import { AzioneGruppo, RigaGruppo } from '../componenti/righe';
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { LM } from '../dati/dati';
@@ -54,30 +56,30 @@ export default function VoceGiornata({ k, id, tipo, spuntabile }: PropVoceGiorna
         {e.esterno ? <span><Segno nome="calendarioCollegato" dim={11} /> {e.esterno === 'google' ? 'Google' : 'Outlook'}</span> : null}
         {ok ? <span className="abd-fatta"><Segno nome="check" dim={13} /> Fatta</span> : null}
       </div>
-      {spuntabile ? <button className={'btn btn-grande ' + (ok ? 'btn-ghost' : 'btn-ok') + ' ig-fatto'} onClick={spunta}><span className="ig-fatto-ico"><Segno nome={ok ? 'annulla' : 'check'} /></span>{ok ? 'Segna come da fare' : 'Fatto'}</button> : null}
+      {spuntabile ? <Tasto tipo={ok ? 'velato' : 'chiude'} misura="grande" piu="ig-fatto" onClick={spunta}><span className="ig-fatto-ico"><Segno nome={ok ? 'annulla' : 'check'} /></span>{ok ? 'Segna come da fare' : 'Fatto'}</Tasto> : null}
       <div className="gr">
         {/* la «x» sta DENTRO la pillola del valore, e solo quando c'è qualcosa da
             togliere */}
-        <label className="gr-riga" htmlFor="ig-ora"><span className="gr-eti">Ora</span><span className="gr-valori"><span className={'gr-pillola' + (e.ora ? ' piena' : '')}>
+        <RigaGruppo eti="Ora" htmlFor="ig-ora"><span className="gr-valori"><span className={'gr-pillola' + (e.ora ? ' piena' : '')}>
           <CampoOra id="ig-ora" className="gr-val" valore={e.ora || ''} onScelta={(v) => { const q = v ? comeOra(v) : null; if (az) LM.setOraAzione(id, q); else LM.modificaAbitudine(id, { ora: q }); rifai(); }} />
-          {e.ora ? <button className="gr-svuota ig-noora" aria-label="Rimuovi orario" onClick={senzaOra}><Segno nome="x" dim={11} /></button> : null}</span></span></label>
-        <label className="gr-riga" htmlFor="ig-dur"><span className="gr-eti">Durata</span><span className={'gr-pillola' + (e.dur ? ' piena' : '')}>
+          {e.ora ? <button className="gr-svuota ig-noora" aria-label="Rimuovi orario" onClick={senzaOra}><Segno nome="x" dim={11} /></button> : null}</span></span></RigaGruppo>
+        <RigaGruppo eti="Durata" htmlFor="ig-dur"><span className={'gr-pillola' + (e.dur ? ' piena' : '')}>
           <select className="gr-val" id="ig-dur" value={String(e.dur || '')} onChange={(x) => { durata(x.target.value ? +x.target.value : null); rifai(); }}>{DURATE.map((o) => <option value={String(o.v)} key={String(o.v)}>{o.t}</option>)}</select>
-          {e.dur ? <button className="gr-svuota ig-nodur" aria-label="Rimuovi durata" onClick={senzaDurata}><Segno nome="x" dim={11} /></button> : null}</span></label>
-        <label className="gr-riga" htmlFor="ig-area"><span className="gr-eti">Area</span><SceltaArea id="ig-area" area={e.areaId} piu="gr-val" onScegli={(a) => { if (az) LM.cambiaAreaAzione(id, a); else LM.modificaAbitudine(id, { areaId: a }); rifai(); }} /></label>
+          {e.dur ? <button className="gr-svuota ig-nodur" aria-label="Rimuovi durata" onClick={senzaDurata}><Segno nome="x" dim={11} /></button> : null}</span></RigaGruppo>
+        <RigaGruppo eti="Area" htmlFor="ig-area"><SceltaArea id="ig-area" area={e.areaId} piu="gr-val" onScegli={(a) => { if (az) LM.cambiaAreaAzione(id, a); else LM.modificaAbitudine(id, { areaId: a }); rifai(); }} /></RigaGruppo>
       </div>
       <div className="gr ig-azioni">
         {az ? <>
-          <button className="gr-riga gr-agg ig-indietro" onClick={() => { LM.azioneInBacklog(id); toast(e.passoDi ? 'Passo rimosso dal giorno. Resta nel progetto.' : 'Attività spostata in «Da fare».', 0, 'lista'); chiudi(); }}><Segno nome="daFare" />{e.passoDi ? ' Rimuovi dal giorno' : ' Sposta in Da fare'}</button>
-          <button className="gr-riga gr-agg gr-rosso ig-rimuovi" onClick={() => { conAnnulla('Attività rimossa da oggi.', 'trash', () => { LM.rimuoviAzione(id); }); chiudi(); }}><Segno nome="trash" /> Elimina</button>
+          <AzioneGruppo piu="ig-indietro" onClick={() => { LM.azioneInBacklog(id); toast(e.passoDi ? 'Passo rimosso dal giorno. Resta nel progetto.' : 'Attività spostata in «Da fare».', 0, 'lista'); chiudi(); }}><Segno nome="daFare" />{e.passoDi ? ' Rimuovi dal giorno' : ' Sposta in Da fare'}</AzioneGruppo>
+          <AzioneGruppo pericolo piu="ig-rimuovi" onClick={() => { conAnnulla('Attività rimossa da oggi.', 'trash', () => { LM.rimuoviAzione(id); }); chiudi(); }}><Segno nome="trash" /> Elimina</AzioneGruppo>
         </> : <>
-          <button className="gr-riga gr-agg ig-salta" onClick={() => { LM.saltaGiornoAbitudine(id, k); toast('Attività rimossa da questo giorno.', 0, 'x'); chiudi(); }}><Segno nome="salta" /> Salta {giorno.toLowerCase()}</button>
-          <button className="gr-riga gr-agg gr-rosso ig-finequi" onClick={() => {
+          <AzioneGruppo piu="ig-salta" onClick={() => { LM.saltaGiornoAbitudine(id, k); toast('Attività rimossa da questo giorno.', 0, 'x'); chiudi(); }}><Segno nome="salta" /> Salta {giorno.toLowerCase()}</AzioneGruppo>
+          <AzioneGruppo pericolo piu="ig-finequi" onClick={() => {
             const h = LM.load().abitudini.find((x) => x.id === id);
             LM.impostaPeriodoAbitudine(id, h ? h.da : null, k);
             toast('Abitudine terminata. I giorni completati restano nel Diario.', 0, 'fineperiodo'); chiudi();
-          }}><Segno nome="fineperiodo" /> Termina abitudine</button>
-          <button className="gr-riga gr-agg ig-vairituali" onClick={() => apriDettaglioAbitudine(id, render)}><Segno nome="arrowRight" /> Apri abitudine</button>
+          }}><Segno nome="fineperiodo" /> Termina abitudine</AzioneGruppo>
+          <AzioneGruppo piu="ig-vairituali" onClick={() => apriDettaglioAbitudine(id, render)}><Segno nome="arrowRight" /> Apri abitudine</AzioneGruppo>
         </>}
       </div>
     </div>

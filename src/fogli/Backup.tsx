@@ -7,9 +7,10 @@
    esattamente là e non c'era modo di arrivarci.
    Si caricano dopo, perché passano dalla rete: il pannello si apre subito con
    quelle locali e questa parte si riempie quando arriva. */
+import { Tasto } from '../componenti/Tasto';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno, Tasto } from '../componenti/componenti';
+import { Etichetta } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import type { CopiaNelCloud } from '../nuvola/nuvola';
 import { avviso, toast } from '../app/messaggi';
@@ -61,7 +62,7 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
   return (
     <div className="backup-riga" key={String(b.id)}>
       <div><b>{quando(b.ts || b.salvato)}</b><small>{b.ricchezza} elementi · {chi}{b.motivo && MOTIVI[b.motivo] ? ' · ' + MOTIVI[b.motivo] : ''}</small></div>
-      <Tasto testo="Ripristina il profilo" misura="mini" dati={{ 'data-cloudprof': String(b.id) }} onClick={() => {
+      <Tasto misura="mini" data-cloudprof={String(b.id)} onClick={() => {
         avviso({
           titolo: 'Ripristinare il profilo da questo backup?',
           testo: 'Cambiano nome' + (b.nome ? ' (' + b.nome + ')' : '') + ', obiettivo, sveglia, tema e altre impostazioni, su tutti i tuoi dispositivi. Attività, voti e Diario restano uguali. Prima si crea un backup.',
@@ -73,8 +74,8 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
             toast(fatto ? 'Profilo ripristinato.' : 'Profilo non ripristinato. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
-      }} />
-      <Tasto testo="Aggiungi i dati mancanti" misura="mini" piu="btn-ghost" dati={{ 'data-cloudbk': String(b.id) }} onClick={() => {
+      }}>Ripristina il profilo</Tasto>
+      <Tasto tipo="velato" misura="mini" data-cloudbk={String(b.id)} onClick={() => {
         avviso({
           titolo: 'Aggiungere i dati mancanti?',
           testo: 'L’app aggiunge i dati del backup che adesso mancano, su tutti i tuoi dispositivi. I dati attuali restano.',
@@ -86,8 +87,8 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
             toast(fatto ? 'Dati mancanti aggiunti.' : 'Dati non aggiunti. I dati attuali non sono cambiati. Riprova.', 0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
-      }} />
-      <Tasto testo="Sostituisci tutti i dati" misura="mini" piu="btn-ghost" dati={{ 'data-cloudsost': String(b.id) }} onClick={() => {
+      }}>Aggiungi i dati mancanti</Tasto>
+      <Tasto tipo="velato" misura="mini" data-cloudsost={String(b.id)} onClick={() => {
         avviso({
           titolo: 'Sostituire tutti i dati con questo backup?',
           testo: 'La sostituzione vale su tutti i tuoi dispositivi. I dati attuali, compresi quelli più recenti del backup, restano in un nuovo backup.',
@@ -100,7 +101,7 @@ function RigaCopia({ b, puo }: { b: CopiaNelCloud; puo: Puo }) {
               0, fatto ? 'cloudCheck' : 'avviso');
           });
         });
-      }} />
+      }}>Sostituisci tutti i dati</Tasto>
     </div>
   );
 }
@@ -133,7 +134,7 @@ function Cloud() {
 
   if (!puo) return null;
   const eti = (conta: number | null): ReactNode => (
-    <div className="lista-eti"><Segno nome="cloudCheck" dim={11} />Nel cloud{conta ? <> <span>{conta}</span></> : null}</div>
+    <Etichetta testo="Nel cloud" ico="cloudCheck" conta={conta || null} />
   );
   return (<>
     {eti(stato === 'arrivate' && righe.length ? righe.length : null)}
@@ -148,14 +149,14 @@ function Cloud() {
       <div className="backup-lista">{righe.map((b) => <RigaCopia key={b.id} b={b} puo={puo} />)}</div>
     </>) : null}
     {vecchie === 'no' ? (
-      <Tasto testo="Cerca backup fino a novembre 2026" misura="mini" piu="btn-ghost" dati={{ 'data-cloudvecchie': '1' }} onClick={() => {
+      <Tasto tipo="velato" misura="mini" data-cloudvecchie="1" onClick={() => {
         setVecchie('cerco');
         void puo.vecchie().then((arr) => setVecchie(arr));
-      }} />
+      }}>Cerca backup fino a novembre 2026</Tasto>
     ) : vecchie === 'cerco' ? (
       <div className="imp-nota" style={{ margin: 0 }}>Ricerca dei backup precedenti in corso… Può richiedere qualche minuto.</div>
     ) : vecchie.length ? (<>
-      <div className="lista-eti"><Segno nome="archivio" dim={11} />Backup precedenti <span>{vecchie.length}</span></div>
+      <Etichetta testo="Backup precedenti" ico="archivio" conta={vecchie.length} />
       <div className="imp-nota" style={{ margin: 0 }}>Backup creati da una versione precedente. Se il tuo profilo è vuoto, cerca un backup con il tuo nome e tocca «Ripristina il profilo».</div>
       <div className="backup-lista">{vecchie.map((b) => <RigaCopia key={'v' + b.id} b={b} puo={puo} />)}</div>
     </>) : (
@@ -167,13 +168,13 @@ function Cloud() {
 export default function Backup() {
   const lista = LM.listBackups();
   return (<>
-    <div className="lista-eti"><Segno nome="archivio" dim={11} />Su questo dispositivo{lista.length ? <> <span>{lista.length}</span></> : null}</div>
+    <Etichetta testo="Su questo dispositivo" ico="archivio" conta={lista.length || null} />
     {lista.length ? (
       <div className="backup-lista">
         {lista.map((b) => (
           <div className="backup-riga" key={b.ts}>
             <div><b>{quando(b.ts)}</b><small>{b.ricchezza} elementi{b.motivo && MOTIVI[b.motivo] ? ' · ' + MOTIVI[b.motivo] : ''}</small></div>
-            <Tasto testo="Ripristina" misura="mini" dati={{ 'data-ts': String(b.ts) }} onClick={() => {
+            <Tasto misura="mini" data-ts={String(b.ts)} onClick={() => {
               avviso({
                 titolo: 'Ripristinare questo backup?',
                 testo: 'I dati attuali restano in un nuovo backup.',
@@ -188,7 +189,7 @@ export default function Backup() {
                 chiudiSheet(); applicaTema(); render();
                 toast('Backup ripristinato.', 0, 'archivio');
               });
-            }} />
+            }}>Ripristina</Tasto>
           </div>
         ))}
       </div>
@@ -219,18 +220,18 @@ function SenzaProprietario() {
     document.body.appendChild(a); a.click(); a.remove();
   };
   return (<>
-    <div className="lista-eti" id="bk-senza"><Segno nome="archivio" dim={11} />Backup senza account <span>{lista.length}</span></div>
+    <Etichetta testo="Backup senza account" ico="archivio" conta={lista.length} id="bk-senza" />
     <div className="imp-nota" style={{ margin: 0 }}>Questi backup, precedenti a novembre 2026, non indicano a chi appartengono. <b>Potrebbero essere di un’altra persona che ha usato questo browser.</b> Se uno è tuo, scaricalo e usa «Importa dati».</div>
     <div className="backup-lista">
       {lista.map((b) => (
         <div className="backup-riga" key={'s' + b.ts}>
           <div><b>{quando(b.ts)}</b><small>{b.ricchezza} elementi{b.motivo && MOTIVI[b.motivo] ? ' · ' + MOTIVI[b.motivo] : ''}</small></div>
-          <Tasto testo="Scarica" misura="mini" dati={{ 'data-senza-scarica': String(b.ts) }} onClick={() => scarica(b.ts)} />
-          <Tasto testo="Elimina" misura="mini" piu="btn-ghost" dati={{ 'data-senza-elimina': String(b.ts) }} onClick={() => {
+          <Tasto misura="mini" data-senza-scarica={String(b.ts)} onClick={() => scarica(b.ts)}>Scarica</Tasto>
+          <Tasto tipo="velato" misura="mini" data-senza-elimina={String(b.ts)} onClick={() => {
             avviso({ titolo: 'Eliminare questo backup?', testo: 'Non potrai recuperarlo.', azione: 'Elimina' }, () => {
               LM.eliminaCopiaSenzaProprietario(b.ts); rifai((n) => n + 1); toast('Backup eliminato.', 0, 'archivio');
             });
-          }} />
+          }}>Elimina</Tasto>
         </div>
       ))}
     </div>

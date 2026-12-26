@@ -1,6 +1,7 @@
 /* IL MESE: un cerchio per giorno, e sotto le cose del giorno che tocchi. Per
    spostare una cosa si preme «Sposta» e poi si tocca il giorno d'arrivo: niente da
    trascinare sotto il dito. */
+import { CorpoRiga } from '../../componenti/righe';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
@@ -33,7 +34,7 @@ function Riga({ id, tipo, k, testo, sotto, colore, ok, onSposta }: {
     <div className={'lista-riga me-riga' + (ok ? ' fatta' : '')}>
       <button className="lista-apri" {...{ [az ? 'data-me-az' : 'data-me-ab']: id }} onClick={() => apriItemGiornata(k, id, tipo, k <= LM.todayKey())}>
         <span className={'me-pallino' + (az ? '' : ' abit')} style={{ '--c-area': colore }} />
-        <span className="lista-corpo"><span className="lista-tit">{testo}</span><span className="lista-sub">{sotto}</span></span></button>
+        <CorpoRiga titolo={testo} sotto={sotto} /></button>
       {az && !ok ? <button className="sp-link me-sposta" data-me-sposta={id} onClick={onSposta}>Sposta</button> : null}
     </div>
   );

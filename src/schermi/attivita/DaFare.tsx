@@ -1,10 +1,12 @@
 /* DA FARE: una lista sola e una fila di filtri. */
+import { Riga } from '../../componenti/righe';
+import { Pastiglia, Tasto, EtichettaApre } from '../../componenti/Tasto';
 import { useEffect, useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
 import type { Attivita, Stato } from '../../tipi/stato';
 import { IlloInbox, IlloLente } from '../../grafica/Illustrazioni';
-import { Riga, Segno } from '../../componenti/componenti';
+import { Segno, Etichetta } from '../../componenti/componenti';
 import { SceltaArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { Vuoto } from '../../componenti/Vuoto';
@@ -57,7 +59,7 @@ function Nuova() {
   const giorni: [string, string][] = [[oggi, 'Oggi'], [LM.addDays(oggi, 1), 'Domani'], ['', 'Senza data']];
   return (
     <RigaAggiunta id="agg-bk" segnaposto="Nuova attività" onInvio={aggiungi}>
-      {giorni.map(([k, eti]) => <button type="button" key={eti} className={'q-chip' + (quando === k ? ' on' : '')} data-nuovoq={k} onClick={() => scegli(k)}>{eti}</button>)}
+      {giorni.map(([k, eti]) => <Pastiglia key={eti} scelta={quando === k} data-nuovoq={k} onClick={() => scegli(k)}>{eti}</Pastiglia>)}
       <SceltaArea key={base} id="agg-bk-area" area={area || base} piu="agg-sel-area" onScegli={(a) => { scelto.current.area = a; mettiArea(a); }} />
     </RigaAggiunta>
   );
@@ -76,14 +78,14 @@ function DalSecondBrain() {
   const voci = proposte().slice(0, 3);
   if (!voci.length) return null;
   return (<div id="dal-second-brain">
-    <div className="lista-eti"><Segno nome="cervello" dim={13} />Proposte dal second brain</div>
+    <Etichetta testo="Proposte dal second brain" ico="cervello" dimIco={13} />
     <div className="lista">
       {voci.map((p) => {
         const pr = progetto(p.progetto);
         return (
           <Riga key={p.id} mestiere="ferma" piu="sb-riga" titolo={p.testo} sotto={pr ? pr.titolo : undefined} coda={<>
-            <button className="btn btn-mini btn-ghost" onClick={() => rispondi(p, false)}>Ignora</button>
-            <button className="btn btn-mini btn-tinta" onClick={() => { rispondi(p, true); toast('Attività aggiunta a «Da fare».', 0, 'daFare'); aggiornaNav(); }}>Aggiungi</button>
+            <Tasto tipo="velato" misura="mini" onClick={() => rispondi(p, false)}>Ignora</Tasto>
+            <Tasto tipo="tinta" misura="mini" onClick={() => { rispondi(p, true); toast('Attività aggiunta a «Da fare».', 0, 'daFare'); aggiornaNav(); }}>Aggiungi</Tasto>
           </>} />
         );
       })}
@@ -93,8 +95,7 @@ function DalSecondBrain() {
 
 /* un gruppo che si apre toccando il suo titolo */
 function Apribile({ titolo, quanti, aperto, dati, onTocca }: { titolo: string; quanti: number; aperto: boolean; dati: Record<string, string>; onTocca: () => void }) {
-  return <button className="lista-eti lista-eti-btn" {...dati} aria-expanded={aperto} onClick={onTocca}>{titolo} <span>{quanti}</span>
-    <span className={'lista-chev' + (aperto ? ' aperta' : '')}><Segno nome="chevronGiu" /></span></button>;
+  return <EtichettaApre {...dati} aperta={aperto} testo={titolo} conta={quanti} onClick={onTocca} />;
 }
 
 /* I PROGETTI FINITI NON SPARISCONO: stanno in fondo, in un gruppo chiuso, con i
@@ -109,9 +110,9 @@ function Completate() {
         const b = v.dato as Attivita, n = (b.steps || []).length;
         return <Riga key={v.id} mestiere="ferma" titolo={b.testo}
           sotto={new Date(v.ts).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' }) + (n ? ' · ' + n + (n === 1 ? ' passo' : ' passi') : '')}
-          coda={<button className="btn btn-mini btn-ghost" data-riapri={v.id} onClick={() => {
+          coda={<Tasto tipo="velato" misura="mini" data-riapri={v.id} onClick={() => {
             LM.ripristinaArchivio(v.id); toast('Attività riaperta.', 0, 'daFare'); aggiornaNav(); render();
-          }}>Riapri</button>} />;
+          }}>Riapri</Tasto>} />;
       }) : null}
     </div>
   </>;
@@ -140,7 +141,7 @@ function Altre({ voci }: { voci: Voce[] }) {
       <Segno nome="chevronGiu" />{tutte ? ' Mostra solo le prime ' + MURO : ' Mostra le altre ' + (voci.length - MURO)}</button> : null}
   </>;
 }
-const Titolo = ({ testo, quanti }: { testo: string; quanti: number }) => <div className="lista-eti">{testo}{quanti > 1 ? <> <span>{quanti}</span></> : null}</div>;
+const Titolo = ({ testo, quanti }: { testo: string; quanti: number }) => <Etichetta testo={testo} conta={quanti > 1 ? quanti : null} />;
 
 /* L'ELENCO: due file per importanza, e il gruppo «Non attive oggi» che si apre. */
 function Lista() {
@@ -165,10 +166,10 @@ function Lista() {
 function Risultati({ st, query, onVia }: { st: Stato; query: string; onVia: () => void }) {
   const q = query.trim().toLowerCase(), ris = st.backlog.filter((b) => b.testo.toLowerCase().includes(q));
   return <>
-    <div className="lista-eti">{ris.length + (ris.length === 1 ? ' risultato' : ' risultati')}</div>
+    <Etichetta testo={ris.length + (ris.length === 1 ? ' risultato' : ' risultati')} />
     {ris.length ? <div className="lista">{ris.map((b) => <RigaAttivita key={b.id} b={b} />)}</div>
       : <Vuoto illo={IlloLente} titolo="Nessun risultato." frase={'Nessuna attività contiene «' + query.trim() + '».'}
-        tasto={<button className="btn" data-viaricerca="" onClick={onVia}>Cancella ricerca</button>} />}
+        tasto={<Tasto data-viaricerca="" onClick={onVia}>Cancella ricerca</Tasto>} />}
   </>;
 }
 

@@ -8,6 +8,7 @@
 
    Il minutaggio del blocco lo porta la cosa stessa — la durata che le hai dato
    trascinandola nella Giornata; dove non c'è, venticinque. */
+import { CorpoRiga } from '../componenti/righe';
 import { Segno } from '../componenti/componenti';
 import { tipiTimer, avviaTimer } from '../app/viste/timer';
 import { chiudiSheet } from '../app/fogli';
@@ -31,12 +32,10 @@ export default function Timer({ azioneId, areaId, testo, minBlocco }: PropTimer)
           const min = k === 'blocco' ? (minBlocco || T.min) : T.min;
           const quanto = k === 'libero' ? 'nessun limite' : (k === 'pomodoro' ? min + ' + ' + T.pausa + ' min' : min + ' min');
           return (
-            <button key={k} className="lista-riga sc-porta timer-scelta" data-timer-tipo={k} data-min={min}
+            <button type="button" key={k} className="lista-riga sc-porta timer-scelta" data-timer-tipo={k} data-min={min}
               onClick={() => { chiudiSheet(); avviaTimer(azioneId || null, min, areaId, k, testo || ''); }}>
               <span className="lista-azione ts-ico"><Segno nome={T.ico} /></span>
-              <span className="lista-corpo">
-                <span className="lista-tit">{T.nome}</span>
-              </span>
+              <CorpoRiga titolo={T.nome} />
               <span className="sc-val">{quanto}</span>
             </button>
           );

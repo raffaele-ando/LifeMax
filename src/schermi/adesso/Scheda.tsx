@@ -1,4 +1,5 @@
 /* LA COSA DI ADESSO, in una scheda coi suoi comandi. */
+import { Tasto } from '../../componenti/Tasto';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
@@ -47,18 +48,18 @@ function Comandi({ a, q }: { a: CosaAdesso; q: VoceAdesso }) {
   const dopo = a.stato === 'programmata';
   return <>
     <div className="focus-primaria">
-      {dopo ? <button className="btn btn-primario btn-grande" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="adesso" dim={18} /> Inizia adesso</button>
-        : <button className="btn btn-ok btn-grande" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" dim={18} /> Fatto</button>}
+      {dopo ? <Tasto tipo="pieno" misura="grande" id="btn-adesso" onClick={() => scegliFuoco(q.id)}><Segno nome="adesso" dim={18} /> Inizia adesso</Tasto>
+        : <Tasto tipo="chiude" misura="grande" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" dim={18} /> Fatto</Tasto>}
     </div>
     <div className="focus-secondarie">
-      {dopo ? <button className="btn btn-mini" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" /> Fatto</button>
-        : timerDiQuesta(q.id) ? <button className="btn btn-mini" id="btn-concentra" key="torna" onClick={apriConcentrazione}><Segno nome="durata" /> Torna al timer</button>
-          : <button className="btn btn-mini" id="btn-timer" key="timer" data-min={minutiTimer(q)} onClick={avviaTimer(q)}><Segno nome="play" /> Timer</button>}
-      {q.tipo === 'abitudine' ? <button className="btn btn-mini btn-ghost" id="btn-salta" onClick={() => nonAdesso(q)}>Salta oggi <Segno nome="salta" /></button> : <>
-        <button className="btn btn-mini btn-ghost" id="btn-nonora" onClick={() => nonAdesso(q)}>Più tardi <Segno nome="rimanda" /></button>
+      {dopo ? <Tasto misura="mini" id="btn-fatto" key="fatto" onClick={(e) => fattoAdesso(q, e.currentTarget)}><Segno nome="check" /> Fatto</Tasto>
+        : timerDiQuesta(q.id) ? <Tasto misura="mini" id="btn-concentra" key="torna" onClick={apriConcentrazione}><Segno nome="durata" /> Torna al timer</Tasto>
+          : <Tasto misura="mini" id="btn-timer" key="timer" data-min={minutiTimer(q)} onClick={avviaTimer(q)}><Segno nome="play" /> Timer</Tasto>}
+      {q.tipo === 'abitudine' ? <Tasto tipo="velato" misura="mini" id="btn-salta" onClick={() => nonAdesso(q)}>Salta oggi <Segno nome="salta" /></Tasto> : <>
+        <Tasto tipo="velato" misura="mini" id="btn-nonora" onClick={() => nonAdesso(q)}>Più tardi <Segno nome="rimanda" /></Tasto>
         {/* IL TERZO ESITO: averci provato e non esserci riuscito. Va potuto dire in
             un tocco, e non va invitato. */}
-        <button className="btn btn-mini btn-ghost btn-mancata" id="btn-mancata" onClick={() => chiediMancata(q.id, q.testo)}>Non completata</button>
+        <Tasto tipo="velato" misura="mini" piu="btn-mancata" id="btn-mancata" onClick={() => chiediMancata(q.id, q.testo)}>Non completata</Tasto>
       </>}
     </div>
   </>;

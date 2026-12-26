@@ -2,8 +2,9 @@
    Si guarda e basta, niente da scegliere: qui c'è solo quello che coincide con
    l'esempio (`trovaEsempio` in dati/esempio.ts). Chiedere «vuoi tenerlo?» di una cosa
    inventata faceva solo venire il dubbio che non lo fosse. */
+import { Tasto } from '../componenti/Tasto';
+import { RigaGruppo } from '../componenti/righe';
 import { useState } from 'react';
-import { Tasto } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { chiudiSheet } from '../app/fogli';
 import { render } from '../app/app';
@@ -28,12 +29,12 @@ export default function Esempio() {
     </p>
     {d.gruppi.map((g) => (
       <div className="gr es-gruppo" key={g.chiave} data-esempio={g.chiave}>
-        <div className="gr-riga"><b>{g.titolo || (g.giorno ? LM.weekdayShort(g.giorno) + ' ' + LM.fmtShort(g.giorno) : '')}</b></div>
+        <RigaGruppo><b>{g.titolo || (g.giorno ? LM.weekdayShort(g.giorno) + ' ' + LM.fmtShort(g.giorno) : '')}</b></RigaGruppo>
         <ul className="es-righe">
           {g.righe.map((r, i) => <li key={i} className={r.lungo ? 'es-lungo' : undefined}><span>{r.testo}</span>{r.valore ? <span className="gr-muto">{r.valore}</span> : null}</li>)}
         </ul>
       </div>
     ))}
-    <Tasto id="es-rimuovi" piu="gr-salva" tipo="pieno" testo={'Rimuovi ' + cosa} onClick={togli} />
+    <Tasto tipo="pieno" piu="gr-salva" id="es-rimuovi" onClick={togli}>Rimuovi {cosa}</Tasto>
   </>);
 }

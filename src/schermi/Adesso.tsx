@@ -4,6 +4,8 @@
    In cima non c'è il conto delle cose rimaste: quanto un compito sembra pesante è
    fra i predittori più forti del rimandarlo (Steel 2007), e leggerlo proprio quando
    devi cominciare è il momento peggiore. */
+import { Tasto, EtichettaApre } from '../componenti/Tasto';
+import { CorpoRiga } from '../componenti/righe';
 import type { MouseEvent } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { Segno, Testa } from '../componenti/componenti';
@@ -32,9 +34,9 @@ function Vuota({ finita }: { finita: boolean }) {
   return <>
     {finita ? <Vuoto key="f" illo={IlloTramonto} titolo="Hai completato tutte le attività di oggi." /> : <Vuoto key="v" illo={IlloSole} titolo="Cosa fai oggi?" />}
     <div className="focus-azioni-riga">
-      {finita ? <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="sera" onClick={() => vaiAlRituale('sera')}><Segno nome="moon" dim={18} /> Fine giornata</button> : <>
-        <button className="btn btn-primario btn-grande" data-vai="rituali" data-sub="mattina" onClick={() => vaiAlRituale('mattina')}><Segno nome="sun" dim={18} /> Piano del giorno</button>
-        <button className="btn btn-mini btn-ghost" data-vai="inbox" onClick={() => { location.hash = '#/inbox'; }}><Segno nome="lista" /> Scegli dalle attività</button>
+      {finita ? <Tasto tipo="pieno" misura="grande" data-vai="rituali" data-sub="sera" onClick={() => vaiAlRituale('sera')}><Segno nome="moon" dim={18} /> Fine giornata</Tasto> : <>
+        <Tasto tipo="pieno" misura="grande" data-vai="rituali" data-sub="mattina" onClick={() => vaiAlRituale('mattina')}><Segno nome="sun" dim={18} /> Piano del giorno</Tasto>
+        <Tasto tipo="velato" misura="mini" data-vai="inbox" onClick={() => { location.hash = '#/inbox'; }}><Segno nome="lista" /> Scegli dalle attività</Tasto>
       </>}
     </div>
     <div className="focus-agg"><RigaAggiunta id="agg-rapida" segnaposto="Nuova attività" onInvio={(testo) => { LM.aggiungiAzione(testo, areaNuova(), { mit: LM.serveMit() }); render(); }} /></div>
@@ -48,8 +50,7 @@ function Poi({ voci }: { voci: Azione[] }) {
     <div className="casa-sez"><h2 className="casa-tit">Poi</h2><div className="lista">
       {voci.map((a) => { const ar = areaById(a.areaId); return (
         <div className="lista-riga casa-riga" key={a.id}><Spunta a={a} />
-          <button className="lista-apri" data-fa-fuoco={a.id} onClick={() => scegliFuoco(a.id)}><span className="lista-corpo"><span className="lista-tit">{a.testo}</span>
-            <span className="lista-sub"><SegnoArea area={ar} dim={13} piu="tit-area" />{ar.nome + (a.ora ? ' · ' + a.ora : '')}</span></span></button></div>
+          <button className="lista-apri" data-fa-fuoco={a.id} onClick={() => scegliFuoco(a.id)}><CorpoRiga titolo={a.testo} sotto={<><SegnoArea area={ar} dim={13} piu="tit-area" />{ar.nome + (a.ora ? ' · ' + a.ora : '')}</>} /></button></div>
       ); })}
     </div></div>
   );
@@ -61,12 +62,11 @@ function Altre({ voci }: { voci: Azione[] }) {
   if (!voci.length) return null;
   return (
     <div className="focus-altre">
-      <button className="lista-eti lista-eti-btn" id="btn-altre" aria-expanded={altreAperte} onClick={mostraAltre}>{altreAperte ? 'Nascondi le altre' : 'Le altre di oggi'} <span>{voci.length}</span>
-        <span className={'lista-chev' + (altreAperte ? ' aperta' : '')}><Segno nome="chevronGiu" /></span></button>
+      <EtichettaApre id="btn-altre" aperta={altreAperte} testo={altreAperte ? 'Nascondi le altre' : 'Le altre di oggi'} conta={voci.length} onClick={mostraAltre} />
       {altreAperte ? <div className="lista">
         {voci.map((a) => <div className="lista-riga" key={a.id}><Spunta a={a} />
           <button className="lista-apri" data-fa-fuoco={a.id} aria-label={'Scegli come attività di adesso: ' + a.testo} onClick={() => scegliFuoco(a.id)}>
-            <span className="lista-corpo"><span className="lista-tit"><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}{a.mit ? <> <Segno nome="star" dim={11} /></> : null}</span></span>
+            <CorpoRiga titolo={<><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}{a.mit ? <> <Segno nome="star" dim={11} /></> : null}</>} />
             {a.ora ? <span className="lista-val"><Segno nome="clock" dim={11} /> {a.ora}</span> : null}
             <span className="lista-chev"><Segno nome="chevronGiu" /></span></button></div>)}
       </div> : null}

@@ -19,16 +19,6 @@ function preparaCampi(radice: HTMLElement | null): void {
     if (!c.hasAttribute('autocorrect')) c.setAttribute('autocorrect', 'on');
   });
 }
-/* Le file di linguette si distinguono a occhio dal fondo bianco, ma per chi
-   usa VoiceOver quella differenza non esiste: senza aria-pressed sono tre
-   pulsanti identici e non si sa quale sia aperto. La classe .attivo è già
-   l'unica convenzione in tutta l'app, quindi si traduce da sola. */
-function marcaSegmenti(radice: ParentNode | null): void {
-  if (!radice || !radice.querySelectorAll) return;
-  radice.querySelectorAll<HTMLElement>('.segmenti button').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.classList.contains('attivo') ? 'true' : 'false');
-  });
-}
 /* APRIRE IL CALENDARIO O L'OROLOGIO, OVUNQUE, CON UN TOCCO SOLO.
    Tre casi, e un'unica richiesta per tocco (due — il tocco nativo più una
    nostra — sul telefono si annullano: la ruota si apriva e si richiudeva).
@@ -52,44 +42,15 @@ export function apriCampo(inp: HTMLInputElement): void {
 
 /* ---------- gli ascoltatori di questo file: li mette app.ts ---------- */
 export function avviaCampi(): void {
-  /* LA PASTIGLIA ACCESA SI SPOSTA DA SÉ.
-     Un segmento dice due cose insieme: fa una cosa, e dice quale delle sue
-     scelte è quella in vigore. La seconda si scriveva a mano, ogni volta, in
-     ogni punto dell'app che disegna un segmento — e dove non era scritta non
-     succedeva. Su «Tema» (Auto · Chiaro · Scuro) e su «Aspetto» il colore del
-     sito cambiava davvero e la pastiglia accesa restava su quella di prima:
-     hai toccato «Scuro», il sito diventa scuro, e il comando continua a dirti
-     che sei su «Chiaro». Chi guarda non pensa «manca un aggiornamento»: pensa
-     di aver toccato male, e tocca di nuovo.
-     Toccare una scelta È sceglierla, dappertutto e senza eccezioni, quindi la
-     regola sta in un posto solo. In fase di CATTURA, così chi ridisegna la
-     schermata subito dopo (la maggior parte dei casi) vince comunque: l'ultima
-     parola resta a chi conosce lo stato vero. */
-  document.addEventListener('click', function (ev) {
-    const bersaglio = ev.target as HTMLElement | null;
-    const b = bersaglio && bersaglio.closest
-      ? bersaglio.closest<HTMLElement>('.segmenti > button, .segmenti > a')
-      : null;
-    if (!b || (b as HTMLButtonElement).disabled) return;
-    const fila = b.parentElement;
-    if (!fila) return;
-    Array.prototype.slice.call(fila.children).forEach(function (o: Element) { o.classList.toggle('attivo', o === b); });
-    marcaSegmenti(fila);
-  }, true);
   if (window.MutationObserver) {
     const osservatore = new MutationObserver(function (mut) {
-      let tocca = false;
       mut.forEach(function (m) {
-        if (m.type === 'attributes') { tocca = true; return; }
-        m.addedNodes.forEach(function (n) {
-          if (n.nodeType === 1) { preparaCampi(n as HTMLElement); tocca = true; }
-        });
+        m.addedNodes.forEach(function (n) { if (n.nodeType === 1) preparaCampi(n as HTMLElement); });
       });
-      if (tocca) marcaSegmenti(document);
     });
     ['vista', 'sheet-corpo', 'onboarding-root'].forEach(function (id) {
       const el = document.getElementById(id);
-      if (el) osservatore.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      if (el) osservatore.observe(el, { childList: true, subtree: true });
     });
   }
 

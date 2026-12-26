@@ -1,5 +1,6 @@
 /* SECOND BRAIN COLLEGATO. Tre domande, nell'ordine di chi apre: è collegato?
    che cosa passa? è andata? */
+import { AzioneGruppo, RigaGruppo } from '../componenti/righe';
 import { useEffect, useState } from 'react';
 import { usaLM } from '../componenti/usaLM';
 import { collega, collegato, progetti, scambia, scollega, situazioneQui } from '../ponte/ponte';
@@ -22,11 +23,11 @@ export default function SecondBrain() {
   const si = collegato(), q = situazioneQui(), n = progetti().length;
   return (<>
     <div className="gr" id="sb-stato">
-      <div className="gr-riga"><span className="gr-eti">Stato</span><span className="gr-fisso">{si ? (q.ricollega ? 'Da ricollegare' : 'Collegato') : 'Da collegare'}</span></div>
-      {si && !q.ricollega ? <div className="gr-riga"><span className="gr-eti">Aggiornato</span><span className="gr-fisso">{fa(q.ultimo)}</span></div> : null}
-      {si && n ? <div className="gr-riga"><span className="gr-eti">Progetti</span><span className="gr-fisso">{n}</span></div> : null}
-      {!si || q.ricollega ? <button type="button" className="gr-riga gr-agg cal-tasto" id="sb-collega" disabled={!q.accesso} onClick={() => { void collega(); }}>{si ? 'Ricollega' : 'Collega con Project ID'}</button> : null}
-      {si ? <button type="button" className="gr-riga gr-agg gr-rosso cal-tasto" id="sb-scollega" onClick={() => { void scollega(); }}>Scollega</button> : null}
+      <RigaGruppo eti="Stato"><span className="gr-fisso">{si ? (q.ricollega ? 'Da ricollegare' : 'Collegato') : 'Da collegare'}</span></RigaGruppo>
+      {si && !q.ricollega ? <RigaGruppo eti="Aggiornato"><span className="gr-fisso">{fa(q.ultimo)}</span></RigaGruppo> : null}
+      {si && n ? <RigaGruppo eti="Progetti"><span className="gr-fisso">{n}</span></RigaGruppo> : null}
+      {!si || q.ricollega ? <AzioneGruppo piu="cal-tasto" id="sb-collega" disabled={!q.accesso} onClick={() => { void collega(); }}>{si ? 'Ricollega' : 'Collega con Project ID'}</AzioneGruppo> : null}
+      {si ? <AzioneGruppo pericolo piu="cal-tasto" id="sb-scollega" onClick={() => { void scollega(); }}>Scollega</AzioneGruppo> : null}
     </div>
     {q.errore ? <p className="gr-nota" role="status" id="sb-errore">{q.errore}</p> : null}
     {!q.accesso ? <p className="gr-nota">Per collegare il second brain, accedi con Google da Impostazioni.</p> : null}

@@ -233,7 +233,9 @@ const STESSA_COSA: Record<string, string[]> = {
   aiuto: ['primi passi', 'guida'], aree: ['aree', 'area predefinita', 'per area'], durata: ['timer', 'sessioni del timer'],
   target: ['oggi', 'una cosa alla volta'], sparkles: ['dati di esempio', 'rimuovi dati di esempio', 'carica dati di esempio'],
   play: ['avvio rapido', 'iniziare'], user: ['profilo', 'account'], clock: ['senza orario', 'più tardi'],
-  flask: ['esperimenti', 'capire cosa funziona'], mirino: ['concentrazione', 'mantenere la concentrazione'],
+  flask: ['esperimenti', 'capire cosa funziona', 'verifica con un esperimento'], mirino: ['concentrazione', 'mantenere la concentrazione'],
+  archivio: ['backup precedenti', 'su questo dispositivo', 'backup senza account', 'backup e ripristino'], trash: ['elimina', 'elimina tutti i dati'],
+  calendar: ['in che giorni', 'quando fare questo passo', 'pianifica'], daFare: ['da fare', 'sposta in «da fare»'], cervello: ['second brain', 'proposte dal second brain'],
   dashboard: ['andamento', 'panoramica']   /* la seconda è il nome che ha nel laboratorio */
 };
 const voci = new Map();

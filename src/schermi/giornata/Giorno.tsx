@@ -3,6 +3,7 @@
    Tre modi: il passato si guarda e si sistema, oggi si fa, il futuro si PIANIFICA.
    Nel futuro si aggiunge e si sposta, ma non si spunta: una cosa di domani non si
    può aver già fatta. */
+import { Tasto } from '../../componenti/Tasto';
 import { useEffect, useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno, ora as comeOra } from '../../tipi/stato';
@@ -67,25 +68,25 @@ function Piede({ k, restano }: { k: Data; restano: number }) {
   };
   const fai = (f: () => void) => () => { f(); mettiSposta(''); render(); };
   return <>
-    {restano ? <div className="tl-piede"><button className="btn btn-mini" id="tl-rimanda" onClick={rimanda}><Segno nome="rimanda" />
-      {restano === 1 ? ' Rimanda a ' + dove + ' l’attività rimasta' : ' Rimanda a ' + dove + ' le ' + restano + ' attività rimaste'}</button></div> : null}
+    {restano ? <div className="tl-piede"><Tasto misura="mini" id="tl-rimanda" onClick={rimanda}><Segno nome="rimanda" />
+      {restano === 1 ? ' Rimanda a ' + dove + ' l’attività rimasta' : ' Rimanda a ' + dove + ' le ' + restano + ' attività rimaste'}</Tasto></div> : null}
     {riu.length ? <div className="tl-riunioni" id="tl-riunioni">
       <div className="tl-riunioni-eti">{riu.length === 1 ? 'Questa attività non si sposta in automatico' : 'Queste attività non si spostano in automatico'}</div>
       {riu.map((x) => (
         <div className="tl-riu" data-riu={x.id} key={x.id}>
           <div className="tl-riu-testo"><b>{x.testo}</b>{x.ora ? <> <span className="tl-riu-ora">{x.ora}</span></> : null}<span className="tl-riu-perche">{x.perche}</span></div>
           <div className="tl-riu-tasti">
-            <button className="btn btn-mini" data-riu-fatta={x.id} onClick={fai(() => { LM.completaAzione(x.id); })}>Fatta</button>
-            <button className="btn btn-mini" data-riu-saltata={x.id} onClick={fai(() => { LM.segnaMancata(x.id, 'altro', '', 'niente'); })}>Saltata</button>
-            <button className="btn btn-mini" data-riu-sposta={x.id} onClick={() => mettiSposta(sposta === x.id ? '' : x.id)}>Sposta</button>
+            <Tasto misura="mini" data-riu-fatta={x.id} onClick={fai(() => { LM.completaAzione(x.id); })}>Fatta</Tasto>
+            <Tasto misura="mini" data-riu-saltata={x.id} onClick={fai(() => { LM.segnaMancata(x.id, 'altro', '', 'niente'); })}>Saltata</Tasto>
+            <Tasto misura="mini" data-riu-sposta={x.id} onClick={() => mettiSposta(sposta === x.id ? '' : x.id)}>Sposta</Tasto>
           </div>
           {sposta === x.id ? <div className="tl-riu-dove"><label className="tl-riu-eti" htmlFor="tl-riu-data">Al giorno</label>
             <input type="date" id="tl-riu-data" ref={data} defaultValue={domani} min={LM.todayKey()} />
-            <button className="btn btn-mini btn-primario" data-riu-ok={x.id} data-riu-stacca={x.stacca ? '1' : ''} onClick={fai(() => {
+            <Tasto tipo="pieno" misura="mini" data-riu-ok={x.id} data-riu-stacca={x.stacca ? '1' : ''} onClick={fai(() => {
               const g = data.current && data.current.value ? comeGiorno(data.current.value) : domani;
               if (x.stacca) LM.spostaStaccata(x.id, g); else LM.spostaAzione(x.id, g);
               toast('Attività spostata a ' + etichettaGiorno(g).toLowerCase() + '.', 0, 'calendar');
-            })}>Sposta</button></div> : null}
+            })}>Sposta</Tasto></div> : null}
         </div>
       ))}
     </div> : null}

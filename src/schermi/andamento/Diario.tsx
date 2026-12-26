@@ -1,4 +1,5 @@
 /* IL DIARIO: gli eventi giorno per giorno, e «Annulla» da lì. */
+import { Tasto, Linguetta } from '../../componenti/Tasto';
 import type { NomeSegno } from '../../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -84,10 +85,10 @@ function Evento({ ev, padrone }: { ev: VoceDiario; padrone: boolean }) {
         {r.testo}
         {area ? <> <span className="diario-area"><SegnoArea area={areaById(area)} /> {(LM.areaDiAllora(area) || areaById(area)).nome}</span></> : null}
       </div>
-      {ev.arc ? <button className="btn btn-mini btn-ghost diario-rimetti" data-rimetti={ev.arc} onClick={() => {
+      {ev.arc ? <Tasto tipo="velato" misura="mini" piu="diario-rimetti" data-rimetti={ev.arc} onClick={() => {
         const fatto = LM.ripristinaArchivio(ev.arc || '');
         render(); toast(fatto ? 'Voce ripristinata.' : 'Questa voce è già presente.', 0, fatto ? 'check' : 'avviso');
-      }}>Ripristina</button> : null}
+      }}>Ripristina</Tasto> : null}
       {mostra ? <button className="diario-annulla" data-annulla={ev.ts} data-tipo={ev.chiave ? ev.tipoDisfa || ev.tipo : undefined} data-chiave={ev.chiave || undefined}
         aria-label="Annulla" title="Annulla questa modifica" onClick={annulla}><Segno nome="annulla" dim={13} /><span className="da-eti">Annulla</span></button> : null}
       <span className="diario-ora">{oraDi(ev.ts)}</span>
@@ -112,8 +113,8 @@ function CercaNeiBackup() {
       toast(trovato ? trovato + '.' : 'Nessun altro dato nei backup.', 0, 'archivio', ses ? { eti: 'Vedi', fai: () => { apriSessioni(); } } : undefined);
     });
   };
-  return <button className="btn mt" id="diario-cerca" disabled={cerca} onClick={vai}>
-    {cerca ? 'Ricerca nei backup in corso…' : <><Segno nome="archivio" /> Cerca nei backup</>}</button>;
+  return <Tasto piu="mt" id="diario-cerca" disabled={cerca} onClick={vai}>
+    {cerca ? 'Ricerca nei backup in corso…' : <><Segno nome="archivio" /> Cerca nei backup</>}</Tasto>;
 }
 
 function Testata({ primo, saltato }: { primo: Giorno | undefined; saltato: boolean }) {
@@ -126,8 +127,8 @@ function Testata({ primo, saltato }: { primo: Giorno | undefined; saltato: boole
   return (
     <div className="card-testa diario-testa">
       <div className="segmenti mini-seg" id="diario-filtro">
-        <button data-tutto="0" className={tutto ? '' : 'attivo'} onClick={filtro(false)}>Cose importanti</button>
-        <button data-tutto="1" className={tutto ? 'attivo' : ''} onClick={filtro(true)}>Tutto</button>
+        <Linguetta data-tutto="0" attiva={!tutto} onClick={filtro(false)}>Cose importanti</Linguetta>
+        <Linguetta data-tutto="1" attiva={tutto} onClick={filtro(true)}>Tutto</Linguetta>
       </div>
       <label className="diario-cerca"><Segno nome="lente" />
         <input type="search" id="diario-q" placeholder="Cerca nel diario" aria-label="Cerca nel diario" defaultValue={cerca} onChange={(e) => {
@@ -138,8 +139,8 @@ function Testata({ primo, saltato }: { primo: Giorno | undefined; saltato: boole
       </label>
       <div className="diario-salti" ref={salti} key={da}>
         <input type="date" id="diario-vai" aria-label="Vai al giorno" max={LM.todayKey()} min={primo && !cerca ? primo : undefined} defaultValue={da} />
-        {primo && da !== primo ? <button className="btn btn-mini" id="diario-primo" onClick={() => vaiAl(primo)}>Primo giorno</button> : null}
-        {saltato ? <button className="btn btn-mini" id="diario-oggi" onClick={() => vaiAl('')}>Oggi</button> : null}
+        {primo && da !== primo ? <Tasto misura="mini" id="diario-primo" onClick={() => vaiAl(primo)}>Primo giorno</Tasto> : null}
+        {saltato ? <Tasto misura="mini" id="diario-oggi" onClick={() => vaiAl('')}>Oggi</Tasto> : null}
       </div>
     </div>
   );

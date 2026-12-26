@@ -1,8 +1,9 @@
 /* RIEPILOGO: la costanza, dove ti riesce e dove no, e le porte verso il resto. */
+import { CorpoRiga, Riga } from '../../componenti/righe';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { Costanza } from '../../grafica/Grafici';
-import { Riga, Segno } from '../../componenti/componenti';
+import { Segno, Etichetta } from '../../componenti/componenti';
 import { SegnoArea } from '../../componenti/aree';
 import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
@@ -66,17 +67,14 @@ function SchedaAree() {
         </div>
       ) : <p className="lista-nota">Nessun giorno concluso da mostrare.</p>}
       {perse.length ? <>
-        <div className="lista-eti mt">Non completata <span>{perse.length}</span></div>
+        <Etichetta testo="Non completata" conta={perse.length} piu="mt" />
         {primo ? <p className="lista-nota bil-motivo">{secondo ? 'Motivi più frequenti' : 'Motivo più frequente'}: <b>{primo.eti.toLowerCase()}</b>{secondo ? ', ' + secondo.eti.toLowerCase() : ''}.</p> : null}
         <div className="lista">
           {(tutte ? perse : perse.slice(0, 8)).map((a) => {
             const g = LM.QUANTO_FATTO.find((x) => x.id === (a.mancata ? a.mancata.quanto : ''));
             return <div className="lista-riga mancata-riga" key={a.id}>
               <span className="lista-azione mancata-segno"><Segno nome="annulla" /></span>
-              <span className="lista-corpo">
-                <span className="lista-tit"><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</span>
-                <span className="lista-sub">{g ? g.eti.toLowerCase() : 'non completata'}</span>
-              </span>
+              <CorpoRiga titolo={<><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</>} sotto={g ? g.eti.toLowerCase() : 'non completata'} />
             </div>;
           })}
         </div>

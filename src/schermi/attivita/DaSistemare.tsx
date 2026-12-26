@@ -121,7 +121,7 @@ export function DaSistemare({ st }: { st: Stato }) {
       </div>
 
       {resto.length ? <>
-        <div className="lista-eti">Altre note da sistemare <span>{resto.length}</span></div>
+        <Etichetta testo="Altre note da sistemare" conta={resto.length} />
         <div className="sm-coda">
           {resto.slice(0, MOSTRA).map((x) => <p key={x.id}>{x.testo}</p>)}
           {resto.length > MOSTRA &&

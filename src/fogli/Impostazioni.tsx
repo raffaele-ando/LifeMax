@@ -7,11 +7,13 @@
       maggior parte delle domande si risponde senza aprire niente.
    3. In ordine di quanto servono, e quello che cancella sta in fondo, staccato e
       rosso: mai in fila con un comando innocuo. */
+import { RigaSc, Riga } from '../componenti/righe';
+import { Tasto } from '../componenti/Tasto';
 import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
 import { Google } from '../grafica/Marchi';
-import { Etichetta, Riga, Segno } from '../componenti/componenti';
+import { Etichetta, Segno } from '../componenti/componenti';
 import { Salvataggio, usaAccount } from '../componenti/Salvataggio';
 import { usaLM } from '../componenti/usaLM';
 import { applicaTema } from '../app/aspetto';
@@ -34,16 +36,16 @@ function Account() {
   };
   if (a.user) return <>
     <div className="lista">
-      <div className="lista-riga sc-riga"><span className="sc-eti"><Segno nome="cloudCheck" /> Accesso come</span><span className="sc-val">{a.user.name || a.user.email}</span></div>
+      <RigaSc eti={<><Segno nome="cloudCheck" /> Accesso come</>}><span className="sc-val">{a.user.name || a.user.email}</span></RigaSc>
       <Riga id="imp-esci" ico="logout" eti="Esci dall’account" onClick={esci} />
     </div><Salvataggio />
   </>;
   if (a.available) return <>
-    <button className="btn btn-accedi" id="imp-accedi" style={{ width: '100%', justifyContent: 'center' }}
-      onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</button>
+    <Tasto tipo="accedi" id="imp-accedi" style={{ width: '100%', justifyContent: 'center' }}
+      onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</Tasto>
     <p className="lista-nota">I dati sono su questo dispositivo. Accedi per averli su tutti.</p>
   </>;
-  return <div className="lista"><div className="lista-riga sc-riga"><span className="sc-eti"><Segno nome="soloQui" /> Sincronizzazione</span><span className="sc-val">su questo dispositivo</span></div></div>;
+  return <div className="lista"><RigaSc eti={<><Segno nome="soloQui" /> Sincronizzazione</>}><span className="sc-val">su questo dispositivo</span></RigaSc></div>;
 }
 
 function leggiFile(f: File): void {
@@ -82,11 +84,11 @@ export default function Impostazioni() {
       <Etichetta testo="Account" ico="user" />
       <Account />
       <div className="lista mt-s">
-        <label className="lista-riga sc-riga" htmlFor="imp-area-nuova"><span className="sc-eti"><Segno nome="aree" /> Area predefinita</span>
+        <RigaSc eti={<><Segno nome="aree" /> Area predefinita</>} htmlFor="imp-area-nuova">
           <span className="sc-val"><select id="imp-area-nuova" className="sc-inline" value={p.areaNuova || ''} onChange={(e) => area(e.target.value)}>
             <option value="">Automatica</option><option value="-">Nessuna</option>
             {areeAttive().map((a) => <option value={a.id} key={a.id}>{a.nome}</option>)}
-          </select></span></label>
+          </select></span></RigaSc>
         <Riga mestiere="porta" id="imp-timer" ico="durata" eti="Timer" valore={pred ? TIPI_TIMER[pred].nome.toLowerCase() : 'chiedi sempre'} onClick={() => apriFoglio('Timer', 'imp-timer', {})} />
         <Riga mestiere="porta" id="imp-musica" ico="cuffie" eti="Musica" valore={musica && (musica.predefinita || Object.keys(musica.aree || {}).length) ? 'impostata' : 'nessuna'} onClick={() => apriFoglio('Musica', 'musica', {})} />
         <Riga mestiere="porta" id="imp-aspetto" ico="palette" eti="Aspetto" valore={p.modo === 'dark' ? 'scuro' : p.modo === 'light' ? 'chiaro' : 'automatico'} onClick={apriAspetto} />

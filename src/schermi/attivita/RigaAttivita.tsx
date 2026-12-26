@@ -1,6 +1,7 @@
 /* LA RIGA DI UN'ATTIVITÀ, una sola in tutta l'app: comando a sinistra, titolo
    (più una riga sotto solo se ha qualcosa da dire), «Oggi» a destra. L'area la
    dice la sua icona davanti al titolo, non una striscia di colore. */
+import { CorpoRiga } from '../../componenti/righe';
 import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
@@ -55,13 +56,10 @@ export function RigaAttivita({ b, motivo, da }: { b: Attivita; motivo?: string |
       {passi ? null : <button className="spunta-tonda" data-bkfatta={b.id} aria-label={'Segna come fatta ' + b.testo} onClick={() => segnaFatta(b)} />}
       <button className="lista-apri" data-bkapri={b.id} aria-label={'Apri ' + b.testo} onClick={() => apriScheda(b.id)}>
         {av ? <span className="spunta-passi" aria-hidden="true" style={{ '--p': av.tot ? av.fatti / av.tot : 0 }} /> : null}
-        <span className="lista-corpo">
-          <span className="lista-tit">
+        <CorpoRiga titolo={<>
             {b.pin ? <span className="tit-pin" title="Fissata in alto"><Segno nome="pin" dim={11} /></span> : null}
             <SegnoArea area={areaById(b.areaId)} piu="tit-area" />{b.testo}
-          </span>
-          {sotto.length ? <span className="lista-sub">{sotto.map((x, i) => <Fragment key={i}>{i ? ' · ' : null}{x}</Fragment>)}</span> : null}
-        </span>
+          </>} sotto={sotto.length ? sotto.map((x, i) => <Fragment key={i}>{i ? ' · ' : null}{x}</Fragment>) : null} />
       </button>
       {/* «PORTA IN OGGI» NON È UNA SPUNTA: a sinistra, quadrato, tutti lo
           prendevano per quella. Sta a destra, con scritto cosa fa. */}

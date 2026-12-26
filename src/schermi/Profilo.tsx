@@ -1,8 +1,9 @@
 /* PROFILO — tu, i tuoi numeri, e le impostazioni in righe.
    Qui quello che si tocca spesso; il resto sta in «Impostazioni», che è l'ultima
    riga. */
+import { Riga } from '../componenti/righe';
 import { usaLM } from '../componenti/usaLM';
-import { Riga, Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { collegato as ponteCollegato, disponibile as ponteDisponibile } from '../ponte/ponte';
 import { schermo } from '../app/stato';

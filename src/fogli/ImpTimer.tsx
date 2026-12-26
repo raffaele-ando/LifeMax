@@ -1,5 +1,6 @@
 /* IL TIMER COME LO VUOI TU: quale parte al tocco, e quanto dura ognuno.
    Ogni cambio si salva subito: non c'è un «Salva» da dimenticare. */
+import { RigaGruppo } from '../componenti/righe';
 import { useState } from 'react';
 import { LM } from '../dati/dati';
 import type { ImpostazioniTimer, NomeTimerDati } from '../tipi/stato';
@@ -11,12 +12,12 @@ function Durata({ id, eti, val, valori, zero, onCambia }: {
   id: string; eti: string; val: number; valori: number[]; zero?: string; onCambia: (v: number) => void;
 }) {
   return (
-    <label className="gr-riga" htmlFor={id}><span className="gr-eti">{eti}</span>
+    <RigaGruppo eti={eti} htmlFor={id}>
       <select id={id} className="gr-val" value={String(val)} onChange={(e) => onCambia(+e.target.value)}>
         {zero ? <option value="0">{zero}</option> : null}
         {valori.map((m) => <option key={m} value={String(m)}>{m + ' min'}</option>)}
       </select>
-    </label>
+    </RigaGruppo>
   );
 }
 
@@ -34,14 +35,14 @@ export default function ImpTimer() {
     <div className="sc">
       <div className="gr-titolo">Avvio</div>
       <div className="gr">
-        <label className="gr-riga" htmlFor="it-pred"><span className="gr-eti">Timer predefinito</span>
+        <RigaGruppo eti="Timer predefinito" htmlFor="it-pred">
           <select id="it-pred" className="gr-val" value={r.predefinito || ''}
             onChange={(e) => cambia({ predefinito: e.target.value as NomeTimerDati | '' })}>
             <option value="">Chiedi sempre</option>
             {(['avvio', 'blocco', 'pomodoro', 'libero'] as NomeTimerDati[]).map((k) =>
               <option key={k} value={k}>{TIPI_TIMER[k].nome}</option>)}
           </select>
-        </label>
+        </RigaGruppo>
       </div>
 
       <div className="gr-titolo">Avvio rapido</div>

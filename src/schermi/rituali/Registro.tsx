@@ -10,6 +10,8 @@
    aspetto. Chi tiene alla precisione, se non può dire «più o meno», preferisce
    non rispondere. La scelta si preseleziona da COME si dà l'orario: «Come sempre»
    vale approssimativo, cambiare l'ora vale preciso. */
+import { CorpoRiga, RigaSc } from '../../componenti/righe';
+import { Pastiglia, Tasto } from '../../componenti/Tasto';
 import { useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { LM } from '../../dati/dati';
@@ -38,8 +40,7 @@ export function Notte({ dopo, senzaSalva, leggi }: { dopo?: () => void; senzaSal
   const [prec, vediPrec] = useState<Precisione>(g.prec === 'preciso' ? 'preciso' : 'circa');
   /* la precisione scelta A MANO vince su tutto */
   const aMano = useRef(false), righe = useRef<HTMLDivElement>(null), sonno = useRef<HTMLInputElement>(null), sveglia = useRef<HTMLInputElement>(null);
-  /* CHI CAMBIA L'ORA STA DANDO UN NUMERO: la scelta si sposta su «precisi» da sé,
-     e si VEDE spostarsi */
+  /* CHI CAMBIA L'ORA STA DANDO UN NUMERO: la scelta si sposta su «Preciso» da sé */
   usaCambioNativo(righe, () => { if (!aMano.current) vediPrec('preciso'); }, [cambia]);
   const leggiOra = (x: RefObject<HTMLInputElement | null>) => (x.current && x.current.value ? comeOra(x.current.value) : null);
   const scritti = (): OrariNotte => ({ sonno: leggiOra(sonno), sveglia: leggiOra(sveglia), prec });
@@ -59,9 +60,8 @@ export function Notte({ dopo, senzaSalva, leggi }: { dopo?: () => void; senzaSal
       <div id="blocco-notte">
         <div className="lista"><div className="lista-riga">
           <span className="diario-ico" aria-hidden="true"><Segno nome="bed" /></span>
-          <span className="lista-corpo"><span className="lista-tit">Sonno</span>
-            <span className="lista-sub">{(g.prec === 'preciso' ? '' : 'verso le ') + r.sonno + ' → ' + r.sveglia + ' · ' + fmtOre(LM.minutiSonno(t))}</span></span>
-          <button className="btn btn-mini" id="notte-cambia" onClick={() => mettiCambia(true)}>Cambia</button>
+          <CorpoRiga titolo="Sonno" sotto={(g.prec === 'preciso' ? '' : 'verso le ') + r.sonno + ' → ' + r.sveglia + ' · ' + fmtOre(LM.minutiSonno(t))} />
+          <Tasto misura="mini" id="notte-cambia" onClick={() => mettiCambia(true)}>Cambia</Tasto>
         </div></div>
       </div>
     );
@@ -71,18 +71,18 @@ export function Notte({ dopo, senzaSalva, leggi }: { dopo?: () => void; senzaSal
     <div id="blocco-notte">
       <div className="rit-sez"><span>Sonno</span><button className="sp-link" id="notte-solito" onClick={() => salva({ sonno: r.sonnoRoutine, sveglia: r.svegliaRoutine, prec: 'circa' })}>Come sempre · {r.sonnoRoutine}–{r.svegliaRoutine}</button></div>
       <div className="lista" ref={righe}>
-        <div className="lista-riga sc-riga"><span className="sc-eti"><Segno nome="bed" /> A letto</span>
-          <span className="sc-val"><input type="time" id="notte-sonno" key={r.sonno} ref={sonno} className="sc-inline" defaultValue={r.sonno} aria-label="Ora di andare a letto" /></span></div>
-        <div className="lista-riga sc-riga"><span className="sc-eti"><Segno nome="sun" /> Sveglia</span>
-          <span className="sc-val"><input type="time" id="notte-sveglia" key={r.sveglia} ref={sveglia} className="sc-inline" defaultValue={r.sveglia} aria-label="Ora del risveglio" /></span></div>
-        <div className="lista-riga sc-riga sc-riga-alta"><span className="sc-eti">Precisione</span>
+        <RigaSc eti={<><Segno nome="bed" /> A letto</>}>
+          <span className="sc-val"><input type="time" id="notte-sonno" key={r.sonno} ref={sonno} className="sc-inline" defaultValue={r.sonno} aria-label="Ora di andare a letto" /></span></RigaSc>
+        <RigaSc eti={<><Segno nome="sun" /> Sveglia</>}>
+          <span className="sc-val"><input type="time" id="notte-sveglia" key={r.sveglia} ref={sveglia} className="sc-inline" defaultValue={r.sveglia} aria-label="Ora del risveglio" /></span></RigaSc>
+        <RigaSc eti="Precisione" piu="sc-riga-alta">
           <span className="sc-val q-chips" id="notte-prec">
-            <button className={'q-chip' + (prec === 'circa' ? ' on' : '')} data-prec="circa" onClick={scegli('circa')}>Orario approssimativo</button>
-            <button className={'q-chip' + (prec === 'preciso' ? ' on' : '')} data-prec="preciso" onClick={scegli('preciso')}>precisi</button>
-          </span></div>
+            <Pastiglia scelta={prec === 'circa'} data-prec="circa" onClick={scegli('circa')}>Approssimativo</Pastiglia>
+            <Pastiglia scelta={prec === 'preciso'} data-prec="preciso" onClick={scegli('preciso')}>Preciso</Pastiglia>
+          </span></RigaSc>
       </div>
       <div className="rit-azioni">
-        <button className="btn btn-tinta" id="notte-salva" hidden={senzaSalva} onClick={() => salva(scritti())}>Salva</button>
+        <Tasto tipo="tinta" id="notte-salva" hidden={senzaSalva} onClick={() => salva(scritti())}>Salva</Tasto>
         <button className="sp-link" id="notte-boh" onClick={() => {
           /* nessun orario: il giorno resta sul ritmo di base. Meglio un dato che
              non c'è di un numero inventato. */
@@ -109,19 +109,19 @@ function RigaPasto({ pa, rifai }: { pa: Pasto; rifai: () => void }) {
      corretto lascia due righe nel diario */
   usaCambioNativo(riga, (n) => { const v = (n as HTMLInputElement).value; if (v) segna(true, comeOra(v), 'preciso'); }, [pa.id, pa.ora, risp]);
   return (
-    <div className="lista-riga sc-riga sc-riga-alta" data-pasto={pa.id} data-psolito={pa.ora || ''}>
+    <RigaSc piu="sc-riga-alta" data-pasto={pa.id} data-psolito={pa.ora || ''}>
       {/* la risposta si legge SOTTO il nome: dentro al tasto lo allargava, e la
           riga si muoveva sotto il dito */}
       <span className="sc-eti"><Segno nome="utensils" /> {pa.nome}
         <small className="rec-solito">{risp === true ? (altra ? 'alle ' : 'verso le ') + pa.ora : risp === false ? 'saltato' : 'di solito alle ' + pa.ora}</small></span>
       <span className="sc-val q-chips" ref={riga} key={String(risp) + pa.ora}>
-        <button className={'q-chip' + (risp === true && !altra ? ' on' : '')} data-pfatto="si" onClick={() => segna(true, pa.ora || null, 'circa')}>sì</button>
-        <button className={'q-chip' + (risp === false ? ' on' : '')} data-pfatto="no" onClick={() => segna(false, null, 'circa')}>no</button>
+        <Pastiglia scelta={risp === true && !altra} data-pfatto="si" onClick={() => segna(true, pa.ora || null, 'circa')}>sì</Pastiglia>
+        <Pastiglia scelta={risp === false} data-pfatto="no" onClick={() => segna(false, null, 'circa')}>no</Pastiglia>
         <span className={'rec-alt' + (altra ? ' on' : '')}><span className="rec-alt-eti">a un’altra ora</span>
           <input type="time" className="sc-inline rec-ora" data-poraval="1" required aria-label={pa.nome + ' a un’altra ora'} />
           <span className="rec-ico" aria-hidden="true"><Segno nome="clock" /></span></span>
       </span>
-    </div>
+    </RigaSc>
   );
 }
 
@@ -158,19 +158,18 @@ export function PastiEFatte({ tutti, prima, dopo }: { tutti?: boolean; prima?: (
         {fatte.map((a) => (
           <div className="lista-riga" data-fid={a.id} key={a.id}>
             <span className="diario-ico ok" aria-hidden="true"><Segno nome="check" /></span>
-            <span className="lista-corpo"><span className="lista-tit"><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</span>
-              {a.ora ? <span className="lista-sub">verso le {a.ora}</span> : null}</span>
+            <CorpoRiga titolo={<><SegnoArea area={areaById(a.areaId)} piu="tit-area" />{a.testo}</>} sotto={a.ora ? 'verso le ' + a.ora : null} />
             <button className="icona-btn icona-pericolo" data-ftogli={a.id} title="Rimuovi" aria-label={'Rimuovi «' + a.testo + '»'}
               onClick={() => { conAnnulla('Attività rimossa.', 'trash', () => { LM.rimuoviAzione(a.id); }); rifai(); }}><Segno nome="trash" /></button>
           </div>
         ))}
       </div> : null}
-      <div className="rit-azioni"><button className="btn btn-primario" id="rec-fine" onClick={() => {
+      <div className="rit-azioni"><Tasto tipo="pieno" id="rec-fine" onClick={() => {
         if (prima) prima();
         LM.segnaChiesto(t, 'giorno');
         toast('Dati della giornata salvati.', 0, 'check');
         dopo(); render();
-      }}>Fatto</button></div>
+      }}>Fatto</Tasto></div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
    Il paragrafo in cima resta, e gli altri no: un confronto A/B su una persona
    sola non si indovina guardando lo schermo, e senza sapere che i primi giorni
    servono come base non si capisce perché l'app chieda di aspettare. */
+import { Tasto } from '../../componenti/Tasto';
 import { useEffect, useRef } from 'react';
 import { LM } from '../../dati/dati';
 import type { Esperimento, Verso } from '../../tipi/stato';
@@ -66,8 +67,8 @@ function Modulo({ m }: { m: ModuloEsperimento }) {
           </select></div>
       </div>
       <div className="riga-flex mt">
-        <button className="btn btn-primario" id="exp-crea" onClick={crea}><Segno nome="flask" /> Avvia esperimento</button>
-        <button className="btn btn-ghost" id="exp-annulla" onClick={() => { schermo.formExp = null; render(); }}>Annulla</button>
+        <Tasto tipo="pieno" id="exp-crea" onClick={crea}><Segno nome="flask" /> Avvia esperimento</Tasto>
+        <Tasto tipo="velato" id="exp-annulla" onClick={() => { schermo.formExp = null; render(); }}>Annulla</Tasto>
       </div>
     </div>
   );
@@ -106,8 +107,8 @@ function Verdetto({ e, esito }: { e: Esperimento; esito: EsitoProva }) {
         <br /><small>Questo risultato è un indizio, non una prova. Per confermarlo, ripeti l’esperimento.</small></span>
     </div>
     <div className="riga-flex mt-s">
-      <button className="btn btn-mini" data-expsalva={e.id} onClick={() => salvaEsito(e, diff)}><Segno nome={diff > 0 ? 'funziona' : 'nonFunziona'} /> {
-        lezDi(e) ? 'Segna la scoperta come misurata' : diff > 0 ? 'Salva in «Funziona»' : 'Salva in «Non funziona»'}</button>
+      <Tasto misura="mini" data-expsalva={e.id} onClick={() => salvaEsito(e, diff)}><Segno nome={diff> 0 ? 'funziona' : 'nonFunziona'} /> {
+        lezDi(e) ? 'Segna la scoperta come misurata' : diff > 0 ? 'Salva in «Funziona»' : 'Salva in «Non funziona»'}</Tasto>
     </div>
   </>;
 }
@@ -140,12 +141,12 @@ export function Esperimenti() {
   if (!lista.length) return (
     <div className="card">{spiega}{zona}
       <div {...griglia}><Vuoto illo={IlloFlask} titolo="Nessun esperimento." frase="Per esempio, verifica se fare sport al mattino ti aiuta a concentrarti."
-        tasto={<button className="btn btn-primario" id="btn-primo-exp" onClick={apriModulo}><Segno nome="plus" /> Crea il primo esperimento</button>} /></div>
+        tasto={<Tasto tipo="pieno" id="btn-primo-exp" onClick={apriModulo}><Segno nome="plus" /> Crea il primo esperimento</Tasto>} /></div>
     </div>
   );
   return <>
     <div className="card">{spiega}
-      <div className="riga-flex mt-s"><button className="btn btn-mini" id="btn-nuovo-exp" onClick={apriModulo}><Segno nome="plus" /> Nuovo esperimento</button></div>
+      <div className="riga-flex mt-s"><Tasto misura="mini" id="btn-nuovo-exp" onClick={apriModulo}><Segno nome="plus" /> Nuovo esperimento</Tasto></div>
     </div>
     {zona}
     <div {...griglia}>{lista.map((e, i) => <SchedaEsperimento e={e} i={i} key={e.id} />)}</div>

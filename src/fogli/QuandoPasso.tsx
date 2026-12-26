@@ -3,8 +3,9 @@
    «Ieri» sta fra le pastiglie perché è il giorno passato che si sceglie quasi
    sempre: serve a segnare una cosa che hai fatto e ti eri dimenticato di
    mettere in agenda. */
+import { Pastiglia, Tasto } from '../componenti/Tasto';
 import { useRef } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno, Etichetta } from '../componenti/componenti';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';
@@ -29,8 +30,8 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
     chiudiSheet(); aggiornaNav(); render();
   };
   const chip = (k: Giorno, et: string) =>
-    <button className={'q-chip' + (gia && gia.data === k ? ' on' : '')} data-qp={k}
-      onClick={() => metti(k)}>{et}</button>;
+    <Pastiglia scelta={!!gia && gia.data === k} data-qp={k}
+      onClick={() => metti(k)}>{et}</Pastiglia>;
 
   const data = useRef<HTMLInputElement>(null);
   usaCambioNativo(data, (i) => metti(comeGiorno((i as HTMLInputElement).value)), [prog.id, passo.id]);
@@ -42,7 +43,7 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
 
   return (
     <div className="sc">
-      <div className="lista-eti"><Segno nome="calendar" dim={11} />Quando fare questo passo</div>
+      <Etichetta testo="Quando fare questo passo" ico="calendar" />
       <div className="sc-gruppo">
         <div className="q-chips">
           {chip(LM.addDays(oggi, -1), 'Ieri')}
@@ -55,11 +56,11 @@ export default function QuandoPasso({ prog, passo }: PropQuandoPasso) {
           <input key={gia ? gia.data : 'nuovo'} type="date" id="qp-data" ref={data}
             defaultValue={gia ? gia.data : LM.addDays(oggi, 1)} /></label>
         {gia ? (
-          <button className="btn btn-mini btn-ghost" id="qp-togli" onClick={() => {
+          <Tasto tipo="velato" misura="mini" id="qp-togli" onClick={() => {
             LM.azioneInBacklog(gia.id);
             toast('Passo rimosso dal giorno.', 0, 'daFare');
             chiudiSheet(); aggiornaNav(); render();
-          }}><Segno nome="x" dim={13} /> Rimuovi dal giorno ({etichettaGiorno(gia.data).toLowerCase()})</button>
+          }}><Segno nome="x" dim={13} /> Rimuovi dal giorno ({etichettaGiorno(gia.data).toLowerCase()})</Tasto>
         ) : null}
       </div>
     </div>

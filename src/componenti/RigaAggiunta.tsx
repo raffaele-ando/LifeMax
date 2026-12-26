@@ -5,6 +5,7 @@
    Le opzioni (quando, area, giorni) si aprono mentre scrivi e si richiudono da
    sole. Il fuoco resta nel campo: chi butta giù una cosa spesso ne butta giù tre
    di seguito. */
+import { Tasto } from './Tasto';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Segno } from './componenti';
@@ -33,7 +34,7 @@ export function RigaAggiunta({ id, segnaposto, children, onInvio }: {
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); svuota(); e.currentTarget.blur(); } }} />
         {/* il segno più dice da sé cosa fa: quando lo schermo è strettissimo la
             scritta sparisce e il tasto resta comprensibile */}
-        <button className="btn btn-mini btn-tinta agg-ok" type="submit" aria-label="Aggiungi"><Segno nome="plus" /><span className="agg-ok-eti">Aggiungi</span></button>
+        <Tasto tipo="tinta" misura="mini" piu="agg-ok" invia aria-label="Aggiungi"><Segno nome="plus" /><span className="agg-ok-eti">Aggiungi</span></Tasto>
       </div>
       {children ? <div className="agg-opz" hidden={!aperta}>{children}</div> : null}
     </form>

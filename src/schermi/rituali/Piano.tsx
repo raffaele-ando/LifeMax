@@ -1,6 +1,7 @@
 /* PIANO DEL GIORNO: scegliere le priorità, e quando si comincia. Tre è il
    consiglio, non un muro: chi ha una giornata piena scrive quello che gli
    serve. */
+import { Tasto } from '../../componenti/Tasto';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { Segno } from '../../componenti/componenti';
@@ -46,7 +47,7 @@ export function Piano() {
       {oggi.length > 3 ? <div className="sotto" style={{ margin: '8px 0 0' }}>Hai {oggi.length} attività per oggi. Più di tre sono difficili da completare: in <i>La giornata</i> puoi spostarne alcune a domani.</div> : null}
       <Campo id="piano-ifthen" chiave={chiave} eti="Quando inizi?" salvato={piano ? piano.intenzione : ''} segnaposto="Per esempio: alle 9:00" testi={testi} />
       <div className="riga-flex mt">
-        <button className="btn btn-primario btn-grande" id="btn-salva-piano" onClick={salva}><Segno nome="save" />{piano ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.pianoMattina} punti</small></button>
+        <Tasto tipo="pieno" misura="grande" id="btn-salva-piano" onClick={salva}><Segno nome="save" />{piano ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.pianoMattina} punti</small></Tasto>
       </div>
     </div>
   );

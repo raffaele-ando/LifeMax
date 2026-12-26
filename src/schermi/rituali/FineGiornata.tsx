@@ -1,5 +1,6 @@
 /* FINE GIORNATA: un voto alle aree, che cosa è andato bene, che cosa ha
    ostacolato. Le aree toccate oggi stanno in cima. */
+import { Tasto } from '../../componenti/Tasto';
 import { segnoNoto } from '../../grafica/icone';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
@@ -41,8 +42,8 @@ export function FineGiornata() {
       <Campo id="sera-blocco" chiave={chiave} eti="Cosa ti ha ostacolato?" salvato={(rev && rev.blocco) || ''} segnaposto="Per esempio: troppe notifiche" testi={testi}
         scoperta={{ id: 'sera-blocco-lez', verso: 'no', forza: 'notato' }} />
       <div className="riga-flex mt">
-        <button className="btn btn-primario btn-grande" id="btn-salva-sera" onClick={salva}>
-          <Segno nome={rev ? 'save' : 'moon'} />{rev ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.reviewSera} punti</small></button>
+        <Tasto tipo="pieno" misura="grande" id="btn-salva-sera" onClick={salva}>
+          <Segno nome={rev ? 'save' : 'moon'} />{rev ? ' Aggiorna' : ' Salva'} <small>+{LM.XP_EVENTI.reviewSera} punti</small></Tasto>
       </div>
     </div>
   );

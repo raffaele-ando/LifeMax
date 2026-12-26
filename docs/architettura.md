@@ -228,16 +228,9 @@ Ogni pezzo dice il **ruolo** e mai l'aspetto — `tipo="pieno"` e non
 `tipo="blu"` — così la regola di `docs/design.md` («uno pieno per schermata») vive
 nel codice invece che nelle teste.
 
-`prove/progetto/forme-ripetute.ts` conta quante volte una forma è scritta a mano:
-il numero può solo scendere, e quando scende si abbassa il tetto.
-
-Il cricchetto leggeva solo `app.js` mentre le stesse forme le scrivevano anche
-i componenti: **misurava mezzo codice.** Adesso legge tutto `src/`, `class` e
-`className` insieme, e i tetti ripartono da quello che c'è davvero — il numero
-è salito perché è salito il campo visivo, non il debito.
-
-Il catalogo completo — tutte le forme, i doppioni che ciascuna assorbe e
-l'ordine in cui migrarle — sta in **`docs/componenti.md`**.
+Quando un pezzo diventa un componente, quando resta HTML semplice e quali ci sono sta in
+**`docs/componenti.md`**. `prove/progetto/forme-ripetute.ts` è rossa se uno di quelli viene
+riscritto a mano.
 
 ### Cosa ha insegnato React
 

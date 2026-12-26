@@ -1,5 +1,6 @@
 /* I CAMPI DELLE RIFLESSIONI: tengono la bozza mentre scrivi e, dove serve,
    offrono di portare quella riga in Scoperte. */
+import { Tasto } from '../../componenti/Tasto';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import type { Verso } from '../../tipi/stato';
@@ -35,7 +36,7 @@ export function Campo({ id, chiave, eti, salvato, largo, segnaposto, testi, scop
     <label className="campo" htmlFor={id}>{eti}</label>
     {largo ? <textarea id={id} defaultValue={testo} onInput={cambia} />
       : <input type="text" id={id} defaultValue={testo} placeholder={segnaposto} onInput={cambia} />}
-    {scoperta ? <button className="btn btn-mini" id={scoperta.id} hidden={!pulito || gia} onClick={tieni}>
-      <Segno nome={scoperta.verso === 'si' ? 'funziona' : 'nonFunziona'} /> Salva in Scoperte</button> : null}
+    {scoperta ? <Tasto misura="mini" id={scoperta.id} hidden={!pulito || gia} onClick={tieni}>
+      <Segno nome={scoperta.verso === 'si' ? 'funziona' : 'nonFunziona'} /> Salva in Scoperte</Tasto> : null}
   </>;
 }

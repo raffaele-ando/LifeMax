@@ -9,8 +9,9 @@
    E LA PRIMA DOMANDA È QUANTO, NON PERCHÉ. Chi arriva qui ha appena mollato
    qualcosa: la prima cosa che l'app gli dice deve riconoscere il pezzo che ha
    fatto, non chiedergli conto di quello che manca. */
+import { Pastiglia, Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Etichetta } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { chiudiSheet } from '../app/fogli';
 import { scordaFuoco } from '../app/viste/adesso';
@@ -28,8 +29,8 @@ function Chips({ id, voci, attributo, scelto, onScegli }: {
   return (
     <div className="q-chips" id={id}>
       {voci.map((x) => (
-        <button key={x.id} className={'q-chip' + (scelto === x.id ? ' on' : '')}
-          {...{ [attributo]: x.id }} onClick={() => onScegli(x.id)}>{x.eti}</button>
+        <Pastiglia key={x.id} scelta={scelto === x.id}
+          {...{ [attributo]: x.id }} onClick={() => onScegli(x.id)}>{x.eti}</Pastiglia>
       ))}
     </div>
   );
@@ -64,16 +65,16 @@ export default function Mancata({ id, testo, dopo }: PropMancata) {
   return (
     <div className="sc">
       <p className="sc-intro">{testo || ''}</p>
-      <div className="lista-eti"><Segno nome="durata" dim={11} />Quanto hai completato</div>
+      <Etichetta testo="Quanto hai completato" />
       <Chips id="mancata-quanto" voci={LM.QUANTO_FATTO} attributo="data-quanto"
         scelto={quanto} onScegli={(v) => { scelte.current.quanto = v; setQuanto(v); }} />
-      <div className="lista-eti"><Segno nome="motivo" dim={11} />Motivo</div>
+      <Etichetta testo="Motivo" ico="motivo" />
       <Chips id="mancata-perche" voci={LM.PERCHE_MANCATA} attributo="data-perche"
         scelto={perche} onScegli={(v) => { scelte.current.perche = v; setPerche(v); }} />
       <div className="sc-gruppo"><label className="sc-campo"><span>Nota (facoltativa)</span>
         <input type="text" id="mancata-nota" ref={nota} placeholder="Facoltativo" maxLength={140} /></label></div>
       <div className="imp-azioni">
-        <button className="btn btn-primario btn-grande" id="mancata-ok" onClick={() => {
+        <Tasto tipo="pieno" misura="grande" id="mancata-ok" onClick={() => {
           const testoNota = (nota.current ? nota.current.value : '').trim();
           const xp = LM.segnaMancata(id, scelte.current.perche || 'altro', testoNota,
             scelte.current.quanto || 'niente');
@@ -83,7 +84,7 @@ export default function Mancata({ id, testo, dopo }: PropMancata) {
           else toast('Attività segnata come non completata.', 0, 'annulla');
           if (dopo) dopo();
           render();
-        }}>Salva</button>
+        }}>Salva</Tasto>
       </div>
     </div>
   );

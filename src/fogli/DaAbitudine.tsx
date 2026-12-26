@@ -3,8 +3,9 @@
    spesso di una lasciata a «quando capita» — è la parte «quando e dove» delle
    intenzioni di attuazione — ma pretenderla qui vorrebbe dire due decisioni
    per una cosa che ne chiedeva zero. */
+import { Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno, Etichetta } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import { Giorni, TUTTI_I_GIORNI } from '../componenti/Giorni';
@@ -33,7 +34,7 @@ export default function DaAbitudine({ id }: { id: string }) {
 
   return (
     <div className="sc">
-      <div className="lista-eti"><Segno nome="calendar" dim={11} />In che giorni</div>
+      <Etichetta testo="In che giorni" ico="calendar" />
       <div className="sc-gruppo">
         <div id="ab-giorni"><Giorni scelti={giorni} onCambia={mettiGiorni} /></div>
         <label className="sc-campo"><span>A che ora</span>
@@ -44,9 +45,9 @@ export default function DaAbitudine({ id }: { id: string }) {
           </select></label>
         <div className="sc-nota">Ora e durata sono facoltative.</div>
       </div>
-      <button className="btn btn-primario btn-grande sc-primaria" id="ab-crea" onClick={crea}>
+      <Tasto tipo="pieno" misura="grande" piu="sc-primaria" id="ab-crea" onClick={crea}>
         <Segno nome="plus" /> Crea abitudine
-      </button>
+      </Tasto>
     </div>
   );
 }

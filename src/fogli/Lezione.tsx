@@ -4,21 +4,16 @@
    poterla scrivere anche dopo averla vista una volta sola. Senza quel campo
    l'unico posto dove mettere una cosa capita sarebbe un esperimento — due
    settimane di base e due di intervento — e allora non la scrive nessuno. */
+import { Riga, RigaSc } from '../componenti/righe';
+import { Pastiglia } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno, Etichetta } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
 import { chiudiSheet } from '../app/fogli';
 import { conAnnulla } from '../app/messaggi';
 import { render } from '../app/app';
 import { SceltaArea } from '../componenti/aree';
-
-function RigaSc({ eti, cls, children }: { eti: ReactNode; cls?: string; children?: ReactNode }) {
-  return <div className={'lista-riga sc-riga' + (cls ? ' ' + cls : '')}>
-    <span className="sc-eti">{eti}</span>{children}
-  </div>;
-}
 
 export default function Lezione({ id }: { id: string }) {
   const [, bump] = useState(0);
@@ -43,24 +38,24 @@ export default function Lezione({ id }: { id: string }) {
           if (v && adesso && v !== adesso.testo) { LM.modificaLezione(id, { testo: v }); }
         }} />
 
-      <div className="lista-eti"><Segno nome="confronto" dim={11} />Quanto è certa</div>
+      <Etichetta testo="Quanto è certa" ico="confronto" />
       <div className="q-chips">
         {LM.FORZE_LEZIONE.map((f) => (
-          <button key={f.id} className={'q-chip' + (f.id === riga.forza ? ' on' : '')} data-forza={f.id}
-            onClick={() => { LM.modificaLezione(id, { forza: f.id }); ridisegna(); }}>{f.eti}</button>
+          <Pastiglia key={f.id} scelta={f.id === riga.forza} data-forza={f.id}
+            onClick={() => { LM.modificaLezione(id, { forza: f.id }); ridisegna(); }}>{f.eti}</Pastiglia>
         ))}
       </div>
 
-      <div className="lista-eti"><Segno nome="ingranaggio" dim={11} />Dettagli</div>
+      <Etichetta testo="Dettagli" />
       <div className="lista">
-        <RigaSc eti="Esito" cls="sc-riga-alta">
+        <RigaSc eti="Esito" piu="sc-riga-alta">
           <span className="sc-val q-chips">
-            <button className={'q-chip' + (riga.verso === 'si' ? ' on' : '')} data-verso="si"
+            <Pastiglia scelta={riga.verso === 'si'} data-verso="si"
               onClick={() => { LM.modificaLezione(id, { verso: 'si' }); ridisegna(); }}>
-              <Segno nome="funziona" dim={13} /> funziona</button>
-            <button className={'q-chip' + (riga.verso === 'no' ? ' on' : '')} data-verso="no"
+              <Segno nome="funziona" dim={13} /> funziona</Pastiglia>
+            <Pastiglia scelta={riga.verso === 'no'} data-verso="no"
               onClick={() => { LM.modificaLezione(id, { verso: 'no' }); ridisegna(); }}>
-              <Segno nome="nonFunziona" dim={13} /> non funziona</button>
+              <Segno nome="nonFunziona" dim={13} /> non funziona</Pastiglia>
           </span>
         </RigaSc>
         <RigaSc eti="Area">
@@ -77,21 +72,16 @@ export default function Lezione({ id }: { id: string }) {
             vista si ridisegna da zero, e un timeout che va a cercare il modulo
             dopo sessanta millesimi funziona o no a seconda di cos'altro sta
             succedendo. Così è il disegno stesso che lo apre. */}
-        <button className="lista-riga sc-riga sc-tocca" id="lez-esp" onClick={() => {
+        <Riga mestiere="porta" ico="flask" eti="Verifica con un esperimento" id="lez-esp" onClick={() => {
           schermo.lezDaProvare = LM.trovaLezione(id);
           chiudiSheet();
           window.location.hash = '#/esperimenti';
           render();
-        }}>
-          <span className="sc-eti"><Segno nome="flask" /> Verifica con un esperimento</span>
-          <span className="lista-chev"><Segno nome="chevronGiu" /></span>
-        </button>
-        <button className="lista-riga sc-riga sc-tocca sc-pericolo" id="lez-del" onClick={() => {
+        }} />
+        <Riga ico="trash" eti="Elimina" piu="sc-pericolo" id="lez-del" onClick={() => {
           conAnnulla('Scoperta eliminata.', 'trash', () => { LM.rimuoviLezione(id); });
           chiudiSheet();
-        }}>
-          <span className="sc-eti"><Segno nome="trash" /> Elimina</span>
-        </button>
+        }} />
       </div>
     </div>
   );

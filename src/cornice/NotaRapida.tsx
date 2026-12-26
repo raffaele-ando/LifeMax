@@ -1,4 +1,5 @@
 /* LA NOTA RAPIDA: un campo, e Salva. */
+import { Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
 import { Segno } from '../componenti/componenti';
 import { aperture, chiudiCattura, salvaCattura } from '../app/nota-rapida';
@@ -13,7 +14,7 @@ function Campo() {
         onInput={(e) => metti(!e.currentTarget.value.trim())} onKeyDown={(e) => { if (e.key === 'Enter') salva(); if (e.key === 'Escape') chiudiCattura(); }} />
       {/* col dito non c'è nessun tasto Invio a portata; con niente da salvare non si
           può premere */}
-      <button className="btn btn-primario cattura-salva" id="cattura-salva" type="button" disabled={vuoto} onClick={salva}>Salva</button>
+      <Tasto tipo="pieno" piu="cattura-salva" id="cattura-salva" disabled={vuoto} onClick={salva}>Salva</Tasto>
     </div>
   );
 }

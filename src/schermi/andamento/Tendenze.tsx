@@ -1,4 +1,5 @@
 /* GRAFICI: i check-in nel tempo e i minuti per area, sullo stesso periodo. */
+import { Linguetta } from '../../componenti/Tasto';
 import { segnoNoto } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { Barre, PiuLinee } from '../../grafica/Grafici';
@@ -18,7 +19,7 @@ export function Tendenze() {
       <div className="card-testa">
         <h2><Segno nome="polso" /> Energia, concentrazione e umore</h2>
         <div className="segmenti mini-seg" id="seg-periodo">
-          {PERIODI.map(([g, eti]) => <button key={g} data-g={g} className={periodo === g ? 'attivo' : ''} onClick={() => cambia(g, 0)}>{eti}</button>)}
+          {PERIODI.map(([g, eti]) => <Linguetta key={g} data-g={g} attiva={periodo === g} onClick={() => cambia(g, 0)}>{eti}</Linguetta>)}
         </div>
       </div>
       <SfogliaTempo id="trend-nav" da={da} a={fine} prima={da > LM.primoGiorno()} dopo={indietro > 0} onVai={(v) => cambia(periodo, indietro + v)} />

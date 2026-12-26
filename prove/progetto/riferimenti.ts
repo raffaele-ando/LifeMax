@@ -134,7 +134,7 @@ for (const cartella of cartelle) {
 const GANCI = [
   /* i comandi dentro agli avvisi e ai pannelli della giornata: si cercano
      per classe, e l'aspetto lo prendono da `btn` */
-  'avv-no', 'ig-finequi', 'ig-indietro', 'ig-noora', 'ig-nodur', 'ig-salta', 'ig-vairituali',
+  'avv-no', 'avv-si', 'ig-finequi', 'ig-indietro', 'ig-noora', 'ig-nodur', 'ig-salta', 'ig-vairituali',
   /* stanno accanto a `solo-lettori`, che è quella che li disegna */
   'fs-parola', 'fs-tipo-nome',
   /* nomi di blocco: il foglio disegna i loro pezzi, non loro */
@@ -157,7 +157,8 @@ console.log('\nUNA CLASSE NEL MARKUP HA UNA REGOLA NEL FOGLIO');
       const t = senzaCommenti(leggi(rel));
       /* solo i nomi scritti per intero: `'st-' + stato` è un nome composto,
          e di quello si guarda il prefisso in un altro posto */
-      const re = /class(?:Name)?=(?:"([^"{}+]*)"|\{?'([^'{}]*)')/g; let m;
+      /* `piu` è come i componenti ricevono una classe in più */
+      const re = /(?:class(?:Name)?|piu)=(?:"([^"{}+]*)"|\{?'([^'{}]*)')/g; let m;
       while ((m = re.exec(t))) {
         (m[1] || m[2] || '').split(/\s+/).forEach((c) => {
           if (!/^[a-zA-Z_][\w-]*[\w]$/.test(c)) return;

@@ -2,6 +2,8 @@
    macchina ha il permesso di interromperti, e quella decisione merita una
    schermata sola. Il permesso si chiede QUI, quando lo chiedi tu: chiederlo
    all'apertura è il modo più sicuro di farselo negare per sempre. */
+import { Tasto } from '../componenti/Tasto';
+import { RigaGruppo } from '../componenti/righe';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
@@ -55,8 +57,8 @@ function Stato({ rifai }: { rifai: () => void }) {
       <span className="prom-stato-ico"><Segno nome="campana" dim={26} acceso={acceso} /></span>
       <div className="prom-stato-testo"><b>{acceso ? 'Accesi' : st === 'bloccati' ? 'Notifiche bloccate' : st.charAt(0).toUpperCase() + st.slice(1)}</b>
         {testo ? <span>{testo}</span> : null}</div>
-      {st === 'accesi' ? <button className="btn btn-mini" id="imp-prom-off" disabled={occupato} onClick={spegni}><Segno nome="campanaOff" /> Spegni</button> : null}
-      {st === 'spenti' ? <button className="btn btn-mini btn-tinta" id="imp-prom-on" disabled={occupato} onClick={accendi}><Segno nome="campana" /> Accendi i promemoria</button> : null}
+      {st === 'accesi' ? <Tasto misura="mini" id="imp-prom-off" disabled={occupato} onClick={spegni}><Segno nome="campanaOff" /> Spegni</Tasto> : null}
+      {st === 'spenti' ? <Tasto tipo="tinta" misura="mini" id="imp-prom-on" disabled={occupato} onClick={accendi}><Segno nome="campana" /> Accendi i promemoria</Tasto> : null}
     </div>
   );
 }
@@ -77,12 +79,11 @@ function RigaVoce({ id, nome, rifai }: { id: VoceProm; nome: string; rifai: () =
   };
   /* tutta la riga accende e spegne, come un'etichetta; il campo dell'ora no */
   return (
-    <div className={'gr-riga prom-riga' + (v.on ? '' : ' spenta')} data-voce={id}
+    <RigaGruppo eti={nome} piu={'prom-riga' + (v.on ? '' : ' spenta')} data-voce={id}
       onClick={(e) => { if (!(e.target as Element).closest('input, button')) cambia(); }}>
-      <span className="gr-eti">{nome}</span>
       {v.ora != null && v.on ? <CampoOra className="gr-val prom-ora" data-ora={id} valore={v.ora} aria-label={'A che ora, ' + nome} onScelta={orario} /> : null}
-      <Interruttore acceso={!!v.on} etichetta={nome} dati={{ 'data-int': id }} onCambia={cambia} />
-    </div>
+      <Interruttore acceso={!!v.on} etichetta={nome} data-int={id} onCambia={cambia} />
+    </RigaGruppo>
   );
 }
 
@@ -96,11 +97,11 @@ function NonDisturbare({ rifai }: { rifai: () => void }) {
   return <>
     <div className="gr-titolo">Non disturbare</div>
     <div className="gr">
-      <div className="gr-riga"><span className="gr-eti">Attivo</span><Interruttore id="prom-sil-int" acceso={!!q.on} etichetta="Non disturbare" onCambia={() => { salva({ silenzio: { on: !q.on } }); rifai(); }} /></div>
-      {q.on ? <div className="gr-riga gr-sotto"><span className="gr-eti">Dalle</span><span className="gr-valori">
+      <RigaGruppo eti="Attivo"><Interruttore id="prom-sil-int" acceso={!!q.on} etichetta="Non disturbare" onCambia={() => { salva({ silenzio: { on: !q.on } }); rifai(); }} /></RigaGruppo>
+      {q.on ? <RigaGruppo eti="Dalle" piu="gr-sotto"><span className="gr-valori">
         <CampoOra className="gr-val prom-t" id="prom-sil-da" valore={q.da} aria-label="Non disturbare dalle" onScelta={orario('da')} />
         <span className="gr-tratto">alle</span>
-        <CampoOra className="gr-val prom-t" id="prom-sil-a" valore={q.a} aria-label="Non disturbare fino alle" onScelta={orario('a')} /></span></div> : null}
+        <CampoOra className="gr-val prom-t" id="prom-sil-a" valore={q.a} aria-label="Non disturbare fino alle" onScelta={orario('a')} /></span></RigaGruppo> : null}
     </div>
   </>;
 }
@@ -114,8 +115,8 @@ function NotaFissa({ rifai }: { rifai: () => void }) {
   return <>
     <div className="gr-titolo">Notifica fissa</div>
     <div className="gr">
-      <div className="gr-riga"><span className="gr-eti"><Segno nome="notaFissa" /> Attività rimaste oggi</span>
-        <Interruttore id="imp-prom-fissa" acceso={accesa} etichetta="Notifica fissa" onCambia={() => { P.fissa(!accesa); void P.mandaPiano(true); rifai(); }} /></div>
+      <RigaGruppo eti={<><Segno nome="notaFissa" /> Attività rimaste oggi</>}>
+        <Interruttore id="imp-prom-fissa" acceso={accesa} etichetta="Notifica fissa" onCambia={() => { P.fissa(!accesa); void P.mandaPiano(true); rifai(); }} /></RigaGruppo>
       {accesa ? <div className="imp-anteprima"><Segno nome="campana" dim={13} /><span><b>{t.titolo}</b><br />{t.corpo}</span></div> : null}
     </div>
   </>;
@@ -196,8 +197,8 @@ function Server({ rifai }: { rifai: () => void }) {
         <label className="campo mt-s" htmlFor="prom-chiave">Chiave pubblica</label>
         <input type="text" id="prom-chiave" ref={chiave} autoCapitalize="off" spellCheck={false} placeholder="B…" defaultValue={c.chiave} />
         <div className="imp-azioni mt-s">
-          <button className="btn btn-mini btn-primario" id="prom-collega" disabled={occupato} onClick={() => { void collega(); }}>Collega</button>
-          {collegato ? <button className="btn btn-mini" id="prom-prova" disabled={occupato} onClick={() => { void prova(); }}>Prova</button> : null}
+          <Tasto tipo="pieno" misura="mini" id="prom-collega" disabled={occupato} onClick={() => { void collega(); }}>Collega</Tasto>
+          {collegato ? <Tasto misura="mini" id="prom-prova" disabled={occupato} onClick={() => { void prova(); }}>Prova</Tasto> : null}
           <a className="sp-link" id="prom-fai-chiavi" href="promemoria/chiavi.html" target="_blank" rel="noopener">Crea le chiavi</a>
         </div>
         <div className={'imp-nota' + esito.cls} id="prom-esito">{esito.testo}</div>

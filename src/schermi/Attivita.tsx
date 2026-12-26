@@ -1,9 +1,9 @@
 /* ATTIVITÀ — i due lavori: svuotare la coda delle note appena scritte, e
    scegliere cosa fare da una lista. Le abitudini stanno accanto. */
-import type { NomeSegno } from '../grafica/icone';
+import { Linguetta } from '../componenti/Tasto';
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Segno, Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/componenti';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
 import { animaIngresso } from '../app/fogli';
@@ -16,17 +16,7 @@ import { Abitudini } from './attivita/Abitudini';
    La prima esiste solo finché c'è una coda da svuotare: una destinazione
    sempre a zero è una parola in più da scartare ogni volta. */
 type Tab = 'sistemare' | 'dafare' | 'abitudini';
-function Linguetta({ id, ico, eti, n, attiva, onScegli }: {
-  id: Tab; ico: NomeSegno; eti: string; n: number; attiva: boolean; onScegli: (t: Tab) => void;
-}) {
-  return (
-    <button data-att={id} className={attiva ? 'attivo' : ''} onClick={() => onScegli(id)}>
-      <span className="seg-ico"><Segno nome={ico} acceso={attiva} /></span>
-      <span className="seg-eti">{eti}</span>
-      {n ? <span className="att-badge">{n}</span> : null}
-    </button>
-  );
-}
+const quante = (n: number) => (n ? <span className="att-badge">{n}</span> : null);
 
 /* «Da sistemare» esiste solo con una coda da svuotare: se ci si stava dentro e la
    coda finisce, si scivola su «Da fare» */
@@ -40,9 +30,9 @@ export function LingueAttivita() {
   const vai = (t: Tab) => { schermo.att.tab = t; render(); };
   return (
     <div id="att-tabs" className={'segmenti sez-nav tabs-fisse' + (n ? '' : ' tabs-due') + ' att-tabs'}>
-      {n ? <Linguetta id="sistemare" ico="inbox" eti="Da sistemare" n={n} attiva={quale === 'sistemare'} onScegli={vai} /> : null}
-      <Linguetta id="dafare" ico="daFare" eti="Da fare" n={s.backlog.length} attiva={quale === 'dafare'} onScegli={vai} />
-      <Linguetta id="abitudini" ico="refresh" eti="Abitudini" n={LM.abitudiniDiOggi().filter((h) => !h.fatti[LM.todayKey()]).length} attiva={quale === 'abitudini'} onScegli={vai} />
+      {n ? <Linguetta data-att="sistemare" ico="inbox" attiva={quale === 'sistemare'} conta={quante(n)} onClick={() => vai('sistemare')}>Da sistemare</Linguetta> : null}
+      <Linguetta data-att="dafare" ico="daFare" attiva={quale === 'dafare'} conta={quante(s.backlog.length)} onClick={() => vai('dafare')}>Da fare</Linguetta>
+      <Linguetta data-att="abitudini" ico="refresh" attiva={quale === 'abitudini'} conta={quante(LM.abitudiniDiOggi().filter((h) => !h.fatti[LM.todayKey()]).length)} onClick={() => vai('abitudini')}>Abitudini</Linguetta>
     </div>
   );
 }

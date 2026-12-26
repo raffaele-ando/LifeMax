@@ -849,33 +849,13 @@ genera le chiavi, in un browser vero).
   riscrive il raggio al 99% perché l'arco resti dentro al ritaglio. **Un
   numero grosso non è una diagnosi.**
 
-- **progetto/forme-ripetute.ts** — LE FORME SI SCRIVONO UNA VOLTA SOLA, e sono **due
-  cricchetti** che dicono la stessa cosa da due lati.
-  Nel markup dell'app ci sono 544 classi diverse e 1630 usi, e sotto ci sono
-  molte meno forme di quante sembrino: sette nomi diversi per «una nota sotto
-  a qualcosa», otto per «l'etichetta di una riga», sette per «una riga di
-  elenco». Nessuno aveva sbagliato — ogni volta serviva una nota e ogni volta
-  il posto più vicino non ce l'aveva, così se ne faceva una.
-  Il primo cricchetto conta quante volte una forma è scritta a mano (230,
-  tetto 230); il secondo quali pezzi esistono e non li chiama nessuno (13 su
-  19). Non sono due problemi, è uno: le schermate scrivono il markup invece di
-  chiedere il pezzo. Migrare cinquecentosessantasei punti in un colpo non si
-  fa — si sbaglia — quindi nessuno dei due numeri deve pretendere zero: deve
-  **non salire**, e ogni volta che scende si abbassa il tetto. Il debito si
-  paga a rate e nessuno può aggiungerne senza accorgersene.
-  Il secondo tiene un ELENCO e non un numero, apposta: un numero che scende di
-  uno non dice quale, e portare i quindici punti di «Da fare» a `Riga` è un
-  lavoro con dentro una decisione di disegno per ognuno — la riga del pezzo e
-  quella scritta a mano non hanno lo stesso albero, e `prove/design/impronte.ts` lo
-  direbbe subito.
-  Il conto guardava solo `app.js` mentre le stesse forme le scrivevano anche i
-  componenti: **misurava mezzo codice.** Adesso legge tutto `src/`, `class` e
-  `className` insieme, e i tetti ripartono da quello che c'è davvero — il
-  numero è salito perché è salito il campo visivo, non il debito.
-  Poi pretende che in `src/` non ci sia HTML scritto dentro a una stringa: in React
-  il testo che arriva da fuori è scappato per costruzione, in una stringa no.
-  Non serve Chromium.
-
+- **progetto/forme-ripetute.ts** — LE FORME SI SCRIVONO UNA VOLTA SOLA. Legge la struttura
+  del codice e pretende zero copie a mano dei pezzi di `src/componenti/`. Prima era un
+  cricchetto che cercava nel testo, e di sedici pastiglie ne vedeva cinque. Guarda anche che
+  nessun pezzo resti senza chi lo usa, e che non torni HTML scritto in una stringa.
+- **schermate/scelte.ts** — TOCCHI UNA SCELTA, E SI VEDE E SI SENTE QUALE. Tocca linguette,
+  pastiglie e interruttori nell'app vera: il colore e il lettore di schermo devono dire la
+  stessa cosa.
 - **design/impronte.ts** — L'ALBERO È ANCORA QUELLO DI IERI? Qui c'erano due prove
   gemelle: `gemelle.js` disegnava una schermata col codice di prima, si
   prendeva l'albero del DOM, la ridisegnava con React e confrontava elemento

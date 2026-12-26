@@ -13,9 +13,11 @@
      quello che è successo, l'altra la chiude dicendo com'è andata. Alla pari,
      chi vuole solo togliersela davanti sceglie la prima che vede — e per un
      po' la prima che vedeva era «elimina». */
+import { Pastiglia, Tasto } from '../componenti/Tasto';
+import { RigaSc, Riga, CorpoRiga } from '../componenti/righe';
+import { Interruttore } from '../componenti/Interruttore';
 import { useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno, Etichetta } from '../componenti/componenti';
 import { usaCambioNativo } from '../componenti/nativo';
 import { progetti, progetto } from '../ponte/ponte';
 import { LM } from '../dati/dati';
@@ -29,16 +31,6 @@ import { conAnnulla, toast } from '../app/messaggi';
 import { chiudiSheet } from '../app/fogli';
 import { aggiornaNav } from '../app/navigazione';
 import { render } from '../app/app';
-
-/* una riga per attributo, valore a destra: è la forma degli elenchi di iOS, e
-   ha preso il posto di tre riquadri che contenevano altri riquadri */
-function RigaSc({ eti, cls, attrib, children }: {
-  eti: ReactNode; cls?: string; attrib?: Record<string, string>; children?: ReactNode;
-}) {
-  return <div className={'lista-riga sc-riga' + (cls ? ' ' + cls : '')} {...(attrib || {})}>
-    <span className="sc-eti">{eti}</span>{children}
-  </div>;
-}
 
 function Passo({ b, st, onRidisegna }: { b: Attivita; st: UnPasso; onRidisegna: () => void }) {
   const inAg = LM.snapshot().azioni.find(
@@ -56,11 +48,8 @@ function Passo({ b, st, onRidisegna }: { b: Attivita; st: UnPasso; onRidisegna: 
           if (spuntato) toast('Passo fatto.', 0, 'check');
           onRidisegna();
         }}><Segno nome="check" dim={13} /></button>
-      <span className="lista-corpo">
-        <span className="lista-tit">{st.testo}</span>
-        {inAg ? <span className="lista-sub">pianificato per {etichettaGiorno(inAg.data).toLowerCase()}
-          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'daFare'); onRidisegna(); }}>togli</button></span> : null}
-      </span>
+      <CorpoRiga titolo={st.testo} sotto={inAg ? <>pianificato per {etichettaGiorno(inAg.data).toLowerCase()}
+          {' · '}<button className="sp-link sc-togli-ag" onClick={() => { LM.azioneInBacklog(inAg.id); toast('Passo rimosso dal giorno.', 0, 'daFare'); onRidisegna(); }}>togli</button></> : null} />
       {st.done ? null : (
         <button className="icona-btn" data-stepquando={st.id} title="Scegli il giorno"
           aria-label={'Scegli il giorno di «' + st.testo + '»'}
@@ -121,7 +110,7 @@ export default function Scheda({ id }: { id: string }) {
     chiudiSheet(); aggiornaNav(); render();
   };
   const gChip = (k: Giorno, et: string) =>
-    <button className="q-chip" data-quando={k} onClick={() => pianifica(k)}>{et}</button>;
+    <Pastiglia data-quando={k} onClick={() => pianifica(k)}>{et}</Pastiglia>;
 
   const distribuisci = (n: number) => {
     const q = LM.distribuisciPassi(b.id, oggi, n);
@@ -166,11 +155,11 @@ export default function Scheda({ id }: { id: string }) {
 
   return (
     <div className="sc">
-      <button className="btn btn-primario btn-grande sc-primaria" id="sc-oggi" onClick={() => pianifica(oggi)}>
+      <Tasto tipo="pieno" misura="grande" piu="sc-primaria" id="sc-oggi" onClick={() => pianifica(oggi)}>
         <Segno nome="target" /> {isProg ? 'Aggiungi il prossimo passo a Oggi' : 'Aggiungi a Oggi'}
-      </button>
+      </Tasto>
 
-      <div className="lista-eti"><Segno nome="calendar" dim={11} />Pianifica</div>
+      <Etichetta testo="Pianifica" ico="calendar" />
       <div className="q-chips sc-quando">
         {gChip(LM.addDays(oggi, 1), 'Domani')}
         {gChip(fraDue, nomeFraDue)}
@@ -182,7 +171,7 @@ export default function Scheda({ id }: { id: string }) {
         </label>
       </div>
 
-      <div className="lista-eti"><Segno nome="daFare" dim={11} />Passi{av ? <> <span>{av.fatti + ' di ' + av.tot}</span></> : null}</div>
+      <Etichetta testo="Passi" conta={av ? av.fatti + ' di ' + av.tot : null} />
       <div className="lista">
         {(b.steps || []).map((st) => <Passo key={st.id} b={b} st={st} onRidisegna={ridisegna} />)}
         <form className="lista-riga sc-agg" id="sc-passo-add" onSubmit={aggiungiPasso}>
@@ -192,20 +181,20 @@ export default function Scheda({ id }: { id: string }) {
           {/* il «più» sta già in testa alla riga, dove si allinea alle spunte
               dei passi sopra: qui la parola basta. Due segni «più» nella stessa
               riga per la stessa azione erano uno di troppo. */}
-          <button className="btn btn-mini btn-tinta" type="submit">Aggiungi</button>
+          <Tasto tipo="tinta" misura="mini" invia>Aggiungi</Tasto>
         </form>
         {isProg && aperti > 1 ? (
-          <RigaSc eti="Distribuisci i passi" cls="sc-riga-alta">
+          <RigaSc eti="Distribuisci i passi" piu="sc-riga-alta">
             <span className="sc-val q-chips">
-              <button className="q-chip" data-distrib="1" onClick={() => distribuisci(1)}>ogni giorno</button>
-              <button className="q-chip" data-distrib="2" onClick={() => distribuisci(2)}>ogni 2 giorni</button>
-              <button className="q-chip" data-distrib="7" onClick={() => distribuisci(7)}>ogni settimana</button>
+              <Pastiglia data-distrib="1" onClick={() => distribuisci(1)}>ogni giorno</Pastiglia>
+              <Pastiglia data-distrib="2" onClick={() => distribuisci(2)}>ogni 2 giorni</Pastiglia>
+              <Pastiglia data-distrib="7" onClick={() => distribuisci(7)}>ogni settimana</Pastiglia>
             </span>
           </RigaSc>
         ) : null}
       </div>
 
-      <div className="lista-eti"><Segno nome="ingranaggio" dim={11} />Dettagli</div>
+      <Etichetta testo="Dettagli" />
       <div className="lista">
         <RigaSc eti="Area">
           <span className="sc-val"><SceltaArea id="sc-area" area={b.areaId} piu="sc-inline" onScegli={(a) => { LM.cambiaAreaBacklog(id, a); render(); }} /></span>
@@ -225,60 +214,47 @@ export default function Scheda({ id }: { id: string }) {
             un «mm/gg/aaaa» vuoto in una riga di valori è l'unica cosa che si
             legge, e non dice niente */}
         {b.scadenza ? (
-          <RigaSc eti="Scadenza" cls="sc-tocca" attrib={{ 'data-apri-scad': '1', 'data-apri-campo': '1' }}>
+          <RigaSc eti="Scadenza" piu="sc-tocca" data-apri-scad="1" data-apri-campo="1">
             <span className="sc-val">{LM.fmtShort(b.scadenza)} · {scadInfo(b.scadenza).testo}</span>
             <button className="icona-btn" id="sc-scad-x" title="Rimuovi scadenza" aria-label="Rimuovi scadenza"
               onClick={() => { LM.impostaScadenzaBacklog(b.id, null); ridisegna(); }}><Segno nome="x" dim={13} /></button>
             {campoScad}
           </RigaSc>
         ) : (
-          <RigaSc eti="Scadenza" cls="sc-tocca" attrib={{ 'data-apri-scad': '1', 'data-apri-campo': '1' }}>
+          <RigaSc eti="Scadenza" piu="sc-tocca" data-apri-scad="1" data-apri-campo="1">
             <span className="sc-val">nessuna</span>
             <span className="lista-chev"><Segno nome="chevronGiu" /></span>
             {campoScad}
           </RigaSc>
         )}
-        <div className="lista-riga sc-riga">
-          <span className="sc-eti">Fissa in alto</span>
-          <button className={'interr' + (b.pin ? ' on' : '')} id="sc-pin" role="switch" aria-checked={b.pin ? 'true' : 'false'}
-            aria-label="Fissa in alto" onClick={() => { LM.appuntaBacklog(b.id); ridisegna(); }}><i /></button>
-        </div>
+        <RigaSc eti="Fissa in alto">
+          <Interruttore id="sc-pin" acceso={!!b.pin} etichetta="Fissa in alto" onCambia={() => { LM.appuntaBacklog(b.id); ridisegna(); }} />
+        </RigaSc>
       </div>
 
       <div className="lista mt">
-        <button className="lista-riga sc-riga sc-tocca" id="sc-abitudine"
+        <Riga mestiere="porta" ico="refresh" eti="Crea un’abitudine da questa attività" id="sc-abitudine"
           onClick={() => {
             const fresca = LM.load().backlog.find((x) => x.id === b.id);
             if (fresca) apriDaAbitudine(fresca);
-          }}>
-          <span className="sc-eti"><Segno nome="refresh" /> Crea un’abitudine da questa attività</span>
-          <span className="lista-chev"><Segno nome="chevronGiu" /></span>
-        </button>
+          }} />
         {b.mancata ? (
-          <button className="lista-riga sc-riga sc-tocca" id="sc-rimetti" onClick={() => {
+          <Riga ico="daFare" eti="Sposta in «Da fare»" valore={etichettaQuanto(b.mancata)} id="sc-rimetti" onClick={() => {
             LM.togliMancata(b.id);
             toast('Attività spostata in «Da fare».', 0, 'daFare');
             ridisegna();
-          }}>
-            <span className="sc-eti"><Segno nome="daFare" /> Sposta in «Da fare»</span>
-            <span className="sc-val">{etichettaQuanto(b.mancata)}</span>
-          </button>
+          }} />
         ) : (
-          <button className="lista-riga sc-riga sc-tocca" id="sc-mancata"
+          <Riga mestiere="porta" ico="annulla" eti="Segna come non completata" id="sc-mancata"
             onClick={() => {
               const fresca = LM.load().backlog.find((x) => x.id === b.id);
               chiediMancata(b.id, fresca ? fresca.testo : b.testo, render);
-            }}>
-            <span className="sc-eti"><Segno nome="annulla" /> Segna come non completata</span>
-            <span className="lista-chev"><Segno nome="chevronGiu" /></span>
-          </button>
+            }} />
         )}
-        <button className="lista-riga sc-riga sc-tocca sc-pericolo" id="sc-del"
+        <Riga ico="trash" eti="Elimina" piu="sc-pericolo" id="sc-del"
           onClick={() => conAnnulla('Attività eliminata.', 'trash', () => {
             LM.rimuoviBacklog(b.id); chiudiSheet(); render();
-          })}>
-          <span className="sc-eti"><Segno nome="trash" /> Elimina</span>
-        </button>
+          })} />
       </div>
     </div>
   );

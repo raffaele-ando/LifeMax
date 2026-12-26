@@ -141,14 +141,14 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
   {
     const { ctx, p } = await apri('2026-08-25T08:00:00', 9);
     const prima = await p.evaluate(() => (document.querySelector('#notte-prec .q-chip.on') || {}).textContent);
-    ok('di partenza è «Orario approssimativo»', /approssimativo/i.test(prima || ''), prima);
+    ok('di partenza è «Approssimativo»', /approssimativo/i.test(prima || ''), prima);
     await p.evaluate(() => {
       const i = document.getElementById('notte-sveglia');
       i.value = '07:12'; i.dispatchEvent(new Event('change', { bubbles: true }));
     });
     await p.waitForTimeout(200);
     const dopo = await p.evaluate(() => (document.querySelector('#notte-prec .q-chip.on') || {}).textContent);
-    ok('cambiando l’ora si sposta su «precisi», e si vede', /precisi/.test(dopo || ''), dopo);
+    ok('cambiando l’ora si sposta su «Preciso»', /preciso/i.test(dopo || ''), dopo);
     /* e chi sceglie a mano vince: se scelgo «più o meno» e poi cambio l'ora,
        resta quello che ho detto io */
     await p.evaluate(() => { document.querySelector('#notte-prec [data-prec="circa"]').click(); });

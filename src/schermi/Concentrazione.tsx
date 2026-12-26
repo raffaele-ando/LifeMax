@@ -17,6 +17,7 @@
 
    Le cifre e l'anello li muove `passoTimer()`, quattro volte al secondo: qui si
    scrive solo da dove partono. */
+import { Tasto } from '../componenti/Tasto';
 import { LM } from '../dati/dati';
 import { Segno } from '../componenti/componenti';
 import { concentrazioneAperta, apriMusica, chiudiConcentrazione, fattoColTimer, fmtCrono, musicaPer, pausaSaltata, riprendiDaPausa, scegliTimer, sospendiTimer, terminaTimer, timerOra, timerResta, tipiTimer } from '../app/viste/timer';
@@ -36,14 +37,14 @@ export default function Concentrazione() {
         <div className="conc-eti">{t.tipo === 'libero' ? 'trascorsi' : t.inPausa ? 'di pausa' : 'restano'}</div>
       </div>
       <div className="conc-tasti">
-        {t.inPausa ? <button className="btn btn-grande btn-tinta" id="conc-continuato" onClick={pausaSaltata}><Segno nome="play" dim={18} /> Salta la pausa</button>
-          : <button className="btn btn-grande btn-tinta" id="conc-sospendi" onClick={ferma ? riprendiDaPausa : sospendiTimer}><Segno nome={ferma ? 'play' : 'pause'} dim={18} />{ferma ? ' Riprendi' : ' Pausa'}</button>}
-        <button className="btn btn-ok btn-grande" id="conc-fatto" onClick={fattoColTimer}><Segno nome="check" dim={18} /> Fatto</button>
-        <button className="btn btn-mini btn-ghost" id="conc-ferma" onClick={terminaTimer}><Segno nome="fineperiodo" /> Termina sessione</button>
+        {t.inPausa ? <Tasto tipo="tinta" misura="grande" id="conc-continuato" onClick={pausaSaltata}><Segno nome="play" dim={18} /> Salta la pausa</Tasto>
+          : <Tasto tipo="tinta" misura="grande" id="conc-sospendi" onClick={ferma ? riprendiDaPausa : sospendiTimer}><Segno nome={ferma ? 'play' : 'pause'} dim={18} />{ferma ? ' Riprendi' : ' Pausa'}</Tasto>}
+        <Tasto tipo="chiude" misura="grande" id="conc-fatto" onClick={fattoColTimer}><Segno nome="check" dim={18} /> Fatto</Tasto>
+        <Tasto tipo="velato" misura="mini" id="conc-ferma" onClick={terminaTimer}><Segno nome="fineperiodo" /> Termina sessione</Tasto>
         <div className="conc-altri">
-          {musica ? <button className="btn btn-mini btn-ghost" id="conc-musica" onClick={() => apriMusica(musica)}><Segno nome="cuffie" /> Musica</button> : null}
+          {musica ? <Tasto tipo="velato" misura="mini" id="conc-musica" onClick={() => apriMusica(musica)}><Segno nome="cuffie" /> Musica</Tasto> : null}
           {/* il nuovo prende il posto di questo: i minuti fatti restano */}
-          <button className="btn btn-mini btn-ghost" id="conc-cambia" onClick={() => scegliTimer(t.azioneId, t.areaId, t.testo, undefined, true)}><Segno nome="durata" /> Cambia timer</button>
+          <Tasto tipo="velato" misura="mini" id="conc-cambia" onClick={() => scegliTimer(t.azioneId, t.areaId, t.testo, undefined, true)}><Segno nome="durata" /> Cambia timer</Tasto>
         </div>
       </div>
     </div>

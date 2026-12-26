@@ -1,4 +1,5 @@
 /* LE VOCI DELLA NAVIGAZIONE: la colonna sul computer, la barra sul telefono. */
+import { Tasto } from '../componenti/Tasto';
 import { LM } from '../dati/dati';
 import { presa } from '../tipi/presa';
 import { Segno } from '../componenti/componenti';
@@ -42,7 +43,7 @@ function Fondo({ acceso }: { acceso: boolean }) {
               dietro quella parola */}
           <button type="button" className={'sync-chip ' + y.cls} data-diag="1" title={y.title || 'Mostra stato del salvataggio'} onClick={apriDiagnostica}><Segno nome={y.ico} dim={13} /> {y.breve || y.testo}</button></div>
       </div>
-    ) : a.available ? <button className="btn btn-mini btn-accedi" id="fondo-accedi" onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</button>
+    ) : a.available ? <Tasto tipo="accedi" misura="mini" id="fondo-accedi" onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}><Google /> Accedi con Google</Tasto>
       : <div className="fondo-locale"><Segno nome="soloQui" dim={13} /> Dati salvati su questo dispositivo</div>}
     <button className={'btn-strumento-largo' + (acceso ? ' attivo' : '')} id="fondo-impostazioni" aria-current={acceso ? 'page' : undefined} onClick={apriProfilo}><Segno nome="ingranaggio" /><span>Profilo e impostazioni</span></button>
   </>;

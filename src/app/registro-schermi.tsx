@@ -35,6 +35,7 @@ import type { PropDiFoglio, NomeFoglio } from '../fogli/porte';
 import { Avviso } from '../cornice/Avviso';
 import { BandaDemo } from '../cornice/BandaDemo';
 import { Messaggi } from '../cornice/Messaggi';
+import { SpiaCloud } from '../cornice/SpiaCloud';
 import { NotaRapida } from '../cornice/NotaRapida';
 import { TestaFoglio } from '../cornice/TestaFoglio';
 import { TestaPorta } from '../cornice/TestaPorta';
@@ -182,4 +183,7 @@ const PEZZI: Record<NomePezzo, ComponentType> = {
   const Pezzo = PEZZI[quale];
   registraPezzo(quale, function (dove) { disegnaIn(dove, <Pezzo />); });
 });
+/* questa si accende da sola, quando lo dice il cloud: nessuno la chiama */
+const doveSpia = document.getElementById('spia-cloud');
+if (doveSpia) disegnaIn(doveSpia, <SpiaCloud />);
 ganci.smontaPezzo = function (dove) { const r = radici.get(dove); if (r) { radici.delete(dove); r.unmount(); } };

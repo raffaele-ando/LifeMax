@@ -8,6 +8,7 @@
    Le impostazioni NON stanno qui dentro: da quando l'ingranaggio è in alto a
    destra su ogni schermata, un pulsante «Impostazioni» qui sarebbe un secondo
    modo di aprire la stessa porta. */
+import { Tasto } from '../componenti/Tasto';
 import { Segno } from '../componenti/componenti';
 import { Google } from '../grafica/Marchi';
 import { vociMenu } from '../app/viste/impostazioni';
@@ -37,22 +38,22 @@ function Account() {
     return (<>
       <div className="menu-account">
         <Segno nome="cloudCheck" /> Accesso come <b>{chi.name || chi.email}</b>
-        <button className="btn btn-mini btn-ghost" id="menu-esci" onClick={() => {
+        <Tasto tipo="velato" misura="mini" id="menu-esci" onClick={() => {
           chiudiSheet();
           void Promise.resolve(window.LMCloud ? window.LMCloud.signOut() : undefined).then((esito) => {
             if (esito !== 'in-attesa') toast('Uscita completata.', 0, 'logout');
           });
-        }}><Segno nome="logout" /> Esci</button>
+        }}><Segno nome="logout" /> Esci</Tasto>
       </div>
       <Salvataggio />
     </>);
   }
   if (c.available) {
     return (<>
-      <button className="btn btn-accedi" id="menu-accedi" style={{ width: '100%', justifyContent: 'center' }}
+      <Tasto tipo="accedi" id="menu-accedi" style={{ width: '100%', justifyContent: 'center' }}
         onClick={() => { if (window.LMCloud && window.LMCloud.available) void window.LMCloud.signIn(); }}>
         <Google /> Accedi con Google
-      </button>
+      </Tasto>
       <div className="imp-nota">Accedi per avere i tuoi dati su tutti i dispositivi.</div>
     </>);
   }
