@@ -24,6 +24,7 @@
       da quello che è stato recuperato la sera.
 
    node prove/schermate/giornata.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -60,7 +61,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       }
       (window as any).Date = F;
     }, new Date(oraIso).getTime());
-    await p.goto('http://localhost:8761/index.html'); await p.waitForTimeout(350);
+    await p.goto('http://localhost:8761/index.html'); await ferma(p);
     await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
     /* la demo arriva con la giornata già raccontata (se no le prove non
        sarebbero prevedibili): qui la si «srotola» per poter provare */
@@ -98,7 +99,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
     ok('c’è il tocco per «come sempre», con gli orari scritti dentro',
       !!solito && /come sempre/i.test(solito) && /\d\d:\d\d/.test(solito), solito);
     await p.evaluate(() => { document.getElementById('notte-solito').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const dati = await p.evaluate(() => {
       const g = LM.load().ritmoGiorno[LM.todayKey()];
       return { sonno: g.sonno, sveglia: g.sveglia, prec: g.prec, chiesto: !!g.chiestoNotte,
@@ -159,7 +160,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
     const scelto = await p.evaluate(() => (document.querySelector('#notte-prec .q-chip.on') || {}).textContent);
     ok('ma la scelta fatta a mano non viene sovrascritta', /approssimativo/i.test(scelto || ''), scelto);
     await p.evaluate(() => { document.getElementById('notte-salva').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const g = await p.evaluate(() => LM.load().ritmoGiorno[LM.todayKey()]);
     ok('gli orari salvati sono quelli messi a mano', g.sveglia === '07:12' && g.sonno === '01:20',
       JSON.stringify({ s: g.sonno, w: g.sveglia }));
@@ -172,7 +173,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
   {
     const { ctx, p } = await apri('2026-08-25T08:00:00', 9);
     await p.evaluate(() => { document.getElementById('notte-boh').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const g = await p.evaluate(() => ({ g: LM.load().ritmoGiorno[LM.todayKey()],
       aperto: !document.getElementById('sheet-overlay').hidden }));
     ok('«non me lo ricordo» non scrive nessun orario', g.g.sveglia === undefined && g.g.sonno === undefined,
@@ -185,13 +186,13 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
        prossimo ricaricamento */
     const { ctx, p } = await apri('2026-08-25T08:00:00', 9);
     await p.evaluate(() => { document.getElementById('sheet-chiudi').click(); });
-    await p.waitForTimeout(500);
+    await ferma(p);
     const chiesto = await p.evaluate(() => LM.giaChiesto(LM.todayKey(), 'notte'));
     ok('chiudendolo vale «non adesso»', chiesto === true);
     await p.reload(); await p.waitForTimeout(1900);
     ok('e ricaricando non torna', !(await stato(p)).aperto);
     /* la domanda però non è sparita: sta nei rituali */
-    await p.evaluate(() => { location.hash = '#/rituali'; }); await p.waitForTimeout(800);
+    await p.evaluate(() => { location.hash = '#/rituali'; }); await ferma(p);
     /* la domanda vive nel «Registro di oggi», che è la riga dei Rituali che
        porta il suo nome: prima stava in cima a «Le azioni di oggi», dove
        nessuno la cercava, e i pasti erano ancora più nascosti — dentro la
@@ -201,7 +202,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       const giaAperto = document.querySelector('.rit-blocco[data-rit="registro"].aperto');
       if (t2 && !giaAperto) t2.click();
     });
-    await p.waitForTimeout(700);
+    await ferma(p);
     ok('e nei Rituali la trovi comunque', await p.evaluate(() => !!document.getElementById('blocco-notte')));
     await ctx.close();
   }
@@ -214,9 +215,9 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
     const quali = await p.evaluate(() => [...document.querySelectorAll('[data-pasto]')].map(x => x.getAttribute('data-pasto')));
     ok('e chiede dei pasti del giorno', quali.length === 3, JSON.stringify(quali));
     await p.evaluate(() => { document.querySelector('[data-pasto="colazione"] [data-pfatto="si"]').click(); });
-    await p.waitForTimeout(450);
+    await ferma(p);
     await p.evaluate(() => { document.querySelector('[data-pasto="pranzo"] [data-pfatto="no"]').click(); });
-    await p.waitForTimeout(450);
+    await ferma(p);
     const pasti = await p.evaluate(() => (LM.load().ritmoGiorno[LM.todayKey()].pasti || [])
       .map(x => ({ id: x.id, f: x.fatto, ora: x.ora })));
     ok('«sì» registra il pasto all’ora prevista',
@@ -237,7 +238,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       await new Promise(r => setTimeout(r, 60));
       f.querySelector('.agg-ok').click();
     });
-    await p.waitForTimeout(700);
+    await ferma(p);
     const fatta = await p.evaluate(() => {
       const a = LM.load().azioni.filter(x => x.dopo);
       return a.length ? { testo: a[0].testo, done: a[0].done, dopo: a[0].dopo, area: a[0].areaId, data: a[0].data } : null;
@@ -253,7 +254,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       await p.evaluate(() => !!document.querySelector('[data-fid]')));
     /* e si toglie, con l'annulla */
     await p.evaluate(() => { document.querySelector('[data-ftogli]').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const dopoTolta = await p.evaluate(() => ({
       quante: LM.load().azioni.filter(x => x.dopo).length,
       annulla: !!document.querySelector('.toast-azione')
@@ -262,7 +263,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       dopoTolta.quante === 0 && dopoTolta.annulla, JSON.stringify(dopoTolta));
 
     await p.evaluate(() => { document.getElementById('rec-fine').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const fine = await p.evaluate(() => ({
       aperto: !document.getElementById('sheet-overlay').hidden,
       chiesto: LM.giaChiesto(LM.todayKey(), 'giorno')
@@ -288,13 +289,13 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
     });
     /* il pop-up delle nove e mezza non arriva (è roba di sera): lo si apre a
        mano, che è quello che fa il codice quando arriva la sua ora */
-    await p.evaluate(() => { location.hash = '#/rituali'; }); await p.waitForTimeout(700);
+    await p.evaluate(() => { location.hash = '#/rituali'; }); await ferma(p);
     await p.evaluate(() => {
       const t2 = document.querySelector('.rit-blocco[data-rit="registro"] .rit-riga');
       const giaAperto = document.querySelector('.rit-blocco[data-rit="registro"].aperto');
       if (t2 && !giaAperto) t2.click();
     });
-    await p.waitForTimeout(800);
+    await ferma(p);
     const nelRegistro = await p.evaluate(() => [...document.querySelectorAll('[data-pasto]')].map(x => x.getAttribute('data-pasto')));
     ok('nel registro ci sono tutti i pasti, a qualunque ora',
       nelRegistro.length === 3, JSON.stringify(nelRegistro));
@@ -318,16 +319,16 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
   {
     const { ctx, p } = await apri('2026-08-25T20:30:00', 3);
     await p.evaluate(() => { document.getElementById('sheet-chiudi').click(); });
-    await p.waitForTimeout(400);
+    await ferma(p);
     await p.evaluate(() => { LM.registraPasto(LM.todayKey(), 'pranzo', { fatto: false }); });
     await p.evaluate(() => { location.hash = '#/giornata'; });
-    await p.waitForTimeout(900);
+    await ferma(p);
     const pranzo = () => p.evaluate(() => [...document.querySelectorAll('.tl-blk-pasto')].some(x => /Pranzo/.test(x.textContent)));
     ok('il pranzo saltato non occupa la giornata', !(await pranzo()));
     await p.evaluate(() => { LM.registraPasto(LM.todayKey(), 'pranzo', { fatto: true }); location.hash = '#/rituali'; });
-    await p.waitForTimeout(500);
+    await ferma(p);
     await p.evaluate(() => { location.hash = '#/giornata'; });
-    await p.waitForTimeout(900);
+    await ferma(p);
     ok('detto che l’hai fatto, torna al suo posto', await pranzo());
     await ctx.close();
   }

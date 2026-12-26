@@ -30,7 +30,7 @@ import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
-const PORTA = 8772;
+const PORTA = 8794;
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 let fail = 0;
 const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };

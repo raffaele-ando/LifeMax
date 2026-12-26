@@ -23,6 +23,7 @@
    il campo è inline e viene saltato: quelle non sono distanze vere.
 
    node prove/design/distanze.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -51,12 +52,12 @@ const SCENE = [
   { n: 'Cattura rapida', vai: 'oggi', poi: p => p.evaluate(() => { const b = document.querySelector('.tabbar [data-catt]'); if (b) b.click(); }) },
   { n: 'Promemoria', vai: 'plancia', poi: async p => {
       await p.evaluate(() => { const b = (document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]')); if (b) b.click(); });
-      await p.waitForTimeout(650);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-prom-come'); if (b) b.click(); });
     } },
   { n: 'Calendari collegati', vai: 'profilo', poi: async p => {
       await p.evaluate(() => { const s = LM.load(); s.profilo.calendari = { idGoogle: 'x.apps.googleusercontent.com', google: { collegato: true, email: 'io@esempio.it', calendari: { 'io@esempio.it': { nome: 'io@esempio.it', on: false, areaId: 'lavoro' }, 'lavoro@gruppo': { nome: 'Lavoro', on: true, areaId: 'lavoro' }, 'feste@gruppo': { nome: 'Festività italiane', on: false, areaId: 'altro', lettura: true } } }, esito: { ts: Date.now() - 3600000, ok: true, testo: '2 attività nuove, 1 aggiornata.' } }; LM.save(); });
-      await p.waitForTimeout(400);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-calendari'); if (b) b.click(); });
     } }
 ];
@@ -198,7 +199,7 @@ const sullaScala = g => SCALA.some(v => Math.abs(g - v) <= TOLL);
         document.head.appendChild(st);
       });
     }, new Date('2026-08-18T10:30:00').getTime());
-    await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(300);
+    await p.goto('http://localhost:' + PORTA + '/index.html'); await ferma(p);
     for (const s of SCENE) {
       await p.evaluate(() => {
         localStorage.clear(); LM.seedDemo();
@@ -207,9 +208,9 @@ const sullaScala = g => SCALA.some(v => Math.abs(g - v) <= TOLL);
       });
       if (s.prep) await p.evaluate(s.prep);
       await p.evaluate(v => { location.hash = '#/' + v; }, s.vai);
-      await p.reload(); await p.waitForTimeout(540);
-      if (s.tab != null) { await p.evaluate(i => { const t = document.querySelectorAll('#vista .segmenti button')[i]; if (t) t.click(); }, s.tab); await p.waitForTimeout(400); }
-      if (s.poi) { await s.poi(p); await p.waitForTimeout(600); }
+      await p.reload(); await ferma(p);
+      if (s.tab != null) { await p.evaluate(i => { const t = document.querySelectorAll('#vista .segmenti button')[i]; if (t) t.click(); }, s.tab); await ferma(p); }
+      if (s.poi) { await s.poi(p); await ferma(p); }
       const m: any = await p.evaluate(MISURA);
       if (!m) continue;
       /* `.focus-scena` centra il suo cuore con margini automatici e appoggia

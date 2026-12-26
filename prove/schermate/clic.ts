@@ -5,6 +5,7 @@
    prende molta di più, sopra c'è qualcosa di invisibile che ruba i clic.
    Nata per un bug vero: una regola cancellata per sbaglio aveva reso l'area
    sensibile di una casella grande quanto tutta la card. */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -73,17 +74,17 @@ const guai=[], coperti=[];
 for (const [w,h,tocco] of [[390,844,true],[768,1024,true],[1440,1000,false]]) {
   const p: any=await b.newPage({ viewport: { width: w, height: h },hasTouch:tocco,isMobile:tocco} as any);
   await p.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
-  await p.goto('http://localhost:8561/index.html');await p.waitForTimeout(500);
+  await p.goto('http://localhost:8561/index.html');await ferma(p);
   await p.evaluate(()=>{LM.seedDemo();});
   const dove=(tocco?'tocco':'mouse');
   for (const v of PAGINE) {
-    await p.evaluate(x=>location.hash='#/'+x,v);await p.waitForTimeout(700);
-    if (v==='rituali') { await p.evaluate(()=>{document.querySelectorAll('.rit-riga').forEach(r=>{if(r.getAttribute('aria-expanded')==='false')r.click();});});await p.waitForTimeout(900); }
-    if (v==='inbox') { await p.evaluate(()=>{const b=document.querySelector('[data-att="abitudini"]');if(b)b.click();});await p.waitForTimeout(700); }
+    await p.evaluate(x=>location.hash='#/'+x,v);await ferma(p);
+    if (v==='rituali') { await p.evaluate(()=>{document.querySelectorAll('.rit-riga').forEach(r=>{if(r.getAttribute('aria-expanded')==='false')r.click();});});await ferma(p); }
+    if (v==='inbox') { await p.evaluate(()=>{const b=document.querySelector('[data-att="abitudini"]');if(b)b.click();});await ferma(p); }
     /* tutta la pagina, non solo la prima schermata */
     const alt: any=await p.evaluate(()=>document.body.scrollHeight);
     for (let y=0; y<alt; y+=Math.round(Number(h)*0.9)) {
-      await p.evaluate(yy=>window.scrollTo(0,yy), y);await p.waitForTimeout(250);
+      await p.evaluate(yy=>window.scrollTo(0,yy), y);await ferma(p);
       const r: any=await p.evaluate(SONDA);
       r.forEach(x=>guai.push(dove+' '+v+' (a '+y+'px): '+x.chi+' è '+x.rett+' ma prende '+x.preso+' — oltre di '+x.oltre));
       const c: any=await p.evaluate(COPERTI);
@@ -92,10 +93,10 @@ for (const [w,h,tocco] of [[390,844,true],[768,1024,true],[1440,1000,false]]) {
     await p.evaluate(()=>window.scrollTo(0,0));
   }
   /* e dentro i pannelli */
-  await p.evaluate(()=>{location.hash='#/rituali';});await p.waitForTimeout(700);
+  await p.evaluate(()=>{location.hash='#/rituali';});await ferma(p);
   await p.evaluate(()=>{const t=document.querySelector('[data-att="abitudini"]');if(t)t.click();});
-  await p.waitForTimeout(700);
-  await p.evaluate(()=>{const b=document.querySelector('[data-abdett]');if(b)b.click();});await p.waitForTimeout(800);
+  await ferma(p);
+  await p.evaluate(()=>{const b=document.querySelector('[data-abdett]');if(b)b.click();});await ferma(p);
   const rs: any=await p.evaluate(SONDA);
   rs.forEach(x=>guai.push(dove+' scheda-abitudine: '+x.chi+' è '+x.rett+' ma prende '+x.preso+' — oltre di '+x.oltre));
   const cs: any=await p.evaluate(COPERTI);
@@ -165,13 +166,13 @@ const SCENE_PREMUTO: any=[
 {
   const pp: any=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await pp.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
-  await pp.goto('http://localhost:8561/index.html');await pp.waitForTimeout(300);
+  await pp.goto('http://localhost:8561/index.html');await ferma(pp);
   const senza=new Map();
   for (const [nome,vai,tab,poi] of SCENE_PREMUTO) {
     await pp.evaluate(()=>{localStorage.clear();LM.seedDemo();});
-    await pp.evaluate(v=>{location.hash='#/'+v;},vai);await pp.reload();await pp.waitForTimeout(620);
-    if(tab!=null){await pp.evaluate((i: any)=>{const t=document.querySelectorAll('#vista .segmenti button')[i];if(t)t.click();},tab);await pp.waitForTimeout(420);}
-    if(poi){await pp.evaluate(poi);await pp.waitForTimeout(600);}
+    await pp.evaluate(v=>{location.hash='#/'+v;},vai);await pp.reload();await ferma(pp);
+    if(tab!=null){await pp.evaluate((i: any)=>{const t=document.querySelectorAll('#vista .segmenti button')[i];if(t)t.click();},tab);await ferma(pp);}
+    if(poi){await pp.evaluate(poi);await ferma(pp);}
     (await pp.evaluate(PREMUTO)).forEach(c=>{
       if(!senza.has(c)) senza.set(c,new Set());
       senza.get(c).add(nome);
@@ -197,9 +198,9 @@ const SCENE_PREMUTO: any=[
    per una e si pretende che l'accesa sia quella toccata. */
 {
   const ps = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  await ps.goto('http://localhost:8561/index.html'); await ps.waitForTimeout(400);
+  await ps.goto('http://localhost:8561/index.html'); await pronta(ps);
   await ps.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
-  await ps.reload(); await ps.waitForTimeout(700);
+  await ps.reload(); await ferma(ps);
   const mute = [];
   const provaSegmenti = async (dove) => {
     const file = await ps.evaluate(() => {
@@ -236,15 +237,15 @@ const SCENE_PREMUTO: any=[
     }
   };
   await provaSegmenti('Andamento');
-  await ps.evaluate(() => { location.hash = '#/esperimenti'; }); await ps.waitForTimeout(700);
+  await ps.evaluate(() => { location.hash = '#/esperimenti'; }); await ferma(ps);
   await provaSegmenti('Scoperte');
-  await ps.evaluate(() => { location.hash = '#/inbox'; }); await ps.waitForTimeout(700);
+  await ps.evaluate(() => { location.hash = '#/inbox'; }); await ferma(ps);
   await provaSegmenti('Attività');
   await ps.evaluate(() => {
     const g = document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]');
     if (g) g.click();
   });
-  await ps.waitForTimeout(700);
+  await ferma(ps);
   await provaSegmenti('Impostazioni');
   await ps.close();
   console.log('\n=== SCELTE CHE NON SI ACCENDONO QUANDO LE TOCCHI ===');

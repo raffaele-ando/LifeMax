@@ -29,6 +29,7 @@
    node prove/design/impronte.ts              tutto
    node prove/design/impronte.ts inbox        una sola
    node prove/design/impronte.ts --aggiorna   riscrive le impronte                */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -75,17 +76,17 @@ const APERTURE = {
   }) },
   aree: { titolo: 'Le tue aree', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(650);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('imp-aree'); if (b) b.click(); });
   } },
   promemoria: { titolo: 'Promemoria', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(650);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('imp-prom-come'); if (b) b.click(); });
   } },
   ritmo: { titolo: 'Sonno e pasti', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(650);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('imp-ritmo'); if (b) b.click(); });
   } },
   /* con zero copie il pannello è tre righe di testo: si mette giù una copia
@@ -106,7 +107,7 @@ const APERTURE = {
     }),
     apri: async (p) => {
       await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-      await p.waitForTimeout(650);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-backup'); if (b) b.click(); });
     } },
   /* si arriva da dentro alla scheda di un'attività: prima si apre quella, e
@@ -117,12 +118,12 @@ const APERTURE = {
       const r = st && document.querySelector('[data-bkapri="' + st.id + '"]');
       if (r) r.click();
     });
-    await p.waitForTimeout(700);
+    await ferma(p);
     await p.evaluate(() => { const b = document.querySelector('[data-stepquando]'); if (b) b.click(); });
   } },
   'da-abitudine': { vai: 'inbox', tab: 1, apri: async (p) => {
     await p.evaluate(() => { const r = document.querySelector('[data-bkapri]'); if (r) r.click(); });
-    await p.waitForTimeout(700);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('sc-abitudine'); if (b) b.click(); });
   } },
   /* «Non del tutto» si apre dalla scheda di un'attività non ancora mancata */
@@ -132,7 +133,7 @@ const APERTURE = {
       const r = st && document.querySelector('[data-bkapri="' + st.id + '"]');
       if (r) r.click();
     });
-    await p.waitForTimeout(700);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('sc-mancata'); if (b) b.click(); });
   } },
   /* la scelta del timer si apre da «Adesso», sulla cosa di adesso */
@@ -145,7 +146,7 @@ const APERTURE = {
      sta il salvataggio adesso. */
   diagnostica: { titolo: 'Registro tecnico', senza: '#diag-console, #diag-rapporto, .diag-stato', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(650);
+    await ferma(p);
     /* IL REGISTRO SI SVUOTA UN ATTIMO PRIMA. Le righe si accumulano per tutta
        la prova, e il numero scritto sulla linguetta «Solo problemi (N)»
        cambierebbe a ogni giro per un motivo che non c'entra col pannello. */
@@ -160,7 +161,7 @@ const APERTURE = {
   }) },
   guida: { titolo: 'Primi passi', vai: 'profilo', apri: async (p) => {
     await p.evaluate(() => { const b = document.getElementById('imp-tutte'); if (b) b.click(); });
-    await p.waitForTimeout(650);
+    await ferma(p);
     await p.evaluate(() => { const b = document.getElementById('imp-guida'); if (b) b.click(); });
   } },
   /* DUE SCHEDE, NON UNA. Un'attività divisa in passi e una semplice sono due
@@ -336,9 +337,9 @@ function confronta(nome, prima, adesso) {
     (window as any).Date = F;
   }, new Date('2026-08-18T10:30:00').getTime());
 
-  await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(300);
+  await p.goto('http://localhost:' + PORTA + '/index.html'); await pronta(p);
   await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
-  await p.reload(); await p.waitForTimeout(1200);
+  await p.reload(); await ferma(p);
 
   /* si aspetta che le animazioni finiscano: la schermata entra scorrendo, e
      fotografata a metà entrata non è ancora quella che sarà */
@@ -368,14 +369,14 @@ function confronta(nome, prima, adesso) {
       if (x) x.click();
       const s: any = LM.load(); s.profilo.nav = 'porte'; LM.save();
     });
-    await p.waitForTimeout(400);
+    await ferma(p);
   };
 
   console.log('\nLE SETTE SCHERMATE');
   for (const v of SCHERMATE) {
     if (SOLO && SOLO !== v) continue;
     await p.evaluate((h) => { location.hash = '#/' + h; }, v);
-    await p.waitForTimeout(350);
+    await ferma(p);
     await ferme('vista');
     const imp = await p.evaluate(impronta('vista', null));
     nuove[v] = imp;
@@ -392,16 +393,16 @@ function confronta(nome, prima, adesso) {
       await pulisci();
       if (r.prima) await r.prima(p);
       await p.evaluate((h) => { location.hash = '#/' + h; }, r.vai);
-      await p.waitForTimeout(400);
+      await ferma(p);
       if (r.tab != null) {
         await p.evaluate((i) => {
           const bb = document.querySelectorAll('#vista .segmenti.sez-nav button, .testa-porta .segmenti.sez-nav button');
           if (bb[i]) bb[i].click();
         }, r.tab);
-        await p.waitForTimeout(450);
+        await ferma(p);
       }
       await r.apri(p);
-      await p.waitForTimeout(500);
+      await ferma(p);
       await ferme('sheet-corpo');
       const imp: any = await p.evaluate(impronta('sheet-corpo', r.senza || null));
       const tit = await p.evaluate(TITOLO);

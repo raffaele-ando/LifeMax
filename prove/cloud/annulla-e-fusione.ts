@@ -22,11 +22,13 @@
      timer       V4-07  un timer avviato senza rete non lo spegne una modifica
                         qualunque fatta su un altro dispositivo
    node prove/cloud/annulla-e-fusione.ts [parte…]   (CHROMIUM=/percorso/di/chrome se serve) */
+/* si divide in 7 parti (comune/parti.ts) */
+import { mio, SPOSTA } from '../comune/parti.ts';
 import * as em from '../comune/emulatore.ts';
 const { ok, guai } = em.conto();
 const H = 3600000, GIORNO = 24 * H;
 const scelte = process.argv.slice(2);
-const parte = (n) => !scelte.length || scelte.indexOf(n) >= 0;
+const parte = (n) => (!scelte.length || scelte.indexOf(n) >= 0) && mio();
 
 /* GOOGLE FINTO, come in prove/cloud/calendario.ts: la libreria GIS e
    l'API Calendar servite dal banco, un calendario «Lavoro» in memoria */
@@ -64,7 +66,7 @@ window.google = { accounts: { oauth2: {
 } } };`;
 
 (async () => {
-  const E = await em.accendi(9500);
+  const E = await em.accendi(9500 + SPOSTA);
   const srv: any = await em.servi(E.P.sito, process.env.LIFEMAX_SITO);
   const B = em.banco(E), N = em.nuvola(E);
   await B.avvia();

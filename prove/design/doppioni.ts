@@ -15,13 +15,16 @@
    comandi identici per costruzione (le righe di un elenco, l'«Annulla» su
    ogni riga del diario) ne prova sei per tipo e stampa quanti ne lascia
    fuori.                                                                   */
+/* si divide in 21 parti (comune/parti.ts) */
+import { mio, SPOSTA } from '../comune/parti.ts';
+import { apriCon, ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { SERVITO as RADICE } from '../comune/dove.ts';
-const PORTA = 8749;
+const PORTA = 8849 + SPOSTA;
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 /* lo stato in cui ti trovi, ridotto a una stringa confrontabile: via gli id e
@@ -147,19 +150,19 @@ const SCENE = [
       await p.evaluate(() => { const b = (document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]')); if (b) b.click(); }); } },
   { nome: 'Promemoria', vai: 'plancia', poi: async p => {
       await p.evaluate(() => { const b = (document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]')); if (b) b.click(); });
-      await p.waitForTimeout(650);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-prom-come'); if (b) b.click(); }); } },
   { nome: 'Sonno e pasti', vai: 'plancia', poi: async p => {
       await p.evaluate(() => { const b = (document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]')); if (b) b.click(); });
-      await p.waitForTimeout(650);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-ritmo'); if (b) b.click(); }); } },
   { nome: 'Gestisci le aree', vai: 'plancia', poi: async p => {
       await p.evaluate(() => { const b = (document.getElementById('fondo-impostazioni') || document.querySelector('[data-imp]')); if (b) b.click(); });
-      await p.waitForTimeout(650);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-aree'); if (b) b.click(); }); } },
   { nome: 'Calendari collegati', vai: 'profilo', poi: async p => {
       await p.evaluate(() => { const s = LM.load(); s.profilo.calendari = { idGoogle: 'x.apps.googleusercontent.com', google: { collegato: true, email: 'io@esempio.it', calendari: { 'io@esempio.it': { nome: 'io@esempio.it', on: false, areaId: 'lavoro' }, 'lavoro@gruppo': { nome: 'Lavoro', on: true, areaId: 'lavoro' }, 'feste@gruppo': { nome: 'Festività italiane', on: false, areaId: 'altro', lettura: true } } }, esito: { ts: Date.now() - 3600000, ok: true, testo: '2 attività nuove, 1 aggiornata.' } }; LM.save(); });
-      await p.waitForTimeout(400);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-calendari'); if (b) b.click(); }); } }
 ];
 
@@ -184,49 +187,27 @@ const SCENE = [
       class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } }
       (window as any).Date = F;
     }, new Date('2026-08-18T10:30:00').getTime());
-    await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(350);
-    await p.evaluate(() => {
+    await apriCon(p, 'http://localhost:' + PORTA + '/index.html', s.vai, 'normali', () => p.evaluate(() => {
       localStorage.clear(); LM.seedDemo();
       ['Rispondere alla mail del prof', 'Prep pasti per domani', 'Chiamare la banca']
         .forEach(t => LM.aggiungiAzione(t, 'altro', {}));
-    });
-    await p.evaluate(v => { location.hash = '#/' + v; }, s.vai);
-    await p.reload(); await p.waitForTimeout(750);
+    }));
     if (s.tab != null) {
       await p.evaluate(i => { const t = document.querySelectorAll('#vista .segmenti button')[i]; if (t) t.click(); }, s.tab);
-      await p.waitForTimeout(500);
+      await ferma(p);
     }
-    if (s.poi) { await s.poi(p); await p.waitForTimeout(700); }
+    if (s.poi) { await s.poi(p); await ferma(p); }
     return p;
   };
 
 
-  /* SI ASPETTA CHE IL NUMERO SMETTA DI SALIRE.
-     La percentuale grande di Panoramica parte da zero e sale fino al suo
-     valore. L'impronta legge il testo della schermata, e letta a metà corsa
-     dice 59% prima del clic e 65% dopo: sembra che il clic abbia cambiato
-     qualcosa. Non è un effetto del clic, è l'orologio dell'animazione — e
-     due comandi che non fanno niente finiscono per sembrare due modi per la
-     stessa cosa. È successo davvero, con «Panoramica» (la linguetta su cui
-     sei già) e «Aggiungi» (che apre la cattura senza toccare la schermata
-     sotto): stessa animazione, stesso istante, stessa impronta falsa.
-     Si guarda finché il testo smette di cambiare, con un tetto perché
-     un’animazione infinita non deve bloccare la prova. */
-  const calma = async (p) => {
-    let prima = null;
-    for (let i = 0; i < 25; i++) {
-      const ora = await p.evaluate(() => {
-        const v = document.getElementById('vista'), c = document.getElementById('sheet-corpo');
-        return (v ? v.textContent : '') + '\u0003' + (c ? c.textContent : '');
-      });
-      if (ora === prima) return;
-      prima = ora;
-      await p.waitForTimeout(120);
-    }
-  };
-
+  /* IL NUMERO CHE SALE. La percentuale grande di Panoramica parte da zero e sale fino al
+     suo valore: letta a metà corsa dice 59% prima del clic e 65% dopo, e sembra che il
+     clic abbia cambiato qualcosa. Ci pensa `ferma`, che aspetta che il documento smetta
+     di cambiare; qui prima si aspettava due volte la stessa cosa. */
   const trovati = [];
   for (const s of SCENE) {
+    if (!mio()) continue;
     const p0 = await scena(s);
     const quanti: any = await p0.evaluate(`${LISTA}.length`);
     const fuori: any = await p0.evaluate(SCARTATI);
@@ -236,7 +217,6 @@ const SCENE = [
     const effetti = [];
     for (let i = 0; i < quanti; i++) {
       const p = await scena(s);
-      await calma(p);
       const prima = await p.evaluate(IMPRONTA);
       const eti: any = await p.evaluate(`(function () { const l = ${LISTA}; const e = l[${i}];
         if (!e) return null;
@@ -254,12 +234,11 @@ const SCENE = [
           cls: (e.className || '').toString().split(' ').slice(0, 2).join('.'),
           scelto: scelto, chiude: chiude }; })()`);
       const ok = await p.evaluate(`(function () { const l = ${LISTA}; if (!l[${i}]) return false; l[${i}].click(); return true; })()`);
-      await p.waitForTimeout(650);
       /* UN COMANDO CHE PORTA FUORI DALL'APP. «Collega Outlook» manda la pagina
          da Microsoft (qui l'indirizzo vero è bloccato): dopo non c'è più l'app
          da misurare. Il suo effetto è proprio quello, ed è unico. */
       let fuori = false;
-      try { if (ok) await calma(p); } catch (_) { fuori = true; }
+      try { if (ok) await ferma(p); } catch (_) { fuori = true; }
       const dopo = !ok ? null : fuori ? null : await p.evaluate(IMPRONTA).catch(() => { fuori = true; return null; });
       if (fuori) { await p.close(); continue; }
       await p.close();

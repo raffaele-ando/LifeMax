@@ -28,7 +28,8 @@ design. In pratica:
 - `sito/` è costruito (`npm run build:nuovo`) e sta nel repository: va nel
   commit. In rete va solo quello.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
-  (`prove/LEGGIMI.md`), al massimo tre insieme.
+  (`prove/LEGGIMI.md`): **`npm run prove`** le gira tutte, più d'una alla volta. Non
+  lanciarne altre a mano mentre va: si contendono le porte e il processore.
 
 ## Niente si cancella
 LifeMax è anche un diario: chi la usa vuole poter tornare al primo giorno e

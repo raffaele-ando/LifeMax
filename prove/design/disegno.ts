@@ -35,15 +35,22 @@
         della prima riga e la meta' alta di quelle dell'ultima.
 
    node prove/design/disegno.ts      (CHROMIUM=/percorso/di/chrome se serve)  */
+/* si divide in 2 parti (comune/parti.ts), e gira da sola la parte 1: misura i fotogrammi, e col computer carico direbbe il falso */
+import { ferma } from '../comune/ferma.ts';
+import { mio, SPOSTA } from '../comune/parti.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { chromium } from 'playwright';
 import { SERVITO as RADICE } from '../comune/dove.ts';
-const PORTA = 8771;
+const PORTA = 8771 + SPOSTA;
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const PAVIMENTO = 45;            /* fotogrammi al secondo, CPU rallentata 6x */
+/* fotogrammi al secondo, CPU rallentata 6x. Sta in mezzo fra i due mondi: su quaranta
+   misure l'app sana non è mai scesa sotto 59,5, e col difetto rimesso non è mai salita
+   sopra 48,3. Era 45, e a computer libero il difetto ci passava sopra: la controprova
+   cadeva a caso, e un difetto vero sarebbe passato */
+const PAVIMENTO = 54;
 /* un terzo di pixel: sotto ci sono solo gli arrotondamenti dei rettangoli,
    sopra c'e' una riga di testo che il ritaglio mangia davvero */
 const TOLL = 0.3;
@@ -131,7 +138,7 @@ function rimettiAurora(css) {
     const p = await ctx.newPage();
     await p.goto('http://localhost:' + PORTA + '/index.html?forma=motore'); await p.waitForTimeout(300);
     await p.evaluate((v) => { localStorage.clear(); LM.seedDemo(); location.hash = '#/' + v; }, via);
-    await p.reload(); await p.waitForTimeout(1100);
+    await p.reload(); await ferma(p);
     if (dopo) { await p.evaluate(dopo); await p.waitForTimeout(900); }
     await p.bringToFront();
     return { ctx, p };
@@ -159,7 +166,7 @@ function rimettiAurora(css) {
   console.log('  (un filter sul padre toglie ai figli la scheda grafica: ogni');
   console.log('   loro fotogramma diventa un ridisegno del padre, sfocatura compresa)');
   let filtriVisti = 0;
-  for (const [nome, via, dopo] of SCENE) {
+  if (mio(2)) for (const [nome, via, dopo] of SCENE) {
     const { ctx, p } = await apri(via, dopo);
     const r = await p.evaluate(cercaMossiNeiFiltri);
     filtriVisti += r.quantiFiltri;
@@ -168,7 +175,7 @@ function rimettiAurora(css) {
   }
 
   /* la controprova: rimetto l'aurora com'era e pretendo il rosso */
-  {
+  if (mio(2)) {
     const { ctx, p } = await apri('oggi', null);
     await p.evaluate(rimettiAurora, AURORA);
     await p.waitForTimeout(300);
@@ -182,7 +189,7 @@ function rimettiAurora(css) {
   console.log('\nI FOTOGRAMMI A SCHERMO FERMO, CON LA CPU RALLENTATA SEI VOLTE');
   console.log('  (nessuno tocca niente: è quello che l’app consuma solo per esistere)');
   const misure = [];
-  for (const [nome, via, dopo] of SCENE) {
+  if (mio(1)) for (const [nome, via, dopo] of SCENE) {
     const { ctx, p } = await apri(via, dopo);
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
@@ -193,7 +200,7 @@ function rimettiAurora(css) {
     await ctx.close();
   }
 
-  {
+  if (mio(1)) {
     const { ctx, p } = await apri('oggi', null);
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
@@ -210,7 +217,7 @@ function rimettiAurora(css) {
   console.log('  (il blocco è alto quanto DURA l’impegno: il titolo deve stare dentro,');
   console.log('   e quello che non ci sta deve sparire per righe intere, non a metà lettera)');
   let blocchiVisti = 0;
-  for (const [nome, via, dopo] of SCENE.filter(s => s[1] === 'giornata')) {
+  if (mio(2)) for (const [nome, via, dopo] of SCENE.filter(s => s[1] === 'giornata')) {
     const { ctx, p } = await apri(via, dopo, nome === 'La settimana');
     const r = await p.evaluate(cercaScritteFuori, TOLL);
     blocchiVisti += r.visti;
@@ -226,14 +233,14 @@ function rimettiAurora(css) {
      protetto ogni lato sbordava di poco piu' di mezzo pixel — meno della
      tolleranza — e la prova passava verde su un'app rotta in due punti.
      E' successo davvero, scrivendola. */
-  {
+  if (mio(2)) {
     const settimana = () => { const x = document.querySelector('[data-orizz="settimana"]'); if (x) x.click(); };
     const conStile = async (css) => {
       const { ctx, p } = await apri('giornata', settimana, true);
       await p.evaluate((c) => {
         const st = document.createElement('style'); st.textContent = c; document.head.appendChild(st);
       }, css);
-      await p.waitForTimeout(400);
+      await ferma(p);
       const r = await p.evaluate(cercaScritteFuori, TOLL);
       await ctx.close();
       return r;
@@ -253,14 +260,14 @@ function rimettiAurora(css) {
   console.log('\nGLI EFFETTI: PIENI · RIDOTTI · MINIMI');
   console.log('  (uno strumento di misura, non una preferenza: serve a sapere da che cosa');
   console.log('   dipendono i rettangoli di memoria sporca su un telefono che non ho)');
-  {
+  if (mio(2)) {
     const misura = async (liv) => {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
       const p = await ctx.newPage();
       const err = []; p.on('pageerror', (e) => err.push('' + e));
       await p.goto('http://localhost:' + PORTA + '/index.html?forma=motore'); await p.waitForTimeout(300);
       await p.evaluate((l) => { localStorage.clear(); LM.seedDemo(); const s = LM.load(); s.profilo.effetti = l; LM.save(); location.hash = '#/giornata'; }, liv);
-      await p.reload(); await p.waitForTimeout(1200); await p.bringToFront();
+      await p.reload(); await ferma(p); await p.bringToFront();
       const r = await p.evaluate(() => {
         let sfoc = 0, masc = 0, fili = 0;
         document.querySelectorAll('*').forEach((e) => {
@@ -300,7 +307,7 @@ function rimettiAurora(css) {
   console.log('\nI CORIANDOLI');
   console.log('  (trentaquattro elementi animati sono trentaquattro strati nuovi sulla');
   console.log('   scheda grafica, creati proprio nell\u2019istante in cui l\u2019app deve sembrare svelta)');
-  {
+  if (mio(1)) {
     const { ctx, p } = await apri('oggi', null);
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
@@ -342,7 +349,7 @@ function rimettiAurora(css) {
   }
 
   /* controprova: la vecchia strada, trentaquattro elementi, deve andare peggio */
-  {
+  if (mio(1)) {
     const { ctx, p } = await apri('oggi', null);
     const cdp = await ctx.newCDPSession(p);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
@@ -377,7 +384,7 @@ function rimettiAurora(css) {
   console.log('\nOGNI COSA CHE SI PREME HA IL SUO SUONO, E NON LO STESSO');
   console.log('  (un ritorno uguale per gesti diversi non dice niente in piu\u0300 di quanto');
   console.log('   gia\u0300 si vede; diverso diventa una conferma che arriva prima dello sguardo)');
-  {
+  if (mio(2)) {
     /* Attività · da fare: ha sempre spunte, porte e linguette, e non dipende
        dall'ora del giorno — su «Oggi» le altre cose ci sono solo se ce ne
        sono, e una prova che dipende da che ore sono non è una prova */
@@ -451,12 +458,13 @@ function rimettiAurora(css) {
      oppure che ci sia stato qualcosa da misurare. Il giorno che qualcuno
      rimette un `filter` sotto a una cosa che si muove, filtriVisti torna
      positivo e il controllo di sopra riprende a fare il suo lavoro. */
-  if (filtriVisti === 0) {
+  const reti = mio(2);
+  if (reti && filtriVisti === 0) {
     console.log('  ok  nessun filtro in tutta l’app  → non c’è niente da animare dentro a un filtro, ed è il caso migliore');
-  } else {
+  } else if (reti) {
     ok('ho trovato elementi con un filtro su cui misurarmi', filtriVisti > 0, filtriVisti + ' elementi');
   }
-  ok('ho trovato blocchi con un titolo dentro', blocchiVisti >= 10, blocchiVisti + ' blocchi');
+  if (reti) ok('ho trovato blocchi con un titolo dentro', blocchiVisti >= 10, blocchiVisti + ' blocchi');
 
   await b.close(); srv.close();
   console.log(fail ? '\n>>> ' + fail + ' GUAI' : '\n>>> TUTTO A POSTO');

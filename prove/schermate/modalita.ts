@@ -1,6 +1,7 @@
 /* Ogni pannello, aperto da ogni strada e chiuso in ogni modo: alla fine
    l'app deve essere viva e cliccabile. Un livello di modalità rimasto
    appeso non si vede: si scopre che l'app non risponde più a niente. */
+import { ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -10,11 +11,11 @@ const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'i
 const IGN=/gstatic|firebase|firestore|identitytoolkit|googleapis|net::|Failed|ERR_/i;
 let fail=0;const ok=(n,c,x)=>{console.log((c?'  ok   ':'  BUG  ')+n+(x?'  → '+x:''));if(!c)fail++;};
 (async()=>{const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(RADICE,p),(e,d)=>{if(e){r.statusCode=404;r.end('x');return;}r.setHeader('Content-Type',T[path.extname(p)]||'application/octet-stream');r.end(d);});});
-await new Promise((r: any)=>srv.listen(8621,r));const b=await lancia();
+await new Promise((r: any)=>srv.listen(8796,r));const b=await lancia();
 const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 const errs=[];p.on('pageerror',e=>{if(!IGN.test(e.message))errs.push(e.message);});
 await p.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
-await p.goto('http://localhost:8621/index.html');await p.waitForTimeout(500);
+await p.goto('http://localhost:8796/index.html');await ferma(p);
 await p.evaluate(()=>{LM.seedDemo();});
 
 const viva=()=>p.evaluate(()=>{
@@ -26,19 +27,19 @@ const viva=()=>p.evaluate(()=>{
     tabRaggiungibile:!!(sopra&&(sopra===t||t.contains(sopra))),
     aperto:!document.getElementById('sheet-overlay').hidden||!document.getElementById('overlay-cattura').hidden};});
 
-const vaiA=async v=>{await p.evaluate(x=>location.hash='#/'+x,v);await p.waitForTimeout(600);};
+const vaiA=async v=>{await p.evaluate(x=>location.hash='#/'+x,v);await ferma(p);};
 const apriAbitudini=async()=>{await vaiA('inbox');
   await p.evaluate(()=>{const b=document.querySelector('[data-att="abitudini"]');if(b)b.click();});
-  await p.waitForTimeout(700);};
+  await ferma(p);};
 
 const PANNELLI: any=[
   ['Impostazioni', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});}],
-  ['Impostazioni → Le tue aree', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/^\s*Aree/i.test(x.textContent));if(b)b.click();});}],
-  ['Impostazioni → Primi passi', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/primi passi/i.test(x.textContent));if(b)b.click();});}],
-  ['Impostazioni → Sonno e pasti', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/sonno e pasti/i.test(x.textContent));if(b)b.click();});}],
-  ['Impostazioni → Backup', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/backup/i.test(x.textContent));if(b)b.click();});}],
-  ['Impostazioni → Promemoria', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/Promemoria/i.test(x.textContent));if(b)b.click();});}],
-  ['Impostazioni → Registro tecnico', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await p.waitForTimeout(600);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/registro tecnico/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Le tue aree', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/^\s*Aree/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Primi passi', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/primi passi/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Sonno e pasti', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/sonno e pasti/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Backup', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/backup/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Promemoria', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/Promemoria/i.test(x.textContent));if(b)b.click();});}],
+  ['Impostazioni → Registro tecnico', async()=>{await vaiA('profilo');await p.evaluate(()=>{document.getElementById('imp-tutte').click();});await ferma(p);await p.evaluate(()=>{const b=[...document.querySelectorAll('.sheet button, #vista button')].find(x=>/registro tecnico/i.test(x.textContent));if(b)b.click();});}],
   ['La giornata (da Oggi)', async()=>{await vaiA('oggi');await p.evaluate(()=>{const b=document.querySelector('.giornata-strip');if(b)b.click();});}],
   ['Blocco della giornata', async()=>{await vaiA('giornata');await p.evaluate(()=>{const b=document.querySelector('.tl-blk-clic');if(b)b.click();});}],
   ['Scheda abitudine', async()=>{await apriAbitudini();await p.evaluate(()=>{const b=document.querySelector('[data-abdett]');if(b)b.click();});}],
@@ -52,10 +53,10 @@ const CHIUSURE: any=[
 ];
 for (const [nome, apri] of PANNELLI) {
   for (const [comeC, chiudi] of CHIUSURE) {
-    await apri(); await p.waitForTimeout(700);
+    await apri(); await ferma(p);
     const dentro=await viva();
     if (!dentro.aperto) { console.log('  (saltato) '+nome+': non si è aperto'); continue; }
-    await chiudi(); await p.waitForTimeout(700);
+    await chiudi(); await ferma(p);
     const fuori=await viva();
     ok(nome+' — chiuso con '+comeC, !fuori.inerte && !fuori.fermo && fuori.tabRaggiungibile && !fuori.aperto, JSON.stringify(fuori));
   }
@@ -66,7 +67,7 @@ for (const [nome, apri] of PANNELLI) {
    il nome del posto da cui vieni, e deve riportarti lì (non chiudere tutto). */
 console.log('');
 for (const [nome, apri] of PANNELLI.filter((x: any)=>/→/.test(x[0]))) {
-  await apri(); await p.waitForTimeout(700);
+  await apri(); await ferma(p);
   const dentro=await p.evaluate(()=>{const b=document.getElementById('sheet-indietro');
     const r=b?b.getBoundingClientRect():null;
     return {tit:(document.getElementById('sheet-titolo')||{}).textContent,
@@ -74,7 +75,7 @@ for (const [nome, apri] of PANNELLI.filter((x: any)=>/→/.test(x[0]))) {
       visibile:!!(r&&r.width>2&&r.height>2)};});
   if (!dentro.visibile) { ok(nome+' — la via del ritorno', false, 'nessun tasto indietro (titolo: '+dentro.tit+')'); continue; }
   await p.evaluate(()=>document.getElementById('sheet-indietro').click());
-  await p.waitForTimeout(700);
+  await ferma(p);
   const tornato=await p.evaluate(()=>({tit:(document.getElementById('sheet-titolo')||{}).textContent,
     aperto:!document.getElementById('sheet-overlay').hidden,
     indietro:!document.getElementById('sheet-indietro') || document.getElementById('sheet-indietro').hidden}));
@@ -82,16 +83,16 @@ for (const [nome, apri] of PANNELLI.filter((x: any)=>/→/.test(x[0]))) {
     tornato.aperto && /Impostazioni/.test(tornato.tit||'') && tornato.indietro,
     JSON.stringify(tornato));
   await p.evaluate(()=>{const c=document.getElementById('sheet-chiudi');if(c)c.click();});
-  await p.waitForTimeout(400);
+  await ferma(p);
 }
 
 /* e l'avviso sopra un pannello */
 await vaiA('oggi');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/impostazioni/i.test(x.getAttribute('aria-label')||x.title||x.textContent));b.click();});
-await p.waitForTimeout(700);
-await p.evaluate(()=>{const b=document.getElementById('imp-azzera');if(b)b.click();});await p.waitForTimeout(600);
-await p.keyboard.press('Escape');await p.waitForTimeout(500);
-await p.evaluate(()=>document.getElementById('sheet-chiudi').click());await p.waitForTimeout(600);
+await ferma(p);
+await p.evaluate(()=>{const b=document.getElementById('imp-azzera');if(b)b.click();});await ferma(p);
+await p.keyboard.press('Escape');await ferma(p);
+await p.evaluate(()=>document.getElementById('sheet-chiudi').click());await ferma(p);
 const dopoAvviso=await viva();
 ok('avviso sopra un pannello, poi tutto chiuso', !dopoAvviso.inerte && !dopoAvviso.fermo && dopoAvviso.tabRaggiungibile, JSON.stringify(dopoAvviso));
 ok('nessun errore JS', errs.length===0, errs.slice(0,3).join(' | '));

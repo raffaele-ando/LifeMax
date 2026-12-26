@@ -35,11 +35,11 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
     });
   });
-  await new Promise((r: any) => srv.listen(8757, r));
+  await new Promise((r: any) => srv.listen(8792, r));
   const b = await lancia();
   const p = await b.newPage({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
   const err = []; p.on('pageerror', e => err.push('' + e));
-  await p.goto('http://localhost:8757/index.html'); await p.waitForTimeout(400);
+  await p.goto('http://localhost:8792/index.html'); await p.waitForTimeout(400);
   await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
   await p.reload(); await p.waitForTimeout(700);
 

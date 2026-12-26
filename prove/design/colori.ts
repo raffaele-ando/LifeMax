@@ -14,6 +14,7 @@
    `oklab(…)`, e leggerli con una regex dà zero.
 
    node prove/design/colori.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -57,10 +58,10 @@ const SCENE = [
      prendeva i colori delle aree del chiaro */
   { nome: 'Aspetto', vai: 'profilo', apri: async p => {
       await p.evaluate(() => { const b = [...document.querySelectorAll('#vista .lista-riga, #vista button')].find(x => x.textContent.includes('Impostazioni')); if (b) b.click(); });
-      await p.waitForTimeout(700);
+      await ferma(p);
       await p.evaluate(() => { const b = document.getElementById('imp-aspetto'); if (b) b.click(); });
       /* i tre interruttori partono accesi: se ne spegne uno, per misurarlo */
-      await p.waitForTimeout(600);
+      await ferma(p);
       await p.evaluate(() => { const i = document.querySelector('.sheet .interr.on'); if (i) i.click(); });
     } },
   { nome: 'Da fare · scheda', vai: 'inbox', apri: p => p.evaluate(() => {
@@ -73,9 +74,9 @@ const SCENE = [
   { nome: 'Benvenuto', vai: 'oggi', vuoto: true },
   { nome: 'Benvenuto · aree', vai: 'oggi', vuoto: true, apri: async p => {
       await p.evaluate(() => { const b = document.querySelector('[data-bv=inizia]'); if (b) b.click(); });
-      await p.waitForTimeout(500);
+      await ferma(p);
       await p.evaluate(() => { const b = document.querySelector('[data-bv=avanti]'); if (b) b.click(); });
-      await p.waitForTimeout(500);
+      await ferma(p);
       await p.evaluate(() => { [...document.querySelectorAll('[data-area]')].slice(0, 2).forEach(e => e.click()); });
     } }
 ];
@@ -442,12 +443,12 @@ function statico() {
         class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } }
         (window as any).Date = F;
       }, new Date('2026-08-18T' + (s.ora || '10:30') + ':00').getTime());
-      await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(320);
+      await p.goto('http://localhost:' + PORTA + '/index.html'); await pronta(p);
       await p.evaluate(v => { localStorage.clear(); if (!v) LM.seedDemo(); }, !!s.vuoto);
       if (s.prep) await p.evaluate(s.prep);
       await p.evaluate(v => { location.hash = '#/' + v; }, s.vai);
-      await p.reload(); await p.waitForTimeout(700);
-      if (s.apri) { await s.apri(p); await p.waitForTimeout(500); }
+      await p.reload(); await ferma(p);
+      if (s.apri) { await s.apri(p); await ferma(p); }
       const r: any = await p.evaluate(CONTRASTI);
       totale += r.visti;
       const dillo = x => '«' + x.testo + '» ' + x.rap + ' < ' + x.minimo + ' (' + x.px + 'px/' + x.peso + (x.cls ? ' .' + x.cls : '') + ')';

@@ -21,6 +21,7 @@
    si SALVI davvero.
 
    node prove/schermate/campi.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import { codiceVivo } from '../comune/dove.ts';
 import http from 'http';
@@ -40,7 +41,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
     });
   });
-  await new Promise((r: any) => srv.listen(8767, r));
+  await new Promise((r: any) => srv.listen(8793, r));
   const b = await lancia();
 
   /* l'orologio fermo alle nove di sera: la review della sera è quella
@@ -57,10 +58,10 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       }
       (window as any).Date = F;
     }, new Date('2026-08-25T21:10:00').getTime());
-    await p.goto('http://localhost:8767/index.html'); await p.waitForTimeout(300);
+    await p.goto('http://localhost:8793/index.html'); await pronta(p);
     await p.evaluate((d) => { localStorage.clear(); LM.seedDemo(); location.hash = '#/' + d; }, dove);
     if (prepara) await p.evaluate(prepara);
-    await p.reload(); await p.waitForTimeout(900);
+    await p.reload(); await ferma(p);
     return { ctx, p, err };
   }
 
@@ -92,7 +93,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       const s = document.querySelector('.rit-blocco[data-rit="registro"]');
       if (s && !s.classList.contains('aperto')) s.querySelector('.rit-riga').click();
     });
-    await p.waitForTimeout(600);
+    await ferma(p);
     console.log('  — ' + W + 'px —');
     ok('ci sono le righe dei pasti', await p.evaluate(() => document.querySelectorAll('[data-pasto]').length) === 3);
 
@@ -152,7 +153,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
        un istante dopo. È esattamente quello che succedeva. */
     await p.evaluate(() => { window.__stesso = document.querySelector('[data-pasto] [data-poraval]'); });
     await p.locator('[data-pasto] [data-poraval]').first().click();
-    await p.waitForTimeout(500);
+    await ferma(p);
     const sopravvive = await p.evaluate(() => {
       const ora = document.querySelector('[data-pasto] [data-poraval]');
       return { stesso: window.__stesso === ora, fuoco: document.activeElement === ora };
@@ -164,7 +165,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       const i = document.querySelector('[data-pasto] [data-poraval]');
       i.value = '08:45'; i.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    await p.waitForTimeout(500);
+    await ferma(p);
     const s = await p.evaluate(() => {
       const pa: any = (LM.ritmoDi(LM.todayKey()).pasti || [])[0], riga = document.querySelector('[data-pasto]');
       return {
@@ -182,7 +183,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
 
     /* «sì» vuol dire all'ora solita, più o meno: non deve pretendere un'ora
        dal campo, che è vuoto */
-    await p.locator('[data-pasto] [data-pfatto="si"]').first().click(); await p.waitForTimeout(400);
+    await p.locator('[data-pasto] [data-pfatto="si"]').first().click(); await ferma(p);
     const si = await p.evaluate(() => ({
       prec: (LM.ritmoDi(LM.todayKey()).pasti || [])[0].prec,
       ora: (LM.ritmoDi(LM.todayKey()).pasti || [])[0].ora,
@@ -227,11 +228,11 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       const b = [...document.querySelectorAll('.segmenti button')].find(x => /da fare/i.test(x.textContent));
       if (b) b.click();
     });
-    await p.waitForTimeout(500);
+    await ferma(p);
     await p.evaluate(() => { const x = document.querySelector('[data-bkapri]'); if (x) x.click(); });
-    await p.waitForTimeout(700);
+    await ferma(p);
     await p.evaluate(() => { const i = document.querySelector('#sc-scad'); if (i) i.closest('.lista-riga').scrollIntoView({ block: 'center' }); });
-    await p.waitForTimeout(400);
+    await ferma(p);
     console.log('  — ' + (conScadenza ? 'con una scadenza già messa' : 'senza scadenza') + ' —');
     /* LA RIGA INTERA APRE IL CALENDARIO, UNA VOLTA. Prima il campo era steso
        sopra la riga e non la copriva tutta: toccando «nessuna», a destra, non
@@ -254,7 +255,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       ok('la ✕ che toglie la scadenza si tocca', !!x && x.suo, JSON.stringify(x));
       const quale = await p.evaluate(() => document.querySelector('#sheet-corpo [data-bid], #sheet-corpo').getAttribute('data-bid'));
       const prima = await p.evaluate(() => document.querySelector('#sc-scad').value);
-      await p.locator('#sc-scad-x').click(); await p.waitForTimeout(500);
+      await p.locator('#sc-scad-x').click(); await ferma(p);
       ok('e toglie la scadenza invece di aprire il calendario',
         await p.evaluate(() => !document.querySelector('#sc-scad').value) && !!prima, prima + ' → ' + (quale || ''));
     }

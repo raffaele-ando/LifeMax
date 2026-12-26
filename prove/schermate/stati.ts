@@ -27,6 +27,9 @@
    e in più, come le altre prove, che ogni scena sia arrivata dove doveva.
 
    node prove/schermate/stati.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* si divide in 4 parti (comune/parti.ts) */
+import { almeno, mio, SPOSTA } from '../comune/parti.ts';
+import { apriCon, ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -34,7 +37,7 @@ import path from 'path';
 import { chromium } from 'playwright';
 import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const PORTA = 8829;
+const PORTA = 8828 + SPOSTA;
 let guai = 0;
 const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
@@ -142,19 +145,17 @@ const CONTROLLA = `(function (stato) {
   for (const [largh, mob, tema] of VIE) {
     const ctx: any = await b.newContext({ viewport: { width: largh, height: 900 }, hasTouch: mob, isMobile: mob, colorScheme: tema } as any);
     for (const { nome, via, tab, poi, prova } of SCENE) {
+      if (!mio()) continue;
       const p = await ctx.newPage();
       try {
         const cdp = await ctx.newCDPSession(p);
         await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
-        await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(300);
-        await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
-        await p.evaluate((v) => { location.hash = '#/' + v; }, via);
-        await p.reload(); await p.waitForTimeout(via === 'lab' ? 1400 : 700);
+        await apriCon(p, 'http://localhost:' + PORTA + '/index.html', via, 'normali', () => p.evaluate(() => { localStorage.clear(); LM.seedDemo(); }));
         if (tab !== null) {
           await p.evaluate((i) => { const s = document.querySelectorAll('#vista .segmenti button, #vista .sez-nav button'); if (s[i]) s[i].click(); }, tab);
-          await p.waitForTimeout(450);
+          await ferma(p);
         }
-        if (poi) { await p.evaluate(poi); await p.waitForTimeout(800); }
+        if (poi) { await p.evaluate(poi); await ferma(p); }
         if (prova) {
           const c = await p.evaluate((q) => document.querySelectorAll(q).length, prova);
           if (!c) throw new Error('la scena non è arrivata: manca «' + prova + '»');
@@ -207,7 +208,7 @@ const CONTROLLA = `(function (stato) {
   /* LA RETE SULLA RETE. Con `evaluate` chiamato male la funzione di controllo
      non veniva invocata: zero elementi guardati e tre controlli verdi. Una
      prova che non guarda niente non dice niente, e deve dirlo. */
-  ok('e qualcosa ha davvero guardato', visti > 500, visti + ' elementi');
+  ok('e qualcosa ha davvero guardato', almeno('elementi', visti, 501), visti + ' elementi');
 
   console.log(guai ? '\n>>> ' + guai + ' PROBLEMI' : '\n>>> TUTTO A POSTO');
   await b.close(); srv.close(); process.exit(guai ? 1 : 0);

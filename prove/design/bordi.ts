@@ -40,6 +40,9 @@
       (anche col fuoco addosso: l'alone dei campi era proprio questo)
 
    node prove/design/bordi.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* si divide in 12 parti (comune/parti.ts) */
+import { almeno, mio, SPOSTA } from '../comune/parti.ts';
+import { apriCon, ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -47,7 +50,7 @@ import path from 'path';
 import { chromium } from 'playwright';
 import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const PORTA = 8825;
+const PORTA = 8825 + SPOSTA;
 let guai = 0;
 const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
@@ -497,10 +500,10 @@ catch (e) {
   for (const [largh, mob, tema, lunghi] of VIE) {
     const ctx: any = await b.newContext({ viewport: { width: largh, height: 900 }, hasTouch: mob, isMobile: mob, colorScheme: tema } as any);
     for (const { nome, via, tab, poi, prova } of SCENE) {
+      if (!mio()) continue;
       const p = await ctx.newPage();
       try {
-        await p.goto('http://localhost:' + PORTA + '/index.html?forma=motore'); await p.waitForTimeout(300);
-        await p.evaluate((opz) => {
+        await apriCon(p, 'http://localhost:' + PORTA + '/index.html?forma=motore', via, lunghi ? 'nomi lunghi' : 'normali', () => p.evaluate((opz) => {
           localStorage.clear(); LM.seedDemo();
           if (!opz.lunghi) return;
           /* si allunga il NOME di tutto quello che ha un nome scritto da chi
@@ -511,14 +514,12 @@ catch (e) {
           if (Array.isArray(s.esperimenti)) s.esperimenti.forEach((e) => { if (e && e.nome) e.nome = opz.lungo; });
           if (Array.isArray(s.aree)) s.aree.forEach((a) => { if (a && a.nome) a.nome = opz.lungo.slice(0, 34); });
           LM.save();
-        }, { lunghi: lunghi, lungo: LUNGO });
-        await p.evaluate((v) => { location.hash = '#/' + v; }, via);
-        await p.reload(); await p.waitForTimeout(via === 'lab' ? 1400 : 700);
+        }, { lunghi: lunghi, lungo: LUNGO }));
         if (tab !== null) {
           await p.evaluate((i) => { const s = document.querySelectorAll('#vista .segmenti button, #vista .sez-nav button'); if (s[i]) s[i].click(); }, tab);
-          await p.waitForTimeout(450);
+          await ferma(p);
         }
-        if (poi) { await p.evaluate(poi); await p.waitForTimeout(800); }
+        if (poi) { await p.evaluate(poi); await ferma(p); }
         /* la scena è arrivata dove doveva? Senza questa riga una scena che
            sbaglia strada mostra un'altra schermata e la prova la promuove. */
         if (prova) {
@@ -539,35 +540,11 @@ catch (e) {
            misurare una pagina che il browser sta davvero disegnando, che è la
            sola condizione in cui la misura vuol dire qualcosa. */
         await p.bringToFront();
-        /* SI ASPETTA CHE LA FORMA SI SIA FERMATA, e non un tempo fisso.
-           `forma.ts` lavora a fotogrammi: una passata si accoda e si fa
-           al primo fra il prossimo disegno e trentadue millisecondi. Misurando
-           mentre una passata è ancora in coda si trovano elementi «senza la
-           curva» che la curva ce l'hanno un decimo di secondo dopo — e infatti
-           il loro attributo era ancora VUOTO: non erano sbagliati, non erano
-           ancora stati guardati.
-           Un'attesa a tempo non basta, e si è visto: due fotogrammi e centocinquanta
-           millisecondi reggono benissimo su cinque scene e cedono su
-           duecentosessanta, quando il browser ha aperto e chiuso cinquanta
-           schede e il netturbino passa nel momento sbagliato. Il difetto
-           usciva su UNA scena a caso, diversa a ogni giro: la faccia esatta di
-           una prova che misura troppo presto.
-           Quindi si aspetta un FATTO, non un orologio: che il numero di
-           elementi già vestiti smetta di crescere. E si aspetta al massimo due
-           secondi: se in due secondi non si è fermata, si misura lo stesso e
-           quello che manca viene detto — un difetto vero non si nasconde
-           dietro un'attesa più lunga. */
-        await p.evaluate(() => new Promise((fine: any) => {
-          var prima = -1, uguali = 0, scaduto = Date.now() + 2000;
-          var guarda = function () {
-            var ora = document.querySelectorAll('[data-forma]').length;
-            uguali = (ora === prima) ? uguali + 1 : 0;
-            prima = ora;
-            if (uguali >= 2 || Date.now() > scaduto) { fine(); return; }
-            setTimeout(guarda, 80);
-          };
-          setTimeout(guarda, 80);
-        }));
+        /* E SI ASPETTA CHE SIA FERMA, non un tempo fisso. `angoli.ts` lavora a fotogrammi:
+           misurando mentre una passata è in coda si trovavano elementi «senza la curva»
+           che la curva l'avevano un decimo dopo, su UNA scena a caso, diversa a ogni giro:
+           la faccia esatta di una prova che guarda troppo presto. */
+        await ferma(p);
         const r: any = await p.evaluate(CONTROLLA + '(' + (largh === 390 && tema === 'light') + ')');
         ritagliati += r.ritagliati; esentati += r.esentati; viste++;
         const dove = largh + 'px/' + tema + (lunghi ? '/lunghi' : '') + ' · ' + nome;
@@ -588,8 +565,8 @@ catch (e) {
      dire niente. È già successo: `CONTROLLA` era una funzione già invocata e
      appendendole l'argomento si chiamava il suo risultato. Da qui in poi, zero
      angoli misurati è un fallimento a sé, detto per primo. */
-  ok('le schermate sono state guardate davvero', viste >= SCENE.length && ritagliati > 500,
-    viste + ' scene su ' + SCENE.length + ', ' + ritagliati + ' angoli — se sono zero, tutto il resto qui sotto è muto');
+  ok('le schermate sono state guardate davvero', almeno('schermate', viste, SCENE.length * VIE.length - rotte.size) && almeno('angoli', ritagliati, 501),
+    viste + ' scene su ' + SCENE.length * VIE.length + ', ' + ritagliati + ' angoli — se sono zero, tutto il resto qui sotto è muto');
 
   /* si stampano TUTTI i casi, uno per riga: la prima volta che è girata
      questa prova ne ha trovati 70, e con l'elenco tagliato a sei si sarebbe
@@ -601,7 +578,7 @@ catch (e) {
   mostra('nessun angolo tondo è rimasto senza la curva', tot.tondi);
   mostra('nessun cerchio accanto a un fratello che cerchio non è', tot.formeDiscordi);
   mostra('nessun cerchio si è preso il ritaglio', tot.cerchiRitagliati);
-  ok('e l’esenzione è stata davvero esercitata', esentati > 0,
+  ok('e l’esenzione è stata davvero esercitata', almeno('esentati', esentati, 1),
     esentati + ' elementi più alti di mezzo schermo, tenuti fuori dalla maschera'
     + (esentati ? '' : ' — senza nessuno, i due controlli qui sotto sono muti'));
   mostra('nessuna maschera più alta di mezzo schermo', tot.mascheroni);

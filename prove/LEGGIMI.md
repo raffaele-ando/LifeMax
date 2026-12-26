@@ -780,6 +780,8 @@ genera le chiavi, in un browser vero).
   Nasce da «c'è un bug con questi bottom sheet, si blocca tutto» e da «non si
   riesce a portare giù la tendina».
 
+- **progetto/porte.ts** — DUE PROVE NON HANNO LA STESSA PORTA. In fila non si vedeva, e ce
+  n'erano sei coppie; girando insieme la seconda cade, ma solo quando capitano vicine.
 - **progetto/pacco.ts** — IL SITO SUL DISCO È QUELLO DEI SORGENTI DI ADESSO. Un build
   ha un solo modo di fare danni: qualcuno cambia il codice, prova col server
   di sviluppo, non ricostruisce, e in rete resta la versione di ieri. Non se
@@ -1013,39 +1015,51 @@ serve a niente — si costruisce e basta.
 
     npm install
     npm run build:nuovo    # tsc --noEmit && vite build → index.html + pacco/
-    npm run prove          # tutte, in fila: una quarantina di minuti
+    npm run prove          # tutte: meno di dieci minuti (in fila ne servivano novanta)
 
-`npm run prove` è `node prove/tutte.ts`, che si prende i file `.js` delle
-cartelle in ordine e li gira uno dopo l'altro. **L'elenco non sta scritto da
-nessuna parte**: una prova nuova è un file nuovo e basta. Le librerie che le
-prove si passano stanno in `prove/comune/`, che è esattamente perché ci
-stanno.
-
-Di ognuna stampa una riga — nome, esito, secondi — e di quelle che cadono
-anche le ultime dodici righe; il racconto completo di tutte finisce in una
-cartella temporanea, e l'ultima riga dice quale.
+`npm run prove` è `node prove/tutte.ts`. **L'elenco non sta scritto da nessuna parte**:
+una prova nuova è un file nuovo nella cartella del suo argomento e basta. Le librerie
+che le prove si passano stanno in `prove/comune/`.
 
     node prove/tutte.ts                 tutte
     node prove/tutte.ts timer bordi     solo quelle
     node prove/tutte.ts cloud           una cartella intera
     node prove/tutte.ts --da pacco      da lì in avanti, per riprendere
+    node prove/tutte.ts --insieme 3     quante alla volta
     npm run prove:svelte                quelle che non aprono un browser
+    node prove/schermate/clic.ts        una da sola, mentre ci si lavora
 
-Una si lancia anche da sola, che è quello che si fa mentre si lavora su una
-cosa sola:
+**Come fa a essere veloce senza guardare di meno.**
 
-    node prove/schermate/clic.ts
+- *Più d'una alla volta*, dalla più lunga. I tempi stanno in `strumenti/tempi.json` e li
+  riscrive ogni passata intera verde.
+- *Le più lunghe si dividono.* Nel file c'è scritto «si divide in N parti»: ogni parte
+  conta gli stessi pezzi (schermate, capitoli) e fa i suoi, con porte sue
+  (`comune/parti.ts`). Alla fine `tutte.ts` pretende che ogni pezzo sia stato fatto una
+  volta sola: un pezzo perso è un rosso.
+- *Si aspetta il fatto, non l'orologio* (`comune/ferma.ts`): la pagina è ferma quando non
+  ha timer brevi in sospeso, animazioni in corso, richieste aperte, né cose che cambiano.
+  Una prova nuova usa `ferma(p)`, non una pausa a occhio. Le pause vere restano dove **il
+  tempo è la prova**: «dopo due minuti di silenzio», «in questo intervallo non succede niente».
+- *Chi misura la fluidità gira da solo*, alla fine: nel file c'è scritto «gira da sola».
 
-**Quanto durano.** Quasi tutte stanno sotto il minuto. Quattro no, e sono
-quelle che aprono centinaia di schermate: `bordi` (312 schermate, una
-ventina di minuti), `stati` (50 schermate × 4 stati × 2 vie), `doppioni`
-(clicca ogni comando di ogni scena, uno per volta) e `audit` (120 scene).
+**Che cosa non lo è, e perché.** La prima idea era che le pause fossero quasi tutte tempo
+buttato. Misurato: no. L'app ha davvero timer in sospeso fino a un secondo dopo l'avvio, e
+una pausa più corta avrebbe smesso di vedere quello che fanno. Il limite è il processore:
+ogni schermata costa più di un secondo di calcolo, e più prove insieme di così non lo
+fanno finire prima. Provati e scartati, perché non danno niente: fermare l'aurora, tenere
+l'app nella cache, un Chromium più leggero.
 
-**La porta occupata non è un guasto.** Ogni prova alza un server suo su una
-porta fissa, e quando una passata è stata interrotta il sistema tiene giù
-quella porta ancora per un po'. `tutte.js` riconosce l'`EADDRINUSE` e
-riprova una volta sola dopo qualche secondo: se cade di nuovo, allora è un
-problema vero.
+**Un rosso resta rosso.** Una prova caduta si rifà da sola per capire se è il codice o la
+compagnia, e la passata lo dice, ma verde non diventa. Se una non parte, si interrompe o non
+finisce, è rosso anche quello.
+
+Di ognuna si stampa una riga, e di quelle che cadono le ultime dodici; il racconto
+completo sta in una cartella temporanea, detta alla fine.
+
+**Una porta per prova.** Ognuna alza un server su una porta fissa: due prove con la stessa
+porta non possono girare insieme (`prove/progetto/porte.ts` se ne accorge). Se la porta è
+rimasta giù da una passata interrotta, `tutte.ts` aspetta e riprova una volta.
 
 Servono Node e Chromium (quelle di `progetto/` si accontentano di Node). Se Chromium sta in un posto suo:
 

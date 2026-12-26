@@ -17,6 +17,7 @@
    disegna due volte (aperta sotto e chiusa dentro la fisarmonica).
 
    node prove/design/forme.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -77,7 +78,7 @@ const CASI: any = [
       }
       (window as any).Date = F;
     }, new Date(oraIso).getTime());
-    await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(350);
+    await p.goto('http://localhost:' + PORTA + '/index.html'); await pronta(p);
     await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
     await p.evaluate(() => {
       const s = LM.load(), t = LM.todayKey();
@@ -88,7 +89,7 @@ const CASI: any = [
     await p.evaluate(prepara);
     await p.evaluate(f => { const s = LM.load(); s.profilo.forma = f; LM.save(); }, forma);
     await p.evaluate(() => { location.hash = '#/oggi'; });
-    await p.reload(); await p.waitForTimeout(900);
+    await p.reload(); await ferma(p);
     return { ctx, p };
   }
 
@@ -113,7 +114,7 @@ const CASI: any = [
     const { ctx, p } = await apri(forma, '2026-08-25T15:10:00', CASI[0][2]);
     const prima = await p.evaluate(() => LM.azioniDiOggi().filter(a => !a.done).length);
     await p.evaluate(() => { document.getElementById('btn-fatto').click(); });
-    await p.waitForTimeout(600);
+    await ferma(p);
     const dopo = await p.evaluate(() => LM.azioniDiOggi().filter(a => !a.done).length);
     ok(forma + ': «Fatto» nella fascia spunta davvero', dopo === prima - 1, prima + ' → ' + dopo);
     await ctx.close();
@@ -196,7 +197,7 @@ const CASI: any = [
     ok(forma + ': la scelta resta salvata', salvato === forma, 'salvato: ' + salvato);
     /* e resta dopo aver chiuso e riaperto l'app */
     await p.evaluate(() => { location.hash = '#/oggi'; });
-    await p.reload(); await p.waitForTimeout(900);
+    await p.reload(); await ferma(p);
     const dopo = await p.evaluate(() => ({
       dato: LM.load().profilo.forma,
       classe: (document.querySelector('.focus-scena') || {}).className || '',

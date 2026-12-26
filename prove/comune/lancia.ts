@@ -19,6 +19,7 @@
    sue `route` sono registrate dopo questa e Playwright le guarda per
    prime, quindi vincono loro. */
 import chiuso from './chiuso.ts';
+import { SPIA } from './ferma.ts';
 import { chromium } from 'playwright';
 
 const SDK = 'https://www.gstatic.com/firebasejs/**';
@@ -38,6 +39,7 @@ export default async function lancia() {
   const contesto = b.newContext.bind(b);
   b.newContext = async function (opzioni) {
     const c = await contesto(opzioni);
+    await c.addInitScript(SPIA);
     await c.route(SDK, (r) => r.abort());
     for (const via of CALENDARI) await c.route(via, (r) => r.abort());
     return c;

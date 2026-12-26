@@ -41,7 +41,7 @@ import fs from 'fs';
 import path from 'path';
 import { SERVITO as RADICE } from '../comune/dove.ts';
 const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-const PORTA = 8843;
+const PORTA = 8795;
 const SITO = 'http://localhost:' + PORTA + '/';
 let guai = 0;
 const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d !== undefined && d !== '' ? '  → ' + d : '')); };

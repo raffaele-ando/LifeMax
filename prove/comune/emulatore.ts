@@ -19,6 +19,7 @@
    I «dispositivi» sono contesti separati di Chromium, ognuno coi suoi dati,
    e ognuno col suo orologio spostabile (`skew`, e `avanti()` per far
    passare i giorni). */
+import { SPIA } from './ferma.ts';
 import chiuso from './chiuso.ts';
 import http from 'http';
 import fs from 'fs';
@@ -180,6 +181,7 @@ function banco(E) {
     delete prof.defaultBrowserType;
     const ctx = await browser.newContext(Object.assign(prof, { locale: 'it-IT', timezoneId: 'Europe/Rome', serviceWorkers: 'block' }));
     await instrada(ctx);
+    await ctx.addInitScript(SPIA);
     await ctx.addInitScript(orologio(o.skew || 0));
     if (o.init) await ctx.addInitScript(o.init);
     return ctx;
@@ -209,7 +211,24 @@ function banco(E) {
     await p.waitForFunction(() => !window.LM_SYNC || window.LM_SYNC.state !== 'saving', null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(400);
   }
-  async function calmaTutti(arr, ms) { for (const p of arr) await calma(p, ms); await arr[0].waitForTimeout(800); for (const p of arr) await calma(p, 200); }
+  /* TUTTI FERMI, INSIEME. Prima si aspettava un dispositivo e poi l'altro: con due il
+     silenzio si contava due volte, e quello che succedeva sul primo mentre si guardava il
+     secondo non lo vedeva nessuno. Adesso si guardano insieme: per `ms` di fila nessuno
+     sta salvando, nessuno ha cambiato quello che ha in memoria, nessuno ha un timer che
+     scatta di qui a poco. Se qualcuno si muove si ricomincia a contare. */
+  async function calmaTutti(arr, ms) {
+    const serve = Math.max(ms || 600, 800), scade = Date.now() + 30000; let prima = '', da = Date.now();
+    for (;;) {
+      const ora = JSON.stringify(await Promise.all(arr.map((p) => p.evaluate((entro) => {
+        const y = window.LM_SYNC as any, f = (window as any).__ferma; let peso = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^lifemax\.v2/.test(k)) { const v = localStorage.getItem(k); for (let j = 0; j < v.length; j += 7) peso = (peso * 31 + v.charCodeAt(j)) | 0; peso = (peso + v.length) | 0; } }
+        return [!!y && y.state === 'saving', f ? f.inArrivo(entro) > 0 : false, y && y.state, y && y.at, peso];
+      }, 1500).catch(() => 'chiusa'))));
+      const mosso = /\[true,|\[false,true/.test(ora);
+      if (mosso || ora !== prima) { prima = ora; da = Date.now(); }
+      if (Date.now() - da >= serve || Date.now() > scade) return;
+      await arr[0].waitForTimeout(100).catch(() => new Promise((r) => setTimeout(r, 100)));
+    }
+  }
   const uidDi = (p) => p.evaluate(() => window.LM_AUTH && window.LM_AUTH.user && window.LM_AUTH.user.uid);
   async function avanti(p, ms) { await p.evaluate((m) => { window.__off += m; try { localStorage.setItem('__off', String(window.__off)); } catch (e) {} }, ms); }
   async function chiudi() { if (browser) await browser.close().catch(() => {}); }

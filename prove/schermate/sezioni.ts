@@ -9,6 +9,7 @@
    stessa forma: prima Oggi usava linguette sottolineate e le altre pastiglie.
 
    node prove/schermate/sezioni.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -24,8 +25,8 @@ const p=await b.newPage({viewport:{width:390,height:900},hasTouch:true,isMobile:
 const err=[];p.on('pageerror',e=>err.push(''+e));
 const chiesti=[];p.on('request',q=>chiesti.push(q.url()));
 await p.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
-await p.goto('http://localhost:8751/index.html');await p.waitForTimeout(400);
-await p.evaluate(()=>{localStorage.clear();LM.seedDemo();});await p.reload();await p.waitForTimeout(800);
+await p.goto('http://localhost:8751/index.html');await pronta(p);
+await p.evaluate(()=>{localStorage.clear();LM.seedDemo();});await p.reload();await ferma(p);
 
 const animazioni = () => p.evaluate(()=>{
   const q=s=>document.querySelector(s);
@@ -41,7 +42,7 @@ const animazioni = () => p.evaluate(()=>{
 });
 
 console.log('CAMBIO SEZIONE: l’intestazione e la riga stanno ferme');
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(900);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 await p.evaluate(()=>{[...document.querySelectorAll('.porta-nav > a')].find(x=>/La giornata/.test(x.textContent)).click()});
 await p.waitForTimeout(70);
 let a=await animazioni();
@@ -52,7 +53,7 @@ ok('la riga delle sezioni non si muove', a.riga===0, String(a.riga)+' animazioni
 ok('il corpo invece entra', a.corpo>0, String(a.corpo)+' animazioni');
 
 console.log('\nCAMBIO PORTA: entra tutto, come prima');
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(900);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 await p.evaluate(()=>{document.querySelector('.tabbar [data-vai="plancia"]').click()});
 await p.waitForTimeout(70);
 a=await animazioni();
@@ -62,7 +63,7 @@ ok('la vista usa l’animazione di pagina', /vista-enter/.test(a.classe), a.clas
    nome nella navigazione e in cima non tengono più niente — da quando la
    porta delle impostazioni è nella barra in basso, nemmeno «Andamento». Per
    controllare che la testa entri bisogna quindi andare su una di quelle. */
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(900);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 await p.evaluate(()=>{location.hash='#/scienza';});await p.waitForTimeout(70);
 const aTesta=await animazioni();
 ok('entra anche la testa, dove una testa c’è', aTesta.titolo>0, String(aTesta.titolo)+' animazioni');
@@ -74,16 +75,16 @@ const sopravvissuti = () => p.evaluate(()=>{const o={};
   ['.tabbar','#nav-lato','#sidebar-fondo','#banda-demo'].forEach(s=>{const r=document.querySelector(s);
     const t=r?[...r.querySelectorAll('*')]:[];o[s]=t.length?t.filter(e=>window.__mk.has(e)).length+'/'+t.length:'—';});
   return o;});
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(900);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 await marca();
 await p.evaluate(()=>{[...document.querySelectorAll('.porta-nav > a')].find(x=>/Rituali/.test(x.textContent)).click()});
-await p.waitForTimeout(700);
+await ferma(p);
 let z=await sopravvissuti();
 ok('cambiando sezione la barra in basso resta la stessa', z['.tabbar'].split('/')[0]===z['.tabbar'].split('/')[1], JSON.stringify(z));
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(900);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 await marca();
 await p.evaluate(()=>{const b=document.getElementById('btn-fatto');if(b)b.click();});
-await p.waitForTimeout(700);
+await ferma(p);
 z=await sopravvissuti();
 ok('spuntando una cosa non si rifà niente fuori', Object.values(z).every((v: any)=>v==='—'||v.split('/')[0]===v.split('/')[1]), JSON.stringify(z));
 
@@ -92,19 +93,19 @@ console.log('\nLA RIGA DELLE SEZIONI NON SPARISCE MAI');
    restava senza fino al ridisegno successivo */
 await p.evaluate(()=>{localStorage.clear();LM.seedDemo();
   ['Rispondere alla mail del prof','Prep pasti per domani'].forEach(t=>LM.aggiungiAzione(t,'altro',{}));});
-await p.evaluate(()=>{location.hash='#/oggi';});await p.reload();await p.waitForTimeout(800);
+await p.evaluate(()=>{location.hash='#/oggi';});await p.reload();await ferma(p);
 const rigaCe = () => p.evaluate(()=>{const r=document.querySelector('#vista .porta-nav');
   return !!r && r.getBoundingClientRect().height>1 && r.querySelectorAll('a').length;});
 ok('c’è prima di aprire le altre', (await rigaCe())===3, String(await rigaCe()));
-await p.evaluate(()=>{const b=document.getElementById('btn-altre');if(b)b.click();});await p.waitForTimeout(700);
+await p.evaluate(()=>{const b=document.getElementById('btn-altre');if(b)b.click();});await ferma(p);
 ok('c’è ancora dopo averle aperte', (await rigaCe())===3, String(await rigaCe()));
-await p.evaluate(()=>{const b=document.getElementById('btn-altre');if(b)b.click();});await p.waitForTimeout(700);
+await p.evaluate(()=>{const b=document.getElementById('btn-altre');if(b)b.click();});await ferma(p);
 ok('e dopo averle richiuse', (await rigaCe())===3, String(await rigaCe()));
 
 console.log('\nUNA SOLA FORMA PER LE BARRE DI SEZIONE');
 const forme = {};
 for (const v of ['oggi','giornata','inbox','plancia']) {
-  await p.evaluate(x=>{location.hash='#/'+x;},v);await p.waitForTimeout(800);
+  await p.evaluate(x=>{location.hash='#/'+x;},v);await ferma(p);
   forme[v]=await p.evaluate(()=>[...document.querySelectorAll('#vista .segmenti')].map(e=>{
     const r=e.getBoundingClientRect();
     return (e.classList.contains('mini-seg')?'compatta':'sezioni')+':'+Math.round(r.height);}));
@@ -119,7 +120,7 @@ console.log('\nOGNI VOCE DELLE BARRE PORTA IL SUO SEGNO');
    con la cornice, non levando l'unica cosa che si legge a colpo d'occhio. */
 const nude = [];
 for (const v of ['oggi','giornata','inbox','rituali','plancia','esperimenti']) {
-  await p.evaluate(x=>{location.hash='#/'+x;},v);await p.waitForTimeout(800);
+  await p.evaluate(x=>{location.hash='#/'+x;},v);await ferma(p);
   (await p.evaluate(()=>{
     const vis=e=>{const r=e.getBoundingClientRect();return r.width>1&&r.height>1;};
     const out=[];
@@ -151,7 +152,7 @@ ok('e appena ci vai arrivano tutti e due', dopoIlLab.length===2, dopoIlLab.join(
 const montato = await p.evaluate(()=>{const r=document.getElementById('lab-radice');return r?r.children.length:-1;});
 ok('e il laboratorio si monta davvero', montato>0,
   montato===0?'la schermata è rimasta vuota':(montato<0?'manca il contenitore':montato+' blocchi'));
-await p.evaluate(()=>{location.hash='#/oggi';});await p.waitForTimeout(600);
+await p.evaluate(()=>{location.hash='#/oggi';});await ferma(p);
 
 ok('nessun errore JS', err.length===0, [...new Set(err)].join(' | '));
 console.log(fail?'\n>>> '+fail+' PROBLEMI':'\n>>> TUTTO A POSTO');

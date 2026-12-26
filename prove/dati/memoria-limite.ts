@@ -32,10 +32,12 @@
                l'app vada in secondo piano e torni
 
    node prove/dati/memoria-limite.ts [parte…]   (CHROMIUM=/percorso/di/chrome se serve) */
+/* si divide in 5 parti (comune/parti.ts) */
+import { mio, SPOSTA } from '../comune/parti.ts';
 import * as em from '../comune/emulatore.ts';
 const { ok, guai } = em.conto();
 const scelte = process.argv.slice(2);
-const parte = (n) => !scelte.length || scelte.indexOf(n) >= 0;
+const parte = (n) => (!scelte.length || scelte.indexOf(n) >= 0) && mio();
 const BUDGET = 2500000;
 
 /* MESI DI VITA NORMALE, scritti nello stato (in pagina): sette cose al
@@ -96,7 +98,7 @@ function specchio(uid, quanti) {
 }
 
 (async () => {
-  const E = await em.accendi(8300);
+  const E = await em.accendi(8300 + SPOSTA);
   const srv: any = await em.servi(E.P.sito);
   const B = em.banco(E), N = em.nuvola(E);
   await B.avvia();

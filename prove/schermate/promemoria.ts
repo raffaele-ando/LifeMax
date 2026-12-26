@@ -38,7 +38,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
       r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
     });
   });
-  await new Promise((r: any) => srv.listen(8757, r));
+  await new Promise((r: any) => srv.listen(8791, r));
   const b = await lancia();
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
   const err = [];
@@ -106,7 +106,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
   p.on('pageerror', e => err.push('' + e));
   await p.addInitScript(t => { const D = Date; class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } } (window as any).Date = F; },
     new Date('2026-08-22T10:30:00').getTime());
-  await p.goto('http://localhost:8757/index.html');
+  await p.goto('http://localhost:8791/index.html');
   await p.waitForTimeout(500);
   await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
   await p.reload();
@@ -229,7 +229,7 @@ const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' :
   }
 
   console.log('\nCOL PERMESSO CONCESSO');
-  await ctx.grantPermissions(['notifications'], { origin: 'http://localhost:8757' });
+  await ctx.grantPermissions(['notifications'], { origin: 'http://localhost:8791' });
   await p.reload(); await p.waitForTimeout(900);
   ok('il permesso c’è', await p.evaluate(() => Notification.permission) === 'granted',
     await p.evaluate(() => Notification.permission));

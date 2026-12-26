@@ -26,14 +26,16 @@
 
    Si lancia con: node prove/cloud/fusione.ts
    (serve l'emulatore: vedi prove/comune/emulatore.ts) */
+/* si divide in 3 parti (comune/parti.ts) */
 import fs from 'fs';
 import path from 'path';
+import { mio, SPOSTA } from '../comune/parti.ts';
 import * as em from '../comune/emulatore.ts';
 const { ok, guai } = em.conto();
 const G = 86400000;
 
 (async () => {
-  const E = await em.accendi(9700);
+  const E = await em.accendi(9700 + SPOSTA);
   const srv: any = await em.servi(E.P.sito);
   const B = em.banco(E), N = em.nuvola(E);
   await B.avvia();
@@ -50,7 +52,7 @@ const G = 86400000;
   }
   try {
     /* ---------------------------------------------------------- 2. il PC sordo */
-    {
+    if (mio()) {
       const [T, P] = await gruppo(['telefono', 'pc']);
       await T.ctx.setOffline(true);
       await T.evaluate(() => LM.aggiungiAzione('Scritta in metro (telefono)', null));
@@ -69,7 +71,7 @@ const G = 86400000;
       await chiudi([P, I]);
     }
     /* ----------------------------- 2/6. offline + online, e chi torna per ultimo */
-    {
+    if (mio()) {
       const D: any = await gruppo(['telefono', 'pc', 'ipad']);
       const [A, Bp, C] = D;
       await A.ctx.setOffline(true);
@@ -116,7 +118,7 @@ const G = 86400000;
       await chiudi(D);
     }
     /* ------------------ verifica 2, G1: due modifiche a campi diversi */
-    {
+    if (mio()) {
       const D = await gruppo(['telefono', 'pc', 'ipad']);
       const [A, P, C] = D;
       await P.evaluate(() => LM.aggiungiAzione('X originale', null)); await B.calmaTutti(D, 2000);
@@ -148,7 +150,7 @@ const G = 86400000;
       await chiudi(D);
     }
     /* ------------------------------------------- 4. annullare arriva e resta */
-    {
+    if (mio()) {
       const [T, P] = await gruppo(['telefono', 'pc']);
       const stato = (p) => p.evaluate(() => { const s = LM.load(); const a = s.azioni[0], h = s.abitudini[0];
         return { azioneFatta: !!(a && a.done), xp: s.xp, abitudineSpuntata: !!(h && Object.keys(h.fatti).length), studio: s.areeAttive.includes('studio'), orari: !!(s.ritmoGiorno || {})[LM.todayKey()] }; });
@@ -177,7 +179,7 @@ const G = 86400000;
       await chiudi([T, P]);
     }
     /* ------------------------------------ 3. dispositivo nuovo e profilo */
-    {
+    if (mio()) {
       await N.pulisci();
       const T = await B.dispositivo('telefono', { tipo: 'iphone' });
       await B.accedi(T, 'mario', 'mario@prova.it');
@@ -206,7 +208,7 @@ const G = 86400000;
       await chiudi([T, I, T3]);
     }
     /* --------------------------------------------------- 8. orologi sbagliati */
-    {
+    if (mio()) {
       const D: any = await gruppo(['telefono', 'pc'], { pc: { skew: -120000 } });
       const [A, P] = D;
       await A.evaluate(() => LM.aggiungiAzione('creata sul telefono', null)); await B.calmaTutti(D, 2000);
@@ -225,7 +227,7 @@ const G = 86400000;
       await chiudi(D2);
     }
     /* ------------------------------------------------- 10. punti in parallelo */
-    {
+    if (mio()) {
       const D = await gruppo(['telefono', 'pc']);
       const [A, P] = D;
       await A.ctx.setOffline(true); await P.ctx.setOffline(true);
@@ -238,7 +240,7 @@ const G = 86400000;
       await chiudi(D);
     }
     /* ------------------------------------------------------ 13. Azzera tutto */
-    {
+    if (mio()) {
       const D = await gruppo(['telefono', 'pc', 'ipad']);
       const [A, P, C] = D;
       await A.evaluate(() => { for (let i = 0; i < 5; i++) LM.aggiungiAzione('cosa ' + i, null); LM.registraCheckin(3, 3, 3); LM.aggiungiArea('Musica', 'music'); LM.rinominaArea('studio', 'Università'); LM.toggleArea('lavoro', false); LM.valutaArea('studio', 4); });
@@ -256,7 +258,7 @@ const G = 86400000;
       await chiudi(D);
     }
     /* ------------------------------------------------- i SOSPETTI, provati */
-    {
+    if (mio()) {
       await N.pulisci();
       const p = await B.dispositivo('banco', { tipo: 'pc' });
       /* più di tremila righe azzerate: nessuna torna */
