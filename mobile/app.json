@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "LifeMax",
+    "slug": "lifemax",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "lifemax",
+    "newArchEnabled": false,
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f6f6f6"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.lifemax.app"
+    },
+    "android": {
+      "package": "com.lifemax.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0151e3"
+      },
+      "permissions": [
+        "VIBRATE",
+        "POST_NOTIFICATIONS",
+        "WAKE_LOCK"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#0151e3"
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}

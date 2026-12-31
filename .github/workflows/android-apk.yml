@@ -1,0 +1,87 @@
+name: Build LifeMax Android APK
+
+on:
+  push:
+    branches:
+      - feat/mobile-expo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      GRADLE_OPTS: "-Xmx4g -XX:MaxMetaspaceSize=1g"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies and typecheck
+        working-directory: mobile
+        run: |
+          npm ci
+          npx tsc --noEmit
+
+      - name: Expo prebuild Android
+        working-directory: mobile
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Generate release keystore
+        run: |
+          keytool -genkeypair -v \
+            -storetype PKCS12 \
+            -keystore mobile/android/app/lifemax-release.keystore \
+            -alias lifemax \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass lifemax2026 \
+            -keypass lifemax2026 \
+            -dname "CN=LifeMax, OU=Mobile, O=LifeMax, L=Milano, S=MI, C=IT"
+
+      - name: Configure release signing in build.gradle
+        run: node mobile/scripts/configure-release-signing.mjs
+
+      - name: Build Release APK (Gradle)
+        working-directory: mobile/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Collect APK
+        run: |
+          cp mobile/android/app/build/outputs/apk/release/app-release.apk LifeMax-release.apk
+          ls -lh LifeMax-release.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifemax-android-apk
+          path: LifeMax-release.apk
+          retention-days: 30
+
+      - name: Publish prerelease mobile-apk-latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete mobile-apk-latest --yes --cleanup-tag || true
+          gh release create mobile-apk-latest LifeMax-release.apk \
+            --prerelease \
+            --target feat/mobile-expo \
+            --title "LifeMax Android APK (Expo)" \
+            --notes "Build automatico Release standalone firmato dal branch feat/mobile-expo."
