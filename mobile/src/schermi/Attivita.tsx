@@ -1,11 +1,13 @@
-/* ATTIVITÀ — Da sistemare (coda note), Da fare (con progetti e passi), Abitudini. */
+/* ATTIVITÀ — replica 1:1 di `src/schermi/Attivita.tsx` e `src/schermi/attivita/`.
+   Le linguette stanno in TestaPorta (App.tsx); qui c'e' il corpo attivo. */
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLM } from '../core/store';
-import type { SubInbox } from '../core/store';
-import type { Attivita as VoceBacklog } from '../core/tipi/stato';
-import { Card, Campo, Etichetta, Linguette, Pastiglia, SegnoArea, Spunta, Tasto, Vuoto } from '../design/Componenti';
-import { IlloFogli } from '../design/Marchi';
+import { GIORNI_ORD, scadInfo } from '../core/viste';
+import type { Attivita as VoceBacklog, GiornoSettimana } from '../core/tipi/stato';
+import { Card, Campo, Etichetta, Pastiglia, SegnoArea, Spunta, Tasto, Vuoto } from '../design/Componenti';
+import { AnelloProgresso } from '../design/Grafici';
+import { IlloInbox, IlloLente, IlloSettimana } from '../design/Illustrazioni';
 import { Segno } from '../design/Segno';
 import { F, P, S, coloreDiArea } from '../design/tema';
 import type { Tema } from '../design/tema';
@@ -16,8 +18,6 @@ function DaSistemare({ tema }: { tema: Tema }) {
   const [testo, setTesto] = useState(nota?.testo || '');
   const [areaId, setAreaId] = useState(state.areeAttive[0] ?? state.aree[0]?.id ?? 'studio');
 
-  // Evita il bug documentato in docs/architettura.md: quando la coda avanza,
-  // aggiorna sempre il testo al testo della NUOVA nota in testa.
   useEffect(() => {
     setTesto(nota?.testo || '');
   }, [nota?.id]);
@@ -26,7 +26,7 @@ function DaSistemare({ tema }: { tema: Tema }) {
     return (
       <Vuoto
         tema={tema}
-        illo={<IlloFogli tema={tema} />}
+        illo={<IlloInbox tema={tema} />}
         titolo="Tutto sistemato."
         sotto="Non hai note in attesa."
         azione={<Tasto tema={tema} tipo="tinta" testo="Vai a Da fare" onPress={() => setSubInbox('dafare')} />}
@@ -79,21 +79,49 @@ function DaSistemare({ tema }: { tema: Tema }) {
 }
 
 function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
-  const { lm, state, mostraToast, vibra, refresh } = useLM();
+  const { lm, state, apriSheet, mostraToast, vibra, refresh } = useLM();
   const [aperto, setAperto] = useState(false);
   const [nuovoPasso, setNuovoPasso] = useState('');
   const area = state.aree.find((a) => a.id === b.areaId) ?? state.aree[0];
   const prog = lm.avanzamentoProgetto(b);
   const passi = b.steps || [];
+  const scad = b.scadenza ? scadInfo(lm, b.scadenza) : null;
 
   return (
     <Card tema={tema} pad={S.s3} style={{ gap: S.s2 }}>
-      <Pressable onPress={() => setAperto((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
+      <Pressable onPress={() => setAperto((v) => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3 }}>
+        {prog ? (
+          <AnelloProgresso
+            dim={26}
+            spessore={3}
+            progresso={prog.fatti / Math.max(1, prog.tot)}
+            colore={tema.azione}
+            traccia={tema.superficie3}
+          >
+            <Text style={{ fontSize: 9, fontWeight: P.display, color: tema.testo1 }}>{prog.fatti}</Text>
+          </AnelloProgresso>
+        ) : (
+          <Pressable
+            hitSlop={8}
+            onPress={(ev) => {
+              ev.stopPropagation();
+              lm.appuntaBacklog(b.id);
+              vibra('light');
+              refresh();
+            }}
+          >
+            <Segno nome="pin" dim={15} color={b.pin ? tema.azioneTesto : tema.testo3} />
+          </Pressable>
+        )}
         <View style={{ flex: 1, gap: 4 }}>
           <Text style={{ fontSize: F.testo, fontWeight: P.forte, color: tema.testo1 }}>{b.testo}</Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2, flexWrap: 'wrap' }}>
             <SegnoArea tema={tema} area={area} compatta />
-            {b.scadenza ? <Text style={{ fontSize: F.micro, color: tema.testo2 }}>Entro {lm.fmtShort(b.scadenza)}</Text> : null}
+            {scad ? (
+              <Text style={{ fontSize: F.micro, fontWeight: scad.oggi || scad.ritardo ? P.titolo : P.forte, color: tema.testo2 }}>
+                Entro {scad.testo}
+              </Text>
+            ) : null}
             {prog ? (
               <Text style={{ fontSize: F.micro, fontWeight: P.titolo, color: tema.azioneTesto }}>
                 {prog.fatti}/{prog.tot} passi
@@ -103,12 +131,6 @@ function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
         </View>
         <Segno nome="chevronGiu" ruota={aperto ? 0 : -90} dim={13} color={tema.testo3} />
       </Pressable>
-
-      {prog ? (
-        <View style={{ height: 5, borderRadius: 3, backgroundColor: tema.superficie2, overflow: 'hidden' }}>
-          <View style={{ width: `${Math.round((prog.fatti / Math.max(1, prog.tot)) * 100)}%`, height: '100%', backgroundColor: tema.azione }} />
-        </View>
-      ) : null}
 
       {aperto ? (
         <View style={{ gap: S.s2, paddingTop: S.s1 }}>
@@ -126,6 +148,9 @@ function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
               <Text style={{ flex: 1, fontSize: F.voce, color: p.done ? tema.testo3 : tema.testo1, textDecorationLine: p.done ? 'line-through' : 'none' }}>
                 {p.testo}
               </Text>
+              <Pressable hitSlop={8} onPress={() => apriSheet({ tipo: 'quando-passo', bid: b.id, sid: p.id })}>
+                <Segno nome="calendar" dim={13} color={tema.azioneTesto} />
+              </Pressable>
             </View>
           ))}
           <View style={{ flexDirection: 'row', gap: S.s2 }}>
@@ -145,7 +170,7 @@ function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
               }}
             />
           </View>
-          <View style={{ flexDirection: 'row', gap: S.s2 }}>
+          <View style={{ flexDirection: 'row', gap: S.s2, flexWrap: 'wrap' }}>
             <Tasto
               tema={tema}
               tipo="pieno"
@@ -159,6 +184,13 @@ function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
                 mostraToast('Aggiunta a Oggi.', { ico: 'target' });
                 refresh();
               }}
+            />
+            <Tasto
+              tema={tema}
+              tipo="secondario"
+              misura="mini"
+              ico="refresh"
+              onPress={() => apriSheet({ tipo: 'da-abitudine', id: b.id })}
             />
             <Tasto
               tema={tema}
@@ -180,26 +212,37 @@ function RigaBacklog({ tema, b }: { tema: Tema; b: VoceBacklog }) {
 }
 
 function DaFare({ tema }: { tema: Tema }) {
-  const { lm, state, vibra, refresh } = useLM();
+  const { lm, state, filtri, setFiltri, apriSheet, vibra, refresh } = useLM();
   const [cerca, setCerca] = useState('');
-  const [filtroArea, setFiltroArea] = useState<string>('tutte');
   const [nuova, setNuova] = useState('');
 
-  const filtrati = state.backlog.filter((b) => {
-    if (filtroArea !== 'tutte' && b.areaId !== filtroArea) return false;
+  let filtrati = state.backlog.filter((b) => {
+    if (filtri.area !== 'tutte' && b.areaId !== filtri.area) return false;
+    if (filtri.soloInArrivo && !b.scadenza) return false;
+    if (filtri.soloProgetti && (!b.steps || b.steps.length === 0)) return false;
     if (cerca.trim() && !b.testo.toLowerCase().includes(cerca.trim().toLowerCase())) return false;
     return true;
   });
 
+  if (filtri.ordina === 'scadenza') {
+    filtrati = filtrati.slice().sort((a, b) => (a.scadenza || '9999').localeCompare(b.scadenza || '9999'));
+  } else if (filtri.ordina === 'recenti') {
+    filtrati = filtrati.slice().sort((a, b) => (b.creata || 0) - (a.creata || 0));
+  } else {
+    filtrati = filtrati.slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.creata || 0) - (a.creata || 0));
+  }
+
   const aggiungi = () => {
     const t = nuova.trim();
     if (!t) return;
-    const areaId = filtroArea !== 'tutte' ? filtroArea : state.areeAttive[0] ?? state.aree[0]?.id ?? 'studio';
+    const areaId = filtri.area !== 'tutte' ? filtri.area : state.areeAttive[0] ?? state.aree[0]?.id ?? 'studio';
     lm.aggiungiBacklog(t, areaId);
     setNuova('');
     vibra('light');
     refresh();
   };
+
+  const filtriAttivi = (filtri.soloInArrivo ? 1 : 0) + (filtri.soloProgetti ? 1 : 0) + (filtri.ordina !== 'importanza' ? 1 : 0);
 
   return (
     <View style={{ gap: S.s3 }}>
@@ -210,28 +253,41 @@ function DaFare({ tema }: { tema: Tema }) {
         <Tasto tema={tema} tipo="pieno" ico="plus" onPress={aggiungi} style={{ width: 44, paddingHorizontal: 0 }} />
       </View>
 
-      <Campo tema={tema} value={cerca} onChangeText={setCerca} placeholder="Cerca nelle attività" />
+      <View style={{ flexDirection: 'row', gap: S.s2, alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
+          <Campo tema={tema} value={cerca} onChangeText={setCerca} placeholder="Cerca" />
+        </View>
+        <Tasto
+          tema={tema}
+          tipo={filtriAttivi > 0 ? 'tinta' : 'secondario'}
+          ico="imbuto"
+          testo={filtriAttivi > 0 ? String(filtriAttivi) : undefined}
+          onPress={() => apriSheet({ tipo: 'filtri' })}
+        />
+      </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.s2 }}>
-        <Pastiglia tema={tema} attiva={filtroArea === 'tutte'} testo="Tutte" conta={state.backlog.length} onPress={() => setFiltroArea('tutte')} />
-        {state.aree.filter((a) => state.areeAttive.includes(a.id)).map((a) => {
-          const n = state.backlog.filter((b) => b.areaId === a.id).length;
-          return (
-            <Pastiglia
-              key={a.id}
-              tema={tema}
-              attiva={filtroArea === a.id}
-              testo={a.nome}
-              colore={coloreDiArea(tema, a).tinta}
-              conta={n}
-              onPress={() => setFiltroArea(a.id)}
-            />
-          );
-        })}
+        <Pastiglia tema={tema} attiva={filtri.area === 'tutte'} testo="Tutte" conta={state.backlog.length} onPress={() => setFiltri({ area: 'tutte' })} />
+        {state.aree.filter((a) => state.areeAttive.includes(a.id)).map((a) => (
+          <Pastiglia
+            key={a.id}
+            tema={tema}
+            attiva={filtri.area === a.id}
+            testo={a.nome}
+            colore={coloreDiArea(tema, a).tinta}
+            conta={state.backlog.filter((b) => b.areaId === a.id).length}
+            onPress={() => setFiltri({ area: a.id })}
+          />
+        ))}
       </ScrollView>
 
       {filtrati.length === 0 ? (
-        <Vuoto tema={tema} illo={<IlloFogli tema={tema} />} titolo="Nessuna attività qui." sotto="Aggiungine una qui sopra oppure svuota la coda delle note." />
+        <Vuoto
+          tema={tema}
+          illo={cerca.trim() ? <IlloLente tema={tema} /> : <IlloInbox tema={tema} />}
+          titolo={cerca.trim() ? 'Nessun risultato.' : 'Nessuna attività qui.'}
+          sotto={cerca.trim() ? 'Prova con un’altra parola.' : 'Aggiungine una qui sopra oppure svuota la coda delle note.'}
+        />
       ) : (
         <View style={{ gap: S.s2 }}>
           {filtrati.map((b) => (
@@ -246,6 +302,7 @@ function DaFare({ tema }: { tema: Tema }) {
 function Abitudini({ tema }: { tema: Tema }) {
   const { lm, state, apriSheet, mostraToast, vibra, refresh } = useLM();
   const oggiKey = lm.todayKey();
+  const oggiGiorno = new Date().getDay() as GiornoSettimana;
   const diOggi = lm.abitudiniDiOggi();
   const altre = state.abitudini.filter((h) => !diOggi.some((x) => x.id === h.id));
 
@@ -253,6 +310,7 @@ function Abitudini({ tema }: { tema: Tema }) {
     const ar = state.aree.find((a) => a.id === h.areaId) ?? state.aree[0];
     const fatta = !!h.fatti[oggiKey];
     const serie = lm.streakAbitudine(h);
+    const gg = h.giorni && h.giorni.length ? h.giorni : GIORNI_ORD;
     return (
       <Card key={h.id} tema={tema} pad={0}>
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: S.s3 }}>
@@ -260,19 +318,29 @@ function Abitudini({ tema }: { tema: Tema }) {
             tema={tema}
             fatto={fatta}
             onPress={() => {
-              lm.completaAbitudine(h.id, oggiKey);
+              const xp = lm.completaAbitudine(h.id, oggiKey);
               vibra('success');
-              mostraToast(fatta ? 'Spunta tolta.' : 'Abitudine completata.', { ico: 'check' });
+              mostraToast(fatta ? 'Spunta tolta.' : 'Abitudine completata.', { xp, ico: 'refresh' });
               refresh();
             }}
           />
-          <Pressable
-            onPress={() => apriSheet({ tipo: 'abitudine', id: h.id })}
-            style={{ flex: 1, paddingVertical: S.s3, gap: 4 }}
-          >
+          <Pressable onPress={() => apriSheet({ tipo: 'abitudine', id: h.id })} style={{ flex: 1, paddingVertical: S.s3, gap: 5 }}>
             <Text style={{ fontSize: F.testo, fontWeight: P.forte, color: fatta ? tema.testo3 : tema.testo1 }}>{h.testo}</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2, flexWrap: 'wrap' }}>
               <SegnoArea tema={tema} area={ar} compatta />
+              <View style={{ flexDirection: 'row', gap: 3 }}>
+                {GIORNI_ORD.map((gd) => (
+                  <View
+                    key={gd}
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: 3.5,
+                      backgroundColor: gg.includes(gd) ? (gd === oggiGiorno ? tema.azione : tema.lineaControllo) : tema.superficie3,
+                    }}
+                  />
+                ))}
+              </View>
               {serie > 0 ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
                   <Segno nome="flame" dim={11} color={tema.oroProfondo} />
@@ -290,7 +358,7 @@ function Abitudini({ tema }: { tema: Tema }) {
     <View style={{ gap: S.s3 }}>
       <Tasto tema={tema} tipo="pieno" ico="plus" testo="Nuova abitudine" onPress={() => apriSheet({ tipo: 'abitudine' })} />
       {state.abitudini.length === 0 ? (
-        <Vuoto tema={tema} titolo="Nessuna abitudine." sotto="Crea un’abitudine ricorrente per seguirne la costanza." />
+        <Vuoto tema={tema} illo={<IlloSettimana tema={tema} />} titolo="Nessuna abitudine." sotto="Crea un’abitudine ricorrente per seguirne la costanza." />
       ) : (
         <>
           {diOggi.length > 0 ? (
@@ -312,19 +380,11 @@ function Abitudini({ tema }: { tema: Tema }) {
 }
 
 export function Attivita({ tema }: { tema: Tema }) {
-  const { lm, state, subInbox, setSubInbox } = useLM();
-  const nInbox = state.inbox.length;
-  const attiva: SubInbox = subInbox === 'sistemare' && nInbox === 0 ? 'dafare' : subInbox;
-
-  const voci: { id: SubInbox; eti: string; ico: 'inbox' | 'daFare' | 'refresh'; conta?: number }[] = [
-    ...(nInbox > 0 ? [{ id: 'sistemare' as const, eti: 'Da sistemare', ico: 'inbox' as const, conta: nInbox }] : []),
-    { id: 'dafare', eti: 'Da fare', ico: 'daFare', conta: state.backlog.length },
-    { id: 'abitudini', eti: 'Abitudini', ico: 'refresh', conta: lm.abitudiniDiOggi().filter((h) => !h.fatti[lm.todayKey()]).length },
-  ];
+  const { state, subInbox } = useLM();
+  const attiva = subInbox === 'sistemare' && state.inbox.length === 0 ? 'dafare' : subInbox;
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 110, gap: S.s4 }}>
-      <Linguette<SubInbox> tema={tema} compatto voci={voci} attiva={attiva} onScelta={setSubInbox} />
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 96, gap: S.s3 }}>
       {attiva === 'sistemare' ? <DaSistemare tema={tema} /> : null}
       {attiva === 'dafare' ? <DaFare tema={tema} /> : null}
       {attiva === 'abitudini' ? <Abitudini tema={tema} /> : null}

@@ -1,76 +1,29 @@
-/* RITUALI — 5 momenti a fisarmonica: Piano del giorno, Sonno e pasti,
-   Check-in, Fine giornata, Bilancio della settimana. */
+/* RITUALI — replica 1:1 di `src/schermi/Rituali.tsx` e dei 5 corpi in `src/schermi/rituali/`. */
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLM } from '../core/store';
-import type { NomeSegno } from '../core/icone';
+import { DOMANDE_CHECKIN, RITUALI, ritualeDellOra, statoRituale } from '../core/viste';
 import type { Ora } from '../core/tipi/stato';
 import { Card, Campo, Pastiglia, Tasto } from '../design/Componenti';
 import { Segno } from '../design/Segno';
 import { F, P, S } from '../design/tema';
 import type { Tema } from '../design/tema';
 
-type RitId = 'mattina' | 'registro' | 'checkin' | 'sera' | 'settimana';
-
-const DEFINIZIONI: { id: RitId; nome: string; ico: NomeSegno }[] = [
-  { id: 'mattina', nome: 'Piano del giorno', ico: 'sun' },
-  { id: 'registro', nome: 'Sonno e pasti', ico: 'ritmo' },
-  { id: 'checkin', nome: 'Check-in', ico: 'polso' },
-  { id: 'sera', nome: 'Fine giornata', ico: 'moon' },
-  { id: 'settimana', nome: 'Bilancio della settimana', ico: 'calendar' },
-];
-
-function Scala5({
-  tema,
-  valore,
-  onScelta,
-}: {
-  tema: Tema;
-  valore: number;
-  onScelta: (v: number) => void;
-}) {
-  return (
-    <View style={{ flexDirection: 'row', gap: S.s2 }}>
-      {[1, 2, 3, 4, 5].map((n) => {
-        const on = valore === n;
-        return (
-          <Pressable
-            key={n}
-            onPress={() => onScelta(n)}
-            style={{
-              flex: 1,
-              height: 44,
-              borderRadius: tema.r.r2,
-              backgroundColor: on ? tema.azioneTenue : tema.superficie2,
-              borderWidth: on ? 2 : 1,
-              borderColor: on ? tema.azioneLinea : tema.lineaDecor,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ fontSize: F.nome, fontWeight: P.titolo, color: on ? tema.azioneTesto : tema.testo1 }}>{n}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 export function Rituali({ tema }: { tema: Tema }) {
   const { lm, state, ritualeDaAprire, consumaRitualeDaAprire, mostraToast, vibra, refresh } = useLM();
   const oggiKey = lm.todayKey();
   const settKey = lm.weekKey(oggiKey);
+  const oraAdesso = ritualeDellOra();
 
   const [aperti, setAperti] = useState<Record<string, boolean>>({});
   const [pianoTesto, setPianoTesto] = useState('');
   const [intenzione, setIntenzione] = useState(state.pianoMattina[oggiKey]?.intenzione || '');
   const [sveglia, setSveglia] = useState(lm.ritmoDi(oggiKey).sveglia || '07:30');
   const [sonno, setSonno] = useState(lm.ritmoDi(oggiKey).sonno || '23:30');
+  const [prec, setPrec] = useState<'preciso' | 'circa'>('preciso');
   const [fattaDopo, setFattaDopo] = useState('');
 
-  const [energia, setEnergia] = useState(3);
-  const [focus, setFocus] = useState(3);
-  const [umore, setUmore] = useState(3);
+  const [voti, setVoti] = useState({ energia: 3, focus: 3, umore: 3 });
   const [contesto, setContesto] = useState('');
 
   const revSera = state.reviewSera[oggiKey];
@@ -90,68 +43,50 @@ export function Rituali({ tema }: { tema: Tema }) {
     }
   }, [ritualeDaAprire, consumaRitualeDaAprire]);
 
-  const toggle = (id: RitId) => setAperti((p) => ({ ...p, [id]: !p[id] }));
-
-  const statoDi = (id: RitId): { fatto: boolean; testo: string } => {
-    if (id === 'mattina') {
-      const ok = !!state.pianoMattina[oggiKey]?.compilato;
-      const n = lm.azioniDiOggi().length;
-      return { fatto: ok, testo: ok ? 'Completato' : n > 0 ? `${n} attività` : 'Da fare' };
-    }
-    if (id === 'registro') {
-      const r = state.ritmoGiorno[oggiKey];
-      return { fatto: !!r?.sveglia, testo: r?.sveglia ? `Sveglia ${r.sveglia}` : 'Da registrare' };
-    }
-    if (id === 'checkin') {
-      const n = state.checkins.filter((c) => c.data === oggiKey).length;
-      return { fatto: n > 0, testo: n > 0 ? `${n} oggi` : '10 secondi' };
-    }
-    if (id === 'sera') {
-      return { fatto: !!state.reviewSera[oggiKey], testo: state.reviewSera[oggiKey] ? 'Completata' : 'Da fare' };
-    }
-    return { fatto: !!state.reviewSettimana[settKey], testo: state.reviewSettimana[settKey] ? 'Completato' : 'Settimanale' };
-  };
-
-  const baseE = lm.baselineCheckin('energia', 14);
-  const baseF = lm.baselineCheckin('focus', 14);
-  const baseU = lm.baselineCheckin('umore', 14);
+  const toggle = (id: string) => setAperti((p) => ({ ...p, [id]: !p[id] }));
   const azioniOggi = lm.azioniDiOggi();
   const areeAttive = state.aree.filter((a) => state.areeAttive.includes(a.id));
+  const pastiOggi = lm.ritmoDi(oggiKey).pasti || [];
+  const daRimandare = azioniOggi.filter((x) => !x.done).length;
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 110, gap: S.s3 }}>
-      {DEFINIZIONI.map((def) => {
-        const aperto = !!aperti[def.id];
-        const st = statoDi(def.id);
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 96, gap: S.s3 }}>
+      {RITUALI.map((r) => {
+        const aperto = !!aperti[r.id];
+        const st = statoRituale(lm, r.id);
+        const eOra = r.id === oraAdesso;
         return (
-          <Card key={def.id} tema={tema} pad={0}>
+          <Card key={r.id} tema={tema} pad={0} style={{ borderColor: eOra && !st.fatto ? tema.azioneLinea : tema.lineaDecor }}>
             <Pressable
-              onPress={() => toggle(def.id)}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: S.s3,
-                padding: S.s4,
-              }}
+              onPress={() => toggle(r.id)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: S.s3, padding: S.s4 }}
             >
-              <Segno nome={def.ico} dim={18} color={st.fatto ? tema.successoTesto : tema.azioneTesto} />
-              <Text style={{ flex: 1, fontSize: F.nome, fontWeight: P.titolo, color: tema.testo1 }}>{def.nome}</Text>
-              <Text style={{ fontSize: F.nota, fontWeight: P.forte, color: st.fatto ? tema.successoTesto : tema.testo3 }}>
-                {st.testo}
-              </Text>
+              <Segno nome={r.ico} dim={18} color={st.fatto ? tema.successoTesto : eOra ? tema.azioneTesto : tema.testo2} />
+              <Text style={{ flex: 1, fontSize: F.nome, fontWeight: P.titolo, color: tema.testo1 }}>{r.nome}</Text>
+              <View style={{ alignItems: 'flex-end' }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                  {st.fatto ? <Segno nome="check" dim={13} color={tema.successoTesto} /> : null}
+                  <Text style={{ fontSize: F.nota, fontWeight: P.forte, color: st.fatto ? tema.successoTesto : tema.testo2 }}>
+                    {st.testo}
+                  </Text>
+                </View>
+                {st.dett ? <Text style={{ fontSize: F.micro, color: tema.testo3 }}>{st.dett}</Text> : null}
+              </View>
               <Segno nome="chevronGiu" ruota={aperto ? 0 : -90} dim={13} color={tema.testo3} />
             </Pressable>
 
             {aperto ? (
               <View style={{ padding: S.s4, paddingTop: 0, gap: S.s3 }}>
-                {def.id === 'mattina' ? (
+                {r.id === 'mattina' ? (
                   <>
                     <Text style={{ fontSize: F.voce, color: tema.testo2 }}>
-                      Scegli al massimo tre attività per oggi ({azioniOggi.length}/3).
+                      {azioniOggi.length > 3
+                        ? `Hai ${azioniOggi.length} attività oggi: scegline tre se vuoi meno carico.`
+                        : `Scegli al massimo tre attività per oggi (${azioniOggi.length} di 3).`}
                     </Text>
                     <View style={{ flexDirection: 'row', gap: S.s2 }}>
                       <View style={{ flex: 1 }}>
-                        <Campo tema={tema} value={pianoTesto} onChangeText={setPianoTesto} placeholder="Aggiungi attività" />
+                        <Campo tema={tema} value={pianoTesto} onChangeText={setPianoTesto} placeholder="Nuova attività" />
                       </View>
                       <Tasto
                         tema={tema}
@@ -169,7 +104,16 @@ export function Rituali({ tema }: { tema: Tema }) {
                     </View>
                     {azioniOggi.map((a) => (
                       <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.s2 }}>
-                        <Segno nome={a.mit ? 'star' : 'check'} dim={13} color={a.mit ? tema.oroProfondo : tema.testo3} />
+                        <Pressable
+                          onPress={() => {
+                            a.mit = !a.mit;
+                            lm.save();
+                            vibra('light');
+                            refresh();
+                          }}
+                        >
+                          <Segno nome="star" dim={15} color={a.mit ? tema.oroProfondo : tema.testo3} />
+                        </Pressable>
                         <Text style={{ flex: 1, fontSize: F.testo, color: tema.testo1 }}>{a.testo}</Text>
                       </View>
                     ))}
@@ -185,16 +129,16 @@ export function Rituali({ tema }: { tema: Tema }) {
                       tipo="pieno"
                       testo="Salva piano del giorno"
                       onPress={() => {
-                        lm.salvaPianoMattina(intenzione.trim());
+                        const xp = lm.salvaPianoMattina(intenzione.trim());
                         vibra('success');
-                        mostraToast('Piano del giorno salvato.', { ico: 'sun' });
+                        mostraToast('Piano del giorno salvato.', { xp, ico: 'sun' });
                         refresh();
                       }}
                     />
                   </>
                 ) : null}
 
-                {def.id === 'registro' ? (
+                {r.id === 'registro' ? (
                   <>
                     <View style={{ flexDirection: 'row', gap: S.s2 }}>
                       <View style={{ flex: 1, gap: 4 }}>
@@ -206,6 +150,10 @@ export function Rituali({ tema }: { tema: Tema }) {
                         <Campo tema={tema} value={sveglia} onChangeText={setSveglia} placeholder="07:30" />
                       </View>
                     </View>
+                    <View style={{ flexDirection: 'row', gap: S.s2 }}>
+                      <Pastiglia tema={tema} attiva={prec === 'preciso'} testo="Preciso" onPress={() => setPrec('preciso')} />
+                      <Pastiglia tema={tema} attiva={prec === 'circa'} testo="Più o meno" onPress={() => setPrec('circa')} />
+                    </View>
                     <Tasto
                       tema={tema}
                       tipo="pieno"
@@ -214,16 +162,48 @@ export function Rituali({ tema }: { tema: Tema }) {
                         lm.registraNotte(oggiKey, {
                           sonno: /^\d{1,2}:\d{2}$/.test(sonno.trim()) ? (sonno.trim().padStart(5, '0') as Ora) : undefined,
                           sveglia: /^\d{1,2}:\d{2}$/.test(sveglia.trim()) ? (sveglia.trim().padStart(5, '0') as Ora) : undefined,
-                          prec: 'preciso',
+                          prec,
                         });
                         vibra('success');
                         mostraToast('Sonno registrato.', { ico: 'moon' });
                         refresh();
                       }}
                     />
-                    <View style={{ gap: S.s2, paddingTop: S.s2 }}>
+
+                    {pastiOggi.length > 0 ? (
+                      <View style={{ gap: S.s2, paddingTop: S.s1 }}>
+                        <Text style={{ fontSize: F.nota, fontWeight: P.titolo, color: tema.testo2 }}>Pasti di oggi</Text>
+                        {pastiOggi.map((p) => (
+                          <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <Text style={{ fontSize: F.voce, color: tema.testo1 }}>{p.nome} · {p.ora}</Text>
+                            <View style={{ flexDirection: 'row', gap: 6 }}>
+                              <Pastiglia
+                                tema={tema}
+                                attiva={p.fatto === true}
+                                testo="Fatto"
+                                onPress={() => {
+                                  lm.registraPasto(oggiKey, p.id, { fatto: true, prec: 'preciso' });
+                                  refresh();
+                                }}
+                              />
+                              <Pastiglia
+                                tema={tema}
+                                attiva={p.fatto === false}
+                                testo="Saltato"
+                                onPress={() => {
+                                  lm.registraPasto(oggiKey, p.id, { fatto: false, prec: 'preciso' });
+                                  refresh();
+                                }}
+                              />
+                            </View>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+
+                    <View style={{ gap: S.s2, paddingTop: S.s1 }}>
                       <Text style={{ fontSize: F.nota, fontWeight: P.titolo, color: tema.testo2 }}>
-                        Attività già fatta fuori dall’app
+                        Altre cose fatte oggi
                       </Text>
                       <View style={{ flexDirection: 'row', gap: S.s2 }}>
                         <View style={{ flex: 1 }}>
@@ -248,43 +228,66 @@ export function Rituali({ tema }: { tema: Tema }) {
                   </>
                 ) : null}
 
-                {def.id === 'checkin' ? (
+                {r.id === 'checkin' ? (
                   <>
-                    <View style={{ gap: 6 }}>
-                      <Text style={{ fontSize: F.voce, fontWeight: P.titolo, color: tema.testo1 }}>
-                        Energia{baseE !== null ? ` (di solito ${baseE.toFixed(1)})` : ''}
-                      </Text>
-                      <Scala5 tema={tema} valore={energia} onScelta={setEnergia} />
-                    </View>
-                    <View style={{ gap: 6 }}>
-                      <Text style={{ fontSize: F.voce, fontWeight: P.titolo, color: tema.testo1 }}>
-                        Concentrazione{baseF !== null ? ` (di solito ${baseF.toFixed(1)})` : ''}
-                      </Text>
-                      <Scala5 tema={tema} valore={focus} onScelta={setFocus} />
-                    </View>
-                    <View style={{ gap: 6 }}>
-                      <Text style={{ fontSize: F.voce, fontWeight: P.titolo, color: tema.testo1 }}>
-                        Umore{baseU !== null ? ` (di solito ${baseU.toFixed(1)})` : ''}
-                      </Text>
-                      <Scala5 tema={tema} valore={umore} onScelta={setUmore} />
-                    </View>
+                    {DOMANDE_CHECKIN.map((dom) => {
+                      const base = lm.baselineCheckin(dom.id, 14);
+                      const v = voti[dom.id];
+                      return (
+                        <View key={dom.id} style={{ gap: 6 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                              <Segno nome={dom.ico} dim={13} color={tema.testo2} />
+                              <Text style={{ fontSize: F.voce, fontWeight: P.titolo, color: tema.testo1 }}>{dom.domanda}</Text>
+                            </View>
+                            {base !== null ? (
+                              <Text style={{ fontSize: F.micro, color: tema.testo3 }}>di solito {base.toFixed(1)}</Text>
+                            ) : null}
+                          </View>
+                          <View style={{ flexDirection: 'row', gap: 6 }}>
+                            {[1, 2, 3, 4, 5].map((n) => {
+                              const on = v === n;
+                              return (
+                                <Pressable
+                                  key={n}
+                                  onPress={() => setVoti((prev) => ({ ...prev, [dom.id]: n }))}
+                                  style={{
+                                    flex: 1,
+                                    height: 44,
+                                    borderRadius: tema.r.r2,
+                                    backgroundColor: on ? tema.azioneTenue : tema.superficie2,
+                                    borderWidth: on ? 2 : 1,
+                                    borderColor: on ? tema.azioneLinea : tema.lineaDecor,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}
+                                >
+                                  <Text style={{ fontSize: F.nome, fontWeight: P.titolo, color: on ? tema.azioneTesto : tema.testo1 }}>{n}</Text>
+                                </Pressable>
+                              );
+                            })}
+                          </View>
+                          <Text style={{ fontSize: F.micro, color: tema.testo3 }}>{dom.ancore[v - 1]}</Text>
+                        </View>
+                      );
+                    })}
                     <Campo tema={tema} value={contesto} onChangeText={setContesto} placeholder="Nota veloce (facoltativa)" />
                     <Tasto
                       tema={tema}
                       tipo="pieno"
                       testo="Salva check-in"
                       onPress={() => {
-                        lm.registraCheckin(energia, focus, umore, contesto.trim());
+                        const xp = lm.registraCheckin(voti.energia, voti.focus, voti.umore, contesto.trim());
                         setContesto('');
                         vibra('success');
-                        mostraToast('Check-in salvato (+3 punti).', { ico: 'polso' });
+                        mostraToast('Check-in salvato.', { xp, ico: 'polso' });
                         refresh();
                       }}
                     />
                   </>
                 ) : null}
 
-                {def.id === 'sera' ? (
+                {r.id === 'sera' ? (
                   <>
                     <View style={{ gap: S.s2 }}>
                       <Text style={{ fontSize: F.voce, fontWeight: P.titolo, color: tema.testo2 }}>Voto alle aree di oggi</Text>
@@ -312,36 +315,85 @@ export function Rituali({ tema }: { tema: Tema }) {
                         );
                       })}
                     </View>
-                    <Campo tema={tema} value={vittoria} onChangeText={setVittoria} placeholder="Una cosa andata bene oggi" multiline />
-                    <Campo tema={tema} value={blocco} onChangeText={setBlocco} placeholder="Cosa ti ha bloccato oggi" multiline />
+                    <Campo tema={tema} value={vittoria} onChangeText={setVittoria} placeholder="Cosa è andato bene oggi" multiline />
+                    {vittoria.trim() ? (
+                      <Tasto
+                        tema={tema}
+                        tipo="velato"
+                        misura="mini"
+                        ico="funziona"
+                        testo="Salva nelle Scoperte"
+                        onPress={() => {
+                          lm.aggiungiLezione(vittoria.trim(), 'si', { forza: 'notato' });
+                          vibra('light');
+                          mostraToast('Salvata in Scoperte.', { ico: 'scoperte' });
+                          refresh();
+                        }}
+                      />
+                    ) : null}
+                    <Campo tema={tema} value={blocco} onChangeText={setBlocco} placeholder="Ostacoli di oggi" multiline />
+                    {daRimandare > 0 ? (
+                      <Tasto
+                        tema={tema}
+                        tipo="secondario"
+                        ico="rimanda"
+                        testo={`Sposta ${daRimandare} non completate a domani`}
+                        onPress={() => {
+                          const domani = lm.addDays(oggiKey, 1);
+                          const n = lm.rimandaNonFatte(oggiKey, domani);
+                          vibra('light');
+                          mostraToast(`${n} spostate a domani.`, { ico: 'calendar' });
+                          refresh();
+                        }}
+                      />
+                    ) : null}
                     <Tasto
                       tema={tema}
                       tipo="pieno"
                       testo="Concludi la giornata"
                       onPress={() => {
-                        lm.salvaReviewSera({ vittoria: vittoria.trim(), blocco: blocco.trim(), shutdown: true });
+                        const xp = lm.salvaReviewSera({ vittoria: vittoria.trim(), blocco: blocco.trim(), shutdown: true });
                         vibra('success');
-                        mostraToast('Fine giornata salvata.', { ico: 'moon' });
+                        mostraToast('Fine giornata salvata.', { xp, ico: 'moon' });
                         refresh();
                       }}
                     />
                   </>
                 ) : null}
 
-                {def.id === 'settimana' ? (
+                {r.id === 'settimana' ? (
                   <>
-                    <Campo tema={tema} value={vittorieS} onChangeText={setVittorieS} placeholder="Vittorie della settimana" multiline />
-                    <Campo tema={tema} value={blocchiS} onChangeText={setBlocchiS} placeholder="Blocchi principali" multiline />
+                    <Campo tema={tema} value={vittorieS} onChangeText={setVittorieS} placeholder="Cosa ha funzionato" multiline />
+                    <Campo tema={tema} value={blocchiS} onChangeText={setBlocchiS} placeholder="Ostacoli principali" multiline />
                     <Campo tema={tema} value={imparatoS} onChangeText={setImparatoS} placeholder="Cosa hai imparato" multiline />
+                    {imparatoS.trim() ? (
+                      <Tasto
+                        tema={tema}
+                        tipo="velato"
+                        misura="mini"
+                        ico="scoperte"
+                        testo="Salva nelle Scoperte"
+                        onPress={() => {
+                          lm.aggiungiLezione(imparatoS.trim(), 'si', { forza: 'ripetuto' });
+                          mostraToast('Salvata in Scoperte.', { ico: 'scoperte' });
+                          refresh();
+                        }}
+                      />
+                    ) : null}
                     <Campo tema={tema} value={prossimaS} onChangeText={setProssimaS} placeholder="Priorità per la prossima settimana" multiline />
                     <Tasto
                       tema={tema}
                       tipo="pieno"
                       testo="Salva bilancio"
                       onPress={() => {
-                        lm.salvaReviewSettimana({ vittorie: vittorieS.trim(), blocchi: blocchiS.trim(), imparato: imparatoS.trim(), prossima: prossimaS.trim() });
+                        const xp = lm.salvaReviewSettimana({
+                          vittorie: vittorieS.trim(),
+                          blocchi: blocchiS.trim(),
+                          imparato: imparatoS.trim(),
+                          prossima: prossimaS.trim(),
+                        });
                         vibra('success');
-                        mostraToast('Bilancio della settimana salvato.', { ico: 'calendar' });
+                        mostraToast('Bilancio della settimana salvato.', { xp, ico: 'bilancio' });
                         refresh();
                       }}
                     />

@@ -1,4 +1,4 @@
-/* PROFILO — tu, i tuoi numeri, e le impostazioni in righe. */
+/* PROFILO — replica 1:1 di `src/schermi/Profilo.tsx`. */
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { useLM } from '../core/store';
@@ -16,14 +16,19 @@ export function Profilo({ tema }: { tema: Tema }) {
     setVisione(state.profilo.visione || '');
   }, [state.profilo.nome, state.profilo.visione]);
 
-  const bil = lm.bilancio(30);
   const r = state.profilo.ritmo;
   const pasti = (r.pasti || []).length;
+  const cal = state.profilo.calendari || {};
+  const collegati = ([['google', 'Google'], ['microsoft', 'Outlook']] as const)
+    .filter(([k]) => !!cal[k]?.collegato)
+    .map((x) => x[1]);
+
+  const bil = lm.bilancio(30);
   const prom = state.profilo.promemoria;
-  const promOn = prom && (prom.voci.mattina.on || prom.voci.checkin.on || prom.voci.sera.on) ? 'Attivi' : 'Spenti';
+  const promAttivi = prom && (prom.voci.mattina.on || prom.voci.checkin.on || prom.voci.sera.on);
   const iniziale = (nome.trim() || 'Tu').charAt(0).toUpperCase();
 
-  const salvaProfilo = () => {
+  const salva = () => {
     const s = lm.load();
     if (s.profilo.nome !== nome.trim() || s.profilo.visione !== visione.trim()) {
       s.profilo.nome = nome.trim();
@@ -34,13 +39,13 @@ export function Profilo({ tema }: { tema: Tema }) {
   };
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 110, gap: S.s4 }}>
-      <Card tema={tema} style={{ flexDirection: 'row', alignItems: 'center', gap: S.s4 }}>
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: S.s4, paddingBottom: 96, gap: S.s4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.s4, paddingTop: S.s2 }}>
         <View
           style={{
-            width: 58,
-            height: 58,
-            borderRadius: 29,
+            width: 60,
+            height: 60,
+            borderRadius: 30,
             backgroundColor: tema.azioneTenue,
             alignItems: 'center',
             justifyContent: 'center',
@@ -52,7 +57,7 @@ export function Profilo({ tema }: { tema: Tema }) {
           <TextInput
             value={nome}
             onChangeText={setNome}
-            onBlur={salvaProfilo}
+            onBlur={salva}
             placeholder="Il tuo nome"
             placeholderTextColor={tema.testo3}
             style={{ fontSize: F.sezione, fontWeight: P.titolo, color: tema.testo1, padding: 0 }}
@@ -60,20 +65,20 @@ export function Profilo({ tema }: { tema: Tema }) {
           <TextInput
             value={visione}
             onChangeText={setVisione}
-            onBlur={salvaProfilo}
+            onBlur={salva}
             placeholder="Il tuo obiettivo"
             placeholderTextColor={tema.testo3}
             multiline
             style={{ fontSize: F.voce, color: tema.testo2, padding: 0 }}
           />
         </View>
-      </Card>
+      </View>
 
       <View style={{ flexDirection: 'row', gap: S.s2 }}>
         {[
-          { val: String(lm.streak().corrente), eti: 'Giorni di fila' },
-          { val: String(lm.quanteFatte()), eti: 'Attività fatte' },
-          { val: bil.messe ? `${Math.round(bil.tasso * 100)}%` : '—', eti: 'Ultimi 30 gg' },
+          { val: String(lm.streak().corrente), eti: 'giorni di fila' },
+          { val: String(lm.quanteFatte()), eti: 'attività fatte in tutto' },
+          { val: bil.messe ? `${Math.round(bil.tasso * 100)}%` : '—', eti: 'fatte negli ultimi 30 giorni' },
         ].map((k) => (
           <Card key={k.eti} tema={tema} pad={S.s3} style={{ flex: 1, alignItems: 'center', gap: 2 }}>
             <Text style={{ fontSize: F.sezione, fontWeight: P.display, color: tema.testo1 }}>{k.val}</Text>
@@ -91,15 +96,8 @@ export function Profilo({ tema }: { tema: Tema }) {
           valore={`${r.sonno || '—'}–${r.sveglia || '—'}${pasti ? ` · ${pasti} pasti` : ''}`}
           onPress={() => apriSheet({ tipo: 'ritmo' })}
         />
-        <Riga tema={tema} ico="campana" titolo="Promemoria" valore={promOn} onPress={() => apriSheet({ tipo: 'promemoria' })} />
-        <Riga
-          tema={tema}
-          ico="palette"
-          titolo="Aspetto e suoni"
-          valore={state.profilo.modo === 'dark' ? 'Scuro' : state.profilo.modo === 'light' ? 'Chiaro' : 'Auto'}
-          onPress={() => apriSheet({ tipo: 'aspetto' })}
-          ultimo
-        />
+        <Riga tema={tema} ico="campana" titolo="Promemoria" valore={promAttivi ? 'Attivi' : 'Spenti'} onPress={() => apriSheet({ tipo: 'promemoria' })} />
+        <Riga tema={tema} ico="calendarioCollegato" titolo="Calendari collegati" valore={collegati.join(', ') || 'Nessuno'} onPress={() => apriSheet({ tipo: 'calendari' })} ultimo />
       </Card>
 
       <Card tema={tema} pad={0}>
@@ -112,19 +110,7 @@ export function Profilo({ tema }: { tema: Tema }) {
             setPorta('plancia');
           }}
         />
-        <Riga tema={tema} ico="save" titolo="Backup e ripristino" onPress={() => apriSheet({ tipo: 'backup' })} />
-        <Riga tema={tema} ico="sparkles" titolo="Dati di esempio" valore={state.demo ? 'Attivi' : 'Assenti'} onPress={() => apriSheet({ tipo: 'esempio' })} />
-        <Riga
-          tema={tema}
-          ico="atom"
-          titolo="Basi scientifiche"
-          onPress={() => {
-            setSubPlancia('scienza');
-            setPorta('plancia');
-          }}
-        />
-        <Riga tema={tema} ico="aiuto" titolo="Come si usa" onPress={() => apriSheet({ tipo: 'guida' })} />
-        <Riga tema={tema} ico="terminale" titolo="Diagnostica" onPress={() => apriSheet({ tipo: 'diagnostica' })} ultimo />
+        <Riga tema={tema} ico="ingranaggio" titolo="Impostazioni" onPress={() => apriSheet({ tipo: 'impostazioni' })} ultimo />
       </Card>
     </ScrollView>
   );

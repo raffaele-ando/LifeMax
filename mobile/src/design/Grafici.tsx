@@ -3,7 +3,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Rect } from 'react-native-svg';
-import type { Area } from '../core/tipi/stato';
+import type { Area, Giorno } from '../core/tipi/stato';
 import { F, P, S, coloreDiArea } from './tema';
 import type { Tema } from './tema';
 
@@ -70,7 +70,7 @@ export function HeatmapCostanza({
   };
   return (
     <View style={{ gap: S.s2 }}>
-      <Svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+      <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`}>
         {ul.map((cell, i) => {
           const col = Math.floor(i / rows);
           const row = i % rows;
@@ -99,6 +99,45 @@ export function HeatmapCostanza({
   );
 }
 
+export function LineaPiccola({
+  tema,
+  punti,
+  min = 1,
+  max = 5,
+  colore,
+}: {
+  tema: Tema;
+  punti: { data: string; valore: number | null }[];
+  min?: number;
+  max?: number;
+  colore: string;
+}) {
+  const w = 160;
+  const h = 42;
+  const pad = 4;
+  const n = punti.length;
+  const validi = punti.filter((p) => p.valore !== null);
+  if (validi.length < 2) {
+    return (
+      <View style={{ height: h, justifyContent: 'center' }}>
+        <Text style={{ fontSize: F.micro, color: tema.testo3 }}>Pochi dati</Text>
+      </View>
+    );
+  }
+  const toX = (i: number) => pad + (n <= 1 ? 0 : (i / (n - 1)) * (w - pad * 2));
+  const toY = (v: number) => h - pad - ((v - min) / Math.max(1, max - min)) * (h - pad * 2);
+  const pts = punti
+    .map((p, i) => (typeof p.valore === 'number' ? `${toX(i)},${toY(p.valore)}` : null))
+    .filter((s): s is string => !!s)
+    .join(' ');
+  return (
+    <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`}>
+      <Line x1={pad} y1={toY((min + max) / 2)} x2={w - pad} y2={toY((min + max) / 2)} stroke={tema.lineaDecor} strokeWidth={1} strokeDasharray="3 3" />
+      <Polyline points={pts} fill="none" stroke={colore} strokeWidth={2.2} strokeLinejoin="round" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 export function GraficoCheckin({
   tema,
   punti,
@@ -107,7 +146,7 @@ export function GraficoCheckin({
   punti: { data: string; energia: number | null; focus: number | null; umore: number | null }[];
 }) {
   const w = 310;
-  const h = 128;
+  const h = 132;
   const padX = 14;
   const padY = 14;
   const validi = punti.filter((p) => p.energia !== null || p.focus !== null || p.umore !== null);
@@ -135,15 +174,7 @@ export function GraficoCheckin({
     <View style={{ gap: S.s2 }}>
       <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`}>
         {[1, 2, 3, 4, 5].map((lv) => (
-          <Line
-            key={lv}
-            x1={padX}
-            y1={toY(lv)}
-            x2={w - padX}
-            y2={toY(lv)}
-            stroke={tema.lineaDecor}
-            strokeWidth={1}
-          />
+          <Line key={lv} x1={padX} y1={toY(lv)} x2={w - padX} y2={toY(lv)} stroke={tema.lineaDecor} strokeWidth={1} />
         ))}
         <Polyline points={serie('energia')} fill="none" stroke={tema.dato1} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         <Polyline points={serie('focus')} fill="none" stroke={tema.dato2} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
@@ -167,12 +198,73 @@ export function GraficoCheckin({
   );
 }
 
+export function GraficoEsperimento({
+  tema,
+  punti,
+}: {
+  tema: Tema;
+  punti: { data: Giorno; valore: number | null; fase: 'A' | 'B' }[];
+}) {
+  const validi = punti.filter((p) => p.valore !== null).map((p) => p.valore as number);
+  if (validi.length < 2) {
+    return (
+      <Text style={{ fontSize: F.nota, color: tema.testo3 }}>
+        Raccogli più misure per vedere il confronto tra le due fasi.
+      </Text>
+    );
+  }
+  const w = 310;
+  const h = 104;
+  const pad = 12;
+  const min = Math.min(...validi);
+  const max = Math.max(...validi, min + 1);
+  const n = punti.length;
+  const toX = (i: number) => pad + (n <= 1 ? 0 : (i / (n - 1)) * (w - pad * 2));
+  const toY = (v: number) => h - pad - ((v - min) / (max - min)) * (h - pad * 2);
+  const splitIdx = punti.findIndex((p) => p.fase === 'B');
+  const splitX = splitIdx > 0 ? (toX(splitIdx - 1) + toX(splitIdx)) / 2 : -1;
+
+  return (
+    <View style={{ gap: 6 }}>
+      <Svg width="100%" height={h} viewBox={`0 0 ${w} ${h}`}>
+        <Line x1={pad} y1={h - pad} x2={w - pad} y2={h - pad} stroke={tema.lineaDecor} strokeWidth={1} />
+        {splitX > 0 ? (
+          <Line x1={splitX} y1={pad} x2={splitX} y2={h - pad} stroke={tema.azioneLinea} strokeWidth={1.5} strokeDasharray="4 3" />
+        ) : null}
+        {punti.map((p, i) =>
+          p.valore !== null ? (
+            <Circle
+              key={p.data}
+              cx={toX(i)}
+              cy={toY(p.valore)}
+              r={4}
+              fill={p.fase === 'B' ? tema.azione : tema.testo3}
+            />
+          ) : null,
+        )}
+      </Svg>
+      <View style={{ flexDirection: 'row', gap: S.s4 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tema.testo3 }} />
+          <Text style={{ fontSize: F.micro, color: tema.testo2 }}>Prima (A)</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: tema.azione }} />
+          <Text style={{ fontSize: F.micro, color: tema.testo2 }}>Durante (B)</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 export function BarreAree({
   tema,
   voci,
+  unita = 'min',
 }: {
   tema: Tema;
   voci: { area: Area; minuti: number }[];
+  unita?: string;
 }) {
   const max = Math.max(1, ...voci.map((v) => v.minuti));
   return (
@@ -184,7 +276,9 @@ export function BarreAree({
           <View key={area.id} style={{ gap: 5 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <Text style={{ fontSize: F.voce, fontWeight: P.forte, color: tema.testo1 }}>{area.nome}</Text>
-              <Text style={{ fontSize: F.nota, color: tema.testo2 }}>{minuti} min</Text>
+              <Text style={{ fontSize: F.nota, color: tema.testo2 }}>
+                {minuti} {unita}
+              </Text>
             </View>
             <View style={{ height: 8, borderRadius: 4, backgroundColor: tema.superficie2, overflow: 'hidden' }}>
               <View style={{ width: `${pct}%`, height: '100%', borderRadius: 4, backgroundColor: c.tinta }} />

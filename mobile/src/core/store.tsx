@@ -1,4 +1,4 @@
-/* CONTESTO GLOBALE DELL'APP MOBILE (dati LM, navigazione a 3 porte, fogli, toast, timer). */
+/* CONTESTO GLOBALE DELL'APP MOBILE — supporta tutte le schermate e tutti i 28 fogli. */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as Haptics from 'expo-haptics';
 import type { ApiLM } from './dati/dati';
@@ -13,24 +13,53 @@ export type SubInbox = 'sistemare' | 'dafare' | 'abitudini';
 export type SubPlancia = 'riepilogo' | 'scoperte' | 'diario' | 'aree' | 'andamento' | 'scienza';
 
 export type SheetState =
+  | { tipo: 'impostazioni' }
+  | { tipo: 'aspetto' }
+  | { tipo: 'imp-timer' }
+  | { tipo: 'sessioni' }
+  | { tipo: 'musica' }
+  | { tipo: 'timer'; azioneId?: string | null; areaId?: string | null; testo?: string; cambia?: boolean }
   | { tipo: 'scheda'; id: string; isAbitudine?: boolean }
   | { tipo: 'abitudine'; id?: string }
+  | { tipo: 'da-abitudine'; id: string }
+  | { tipo: 'quando-passo'; bid: string; sid: string }
   | { tipo: 'mancata'; id: string; testo: string }
-  | { tipo: 'timer'; azioneId?: string | null; areaId?: string | null; testo?: string; cambia?: boolean }
+  | { tipo: 'voce-giornata'; k: Giorno; id: string; voceTipo: 'azione' | 'abitudine'; spuntabile?: boolean }
+  | { tipo: 'filtri' }
+  | { tipo: 'menu' }
   | { tipo: 'aree' }
   | { tipo: 'ritmo' }
-  | { tipo: 'aspetto' }
-  | { tipo: 'backup' }
-  | { tipo: 'promemoria' }
+  | { tipo: 'sonno' }
+  | { tipo: 'pasti' }
+  | { tipo: 'checkin' }
+  | { tipo: 'review' }
   | { tipo: 'lezione'; id?: string; preTesto?: string; preVerso?: 'si' | 'no'; preAreaId?: string }
+  | { tipo: 'backup' }
+  | { tipo: 'esempio' }
+  | { tipo: 'promemoria' }
+  | { tipo: 'calendari' }
+  | { tipo: 'second-brain' }
   | { tipo: 'guida' }
   | { tipo: 'diagnostica' }
-  | { tipo: 'esempio' }
   | null;
+
+export interface FiltriBacklog {
+  area: string;
+  soloInArrivo: boolean;
+  soloProgetti: boolean;
+  ordina: 'importanza' | 'scadenza' | 'recenti';
+}
+
+export interface LezDaProvare {
+  id: string;
+  testo: string;
+  areaId: string | null;
+}
 
 export interface ToastMsg {
   id: number;
   testo: string;
+  xp?: number;
   ico?: NomeSegno;
   azioneLabel?: string;
   onAzione?: () => void;
@@ -59,6 +88,11 @@ export interface LMContextValue {
   subPlancia: SubPlancia;
   giornataAncora: Giorno;
   ritualeDaAprire: string | null;
+  fuocoScelto: string | null;
+  altreAperte: boolean;
+  filtri: FiltriBacklog;
+  lezDaProvare: LezDaProvare | null;
+
   setPorta: (p: PortaId) => void;
   setSubOggi: (s: SubOggi) => void;
   setSubInbox: (s: SubInbox) => void;
@@ -66,6 +100,10 @@ export interface LMContextValue {
   setGiornataAncora: (g: Giorno) => void;
   apriRituale: (id: string) => void;
   consumaRitualeDaAprire: () => void;
+  setFuocoScelto: (id: string | null) => void;
+  toggleAltreAperte: () => void;
+  setFiltri: (patch: Partial<FiltriBacklog>) => void;
+  setLezDaProvare: (l: LezDaProvare | null) => void;
 
   // Modali / Overlay
   sheet: SheetState;
@@ -80,7 +118,10 @@ export interface LMContextValue {
 
   // Feedback
   toast: ToastMsg | null;
-  mostraToast: (testo: string, opts?: { ico?: NomeSegno; azioneLabel?: string; onAzione?: () => void; durataMs?: number }) => void;
+  mostraToast: (
+    testo: string,
+    opts?: { xp?: number; ico?: NomeSegno; azioneLabel?: string; onAzione?: () => void; durataMs?: number },
+  ) => void;
   nascondiToast: () => void;
   confirm: ConfirmState | null;
   chiediConferma: (c: ConfirmState) => void;
@@ -99,6 +140,15 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
   const [subPlancia, setSubPlancia] = useState<SubPlancia>('riepilogo');
   const [giornataAncora, setGiornataAncora] = useState<Giorno>(() => lm.todayKey());
   const [ritualeDaAprire, setRitualeDaAprire] = useState<string | null>(null);
+  const [fuocoScelto, setFuocoScelto] = useState<string | null>(null);
+  const [altreAperte, setAltreAperte] = useState(false);
+  const [filtri, setFiltriRaw] = useState<FiltriBacklog>({
+    area: 'tutte',
+    soloInArrivo: false,
+    soloProgetti: false,
+    ordina: 'importanza',
+  });
+  const [lezDaProvare, setLezDaProvare] = useState<LezDaProvare | null>(null);
 
   const [sheet, setSheet] = useState<SheetState>(null);
   const [notaRapidaAperta, setNotaRapidaAperta] = useState(false);
@@ -112,25 +162,26 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
     setTick((x) => x + 1);
   }, []);
 
-  useEffect(() => {
-    const unsub = subscribeEvent('lm:change', () => refresh());
-    return unsub;
-  }, [refresh]);
+  useEffect(() => subscribeEvent('lm:change', () => refresh()), [refresh]);
 
   const mostraToast = useCallback(
-    (testo: string, opts?: { ico?: NomeSegno; azioneLabel?: string; onAzione?: () => void; durataMs?: number }) => {
+    (
+      testo: string,
+      opts?: { xp?: number; ico?: NomeSegno; azioneLabel?: string; onAzione?: () => void; durataMs?: number },
+    ) => {
       if (toastTimer.current) clearTimeout(toastTimer.current);
       const id = ++toastSeq.current;
       setToast({
         id,
         testo,
+        xp: opts?.xp,
         ico: opts?.ico,
         azioneLabel: opts?.azioneLabel,
         onAzione: opts?.onAzione,
       });
       toastTimer.current = setTimeout(() => {
         setToast((cur) => (cur && cur.id === id ? null : cur));
-      }, opts?.durataMs ?? 3200);
+      }, opts?.durataMs ?? 3600);
     },
     [],
   );
@@ -163,7 +214,6 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
     [lm],
   );
 
-  // Battito 250ms solo quando c'e' un timer attivo
   useEffect(() => {
     if (!timerVivo) return;
     const iv = setInterval(() => {
@@ -192,6 +242,10 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
   );
 
   const apriRituale = useCallback((id: string) => {
+    if (id === 'checkin') {
+      setSheet({ tipo: 'checkin' });
+      return;
+    }
     setRitualeDaAprire(id);
     setPortaRaw('oggi');
     setSubOggi('rituali');
@@ -199,6 +253,10 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
 
   const consumaRitualeDaAprire = useCallback(() => {
     setRitualeDaAprire(null);
+  }, []);
+
+  const setFiltri = useCallback((patch: Partial<FiltriBacklog>) => {
+    setFiltriRaw((prev) => ({ ...prev, ...patch }));
   }, []);
 
   const value = useMemo<LMContextValue>(
@@ -215,6 +273,10 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
       subPlancia,
       giornataAncora,
       ritualeDaAprire,
+      fuocoScelto,
+      altreAperte,
+      filtri,
+      lezDaProvare,
       setPorta,
       setSubOggi,
       setSubInbox,
@@ -222,6 +284,10 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
       setGiornataAncora,
       apriRituale,
       consumaRitualeDaAprire,
+      setFuocoScelto,
+      toggleAltreAperte: () => setAltreAperte((v) => !v),
+      setFiltri,
+      setLezDaProvare,
       sheet,
       apriSheet: (s) => setSheet(s),
       chiudiSheet: () => setSheet(null),
@@ -252,9 +318,14 @@ export function LMProvider({ lm, children }: { lm: ApiLM; children: React.ReactN
       subPlancia,
       giornataAncora,
       ritualeDaAprire,
+      fuocoScelto,
+      altreAperte,
+      filtri,
+      lezDaProvare,
       setPorta,
       apriRituale,
       consumaRitualeDaAprire,
+      setFiltri,
       sheet,
       notaRapidaAperta,
       concentrazioneAperta,
