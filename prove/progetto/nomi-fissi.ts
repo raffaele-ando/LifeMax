@@ -10,11 +10,10 @@
    leggono i dati che ce l'hanno.
 
    node prove/progetto/nomi-fissi.ts */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 import { RAMO, SERVITO as SITO } from '../comune/dove.ts';
-let guai = 0;
-const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 const leggi = (f) => fs.readFileSync(path.join(RAMO, f), 'utf8');
 const pacco = fs.readdirSync(path.join(SITO, 'pacco')).filter((f) => f.endsWith('.js')).map((f) => leggi('sito/pacco/' + f)).join('\n');
 const ci = (testo, n) => ["'" + n + "'", '"' + n + '"', '`' + n + '`'].some((x) => testo.includes(x));

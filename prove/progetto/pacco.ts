@@ -19,17 +19,13 @@
    confronta. Costa due secondi.
 
    Si lancia con: node prove/progetto/pacco.ts   (non serve Chromium; serve vite)  */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import { execFileSync } from 'child_process';
 import { RAMO, SERVITO } from '../comune/dove.ts';
 
-let guai = 0;
-const ok = (nome, cond, det?: any) => {
-  if (!cond) guai++;
-  console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : ''));
-};
 
 /* tutti i file di una cartella, in giù, col percorso relativo */
 function elenca(dir, base?: any) {

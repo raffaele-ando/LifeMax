@@ -35,16 +35,14 @@
        alla modifica spedita
 
    node prove/calendari/google-e-outlook.ts     (CHROMIUM=/percorso/di/chrome se serve)  */
+import { orologioCheScorre } from '../comune/orologio.ts';
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const PORTA = 8795;
 const SITO = 'http://localhost:' + PORTA + '/';
-let guai = 0;
-const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d !== undefined && d !== '' ? '  → ' + d : '')); };
 
 /* L'OROLOGIO È FERMO a lunedì 23 novembre 2026, le 8 del mattino a Roma
    (ora solare, +01:00): così «oggi», «il passato» e i fusi sono gli stessi
@@ -211,14 +209,7 @@ async function microsoftLogin(route) {
 
 /* ============================================================ il browser */
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const errori = [];
 
@@ -234,14 +225,7 @@ async function microsoftLogin(route) {
     await ctx.route('https://login.microsoftonline.com/**', microsoftLogin);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errori.push(nome + ': ' + String(e).split('\n')[0]));
-    await p.addInitScript((t) => {
-      const D = Date; const base = D.now();
-      class F extends D {
-        constructor(...a) { if (!a.length) super(t + (D.now() - base)); else super(...(a as [any])); }
-        static now() { return t + (D.now() - base); }
-      }
-      (window as any).Date = F;
-    }, ADESSO);
+    await orologioCheScorre(p, ADESSO);
     await p.goto(SITO + 'index.html');
     await p.waitForTimeout(400);
     await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });

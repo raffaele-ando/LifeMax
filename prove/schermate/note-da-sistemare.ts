@@ -18,30 +18,17 @@
    quello che faceva prima» anche quando ci sono di mezzo cinque gesti.
 
    node prove/schermate/note-da-sistemare.ts                                                    */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8803;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
-let guai = 0;
-const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 const NOTE = ['Prima nota da sistemare', 'Seconda, tutta diversa', 'Terza e distinta',
   'Quarta con un testo suo', 'Quinta e ultima'];
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
 
   for (const react of [false, true]) {

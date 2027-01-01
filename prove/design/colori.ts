@@ -14,15 +14,14 @@
    `oklab(…)`, e leggerli con una regex dà zero.
 
    node prove/design/colori.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { orologioFermo } from '../comune/orologio.ts';
+import { servi } from '../comune/servi.ts';
 import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8756;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 /* le schermate, e come ci si arriva */
 const SCENE = [
@@ -217,8 +216,6 @@ const CONTRASTI = `(function () {` + AIUTI + `
   return { visti: visti, fuori: fuori, ammessi: ammessi };
 })()`;
 
-let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* ============================================================
    I CONTROLLI, NON SOLO LE PAROLE (SC 1.4.11, 2.4.7)
@@ -421,14 +418,7 @@ function statico() {
 (async () => {
   console.log('IL CODICE');
   statico();
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   let totale = 0, controlli = 0;
   const noti = new Set();
@@ -438,11 +428,7 @@ function statico() {
     for (const s of SCENE) {
       const p = await b.newPage({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true,
         colorScheme: scuro ? 'dark' : 'light' });
-      await p.addInitScript(t => {
-        const D = Date;
-        class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } }
-        (window as any).Date = F;
-      }, new Date('2026-08-18T' + (s.ora || '10:30') + ':00').getTime());
+      await orologioFermo(p, '2026-08-18T' + (s.ora || '10:30') + ':00');
       await p.goto('http://localhost:' + PORTA + '/index.html'); await pronta(p);
       await p.evaluate(v => { localStorage.clear(); if (!v) LM.seedDemo(); }, !!s.vuoto);
       if (s.prep) await p.evaluate(s.prep);

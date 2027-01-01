@@ -4,8 +4,9 @@
    linguette e un interruttore. Le regole sono in docs/design.md, «Le icone».
 
    node prove/design/icone-in-moto.ts */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import fs from 'fs';
-import http from 'http';
 import path from 'path';
 import { stripTypeScriptTypes } from 'node:module';
 import lancia from '../comune/lancia.ts';
@@ -13,8 +14,6 @@ import { RAMO } from '../comune/dove.ts';
 import { DISEGNI, disegnoFinito } from '../../strumenti/segni/disegna.ts';
 import { CORSIA, SCENE, STATI, punto } from '../../src/gesti/icone.ts';
 
-let guai = 0;
-const ok = (nome, cond, det?) => { if (!cond) guai++; console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : '')); };
 console.log('LE ICONE IN MOVIMENTO\n');
 
 /* ---------- una freccia va dove punta ---------- */
@@ -69,9 +68,7 @@ const b = await lancia(), errori = [];
 }
 
 /* ---------- l'app ---------- */
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(RAMO, 'sito', u), (e, d) => { if (e) { r.statusCode = 404; r.end(); return; } r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d); }); });
-await new Promise((r: any) => srv.listen(0, r)); const SITO = 'http://localhost:' + (srv.address() as any).port + '/';
+const srv = await servi(0, path.join(RAMO, 'sito')); const SITO = 'http://localhost:' + (srv.address() as any).port + '/';
 async function apri(opz = {}, prima = '') {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'it-IT', serviceWorkers: 'block', ...opz }), p = await c.newPage(); p.on('pageerror', (e) => errori.push(e.message));
   await p.goto(SITO); await p.waitForFunction(() => (window as any).LM); await p.evaluate((x) => { const LM = (window as any).LM; LM.seedDemo(); const s = LM.load(); s.demoChiusa = true; if (x) s.profilo.effetti = x; LM.save(); location.hash = '#/oggi'; }, prima); await p.reload(); await p.waitForSelector('.tabbar .attivo'); await p.waitForTimeout(900); return p;

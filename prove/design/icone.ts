@@ -3,6 +3,7 @@
    vero — «vedo più icone usate per cose diverse» — e tiene ferme le cinque
    regole che lo evitavano, che a mano si perdono in un pomeriggio.
    Si lancia con: node prove/design/icone.ts  (non serve né Chromium né npm) */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 import { RAMO, tuttoIlCodice } from '../comune/dove.ts';
@@ -14,11 +15,6 @@ const ico = fs.readFileSync(path.join(RAMO, 'src', 'grafica', 'icone.ts'), 'utf8
    mano diventa una prova che guarda la metà del codice dicendo «a posto». */
 const sorgenti = tuttoIlCodice();
 
-let guai = 0;
-const ok = (nome, cond, det) => {
-  if (!cond) guai++;
-  console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : ''));
-};
 
 /* Il dizionario: nome → disegno. I confini del taglio contano: sotto a PATHS
    c'è SENSO, e le sue righe hanno la stessa forma (`nome: 'testo',`). Tagliando

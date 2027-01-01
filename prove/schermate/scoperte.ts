@@ -17,25 +17,12 @@
    6. Dalla riga si parte per l'esperimento, col modulo già scritto.
 
    node prove/schermate/scoperte.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
-let fail = 0;
-const ok = (n, c, d?: any) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(8792, r));
+  const srv = await servi(8792);
   const b = await lancia();
   const p = await b.newPage({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
   const err = []; p.on('pageerror', e => err.push('' + e));

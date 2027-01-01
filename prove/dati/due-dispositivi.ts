@@ -4,14 +4,9 @@
    andare), e se quello tace per due minuti li scrive l'altro; la pausa non
    fatta torna lavoro; ogni sessione si corregge dopo.
    node prove/dati/due-dispositivi.ts   (CHROMIUM=/percorso/di/chrome se serve) */
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T={'.html':'text/html','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml'};
-(async()=>{const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(RADICE,p),(e,d)=>{if(e){r.statusCode=404;r.end('x');return;}r.setHeader('Content-Type',T[path.extname(p)]||'application/octet-stream');r.end(d);});});
-await new Promise((r: any)=>srv.listen(8853,r));
+(async()=>{const srv = await servi(8853);
 const b=await lancia();
 const err=[];
 async function disp(){const ctx=await b.newContext({viewport:{width:390,height:844},locale:'it-IT'});const p=await ctx.newPage();p.on('pageerror',e=>err.push(''+e));

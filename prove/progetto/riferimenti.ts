@@ -22,13 +22,12 @@
 
    Niente browser: è tutta lettura di file. Si lancia con:
      node prove/progetto/riferimenti.ts  */
+import { guai, ok } from '../comune/conto.ts';
 import { foglioDiStile } from '../comune/dove.ts';
 import fs from 'fs';
 import path from 'path';
 import { RAMO, SERVITO as SITO } from '../comune/dove.ts';
 
-let guai = 0;
-const ok = (nome, cond, det) => { if (!cond) guai++; console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : '')); };
 /* un percorso scritto in una prova può essere del deposito o del sito */
 const c_e = (rel) => fs.existsSync(path.join(RAMO, rel)) || fs.existsSync(path.join(SITO, rel));
 const leggi = (rel) => fs.readFileSync(path.join(RAMO, rel), 'utf8');

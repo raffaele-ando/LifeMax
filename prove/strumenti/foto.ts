@@ -10,7 +10,7 @@
    node prove/strumenti/foto.ts                          la prova: telefono, 320px, computer
    FOTO=cartella node prove/strumenti/foto.ts formati [filtro]   anche le foto
    formati: tel-chiaro tel-scuro tab-chiaro pc-chiaro pc-scuro stretto grande zoom */
-import http from 'http';
+import { servi } from '../comune/servi.ts';
 import fs from 'fs';
 import path from 'path';
 import { SERVITO as R } from '../comune/dove.ts';
@@ -18,7 +18,6 @@ import lancia from '../comune/lancia.ts';
 import SCENE from '../comune/scene-occhio.ts';
 import misura from '../comune/misura.ts';
 import apriScena from '../comune/apri-scena.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const OUT = process.env.FOTO ? path.resolve(process.env.FOTO) : '', FORM = (process.argv[2] || 'tel-chiaro,stretto,pc-chiaro').split(','), FILTRO = process.argv[3] ? new RegExp(process.argv[3]) : null;
 let guai = 0;
 const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (!c && d ? '  → ' + d : '')); };
@@ -33,9 +32,8 @@ const F = {
   /* zoom del browser al 200% su un portatile: la pagina ne vede la metà */
   zoom: { viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 }
 };
-const srv: any = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; fs.readFile(path.join(R, p), (e, d) => { if (e) { r.statusCode = 404; return r.end('x'); } r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d); }); });
 (async () => {
-  await new Promise((r: any) => srv.listen(0, r)); const SITO = 'http://localhost:' + srv.address().port + '/';
+  const srv = await servi(0, R); const SITO = 'http://localhost:' + srv.address().port + '/';
   if (OUT) fs.mkdirSync(OUT, { recursive: true }); const b = await lancia();
   for (const f of FORM) {
     const code = SCENE.filter((s) => (!FILTRO || FILTRO.test(s.n)) && (!s.solo || f.startsWith(s.solo))), esito = {};

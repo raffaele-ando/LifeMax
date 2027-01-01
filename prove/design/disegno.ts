@@ -36,16 +36,12 @@
 
    node prove/design/disegno.ts      (CHROMIUM=/percorso/di/chrome se serve)  */
 /* si divide in 2 parti (comune/parti.ts), e gira da sola la parte 1: misura i fotogrammi, e col computer carico direbbe il falso */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import { ferma } from '../comune/ferma.ts';
 import { mio, SPOSTA } from '../comune/parti.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8771 + SPOSTA;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 /* fotogrammi al secondo, CPU rallentata 6x. Sta in mezzo fra i due mondi: su quaranta
    misure l'app sana non è mai scesa sotto 59,5, e col difetto rimesso non è mai salita
    sopra 48,3. Era 45, e a computer libero il difetto ci passava sopra: la controprova
@@ -54,8 +50,6 @@ const PAVIMENTO = 54;
 /* un terzo di pixel: sotto ci sono solo gli arrotondamenti dei rettangoli,
    sopra c'e' una riga di testo che il ritaglio mangia davvero */
 const TOLL = 0.3;
-let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* ---- 1. chi si muove dentro un filtro ------------------------------- */
 function cercaMossiNeiFiltri() {
@@ -119,14 +113,7 @@ function rimettiAurora(css) {
 }
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
 
   /* `largo`: la settimana a griglia c'è solo sullo schermo largo; sul telefono

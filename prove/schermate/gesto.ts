@@ -12,26 +12,14 @@
    Perché un gesto che lascia l'app viva ma sorda si vede solo così.
 
    node prove/schermate/gesto.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { orologioFermo } from '../comune/orologio.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8758;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
-let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   /* un contesto, per potergli attaccare una sessione CDP: serve a mandare
      tocchi VERI (vedi sotto) */
@@ -42,11 +30,7 @@ const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  
   p.on('pageerror', e => errs.push('' + e));
   /* l'orologio resta fermo per avere schermate identiche: il gesto NON deve
      dipendere da Date, e se ci dipende questa prova lo scopre */
-  await p.addInitScript(t => {
-    const D = Date;
-    class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } }
-    (window as any).Date = F;
-  }, new Date('2026-08-18T10:30:00').getTime());
+  await orologioFermo(p, '2026-08-18T10:30:00');
   await p.goto('http://localhost:' + PORTA + '/index.html'); await p.waitForTimeout(400);
   await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });
 

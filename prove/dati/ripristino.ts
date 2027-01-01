@@ -6,16 +6,10 @@
    rimandava su il vuoto. Qui si pretende che il ripristino arrivi ovunque, e
    resti, da qualunque parte si faccia, anche con un backup dal cloud.
    node prove/dati/ripristino.ts   (CHROMIUM=/percorso/di/chrome se serve) */
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 (async () => {
-  const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => { if (e) { r.statusCode = 404; r.end('x'); return; } r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d); }); });
-  await new Promise((r: any) => srv.listen(8854, r));
+  const srv = await servi(8854);
   const b = await lancia();
   const err = []; let guai = 0;
   const ok = (n, c, d?: any) => { if (!c) guai++; console.log((c ? '  ok  ' : '  KO  ') + n + (d ? '  → ' + d : '')); };

@@ -11,16 +11,11 @@
      · un interruttore, toccato, cambia.
 
    node prove/schermate/scelte.ts */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import { apriCon, ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8797;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
-let guai = 0;
-const ok = (n: string, c: any, d?: string) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* dove ci sono scelte, e come ci si arriva */
 const preme = (sel: string) => `{ const e = document.querySelector('${sel}'); if (e) e.click(); }`;
@@ -52,11 +47,7 @@ const LEGGI = `(() => [...document.querySelectorAll('.segmenti button, .segmenti
 }))()`;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url!.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => { if (e) { r.statusCode = 404; r.end('x'); return; } r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d); });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia(), ctx = await b.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
   const conta = { linguetta: 0, pastiglia: 0, interruttore: 0 }, errori: string[] = [];
   for (const [nome, via, passi] of POSTI) {

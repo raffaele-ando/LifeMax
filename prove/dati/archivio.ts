@@ -8,17 +8,15 @@
    codice: chi toglie righe dallo stato deve farlo passando da save().
 
    node prove/dati/archivio.ts */
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { SERVITO as R } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 let guai = 0;
 const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (!c && d ? '  → ' + d : '')); };
 (async () => {
-  const srv: any = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html'; fs.readFile(path.join(R, u), (e, d) => { if (e) { r.statusCode = 404; return r.end('x'); } r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d); }); });
-  await new Promise((r: any) => srv.listen(0, r));
+  const srv = await servi(0, R);
   const b = await lancia(), c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   await c.route(/firestore|firebase|gstatic|\/api\//, (r) => r.abort());
   const p = await c.newPage(), err = []; p.on('pageerror', (e) => err.push(String(e)));

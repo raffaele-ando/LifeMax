@@ -33,16 +33,10 @@
    7. e quello che arriva dall'altro dispositivo si aggiunge
 
    node prove/cloud/firebase-finto.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const PORTA = 8831;
-let guai = 0;
-const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 /* ---------- il Firebase finto ----------
    Tre moduli, gli stessi nomi di quelli veri, e una plancia di comando su
@@ -147,14 +141,7 @@ export function onSnapshot(ref, suDati, suErrore) {
 `;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 } });
   /* le tre librerie di Firebase non arrivano dalla rete: le serviamo noi */

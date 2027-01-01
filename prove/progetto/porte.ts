@@ -9,12 +9,11 @@
    dividono ne hanno una per parte (`SPOSTA`, in `comune/parti.ts`).
 
    node prove/progetto/porte.ts */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 
 const QUI = path.join(import.meta.dirname, '..');
-let guai = 0;
-const ok = (n: string, c: boolean, d?: string) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 const di = new Map<number, string>(), doppie: string[] = [], senza: string[] = [];
 let prove = 0;
@@ -28,8 +27,8 @@ for (const c of fs.readdirSync(QUI, { withFileTypes: true })) {
     const chi = c.name + '/' + f, src = fs.readFileSync(path.join(QUI, c.name, f), 'utf8');
     const parti = +(/si divide in (\d+) parti/.exec(src) || [0, 1])[1];
     const cento = [...src.matchAll(/\.accendi\((\d+)/g)].map((m) => +m[1]);
-    const una = [...src.matchAll(/(?:\bPORTA\w*[^;\n]{0,40}?[= ]|\.listen\()(\d{4,5})\b/g)].map((m) => +m[1]);
-    if (/\.listen\(|\.accendi\(/.test(src)) { prove++; if (!cento.length && !una.length && !/listen\(0/.test(src)) senza.push(chi); }
+    const una = [...src.matchAll(/(?:\bPORTA\w*[^;\n]{0,40}?[= ]|\.listen\(|\bservi\()(\d{4,5})\b/g)].map((m) => +m[1]);
+    if (/\.listen\(|\.accendi\(|\bservi\(/.test(src)) { prove++; if (!cento.length && !una.length && !/(listen|servi)\(0/.test(src)) senza.push(chi); }
     for (let k = 0; k < parti; k++) {
       const s = k ? 2000 + 1000 * (k % 20) : 0;
       cento.forEach((p) => { for (let i = 0; i < 100; i++) prendi(p + s + i, chi); });

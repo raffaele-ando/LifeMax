@@ -25,14 +25,11 @@
    ritaglio — più lo schiacciamento che fa il browser sugli elementi piccoli.
    Un numero grosso non è una diagnosi: prima di scrivere «incoerente» si va a
    vedere da dove viene. */
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
 const PORTA = 8781;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 /* Il Design lab sta fuori: sono dieci interfacce diverse per scelta, e
    contarle qui vorrebbe dire chiamare «incoerenza» proprio la cosa che quella
    schermata esiste per mostrare. Prima ci stava dentro e faceva il 70% del
@@ -149,14 +146,7 @@ const RILEVA = `(function () {
 })()`;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
 
   const conto = { testo: new Map(), raggi: new Map(), ombre: new Map(), colori: new Map(), sfondi: new Map() };

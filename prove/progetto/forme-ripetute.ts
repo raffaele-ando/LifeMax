@@ -15,15 +15,11 @@
    si aggiunge al pezzo.
 
    Si lancia con: node prove/progetto/forme-ripetute.ts   (solo Node, niente browser)  */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 import { RAMO } from '../comune/dove.ts';
 
-let guai = 0;
-const ok = (nome, cond, det?: any) => {
-  if (!cond) guai++;
-  console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : ''));
-};
 
 /* la forma: quale tag, con quale classe, e chi la scrive al posto tuo */
 const FORME: { tag: RegExp; classe: string; usa: string; dentro?: string }[] = [

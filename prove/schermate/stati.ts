@@ -28,18 +28,14 @@
 
    node prove/schermate/stati.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
 /* si divide in 4 parti (comune/parti.ts) */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import { almeno, mio, SPOSTA } from '../comune/parti.ts';
 import { apriCon, ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const PORTA = 8828 + SPOSTA;
-let guai = 0;
-const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 const SCENE = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'comune', 'scene.json'), 'utf8'));
 
@@ -127,14 +123,7 @@ const CONTROLLA = `(function (stato) {
 })`;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
 
   const tot = { contorni: new Map(), ombre: new Map(), rettangoli: new Map() };

@@ -23,27 +23,15 @@
      · e prima di toccare qualcosa si mette da parte una copia.
 
    Si lancia con: node prove/dati/esporta-importa.ts   (CHROMIUM=… se serve) */
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8843;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
 
 let guai = 0;
 const ok = (nome, cond, det?: any) => { if (!cond) guai++; console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : '')); };
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const p = await b.newPage({ viewport: { width: 390, height: 900 } });
   p.on('pageerror', (e) => { guai++; console.log('  KO  errore in pagina  → ' + e); });

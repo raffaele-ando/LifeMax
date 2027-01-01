@@ -24,6 +24,7 @@
     8. scollegare ritira il permesso e cancella i dati della sentinella
 
    node prove/calendari/server.ts     (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai, ok } from '../comune/conto.ts';
 import lancia from '../comune/lancia.ts';
 import http from 'http';
 import fs from 'fs';
@@ -34,8 +35,6 @@ const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', 
 const PORTA = 8861;
 const SITO = 'http://localhost:' + PORTA;
 const UID = 'utente-prova';
-let guai = 0;
-const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d !== undefined && d !== '' ? '  → ' + d : '')); };
 const aspetta = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* il Firebase finto: c'è già un utente, e il suo gettone lo firma la prova */

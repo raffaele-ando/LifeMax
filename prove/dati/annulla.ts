@@ -17,26 +17,18 @@
    cose rientrano, e che i punti restino dodici e fuori dal salvataggio.
 
    node prove/dati/annulla.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { orologioCheScorre } from '../comune/orologio.ts';
+import { guai as fail, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T={'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml'};
-let fail=0;const ok=(n,c,d?: any)=>{if(!c)fail++;console.log('  '+(c?'ok  ':'KO  ')+n+(d?'  → '+d:''));};
-(async()=>{const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(RADICE,p),(e,d)=>{if(e){r.statusCode=404;r.end('x');return;}r.setHeader('Content-Type',T[path.extname(p)]||'application/octet-stream');r.end(d);});});
-await new Promise((r: any)=>srv.listen(8753,r));
+(async()=>{const srv = await servi(8753);
 const b=await lancia();
 const p=await b.newPage({viewport:{width:390,height:900},hasTouch:true,isMobile:true});
 const err=[];p.on('pageerror',e=>err.push(''+e));
 /* orologio fermo sul giorno, ma che scorre: con un istante identico per tutto
    i cambiamenti si sovrappongono in un unico punto e la prova misurerebbe un
    artefatto suo, non l'app */
-await p.addInitScript(t=>{const D=Date;const base=D.now();
-  class F extends D{constructor(...a){if(!a.length)super(t+(D.now()-base));else super(...(a as [any]));}
-    static now(){return t+(D.now()-base);}}
-  (window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
+await orologioCheScorre(p, '2026-08-18T10:30:00');
 await p.goto('http://localhost:8753/index.html');await p.waitForTimeout(400);
 await p.evaluate(()=>{localStorage.clear();LM.seedDemo();});await p.reload();await p.waitForTimeout(800);
 

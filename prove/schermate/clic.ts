@@ -5,13 +5,10 @@
    prende molta di più, sopra c'è qualcosa di invisibile che ruba i clic.
    Nata per un bug vero: una regola cancellata per sbaglio aveva reso l'area
    sensibile di una casella grande quanto tutta la card. */
+import { orologioFermo } from '../comune/orologio.ts';
+import { servi } from '../comune/servi.ts';
 import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webmanifest':'application/manifest+json'};
 const PAGINE=['oggi','giornata','inbox','rituali','plancia','esperimenti','scienza'];
 let fail=0;const ok=(n,c,x)=>{console.log((c?'  ok   ':'  BUG  ')+n+(x?'  → '+x:''));if(!c)fail++;};
 const SONDA=`(() => {
@@ -68,12 +65,11 @@ const COPERTI=`(() => {
     return eti(e)+' ['+nome(e)+'] → al suo posto risponde '+nome(t);
   }).filter(Boolean);
 })()`;
-(async()=>{const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]);if(p==='/')p='/index.html';fs.readFile(path.join(RADICE,p),(e,d)=>{if(e){r.statusCode=404;r.end('x');return;}r.setHeader('Content-Type',T[path.extname(p)]||'application/octet-stream');r.end(d);});});
-await new Promise((r: any)=>srv.listen(8561,r));const b=await lancia();
+(async()=>{const srv = await servi(8561);const b=await lancia();
 const guai=[], coperti=[];
 for (const [w,h,tocco] of [[390,844,true],[768,1024,true],[1440,1000,false]]) {
   const p: any=await b.newPage({ viewport: { width: w, height: h },hasTouch:tocco,isMobile:tocco} as any);
-  await p.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
+  await orologioFermo(p, '2026-08-18T10:30:00');
   await p.goto('http://localhost:8561/index.html');await ferma(p);
   await p.evaluate(()=>{LM.seedDemo();});
   const dove=(tocco?'tocco':'mouse');
@@ -165,7 +161,7 @@ const SCENE_PREMUTO: any=[
 ];
 {
   const pp: any=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  await pp.addInitScript(t=>{const D=Date;class F extends D{constructor(...a){if(!a.length)super(t);else super(...(a as [any]));}static now(){return t;}}(window as any).Date = F;}, new Date('2026-08-18T10:30:00').getTime());
+  await orologioFermo(pp, '2026-08-18T10:30:00');
   await pp.goto('http://localhost:8561/index.html');await ferma(pp);
   const senza=new Map();
   for (const [nome,vai,tab,poi] of SCENE_PREMUTO) {

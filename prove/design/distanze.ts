@@ -23,15 +23,11 @@
    il campo è inline e viene saltato: quelle non sono distanze vere.
 
    node prove/design/distanze.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import { ferma } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8757;
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const SCALA = [0, 4, 8, 12, 16, 24, 32, 40, 48];
 const TOLL = 1.5;              /* i bordi da 1px e le altezze frazionarie */
 const LARGHEZZE = [320, 390, 744, 1280];
@@ -164,19 +160,10 @@ const MISURA = `(function () {
     scroll: { w: document.documentElement.scrollWidth, vp: innerWidth } };
 })()`;
 
-let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 const sullaScala = g => SCALA.some(v => Math.abs(g - v) <= TOLL);
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const fuori = new Map(), gruppiRotti = new Map(), sborda = [], giunti = new Map();
   let misurati = 0;

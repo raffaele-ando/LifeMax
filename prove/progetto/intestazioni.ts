@@ -22,6 +22,7 @@
    cambiare.
 
    Si lancia con: node prove/progetto/intestazioni.ts   (solo Node, niente browser)  */
+import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';
 import { SERVITO as RADICE } from '../comune/dove.ts';
@@ -31,11 +32,6 @@ import { SERVITO as RADICE } from '../comune/dove.ts';
    esattamente il caso in cui questa prova serve. */
 const VIA = path.join(RADICE, '_headers');
 
-let guai = 0;
-const ok = (nome, cond, det) => {
-  if (!cond) guai++;
-  console.log('  ' + (cond ? 'ok  ' : 'KO  ') + nome + (det ? '  → ' + det : ''));
-};
 
 if (!fs.existsSync(VIA)) {
   console.log('  --  non c’è nessun _headers: niente da controllare');

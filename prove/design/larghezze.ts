@@ -18,17 +18,11 @@
    decorazione senza eventi del puntatore, e quello che è fissato al riquadro.
 
    node prove/design/larghezze.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai as fail, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
-import fs from 'fs';
-import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const LARGHEZZE = [320, 360, 390, 412, 768, 810, 834, 1024, 1180, 1280];
 const VIE = ['oggi', 'giornata', 'rituali', 'inbox', 'plancia', 'esperimenti', 'scienza'];
-let fail = 0;
-const ok = (n, c, d) => { if (!c) fail++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 
 const CHI_SPORGE = `(() => {
   const largo = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
@@ -53,14 +47,7 @@ const CHI_SPORGE = `(() => {
 })()`;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(8768, r));
+  const srv = await servi(8768);
   const b = await lancia();
 
   console.log('LA PAGINA NON È MAI PIÙ LARGA DELLA FINESTRA');

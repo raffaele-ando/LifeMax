@@ -19,6 +19,7 @@
    I «dispositivi» sono contesti separati di Chromium, ognuno coi suoi dati,
    e ognuno col suo orologio spostabile (`skew`, e `avanti()` per far
    passare i giorni). */
+import { servi } from './servi.ts';
 import { SPIA } from './ferma.ts';
 import chiuso from './chiuso.ts';
 import http from 'http';
@@ -27,7 +28,7 @@ import path from 'path';
 import os from 'os';
 import { spawn } from 'child_process';
 import { chromium, devices } from 'playwright';
-import { RAMO, SERVITO } from './dove.ts';
+import { RAMO } from './dove.ts';
 
 const ATTREZZI = process.env.LIFEMAX_EMULATORE || path.join(RAMO, 'prove', '.emulatore');
 const FB = path.join(ATTREZZI, 'node_modules', 'firebase');
@@ -95,21 +96,6 @@ async function accendi(base) {
     setTimeout(() => { try { figlio.kill('SIGKILL'); } catch (e) { /* già via */ } r(); }, 8000);
   });
   return { P, dir, spegni, regole: fs.readFileSync(path.join(RAMO, 'firestore.rules'), 'utf8') };
-}
-
-const TIPI = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
-function servi(porta, radice?: any) {
-  return new Promise((ok) => {
-    const srv = http.createServer((q, r) => {
-      let p = decodeURIComponent(q.url.split('?')[0]);
-      if (p === '/') p = '/index.html';
-      fs.readFile(path.join(radice || process.env.LIFEMAX_SITO || SERVITO, p), (e, d) => {
-        if (e) { r.statusCode = 404; r.end('x'); return; }
-        r.setHeader('Content-Type', TIPI[path.extname(p)] || 'application/octet-stream'); r.end(d);
-      });
-    });
-    srv.listen(porta, () => ok(srv));
-  });
 }
 
 /* le tre librerie di Firebase arrivano da qui, avvolte quel tanto che serve

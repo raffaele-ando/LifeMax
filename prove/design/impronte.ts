@@ -29,16 +29,14 @@
    node prove/design/impronte.ts              tutto
    node prove/design/impronte.ts inbox        una sola
    node prove/design/impronte.ts --aggiorna   riscrive le impronte                */
+import { orologioFermo } from '../comune/orologio.ts';
+import { servi } from '../comune/servi.ts';
 import { ferma, pronta } from '../comune/ferma.ts';
 import lancia from '../comune/lancia.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { chromium } from 'playwright';
-import { SERVITO as RADICE } from '../comune/dove.ts';
 const PORTA = 8799;
 const ALBO = path.join(import.meta.dirname, 'impronte.json');
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
 
 let guai = 0;
 const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
@@ -317,25 +315,14 @@ function confronta(nome, prima, adesso) {
 }
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let u = decodeURIComponent(q.url.split('?')[0]); if (u === '/') u = '/index.html';
-    fs.readFile(path.join(RADICE, u), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(u)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, hasTouch: true, isMobile: true });
   const p = await ctx.newPage();
   const err = []; p.on('pageerror', (e) => err.push('' + e));
   /* l'orologio fermo: due giri a due ore diverse sono due giornate diverse,
      e la differenza non sarebbe del markup */
-  await p.addInitScript((t) => {
-    const D = Date;
-    class F extends D { constructor(...a) { if (!a.length) super(t); else super(...(a as [any])); } static now() { return t; } }
-    (window as any).Date = F;
-  }, new Date('2026-08-18T10:30:00').getTime());
+  await orologioFermo(p, '2026-08-18T10:30:00');
 
   await p.goto('http://localhost:' + PORTA + '/index.html'); await pronta(p);
   await p.evaluate(() => { localStorage.clear(); LM.seedDemo(); });

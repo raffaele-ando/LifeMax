@@ -14,17 +14,14 @@
    dove passa il bordo, e confronta con le costanti di strumenti/segni/apple.ts.
 
    node prove/design/angoli.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+import { guai, ok } from '../comune/conto.ts';
+import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
 import { foglioDiStile } from '../comune/dove.ts';
-import http from 'http';
 import fs from 'fs';
 import path from 'path';
-import { chromium } from 'playwright';
 import { SERVITO as RADICE, RAMO } from '../comune/dove.ts';
-const T = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const PORTA = 8772;
-let guai = 0;
-const ok = (n, c, d) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d ? '  → ' + d : '')); };
 const DPR = 6;
 
 /* il contorno di una forma dipinta scura su chiaro, riga per riga, nell'angolo
@@ -56,14 +53,7 @@ const CONTORNO = `(function (b64, R, dritto) {
 })`;
 
 (async () => {
-  const srv = http.createServer((q, r) => {
-    let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
-    fs.readFile(path.join(RADICE, p), (e, d) => {
-      if (e) { r.statusCode = 404; r.end('x'); return; }
-      r.setHeader('Content-Type', T[path.extname(p)] || 'application/octet-stream'); r.end(d);
-    });
-  });
-  await new Promise((r: any) => srv.listen(PORTA, r));
+  const srv = await servi(PORTA);
   const b = await lancia();
   const A = await import('../../strumenti/segni/apple.ts');
 

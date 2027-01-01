@@ -30,11 +30,10 @@
    13. il cron risveglia le sentinelle senza sveglia
 
    node prove/calendari/sentinella.ts  */
+import { guai, ok } from '../comune/conto.ts';
 import crypto from 'crypto';
 import { mondo } from '../comune/sentinella-finta.ts';
 
-let guai = 0;
-const ok = (n, c, d?: any) => { if (!c) guai++; console.log('  ' + (c ? 'ok  ' : 'KO  ') + n + (d !== undefined && d !== '' ? '  → ' + d : '')); };
 const SITO = 'https://lifemax.theproject.world';
 const GIORNO = 86400000;
 
