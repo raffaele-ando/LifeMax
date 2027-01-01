@@ -31,3 +31,7 @@ scratchpad/
 # di firebase-tools, si installa una volta sulla macchina che fa le prove con
 # `npm i --prefix prove/.emulatore firebase-tools@15 firebase@12.16.0`.
 prove/.emulatore
+
+# LE MAPPE DEL CODICE. Le scrive il build, servono a chi cerca un errore e si rifanno
+# costruendo dallo stesso commit. Nella repo pesavano un megabyte a pubblicazione.
+sito/pacco/*.map

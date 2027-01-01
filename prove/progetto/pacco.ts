@@ -55,7 +55,11 @@ try {
     process.exit(0);
   }
 
-  const nuovi = elenca(fresco).sort();
+  /* LE MAPPE DEL CODICE NON C'ENTRANO: il build le scrive, ma non stanno nella repo (un
+     megabyte a pubblicazione) e in rete non vanno. Servono a chi cerca un errore, e per una
+     versione vecchia si rifanno costruendo da quel commit. */
+  const senzaMappe = (f) => !/\.map$/.test(f);
+  const nuovi = elenca(fresco).filter(senzaMappe).sort();
 
   /* 1. gli stessi file, con gli stessi nomi. Il nome porta dentro
         l'impronta del contenuto: un nome che combacia è un contenuto che
@@ -67,26 +71,18 @@ try {
       : nuovi.length + ' file');
   /* gli avanzi: `sito/` la scrive solo il build, quindi quello che non esce adesso è
      roba di ieri — o un file messo lì a mano, che andrebbe in rete */
-  const avanzi = elenca(SERVITO).filter((f) => !nuovi.includes(f));
+  const avanzi = elenca(SERVITO).filter((f) => senzaMappe(f) && !nuovi.includes(f));
   ok('e non restano pezzi di build vecchi', avanzi.length === 0,
     avanzi.slice(0, 6).join(', ') || 'nessuno');
 
-  /* LE MAPPE NON SI CONFRONTANO, e non è una scorciatoia: dentro a una
-     `.js.map` i percorsi dei sorgenti sono RELATIVI alla cartella d'uscita,
-     e questa prova costruisce in una cartella temporanea. Le mappe sono
-     quindi diverse per costruzione, e dire «diverse» sarebbe dire una cosa
-     falsa a ogni giro — cioè addestrare chi legge a passarci sopra.
-     Quello che conta è nei file veri: se il codice è lo stesso, la mappa lo
-     è pure, perché il nome del file porta dentro l'impronta del codice. */
-  const daGuardare = nuovi.filter((f) => !/\.map$/.test(f));
-  const diversi = daGuardare.filter((f) => {
+  const diversi = nuovi.filter((f) => {
     const a = path.join(fresco, f), b = path.join(SERVITO, f);
     if (!fs.existsSync(b)) return false;
     return !fs.readFileSync(a).equals(fs.readFileSync(b));
   });
   ok('e ha dentro esattamente quello che uscirebbe adesso', diversi.length === 0,
     diversi.length ? diversi.slice(0, 5).join(', ') + ' — `npm run build:nuovo`'
-      : daGuardare.length + ' file, byte per byte');
+      : nuovi.length + ' file, byte per byte');
 
   console.log('\nQUELLO CHE NON DEVE FINIRE NEL PEZZO PRINCIPALE');
   const pacco = path.join(fresco, 'pacco');
