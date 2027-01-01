@@ -7,7 +7,7 @@ import { LM } from '../../dati/dati';
 import type { VoceDiario } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
 import { IlloDiario, IlloLente } from '../../grafica/Illustrazioni';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SegnoArea } from '../../componenti/aree';
 import { Vuoto } from '../../componenti/Vuoto';
 import { usaCambioNativo } from '../../componenti/nativo';

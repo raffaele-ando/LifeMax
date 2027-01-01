@@ -1,6 +1,6 @@
 /* TOCCHI GRANDI — pochi elementi, molto grandi. Pulsanti da
    56 px, testi larghi, il resto dietro un pulsante «Mostra». */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { C, perc } from '../contenuto';
 import type { Interfaccia } from '../contenuto';
 

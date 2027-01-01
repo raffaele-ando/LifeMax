@@ -3,7 +3,7 @@
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
 import { presa } from '../../tipi/presa';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SegnoArea } from '../../componenti/aree';
 import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';

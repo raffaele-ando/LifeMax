@@ -2,7 +2,7 @@
 import { segnoNoto } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { LineaPiccola, fmtNum } from '../../grafica/Grafici';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { areeAttive } from '../../app/aree';
 
 export function Aree() {

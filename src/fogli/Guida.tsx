@@ -1,7 +1,7 @@
 /* PRIMI PASSI — cosa fa l'app, in tre passaggi e poi il resto. */
 import type { NomeSegno } from '../grafica/icone';
 import type { ReactNode } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 
 function Voce({ ico, tit, testo }: { ico: NomeSegno; tit: string; testo: ReactNode }) {
   return (

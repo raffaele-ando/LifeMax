@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import { giorno as comeGiorno } from '../../tipi/stato';
 import type { Giorno } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { etichettaGiorno } from '../../app/tempo';

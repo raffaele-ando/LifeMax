@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
 import { abilitaTrascina } from '../../gesti/trascina';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { usaAdesso } from '../../componenti/usaAdesso';
 import { areaById } from '../../app/aree';
 import { schermo } from '../../app/stato';

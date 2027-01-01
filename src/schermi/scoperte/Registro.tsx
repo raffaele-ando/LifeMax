@@ -19,7 +19,8 @@ import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
 import type { Lezione, Verso } from '../../tipi/stato';
 import { IlloFlask } from '../../grafica/Illustrazioni';
-import { Etichetta, Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
+import { Etichetta } from '../../componenti/Testa';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { Vuoto } from '../../componenti/Vuoto';
@@ -32,7 +33,7 @@ const VERSI: Record<Verso, { ico: NomeSegno; eti: string }> = {
   si: { ico: 'funziona', eti: 'Funziona' }, no: { ico: 'nonFunziona', eti: 'Non funziona' }
 };
 
-export function apriLezione(id: string): void {
+function apriLezione(id: string): void {
   if (!LM.trovaLezione(id)) return;
   apriFoglio('Scoperta', 'lezione', { id }, false, { nome: 'Scoperta', apri: () => { apriLezione(id); } });
 }

@@ -280,7 +280,7 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 }
 @media (min-width: 700px) {
   /* dentro la colonna unica nessuno ha una larghezza sua: tutti la riempiono */
-  #vista .sm-uno, #vista .focus-altre, #vista .spina, #vista .fuoco-poi, #vista .casa-sez, #vista .focus-scena > * { max-width: none; }
+  #vista .sm-uno, #vista .focus-altre, #vista .spina, #vista .casa-sez, #vista .focus-scena > * { max-width: none; }
   #vista > .casa, #vista > .prof-testa, #vista > .prof-numeri, #vista > .prof-righe { max-width: 680px; margin-left: auto; margin-right: auto; }
   #vista .testa-porta { max-width: 680px; margin-left: auto; margin-right: auto; }
 }
@@ -316,7 +316,7 @@ input.campo-velato, .q-chip-data input.campo-velato, input.sc-nascosta.campo-vel
 .orizz-eti { text-transform: none; }
 
 /* Andamento › Per area: i nomi interi */
-.bil-riga .nome, .bil-nome, .area-nome { white-space: normal; overflow: visible; text-overflow: clip; }
+.bil-riga .nome, .bil-nome { white-space: normal; overflow: visible; text-overflow: clip; }
 /* Per area: sempre su due righe (nome e numero sopra, barra sotto), così il
    nome non si tronca mai, a nessuna larghezza */
 .bil-riga { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--s1); }
@@ -459,16 +459,4 @@ textarea { resize: none; field-sizing: content; max-height: 40vh; }
 /* sullo schermo scuro del timer il tasto secondario è un vetro chiaro, non un lilla che abbaglia */
 .concentra .btn-tinta { background: var(--timer-tasto-hover); color: var(--timer-testo-1); border: 1px solid var(--timer-tasto-hover); }
 .concentra .btn-tinta .ico { color: var(--timer-testo-1); }
-/* --- primo avvio: istruzioni sotto ogni titolo, passo scritto, colonna misurata --- */
-.ob-sotto { margin: var(--s0) 0 var(--s4); font-size: var(--f-voce); line-height: var(--i-testo); color: var(--inchiostro-2); }
-.ob-esempio { margin: var(--s4) 0 0; font-size: var(--f-voce); color: var(--inchiostro-2); }
-.ob-esempio .sp-link { font-size: var(--f-voce); }
-.passi-punti { align-items: center; }
-.passi-punti small { margin-left: var(--s2); font-size: var(--f-nota); color: var(--inchiostro-2); font-variant-numeric: tabular-nums; }
-.ob-step .campo .campo-nota { font-weight: var(--peso-testo); color: var(--inchiostro-muto); margin-left: var(--s1); }
 /* su tablet il modulo non si allarga a tutto lo schermo */
-@media (max-width: 1023px) {
-  .ob-step > .passi-punti, .ob-step > .card { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }
-}
-.ob-step > .card { max-width: 560px; }
-.ob-step > .passi-punti, .ob-step > .card { width: 100%; max-width: 560px; margin-left: auto; margin-right: auto; }

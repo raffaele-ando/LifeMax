@@ -1,6 +1,7 @@
 /* PERCHÉ L'APP È FATTA COSÌ — la più semplice di tutte: si legge e basta,
    nessun comando. Serve a rodare il metodo prima delle schermate difficili. */
-import { Segno, Testa } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
+import { Testa } from '../componenti/Testa';
 import { PRINCIPI } from '../app/viste/scienza';
 import type { Principio } from '../app/viste/scienza';
 

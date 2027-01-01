@@ -26,7 +26,7 @@
      titolo di pagina  29/800        titolo di sezione 17/750
      corpo             13.5/450      secondario        12.5/450 inchiostro-2
      etichetta         11/800 maiuscoletto, lettere spaziate */
-.card h2, .exp-testa h2, .sheet-testa h2, .ob-step h2 {
+.card h2, .exp-testa h2, .sheet-testa h2 {
   font-size: var(--f-titolo); font-weight: var(--peso-titolo); letter-spacing: var(--l-titolo);
 }
 .card h2 { margin-bottom: var(--s1); display: flex; align-items: center; gap: var(--s2); }
@@ -62,7 +62,7 @@
    restavano quattordici, tutte dentro <span> che non erano nell'elenco —
    e l'elenco sarebbe invecchiato al primo nome nuovo. */
 body { text-wrap: pretty; }
-h1, h2, h3, .lista-tit, .card-tit, .topbar h1 { text-wrap: balance; }
+h1, h2, h3, .lista-tit, .topbar h1 { text-wrap: balance; }
 /* La misura. `ch` è la larghezza dello zero, che è più largo della lettera
    media. Quanto più largo dipende dal font, quindi il numero si è trovato
    misurando invece che a occhio, due volte: 64ch tenevano 84 caratteri e 58
@@ -77,7 +77,7 @@ p, .sotto, .imp-nota, .lista-nota, .diario-testo, .lista-sub { max-width: 52ch; 
    l'unico peso fuori sistema rimasto. */
 b, strong { font-weight: var(--peso-titolo); }
 
-.sotto, .imp-nota, .riga-inbox .quando, .eroe2-sub, .strip-sotto, .topbar .sottotitolo {
+.sotto, .imp-nota, .topbar .sottotitolo {
   font-size: var(--f-voce); color: var(--inchiostro-2);
 }
 
@@ -192,7 +192,6 @@ b, strong { font-weight: var(--peso-titolo); }
   background: var(--superficie-1); color: var(--inchiostro-2);
   border: 1px solid var(--bordo); box-shadow: var(--e1);
 }
-.chip .pallino { width: 8px; height: 8px; border-radius: var(--r-tondo); display: inline-block; flex: none; }
 .chip b { color: var(--inchiostro-1); font-variant-numeric: tabular-nums; }
 
 /* input */

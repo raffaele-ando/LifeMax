@@ -1,7 +1,7 @@
 /* SCURO — fondo scuro, superfici sollevate, un accento solo.
    Stessa struttura di sempre, meno luce addosso. */
 import { Fragment } from 'react';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Marchio } from '../../grafica/Marchi';
 import { C, perc } from '../contenuto';
 import type { Interfaccia, DaFare } from '../contenuto';

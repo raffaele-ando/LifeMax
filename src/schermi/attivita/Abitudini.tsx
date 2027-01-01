@@ -9,7 +9,7 @@ import { LM } from '../../dati/dati';
 import { ora as comeOra } from '../../tipi/stato';
 import type { Abitudine, Giorno, GiornoSettimana, Stato } from '../../tipi/stato';
 import { IlloSettimana } from '../../grafica/Illustrazioni';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SceltaArea } from '../../componenti/aree';
 import { Giorni, TUTTI_I_GIORNI } from '../../componenti/Giorni';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';

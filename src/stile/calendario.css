@@ -3,7 +3,6 @@
    ============================================================ */
 .drop-attivo { background: none !important; box-shadow: none !important; }
 .wk-col.drop-attivo { background: color-mix(in srgb, var(--accento) 10%, transparent) !important; }
-.me-cella.drop-attivo { background: color-mix(in srgb, var(--accento) 16%, var(--superficie-1)) !important; }
 .sto-prendendo { opacity: .35 !important; transform: none !important; box-shadow: none !important; }
 .trasc-guida {
   position: absolute; left: 4px; right: 4px; height: 30px; border: 0; z-index: 6; pointer-events: none;
@@ -327,7 +326,7 @@ button.gr-val:active, .gr .gr-val:active { opacity: .6; }
 }
 .sheet .lista .lista-riga, .rit-corpo .lista .lista-riga { background: none; box-shadow: none; border-radius: 0; min-height: 52px; }
 .sheet .lista > * + *, .rit-corpo .lista > * + * { border-top: 1px solid var(--bordo); }
-.sheet .lista-eti, .sheet .imp-eti, .sheet label.campo, .rit-corpo .lista-eti, .rit-corpo label.campo, .sheet .sc-sez, .sheet .etichetta {
+.sheet .lista-eti, .sheet .imp-eti, .sheet label.campo, .rit-corpo .lista-eti, .rit-corpo label.campo, .sheet .etichetta {
   font-size: var(--f-voce); font-weight: var(--peso-titolo); color: var(--inchiostro-2); text-transform: none; letter-spacing: 0; margin: var(--s5) var(--s1) var(--s2);
 }
 .sheet .lista-eti > .ico, .sheet .imp-eti > .ico, .rit-corpo .lista-eti > .ico, .sheet label.campo > .ico { display: none; }
@@ -343,7 +342,7 @@ button.gr-val:active, .gr .gr-val:active { opacity: .6; }
 .sheet textarea:focus, .sheet input:focus, .rit-corpo textarea:focus, .rit-corpo input:focus { background: var(--superficie-1); }
 /* «Elimina», «Cancella tutti i dati»: neutri, col cestino. La ruggine sta
    nella domanda che segue, non sul tasto che la apre */
-.sheet .sc-pericolo, .sheet .imp-pericolo { color: var(--inchiostro-1); }
+.sheet .sc-pericolo { color: var(--inchiostro-1); }
 .ig-ed .ig-fatto { width: 100%; margin-bottom: var(--s1); }
 .ig-azioni { margin-top: var(--s5); }
 .ig-azioni .gr-riga + .gr-riga { border-top: 1px solid var(--bordo); }

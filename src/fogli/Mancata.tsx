@@ -11,7 +11,7 @@
    fatto, non chiedergli conto di quello che manca. */
 import { Pastiglia, Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import { Etichetta } from '../componenti/componenti';
+import { Etichetta } from '../componenti/Testa';
 import { LM } from '../dati/dati';
 import { chiudiSheet } from '../app/fogli';
 import { scordaFuoco } from '../app/viste/adesso';

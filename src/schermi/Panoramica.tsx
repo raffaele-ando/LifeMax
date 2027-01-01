@@ -1,7 +1,8 @@
 /* ANDAMENTO — la scheda che risponde a una domanda sola, e quattro sezioni. */
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Segno, Testa } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
+import { Testa } from '../componenti/Testa';
 import { schermo } from '../app/stato';
 import { animaIngresso } from '../app/fogli';
 import { render } from '../app/app';

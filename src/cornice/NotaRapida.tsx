@@ -1,7 +1,7 @@
 /* LA NOTA RAPIDA: un campo, e Salva. */
 import { Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { aperture, chiudiCattura, salvaCattura } from '../app/nota-rapida';
 
 function Campo() {

@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
 import { Google, Marchio } from '../grafica/Marchi';
 import { presa } from '../tipi/presa';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { usaAccount } from '../componenti/Salvataggio';
 import { applicaTema } from '../app/aspetto';
 import { toast } from '../app/messaggi';

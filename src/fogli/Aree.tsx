@@ -17,7 +17,7 @@ import { Interruttore } from '../componenti/Interruttore';
 import { segnoNoto } from '../grafica/icone';
 import { useRef, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import type { Area } from '../tipi/stato';

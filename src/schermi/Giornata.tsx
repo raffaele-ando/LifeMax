@@ -6,7 +6,7 @@ import { Linguetta } from '../componenti/Tasto';
 import type { NomeSegno } from '../grafica/icone';
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/Testa';
 import { schermo } from '../app/stato';
 import type { Orizzonte } from '../app/stato';
 import { animaIngresso } from '../app/fogli';

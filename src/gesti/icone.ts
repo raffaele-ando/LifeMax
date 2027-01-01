@@ -27,7 +27,7 @@ export interface Pezzo {
   corsa?: (q: number) => Parte;      /* corre su un percorso: q da 0 a 1 */
 }
 interface Traccia { p: number[]; d: number; r: number; f: (t: number) => Parte; o?: Perno | undefined }
-export const RIPOSO: Posa = { x: 0, y: 0, g: 0, s: 1, sx: 1, sy: 1, a: 1, e: 0, l: 1, w: 0, b: 1 };
+const RIPOSO: Posa = { x: 0, y: 0, g: 0, s: 1, sx: 1, sy: 1, a: 1, e: 0, l: 1, w: 0, b: 1 };
 const VOCI = Object.keys(RIPOSO) as (keyof Posa)[];
 
 /* ---------- le curve ---------- */
@@ -218,7 +218,7 @@ const riposoDi = (p: Pezzo): Posa => posa(p.corsa ? p.corsa(0) : p.r), accesoDi 
 export const posaFerma = (p: Pezzo, acceso: boolean): Posa => (acceso ? accesoDi(p) : riposoDi(p));
 export const durataStato = (nome: string): number => Math.max(...(STATI[nome] || []).map((p) => (p.i || 0) + (p.d || 0)), nome === 'campana' ? 1000 : 640) * D;
 /* la posa di un pezzo mentre si accende, a `ms`; `da` è quanto della corsa era già fatta */
-export function mentreAccende(p: Pezzo, ms: number, da = 0): Posa {
+function mentreAccende(p: Pezzo, ms: number, da = 0): Posa {
   if (p.corsa) return posa(p.corsa(mix(da, 1, fra(ms / D, 0, p.d || 1))));
   const R = riposoDi(p), Z = accesoDi(p), q = curvaDi(p, ms), o = fondi(R, Z, q);
   o.a = mix(R.a, Z.a, clamp(q * 2.5));
@@ -295,13 +295,12 @@ export function muoviIcona(svg: Element): void {
   }
   INCORSO.set(svg, an);
 }
-export const siMuove = (nome: string): boolean => !!STATI[nome] || !!SCENE[nome];
 
 /* L'ASCOLTATORE. Uno per tutta l'app, sul tocco fatto e finito: con l'appoggio del dito le
    icone si sarebbero mosse anche scorrendo la pagina. `gesto` serve a chi viene montato
    subito dopo: una linguetta nuova si accende con la scena solo se l'hai appena toccata. */
 let gesto = -1e9;
-export const appenaToccato = (): boolean => performance.now() - gesto < 700;
+const appenaToccato = (): boolean => performance.now() - gesto < 700;
 export function avviaIcone(): void {
   document.addEventListener('click', (e) => {
     gesto = performance.now();

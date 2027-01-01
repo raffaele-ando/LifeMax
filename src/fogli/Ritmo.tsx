@@ -11,7 +11,7 @@ import { Interruttore } from '../componenti/Interruttore';
 import { Tasto } from '../componenti/Tasto';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import type { Ora, Pasto, Chiedi, PatchChiedi } from '../tipi/stato';

@@ -6,7 +6,7 @@ import { RigaSc } from '../componenti/righe';
 import type { NomeSegno } from '../grafica/icone';
 import { LM } from '../dati/dati';
 import type { Stato } from '../tipi/stato';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { Interruttore } from '../componenti/Interruttore';
 import { usaLM } from '../componenti/usaLM';
 import { setEffetti, setModo } from '../app/aspetto';

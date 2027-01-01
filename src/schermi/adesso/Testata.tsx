@@ -2,7 +2,7 @@
    è ancora fatto — una porta sola, quella giusta. */
 import type { NomeSegno } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { schermo } from '../../app/stato';
 import { apriCheckinVeloce, ritualeDellOra, statoRituale } from '../../app/viste/rituali';
 

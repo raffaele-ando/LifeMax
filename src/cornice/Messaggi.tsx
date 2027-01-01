@@ -1,7 +1,7 @@
 /* I MESSAGGI CHE PASSANO. Si buttano via verso il bordo da cui sono arrivati: giù
    sul telefono, su sul computer. */
 import { useEffect, useRef } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { inBasso, messaggi, togliMessaggio } from '../app/messaggi';
 import type { Messaggio } from '../app/messaggi';
 

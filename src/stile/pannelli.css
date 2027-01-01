@@ -1,7 +1,5 @@
 /* ---------- pannello (sheet) ---------- */
 
-@media (max-width: 560px) { .banda-demo .banda-piu { display: none; } }
-
 /* suggerimenti giusti per il dispositivo: le scorciatoie da tastiera non
    esistono su un telefono, e il pulsante Salva serve solo dove non c'è Invio */
 .cattura-salva { display: none; }
@@ -163,33 +161,8 @@ label.campo {
   flex-wrap: wrap;
 }
 .prom-riga:first-of-type { border-top: none; padding-top: var(--s2); }
-.prom-testo { flex: 1 1 150px; min-width: 0; }
-.prom-testo b { display: flex; align-items: center; gap: var(--s2); font-size: var(--f-testo); }
-.prom-testo span { display: block; color: var(--inchiostro-2); font-size: var(--f-voce); line-height: var(--i-titolo); margin-top: var(--s0); }
 /* spento non è nascosto: il testo resta leggibile, cambia il peso */
-.prom-riga.spenta .prom-testo b { color: var(--inchiostro-2); }
 .prom-riga.spenta .prom-ora { opacity: .45; }
-
-/* L'INTERRUTTORE — un tondo che si riempie.
-   Non una levetta: una levetta disegnata a mano si confonde con un pulsante,
-   e su iOS quella vera non si può usare dentro una riga così. Il segno dentro
-   dice quale dei due stati è, senza dover ricordare da che parte è «acceso». */
-.prom-int {
-  flex: none; width: 26px; height: 26px; margin-top: var(--s0);
-  display: grid; place-items: center;
-  border-radius: var(--r-tondo);
-  border: 1px solid var(--bordo-forte);
-  background: var(--superficie-2);
-  color: var(--inchiostro-2);
-  /* il tocco arriva a 44px senza che il tondo cresca */
-  position: relative;
-}
-/* l'area del tocco non sta più qui: vedi il blocco (pointer: coarse), dove
-   l'interruttore diventa grande quanto il dito invece di allargarsi con uno
-   pseudo-elemento che il ritaglio si porterebbe via. */
-.prom-int[aria-checked="true"] {
-  background: var(--interruttore-acceso); border-color: transparent; color: var(--testo-su-pieno);
-}
 /* I CAMPI ORA di questa schermata non sono quelli della striscia della
    giornata: là stanno dentro una riga alta ventotto pixel e devono essere
    minuscoli, qui sono un comando che si tocca col dito. E devono starci
@@ -205,23 +178,12 @@ input.prom-ora, input.prom-t {
 /* le due ore della finestra: «non prima delle» → «non dopo le». Stanno in
    colonna appena la riga si stringe, che è la sola alternativa a farle
    diventare due campi da quaranta pixel dove non si legge l'ora. */
-.chiedi-ore { display: inline-flex; align-items: center; gap: var(--s2); flex: none; flex-wrap: wrap; justify-content: flex-end; }
-.chiedi-tratto { color: var(--inchiostro-muto); font-weight: var(--peso-titolo); }
 input.prom-ora:focus, input.prom-t:focus {
   outline: none; border-color: var(--accento);
   box-shadow: 0 0 4px 2.5px color-mix(in srgb, var(--accento) 26%, transparent);
 }
 input.prom-ora:disabled, input.prom-t:disabled { background: var(--superficie-2); }
-/* «l'ora di ognuna»: sta in cima e non in mezzo, perché quando il titolo va
-   a capo un testo centrato verticalmente finisce a metà di due righe */
-.prom-ora-no { flex: none; color: var(--inchiostro-muto); font-size: var(--f-nota); align-self: flex-start; margin-top: var(--s1); }
-
-/* la fascia: due orari in fila, con le etichette attaccate al loro campo */
-.prom-fascia { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.prom-fascia .campo { margin: 0; }
 /* neutro col cestino: la ruggine sta nella domanda di conferma */
-.imp-pericolo { color: var(--inchiostro-1); }
-.imp-pericolo:hover { background: var(--premuto); border-color: var(--linea-controllo); }
 
 .menu-lista { display: flex; flex-direction: column; gap: var(--s2); padding-bottom: var(--s1); }
 .menu-voce {

@@ -139,7 +139,7 @@ function Griglia({ valori, x1, x2, Y }: { valori: number[]; x1: number; x2: numb
    in avanti dal bordo alto e, se si sfonda quello basso, all'indietro con lo
    stesso passo — che si stringe se le serie sono tante e il grafico è basso.
    (Riportandole dentro una per una finivano schiacciate sulla stessa riga.) */
-export function distanzia(y: number[], alto: number, basso: number): number[] {
+function distanzia(y: number[], alto: number, basso: number): number[] {
   const n = y.length, o = y.slice();
   const passo = n > 1 && (n - 1) * 14 > basso - alto ? Math.max(9, (basso - alto) / (n - 1)) : 14;
   for (let k = 0; k < n; k++) o[k] = Math.max(presa(o[k]), k === 0 ? alto : presa(o[k - 1]) + passo);

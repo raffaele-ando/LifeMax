@@ -4,7 +4,7 @@ import { Tasto } from '../../componenti/Tasto';
 import { segnoNoto } from '../../grafica/icone';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { areeAttive } from '../../app/aree';
 import { schermo } from '../../app/stato';
 import { scordaBozza } from '../../app/bozze';

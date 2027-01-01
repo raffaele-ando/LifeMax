@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import { LM_PROMEMORIA as P } from '../promemoria/promemoria';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { CampoOra } from '../componenti/CampoOra';
 import { Interruttore } from '../componenti/Interruttore';
 import type { RispostaProva, VoceProm } from '../app/stato';

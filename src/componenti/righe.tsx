@@ -3,7 +3,7 @@
    ovunque apre il campo, e il lettore di schermo ne legge il nome. */
 import type { ComponentProps, ReactNode } from 'react';
 import type { NomeSegno } from '../grafica/icone';
-import { Segno } from './componenti';
+import { Segno } from './Segno';
 import type { Nativo } from './Tasto';
 
 const cl = (...a: (string | false | null | undefined)[]): string => a.filter(Boolean).join(' ');

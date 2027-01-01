@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
 import type { Azione } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { areaById } from '../../app/aree';
 import { chiediMancata } from '../../app/viste/attivita';
 import { fattoAdesso, nonAdesso, scegliFuoco, statoScena } from '../../app/viste/adesso';

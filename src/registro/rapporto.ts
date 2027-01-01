@@ -48,7 +48,7 @@ export const TETTO = 150000;
 const ORE_ASSISTENZA = 48;
 
 function p2(n: number): string { return n < 10 ? '0' + n : String(n); }
-export function dataOra(t: number): string {
+function dataOra(t: number): string {
   const d = new Date(t);
   return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
 }

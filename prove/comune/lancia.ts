@@ -11,7 +11,7 @@
    aperta, l'SDK è arrivato davvero. Quattro impronte sono cambiate — è
    comparso «Accedi con Google», è comparsa la sezione «Nel cloud» — e
    soprattutto è venuto fuori un guasto che in produzione c'era da sempre:
-   il foglio «Menu» si apriva vuoto (vedi `stile()` in src/componenti/componenti.tsx).
+   il foglio «Menu» si apriva vuoto.
 
    Una prova che cambia esito con la rete non prova il codice, prova la
    rete. Quindi qui il cloud vero è chiuso fuori SEMPRE, per scelta e non

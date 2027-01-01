@@ -2,7 +2,7 @@
    pannello, la strada per tornare. «‹ Impostazioni» dice dove torni, una freccia
    sola no. */
 import { useLayoutEffect, useRef } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { usaCambioNativo } from '../componenti/nativo';
 import { chiudiSheet, testaFoglio, tornaIndietroSheet } from '../app/fogli';
 

@@ -3,7 +3,7 @@ import { LM } from '../dati/dati';
 import { areeAttive } from '../app/aree';
 import { segnoNoto } from '../grafica/icone';
 import type { Area } from '../tipi/stato';
-import { Segno } from './componenti';
+import { Segno } from './Segno';
 
 /* Il segno dell'area: il glifo colorato che sta accanto a una cosa da fare. Dice
    il proprio nome a chi legge con la voce: il `title` da solo non esiste sul

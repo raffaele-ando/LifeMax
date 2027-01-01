@@ -3,7 +3,7 @@
    quasi nessuno. */
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
-import { Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/Testa';
 import { caricaLab } from '../app/laboratorio';
 
 export default function Lab() {

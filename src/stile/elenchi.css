@@ -101,55 +101,8 @@ button.lista-riga { width: 100%; text-align: left; }
 /* la scheda della singola abitudine */
 .abd-oggi { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s0) 0 var(--s3); }
 .abd-oggi .btn-grande { flex: 1 1 200px; justify-content: center; }
-/* LA SERIE È UNA SCALA, NON TRE FRASI.
-   Qui c'erano tre righe di testo — «4 giorni di fila», «è il tuo record»,
-   «4 volte da quando l'hai creata» — e per sapere quanto mancava al record
-   bisognava leggerle tutte e tre e fare la sottrazione. Una frase si legge,
-   una barra si guarda: il tempo per capire è dieci volte diverso.
-   Adesso la scala è larga quanto il record e piena quanto la serie di oggi.
-   La distanza fra il pieno e la fine È quanto manca, e si vede senza numeri.
-   Il traguardo è il record e non una cifra tonda decisa da noi: è l'unica
-   meta che l'app sa per certo che questa persona ha già raggiunto una volta,
-   e una meta vicina e già raggiunta muove più di una medaglia lontana. */
-.abd-scala {
-  display: flex; align-items: center; gap: var(--s3);
-  padding: var(--s3) var(--s4); border-radius: var(--r-2);
-  background: var(--superficie-2); border: 1px solid var(--bordo);
-}
-.abd-scala-lato { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s0); flex: none; min-width: 0; }
-.abd-scala-meta { align-items: flex-end; text-align: right; }
-.abd-scala-num {
-  display: inline-flex; align-items: center; gap: var(--s1);
-  font-size: var(--f-sezione); font-weight: var(--peso-display); color: var(--inchiostro-1);
-  font-variant-numeric: tabular-nums; line-height: var(--i-display);
-}
-/* la fiamma è accesa solo se la serie è viva. La classe `.fiamma` porta con
-   sé il colore (con `!important`, perché serve a vincere ovunque compaia) e
-   il tremolìo: a serie ferma non si mette proprio, e il segno resta lì
-   spento — una fiamma che guizza accanto a uno zero è un rimprovero. */
-.abd-scala-num .ico { flex: none; }
-.abd-scala-meta .abd-scala-num { font-size: var(--f-testo); color: var(--inchiostro-2); }
-.abd-scala-meta .abd-scala-num .ico { color: var(--inchiostro-muto); }
-.abd-scala-lato small { font-size: var(--f-micro); font-weight: var(--peso-forte); color: var(--inchiostro-muto); white-space: nowrap; }
-/* la barra prende tutto lo spazio che avanza: è lei il messaggio */
-.abd-scala-barra {
-  flex: 1 1 auto; min-width: 40px; height: 10px; border-radius: var(--r-tondo);
-  background: var(--griglia); overflow: hidden; display: block;
-}
-.abd-scala-barra i { display: block; height: 100%; border-radius: var(--r-tondo); background: var(--oro); box-shadow: inset 0 0 0 1px var(--oro-profondo); transition: width var(--t-media); }
-/* record battuto: la scala è piena e il traguardo si accende */
-.abd-scala.record .abd-scala-meta .abd-scala-num { color: var(--ok-testo); }
-.abd-scala.record .abd-scala-meta .abd-scala-num .ico { color: var(--ok); }
 /* serie a zero: nessuna fiamma accesa accanto a uno zero — quella è solo un
    rimprovero. Il segno resta, spento, e la barra è un binario vuoto. */
-.abd-scala.spenta .abd-scala-num, .abd-scala.spenta .abd-scala-num .ico { color: var(--inchiostro-muto); }
-.abd-scala-nota { font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2); margin: var(--s2) 0 0; }
-.abd-scala-tot { font-size: var(--f-micro); font-weight: var(--peso-forte); color: var(--inchiostro-muto); margin: var(--s1) 0 0; }
-@media (max-width: 420px) {
-  .abd-scala { gap: var(--s2); padding: var(--s3) var(--s3); }
-  .abd-scala-num { font-size: var(--f-titolo); }
-  .abd-scala-lato small { font-size: var(--f-micro); }
-}
 /* la catena: quattro settimane incolonnate per giorno della settimana */
 .abd-testa { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s1); margin-top: var(--s0); }
 .abd-testa span { text-align: center; font-size: var(--f-micro); font-weight: var(--peso-display); color: var(--inchiostro-muto); }
@@ -180,17 +133,6 @@ button.lista-riga { width: 100%; text-align: left; }
    suo contorno: quattro barrette viola coi vertici mangiati invece di una
    cornice. Il bordo vero invece l'anello lo ridisegna sulla forma giusta. */
 .abd-g.oggi { border-color: var(--accento-pieno); border-width: 2px; }
-.abd-nota { margin: var(--s2) 0 0; font-size: var(--f-nota); color: var(--inchiostro-muto); }
-.abd-nota-giorni { margin-top: var(--s2); font-size: var(--f-nota); color: var(--inchiostro-muto); }
-.abd-periodo { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.abd-orario { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
-.abd-orario .tl-time { flex: none; }
-.abd-orario .tl-dur { flex: 0 1 auto; }
-.abd-fondo { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--griglia); display: flex; }
-
-.ap-campo { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--f-nota); font-weight: var(--peso-forte); color: var(--inchiostro-2); }
-.ap-campo input[type="date"] { padding: var(--s1) var(--s2); font-size: var(--f-nota); border-radius: var(--r-1); }
-.ap-nota { font-size: var(--f-micro); color: var(--inchiostro-muto); }
 /* la settimana è una riga sola: sette caselle uguali che si prendono la
    larghezza che c'è. Andare a capo (L M M G / V S D) spezza la settimana in
    due e la fa rileggere ogni volta. */
@@ -375,7 +317,6 @@ input.sc-inline:focus, select.sc-inline:focus, input[type="date"].sc-inline:focu
   box-shadow: none; border: none; color: var(--inchiostro-1); outline: 2px solid var(--accento); outline-offset: 2px; border-radius: var(--r-1);
 }
 select.sc-inline { background-image: none; padding-right: var(--s0); }
-.sc-si { color: var(--ok-pieno); }
 /* il campo data della riga: invisibile ma steso su tutta la riga, così il
    tocco ci finisce dentro e apre il calendario del sistema da solo. Era alto
    un pixel e con «pointer-events: none»: irraggiungibile, e l'unico modo di
@@ -427,34 +368,6 @@ input.sc-nascosta {
 /* la freccia si gira: si vede che è un interruttore, non un punto di non ritorno */
 /* griglia a due colonne: il testo si stringe, i pulsanti restano sempre in
    linea (prima un titolo lungo li spediva a capo) */
-@media (max-width: 700px) {
-  /* su schermo stretto una riga sola tagliava troppo ("Recuperare i cor…"):
-     due righe complete, e i pulsanti restano comunque in linea */
-}
-@media (max-width: 560px) {
-  /* NELLA FASCIA IN EVIDENZA i due comandi stanno in fondo alla riga di
-     servizio (area, scadenza, avanzamento), non su una riga tutta loro: quella
-     riga esiste già, e la card costa 23px in meno. Il titolo tiene la riga
-     intera e non si stringe mai per fare posto a un pulsante.
-     Prima il pulsante principale si allargava a tutta la card: tre card in
-     evidenza facevano tre barre colorate in fila, e il colore non diceva più
-     da dove cominciare.
-     `display: contents` scioglie il corpo dentro la griglia della card, così
-     titolo, riga di servizio e comandi diventano celle della stessa griglia:
-     niente margini negativi e niente numeri da indovinare. */
-  /* Nelle fasce sotto il titolo resta in linea con i comandi: là una riga in
-     più per card raddoppierebbe l'altezza di una lista di sei o dieci voci, e
-     una fascia «il resto» alta come quella in evidenza cancella la gerarchia.
-     Il titolo però non condivide più la riga con badge e pastiglie (sono
-     scesi nella riga di servizio), quindi passa da 89px a 157. */
-}
-@media (max-width: 340px) {
-  /* Solo sugli schermi davvero stretti (320px) l'avanzamento si riprende la
-     riga intera: accanto ai comandi gli resterebbero 77px e «1 di 3 passi»
-     andrebbe a capo. A 375px — l'iPhone SE, che è ancora in giro — ce ne sono
-     319 e ci sta in linea: mettere il limite a 380 costava una riga in più
-     proprio sul telefono più piccolo che deve far vedere tre card. */
-}
 /* "già in agenda": si vede a colpo d'occhio che qualcosa è stato pianificato */
 .q-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 /* PASTIGLIE — .chip, .q-chip, .att-chip, .giorno-chip erano
@@ -630,12 +543,6 @@ select.agg-sel-area { width: auto; max-width: 240px; flex: 0 1 auto; font-size: 
    breve etichetta sopra. Ogni riga si apre e si chiude per conto suo:
    aprirne una non chiude le altre, e quello che apri resta aperto.
    ============================================================ */
-.rit-eti {
-  font-size: var(--f-micro); font-weight: var(--peso-display); /* stessi numeri dell'altra etichetta di gruppo: erano 22/2/8 qui e
-     18/2/7 là, per lo stesso mestiere */
-  color: var(--inchiostro-2); margin: var(--s5) 0 var(--s2);
-}
-.rit-eti:first-of-type { margin-top: var(--s1); }
 .rit-gruppo {
   border: 1px solid var(--bordo); border-radius: var(--r-3);
   background: var(--superficie-1); box-shadow: var(--e1); overflow: hidden;

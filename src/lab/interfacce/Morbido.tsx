@@ -1,6 +1,6 @@
 /* MORBIDO — angoli larghi, spazi generosi, pulsanti grandi,
    navigazione in basso. Pensato prima per il telefono. */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { C, perc } from '../contenuto';
 import type { Interfaccia } from '../contenuto';
 

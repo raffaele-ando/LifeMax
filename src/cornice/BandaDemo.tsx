@@ -3,7 +3,7 @@ import { useLayoutEffect } from 'react';
 import { LM } from '../dati/dati';
 import { perId } from '../app/nodi';
 import { nascondiBanda, togliEsempio } from '../app/account';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 
 export function BandaDemo() {
   const s = LM.load(), su = !!s.demo && !s.demoChiusa;

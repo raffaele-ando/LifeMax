@@ -5,7 +5,7 @@ import type { MouseEvent } from 'react';
 import { LM } from '../../dati/dati';
 import { flyXp } from '../../gesti/animazioni';
 import { PiuLinee } from '../../grafica/Grafici';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { schermo } from '../../app/stato';
 import { toast } from '../../app/messaggi';
 import { festa } from '../../app/suoni';

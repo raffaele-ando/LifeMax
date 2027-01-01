@@ -4,7 +4,7 @@
    porta con una stanza sola, quindi qui ci vanno le sue linguette. */
 import { useLayoutEffect, useRef } from 'react';
 import type { ComponentType } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { nomeMio } from '../app/account';
 import { gruppoDi, navTre, vistaById } from '../app/navigazione';
 import { schermo } from '../app/stato';

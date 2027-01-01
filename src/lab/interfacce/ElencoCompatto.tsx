@@ -1,7 +1,7 @@
 /* ELENCO COMPATTO — righe fitte, tutto in vista, barra
    laterale sottile. Per chi vuole vedere molto senza scorrere. */
 import { Fragment } from 'react';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { C, perc } from '../contenuto';
 import type { Interfaccia, DaFare } from '../contenuto';
 

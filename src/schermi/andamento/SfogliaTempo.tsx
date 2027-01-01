@@ -1,6 +1,6 @@
 /* Le frecce per tornare indietro nel tempo, uguali per ogni grafico. */
 import type { Giorno } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 
 const mese = (k: string) => new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1).toLocaleDateString('it-IT', { month: 'short' });
 

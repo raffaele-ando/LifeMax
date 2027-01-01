@@ -6,7 +6,7 @@ import { Fragment } from 'react';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { Attivita } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SegnoArea } from '../../componenti/aree';
 import { areaById } from '../../app/aree';
 import { conAnnulla, toast } from '../../app/messaggi';

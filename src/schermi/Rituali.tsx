@@ -8,7 +8,8 @@
    Il contenuto di ognuna sta in rituali/. */
 import type { ComponentType } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Segno, Testa } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
+import { Testa } from '../componenti/Testa';
 import { schermo } from '../app/stato';
 import { GRUPPI_RIT, RITUALI, ritualeDellOra, statoRituale } from '../app/viste/rituali';
 import { render } from '../app/app';

@@ -1,7 +1,7 @@
 /* NETTO — bordi invece di ombre, angoli quasi quadri, molto
    contrasto, navigazione in alto a schede. */
 import { Fragment } from 'react';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Marchio } from '../../grafica/Marchi';
 import { C, perc } from '../contenuto';
 import type { Interfaccia, DaFare } from '../contenuto';

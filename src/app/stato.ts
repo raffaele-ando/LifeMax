@@ -1,7 +1,6 @@
 /* LO STATO DI VISTA: che cosa si sta guardando (non i dati), e i suoi tipi. */
 import type { NomeSegno } from '../grafica/icone';
 import { LM } from '../dati/dati';
-import type { GiornoDiDiario } from '../dati/dati';
 import type { NomeFoglio, PropDiFoglio } from '../fogli/porte';
 import type { Giorno, Lezione, Mancata, Ora, PassoDi, Pasto } from '../tipi/stato';
 
@@ -99,46 +98,12 @@ export interface Disposto {
   ncols?: number;
 }
 
-/* LE OPZIONI DELLA GRIGLIA, tutte quelle che il file legge davvero. Erano
-   dieci campi facoltativi su un oggetto senza forma, e nessuna delle cinque
-   chiamate ne passava lo stesso sottoinsieme: `mini` per la settimana,
-   `rail: false` per la striscia, `nowMin` per il pop-up. Chi leggeva il
-   codice doveva raccoglierli a mano dalle cinque chiamate. */
-export interface OpzGriglia {
-  pxh?: number | undefined;
-  /* la versione piccola: settimana e mese. Niente etichette, blocchi bassi. */
-  mini?: boolean;
-  /* la colonna delle ore a sinistra: si spegne nella striscia */
-  rail?: boolean;
-  senzaEtichettaSonno?: boolean;
-  /* «adesso» in minuti, per la riga rossa: nel pop-up si passa a mano */
-  nowMin?: number | null;
-  compact?: boolean;
-  controls?: boolean;
-  header?: boolean;
-  interactive?: boolean;
-  spuntabile?: boolean;
-  taglia?: string;
-  giorno?: Giorno | undefined;
-}
-
 export type Orizzonte = 'giorno' | 'settimana' | 'mese' | 'anno';
 
 /* ------------------------------------------------------- i rituali */
 export interface StatoRit { fatto: boolean; testo: string; dett?: string }
 
-/* ------------------------------------------------------- il diario
-   la forma la dichiara `dati/`, che è dove il diario si costruisce: qui si
-   usa quella, invece di una copia che le somiglia */
-export type GiornoDiario = GiornoDiDiario;
-
 /* ------------------------------------------------------- Attività */
-/* UNA VOCE DI «DA FARE» come la impagina questa schermata: l'attività e il
-   perché sta dove sta (`i`, da `importanzaBacklog`). Il tipo si scrive qui e
-   non nei dati perché è la forma che `backlogPerImportanza` restituisce, e
-   `dati/` la deduce da sé: qui serve un nome per passarla a `gruppo`. */
-export type VocePesata = ReturnType<typeof LM.backlogPerImportanza>['ora'][number];
-
 
 /* ------------------------------------------------- l'esito di una prova */
 export interface FaseProva { n: number; media: number | null; sd: number | null }
@@ -148,7 +113,6 @@ export interface EsitoProva {
   intervento: FaseProva;
   effetto: number | null;
 }
-
 
 /* «PRECISO» O «CIRCA», e sono due: è quello che risponde
    `precisioneValida()` nei dati, e la stessa parola che finisce in

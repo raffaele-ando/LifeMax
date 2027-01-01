@@ -14,7 +14,7 @@
      finiva in mezzo alle righe. */
 import { Tasto, Linguetta } from '../componenti/Tasto';
 import { useEffect, useRef, useState } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { LM } from '../dati/dati';
 import { presa } from '../tipi/presa';
 import { schermo } from '../app/stato';

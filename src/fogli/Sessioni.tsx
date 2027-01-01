@@ -11,7 +11,7 @@ import { LM } from '../dati/dati';
 import type { Giorno, Sessione } from '../tipi/stato';
 import { areaById, areeAttive } from '../app/aree';
 import { etichettaGiorno, fmtOre } from '../app/tempo';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { Vuoto } from '../componenti/Vuoto';
 import { IlloTimer } from '../grafica/Illustrazioni';
 

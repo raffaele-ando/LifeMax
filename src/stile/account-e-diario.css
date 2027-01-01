@@ -19,18 +19,6 @@
 }
 .btn-accedi:hover { background: var(--superficie-2); border-color: var(--baseline); }
 
-.ob-account { margin-top: var(--s2); }
-.ob-account .btn-accedi { min-height: 48px; padding: var(--s3) var(--s4); border-radius: var(--r-2); box-shadow: var(--e2); }
-.ob-account-nota { font-size: var(--f-nota); color: var(--inchiostro-muto); margin-top: var(--s2); max-width: 30em; }
-.ob-account-in {
-  display: inline-flex; align-items: center; gap: var(--s2);
-  font-size: var(--f-voce); color: var(--inchiostro-2); font-weight: var(--peso-forte);
-  background: color-mix(in srgb, var(--ok) 10%, var(--superficie-1));
-  border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent);
-  border-radius: var(--r-tondo); padding: var(--s2) var(--s4);
-}
-.ob-account-in .ico { color: var(--ok-testo); }
-
 /* ---------- semplificazione layout v3 ---------- */
 
 /* eroe essenziale */
@@ -55,24 +43,12 @@
    volta al mese. */
 .testa-porta { display: flex; align-items: center; gap: var(--s3); margin: 0 0 var(--s4); }
 .testa-porta > .sez-nav { margin: 0; min-width: 0; }
-/* con solo l'ingranaggio dentro, la riga non è una barra: è un angolo */
-.testa-porta-sola { margin-bottom: var(--s2); }
 /* sul desktop l'ingranaggio non c'è: sta in fondo alla colonna, che è lo
    stesso ragionamento (le cose rare stanno lontano dalle mani). Quindi una
    riga che tiene solo lui non deve nemmeno occupare spazio. */
-@media (min-width: 861px) { .testa-porta-sola { display: none; } }
 /* senza bordo e senza fondo: accanto alla fila delle sezioni, un riquadro
    bianco con un bordo sembrerebbe la quarta linguetta — cioè una quarta
    destinazione. Questo non è un posto dove andare, è un comando. */
-.btn-tu {
-  margin-left: auto; flex: none;
-  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
-  border: none; background: transparent; color: var(--inchiostro-muto);
-  border-radius: var(--r-2);
-  transition: color var(--t-veloce), background var(--t-veloce);
-}
-.btn-tu:hover { color: var(--inchiostro-1); background: var(--superficie-2); }
-@media (min-width: 861px) { .btn-tu { display: none; } }
 /* e il blocco che viene dopo non aggiunge il suo: il giunto verso il corpo lo
    mette solo questa riga. Senza, il primo blocco portava il proprio margine
    (l'etichetta di gruppo dei Rituali, per esempio, 24px) e il giunto valeva
@@ -296,7 +272,6 @@ button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: 
 /* su una riga tinta il grigio "muto" scenderebbe sotto AA: si schiarisce di un passo */
 .diag-riga.liv-avviso .diag-ora, .diag-riga.liv-errore .diag-ora,
 .diag-riga.liv-avviso .diag-msg i, .diag-riga.liv-errore .diag-msg i { color: var(--inchiostro-2); }
-.diag-nuova { animation: diagIn .22s var(--ease-out); }
 @keyframes diagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .diag-vuoto { padding: var(--s4) var(--s3); text-align: center; font-size: var(--f-voce); color: var(--inchiostro-muto); }
 
@@ -307,23 +282,7 @@ button.attivo .seg-n, a.attivo .seg-n { background: var(--superficie-2); color: 
   font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--f-micro);
 }
 
-@media (prefers-reduced-motion: reduce) { .diag-nuova { animation: none; } }
-
 /* ---------- selettore area compatto (cambio categoria) ---------- */
-
-.sel-area-azione {
-  font: inherit; font-size: var(--f-voce); font-weight: var(--peso-forte); line-height: var(--i-titolo);
-  padding: var(--s1) var(--s5) var(--s1) var(--s2); border-radius: var(--r-1);
-  border: 1px solid var(--bordo-forte); background-color: var(--superficie-1);
-  color: var(--inchiostro-1); box-shadow: none; width: auto; min-height: 0; max-width: 100%;
-  appearance: none; -webkit-appearance: none; cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23898781' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5.8 9l6.2 6.2L18.2 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 6px center; background-size: 12px;
-}
-.sel-area-azione:hover { border-color: color-mix(in srgb, var(--accento) 40%, var(--bordo-forte)); }
-.sel-area-azione.mini { font-size: var(--f-nota); padding: var(--s0) var(--s5) var(--s0) var(--s2); }
-
-.diario-cambia { display: inline-block; vertical-align: middle; margin-left: var(--s1); }
 /* «Annulla» su una riga del diario: si vede che c'è, senza gridare. Sta prima
    dell'ora perché è dell'evento, non del momento. */
 .diario-annulla {

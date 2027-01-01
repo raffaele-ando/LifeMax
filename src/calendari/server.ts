@@ -187,9 +187,6 @@ export async function aggiornaSpecchio(accesi: Partial<Record<Provenienza, strin
   salva();
 }
 
-/* fin dove arriva lo specchio, da oggi */
-export function orizzonteSpecchio(): number { const s = specchio(); return s.finestra ? Date.now() + s.finestra : 0; }
-
 /* -------------------------------------------- dalla forma neutra a quella di qui */
 export function daNeutro(n: Neutro): EventoRemoto {
   const testo = (n.t || '').trim() || SENZA_TITOLO;
@@ -225,7 +222,7 @@ function impronta(s: string): string {
   h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
-export function chiaveOp(op: OpServer): string {
+function chiaveOp(op: OpServer): string {
   const s = JSON.stringify([op.tipo, op.p, op.c, op.id || '', op.w || null, op.testo || '', op.tempo || null, op.chiave || '']);
   return 'lm' + impronta(s) + impronta(s + '|') + s.length.toString(36);
 }

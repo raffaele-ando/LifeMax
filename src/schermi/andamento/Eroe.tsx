@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { LM } from '../../dati/dati';
 import { countUp } from '../../gesti/animazioni';
 import { IlloBarre } from '../../grafica/Illustrazioni';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Vuoto } from '../../componenti/Vuoto';
 
 const INIZIALI = ['D', 'L', 'M', 'M', 'G', 'V', 'S'];

@@ -19,7 +19,7 @@
    scrive solo da dove partono. */
 import { Tasto } from '../componenti/Tasto';
 import { LM } from '../dati/dati';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { concentrazioneAperta, apriMusica, chiudiConcentrazione, fattoColTimer, fmtCrono, musicaPer, pausaSaltata, riprendiDaPausa, scegliTimer, sospendiTimer, terminaTimer, timerOra, timerResta, tipiTimer } from '../app/viste/timer';
 
 export default function Concentrazione() {

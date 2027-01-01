@@ -10,7 +10,7 @@ import type { Musica as MusicaDati } from '../tipi/stato';
 import { areeAttive } from '../app/aree';
 import { apriMusica } from '../app/viste/timer';
 import { toast } from '../app/messaggi';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 
 function buono(u: string): boolean { return /^https?:\/\/\S+$/i.test(u.trim()); }
 

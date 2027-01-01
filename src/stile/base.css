@@ -389,15 +389,8 @@ small { color: var(--inchiostro-2); }
 .cattura-cta:hover { transform: translateY(-1px); box-shadow: var(--e2); border-color: color-mix(in srgb, var(--accento) 40%, var(--bordo-forte)); }
 .cattura-cta .cattura-cta-testo { flex: 1; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s2); }
 .cattura-cta .cattura-cta-testo .ico { color: var(--accento); }
-.cattura-cta /* ============================================================
-   LE CIFRE — l'unico posto in cui questa interfaccia alza la voce.
-
-   Il tempo del timer, i numeri grandi dell'andamento, la percentuale del
-   riepilogo, il titolo di una schermata. Non tutte le cifre dell'app: quelle
-   dentro a un elenco restano nel sans, se no non è più un accento, è un tema.
-   ============================================================ */
-.conc-cifre, .timer-display, .stat .stat-val, .eroe2-xp,
-.som-cifra b, .som-pc, .topbar h1 {
+.cattura-cta 
+.conc-cifre, .timer-display, .stat .stat-val, .topbar h1 {
   font-family: var(--font-cifre);
   font-variant-numeric: tabular-nums;
   /* un graziato ha già il suo peso: caricarlo oltre lo impasta */
@@ -434,19 +427,14 @@ kbd { margin-left: auto; }
 /* min-width:0 su tutte le catene flex/grid: senza questo un figlio con
    contenuto largo (una riga di bottoni, un testo lungo) stira il
    contenitore oltre lo schermo. È la causa principale degli overflow. */
-.app > *, .main, .card, .topbar, .topbar > div,
-.riga-azione, .riga-inbox, .riga-inbox > div, .voto-area, .voto-area .nome,
-.diario-evento, .diario-testo, .menu-voce, .menu-voce span,
-.nav-item, .nav-item span, .lm-hbar-row, .lm-hbar-label,
-.exp-testa, .card-testa, .eroe2, .eroe2-corpo, .focus-scena, .riga-flex { min-width: 0; }
+.app > *, .main, .card, .topbar, .topbar > div, .riga-azione, .voto-area, .voto-area .nome, .diario-evento, .diario-testo, .menu-voce, .menu-voce span, .nav-item, .nav-item span, .lm-hbar-row, .lm-hbar-label, .exp-testa, .card-testa, .focus-scena, .riga-flex { min-width: 0; }
 
 /* voto-area: se lo spazio è poco, le stelline vanno a capo SOTTO il nome
    (niente nome schiacciato a una lettera per riga) */
 .voto-area { flex-wrap: wrap; row-gap: var(--s2); }
 .voto-area .nome { flex: 1 1 145px; min-width: 130px; }
 .voto-area .stelline { flex: 0 0 auto; margin-left: auto; }
-.riga-azione .testo, .riga-inbox .testo, .menu-voce span,
-.diario-testo, .focus-azione { overflow-wrap: anywhere; }
+.riga-azione .testo, .menu-voce span, .diario-testo, .focus-azione { overflow-wrap: anywhere; }
 .nav-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .topbar { display: flex; align-items: flex-end; gap: var(--s4); margin-bottom: var(--s5); flex-wrap: wrap; }

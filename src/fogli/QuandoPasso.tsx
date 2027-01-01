@@ -5,7 +5,8 @@
    mettere in agenda. */
 import { Pastiglia, Tasto } from '../componenti/Tasto';
 import { useRef } from 'react';
-import { Segno, Etichetta } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
+import { Etichetta } from '../componenti/Testa';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno } from '../tipi/stato';

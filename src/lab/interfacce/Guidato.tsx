@@ -1,6 +1,6 @@
 /* GUIDATO — una cosa in primo piano con i suoi pulsanti, e
    appena sotto «dopo questa». Il resto si apre quando lo chiedi. */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { presa } from '../../tipi/presa';
 import { C } from '../contenuto';
 import type { Interfaccia } from '../contenuto';

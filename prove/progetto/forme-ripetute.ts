@@ -89,7 +89,7 @@ ok('ho letto le schermate davvero', file.length > 60, file.length + ' file');
    ============================================================ */
 console.log('\nNIENTE HTML SCRITTO DENTRO A UNA STRINGA');
 {
-  const ECCEZIONI = { 'src/grafica/icone.ts': /stringa/, 'src/componenti/componenti.tsx': /dangerously/ };
+  const ECCEZIONI = { 'src/grafica/icone.ts': /stringa/, 'src/componenti/Segno.tsx': /dangerously/ };
   const trovati = [];
   const giro = (dir) => fs.readdirSync(path.join(RAMO, dir), { withFileTypes: true }).forEach((f) => {
     const via = dir + '/' + f.name;

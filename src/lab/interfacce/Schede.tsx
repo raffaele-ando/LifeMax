@@ -1,6 +1,6 @@
 /* SCHEDE — il taglio classico: barra laterale a sinistra,
    schede bianche su fondo tenue, una scheda per argomento. */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Marchio } from '../../grafica/Marchi';
 import { C, perc } from '../contenuto';
 import type { Interfaccia } from '../contenuto';

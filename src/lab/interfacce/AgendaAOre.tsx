@@ -2,7 +2,7 @@
    ore nella colonna a sinistra, blocchi accanto, la riga
    dell'ora attuale. Le cose da fare restano un elenco normale. */
 import { Fragment } from 'react';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Marchio } from '../../grafica/Marchi';
 import { presa } from '../../tipi/presa';
 import { C, pc } from '../contenuto';

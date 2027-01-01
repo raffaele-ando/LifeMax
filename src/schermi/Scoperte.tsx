@@ -2,7 +2,7 @@
    esperimenti. */
 import { Linguetta } from '../componenti/Tasto';
 import { usaLM } from '../componenti/usaLM';
-import { Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/Testa';
 import { schermo } from '../app/stato';
 import { render } from '../app/app';
 import { Registro } from './scoperte/Registro';

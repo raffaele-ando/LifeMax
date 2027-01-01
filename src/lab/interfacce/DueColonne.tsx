@@ -1,6 +1,6 @@
 /* DUE COLONNE — a sinistra la cosa da fare adesso e la
    giornata, a destra le cose da fare. Niente cambio di pagina. */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { Marchio } from '../../grafica/Marchi';
 import { C, perc } from '../contenuto';
 import type { Interfaccia } from '../contenuto';

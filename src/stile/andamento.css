@@ -1,12 +1,4 @@
 /* ---------- Plancia ---------- */
-
-.eroe {
-  display: grid; grid-template-columns: auto 1fr auto; gap: var(--s5); align-items: center;
-  /* due lavate di colore agli angoli: erano decorazione, e la decorazione
-     addosso a una scheda che porta dei numeri li rende solo meno leggibili */
-  background: var(--superficie-1);
-}
-@media (max-width: 860px) { .eroe { grid-template-columns: 1fr; text-align: center; justify-items: center; } }
 .eroe-statistiche { display: flex; gap: 0; flex-wrap: wrap; }
 .stat { display: flex; flex-direction: column; padding: 0 var(--s5); border-left: 1px solid var(--griglia); }
 .stat:first-child { border-left: none; padding-left: 0; }
@@ -111,66 +103,8 @@
    della sezione, e senza questo margine le due si toccavano. Prima in
    mezzo c'erano le linguette, che lo spazio se lo portavano da sé. */
 .som { display: flex; flex-direction: column; gap: var(--s3); margin-bottom: var(--s4); }
-.som-eti {
-  font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--inchiostro-muto);
-}
-/* due colonne che NON vanno a capo: la cifra a sinistra, l'andamento a
-   destra. Andando a capo l'andamento finiva su una riga sua, al centro, e da
-   lì non si legge piu' come «questa e' la storia di quel numero» — diventa un
-   grafico qualunque appoggiato sotto. */
-.som-riga { display: flex; align-items: center; gap: var(--s4); flex-wrap: nowrap; }
-/* la cifra, il verso e il nome stanno in un blocco solo: il nome deve andare
-   a capo SOTTO la cifra, non accanto, se no diventa un quarto elemento in
-   fila e la gerarchia si appiattisce di nuovo */
-.som-cifra { display: flex; align-items: baseline; gap: var(--s1); flex: 0 0 auto; flex-wrap: wrap; }
-.som-nome {
-  flex-basis: 100%; margin-top: var(--s0);
-  font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-2);
-}
-.som-cifra b {
-  font-size: clamp(40px, 13vw, 54px); font-weight: var(--peso-display); letter-spacing: 0;
-  line-height: 1; color: var(--inchiostro-1); font-variant-numeric: tabular-nums;
-}
-.som-pc { font-size: var(--f-sezione); font-weight: var(--peso-titolo); color: var(--inchiostro-2); }
-/* IL VERSO E' IL DATO. Una percentuale da sola non si legge: non si sa se e'
-   tanto o poco, e il primo riflesso di chiunque e' giudicarsi invece di
-   capire. Il confronto con se stessa e' l'unica cosa che la rende leggibile,
-   quindi sta accanto alla cifra e non in fondo. */
-.som-passo {
-  display: inline-flex; align-items: center; gap: var(--s1);
-  font-size: var(--f-voce); font-weight: var(--peso-titolo); margin-left: var(--s2);
-  padding: var(--s0) var(--s2); border-radius: var(--r-tondo);
-  font-variant-numeric: tabular-nums;
-}
-/* `--ok-testo` e non `--ok`: il verde brillante serve per linee e icone, e
-   su un fondo chiaro come testo sta a 2,9 contro 1 — sotto la soglia. Ce
-   n'e' uno apposta per le parole, ed e' quello che va usato quando il verde
-   deve essere LETTO. L'ha trovato prove/design/colori.ts. */
-.som-passo.su { color: var(--ok-testo); background: color-mix(in srgb, var(--ok) 13%, transparent); }
-/* in calo NON e' rosso: e' un dato, non un allarme. Il rosso qui direbbe
-   «hai sbagliato», e una percentuale che scende e' una cosa da guardare, non
-   una colpa — e chi la vede in rosso smette di aprire la schermata. */
-.som-passo.giu { color: var(--inchiostro-2); background: var(--superficie-2); }
 /* la sparkline: un po' di respiro a destra, se no l'ultimo pallino — che è
    quello che conta, perché è adesso — resta tagliato a metà dal bordo */
-/* `min-width: 0` e non 110: dentro un flex un figlio non scende mai sotto il
-   suo contenuto se non glielo si dice, e un SVG largo «100%» conta come
-   contenuto largo — la colonna della cifra ne usciva schiacciata.
-   E un tetto di trecento pixel: su un monitor la linea si allungava per
-   millequattrocento, e a quella distanza dalla cifra smette di leggersi come
-   «questa e' la storia di quel numero» — diventa un cartellone per conto suo. */
-.som-spark { flex: 0 1 300px; max-width: 300px; min-width: 0; padding-right: var(--s1); }
-.som-dice { font-size: var(--f-voce); color: var(--inchiostro-2); line-height: var(--i-testo); }
-.som-dice b { color: var(--inchiostro-1); font-weight: var(--peso-titolo); }
-.som-piede {
-  display: flex; flex-wrap: wrap; gap: var(--s3) var(--s4);
-  padding-top: var(--s3); border-top: 1px solid var(--bordo);
-}
-.som-voce { display: inline-flex; align-items: center; gap: var(--s1); font-size: var(--f-voce); color: var(--inchiostro-2); }
-.som-voce b { color: var(--inchiostro-1); font-weight: var(--peso-titolo); font-variant-numeric: tabular-nums; }
-/* il totale sta in fondo e sottovoce: nei giorni brutti «qualcosa l'ho fatto»
-   e' vero e vale, ma non e' la notizia — sale comunque, come salivano i punti */
-.som-tutto { font-size: var(--f-nota); color: var(--inchiostro-muto); }
 
 /* DOVE TI RIESCE E DOVE NO: una riga per area, dalla peggiore.
    La barra e' larga quanto la percentuale e del colore dell'area: si legge

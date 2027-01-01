@@ -4,7 +4,7 @@
 import { maiuscola } from '../app/parole';
 import { Riga } from '../componenti/righe';
 import { usaLM } from '../componenti/usaLM';
-import { Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/Testa';
 import { LM } from '../dati/dati';
 import { collegato as ponteCollegato, disponibile as ponteDisponibile } from '../ponte/ponte';
 import { schermo } from '../app/stato';

@@ -9,7 +9,7 @@
    sono poche, e un filtro su poche cose è un comando in più per guardare meno
    roba. */
 import { CorpoRiga } from '../componenti/righe';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { LM } from '../dati/dati';
 import { Vuoto } from '../componenti/Vuoto';
 import { IlloLuna } from '../grafica/Illustrazioni';

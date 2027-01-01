@@ -4,7 +4,7 @@ import { Tasto } from '../../componenti/Tasto';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
 import type { Verso } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { bozza, tieniBozza } from '../../app/bozze';
 import { toast } from '../../app/messaggi';
 import { aggiornaNav } from '../../app/navigazione';

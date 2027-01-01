@@ -1,6 +1,6 @@
 /* TESTATA A COLORE — una fascia colorata in cima con il
    riepilogo e l'azione, il contenuto bianco che le sale sopra. */
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { C, perc } from '../contenuto';
 import type { Interfaccia } from '../contenuto';
 

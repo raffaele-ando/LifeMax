@@ -2,7 +2,7 @@
 import { Tasto } from '../../componenti/Tasto';
 import { useState } from 'react';
 import { LM } from '../../dati/dati';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { schermo } from '../../app/stato';
 import { scordaBozza } from '../../app/bozze';
 import { toast } from '../../app/messaggi';

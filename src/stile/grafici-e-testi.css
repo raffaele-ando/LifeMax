@@ -156,37 +156,6 @@
   background: var(--pagina);
   overflow-y: auto;
 }
-.ob-grid { display: grid; grid-template-columns: 1fr 1.15fr; min-height: 100vh; min-height: 100dvh; }
-@media (max-width: 940px) { .ob-grid { grid-template-columns: 1fr; } }
-
-.ob-brand {
-  position: relative; overflow: hidden;
-  display: flex; flex-direction: column; justify-content: center; gap: var(--s5);
-  padding: 56px;
-  background:
-    radial-gradient(130% 120% at 20% 15%, var(--stanza-bentornato), transparent 55%),
-    var(--superficie-1);
-  border-right: 1px solid var(--bordo);
-}
-@media (max-width: 940px) { .ob-brand { padding: var(--s7) var(--s5) var(--s5); border-right: none; border-bottom: 1px solid var(--bordo); gap: var(--s3); } }
-.ob-brand .logo { font-size: var(--f-grande); padding: 0; }
-.ob-titolo { font-size: clamp(28px, 3.2vw, 40px); font-weight: var(--peso-display); letter-spacing: var(--l-display); line-height: var(--i-display); text-wrap: balance; }
-.ob-titolo em {
-  font-style: normal;
-  color: var(--azione-testo);
-}
-.ob-brand p { color: var(--inchiostro-2); font-size: var(--f-testo); max-width: 30em; }
-.ob-punti { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s1); }
-.ob-punto { display: flex; gap: var(--s3); align-items: flex-start; font-size: var(--f-voce); color: var(--inchiostro-2); }
-.ob-punto .ico { color: var(--accento); flex: none; margin-top: var(--s0); }
-.ob-punto b { color: var(--inchiostro-1); }
-
-.ob-step { display: flex; flex-direction: column; justify-content: center; padding: 48px clamp(24px, 5vw, 72px); }
-.passi-punti { display: flex; gap: var(--s2); margin-bottom: var(--s5); }
-.passi-punti span { width: 26px; height: 5px; border-radius: var(--r-tondo); background: var(--griglia); transition: background var(--t-media); }
-.passi-punti span.attivo { background: var(--accento); }
-.ob-step .card { padding: var(--s5); animation: alzati .45s var(--ease-out) both; }
-.ob-step h2 { margin-bottom: var(--s1); }
 /* IL PRIMO AVVIO SU UN TELEFONO: il tasto per andare avanti si deve vedere.
    La presentazione — marchio, titolo, cinque righe di testo, tre punti —
    occupava cinquecento pixel su uno schermo alto 844, e si ripeteva
@@ -199,52 +168,6 @@
    quelli, perché una presentazione si legge una volta: resta il marchio,
    che dice dove sei. E il comando principale prende tutta la larghezza,
    come in ogni altro foglio dell'app. */
-@media (max-width: 940px) {
-  .ob-grid { grid-template-rows: auto 1fr; }
-  .ob-brand { padding: var(--s5) var(--s5) var(--s4); gap: var(--s3); }
-  .ob-brand p { display: none; }
-  .onboarding:not(.ob-p0) .ob-brand { padding: var(--s4) var(--s5); }
-  .onboarding:not(.ob-p0) .ob-titolo,
-  .onboarding:not(.ob-p0) .ob-punti,
-  .onboarding:not(.ob-p0) .ob-account { display: none; }
-  .ob-step { justify-content: flex-start; padding: var(--s4) var(--s4) var(--s6); }
-  .ob-step .card { padding: var(--s4); }
-  .ob-step .riga-flex .btn-grande { flex: 1 1 100%; justify-content: center; }
-}
-
-.selettore-aree { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); }
-@media (max-width: 520px) { .selettore-aree { grid-template-columns: 1fr; } }
-.selettore-aree button {
-  display: flex; align-items: center; gap: var(--s2);
-  padding: var(--s3) var(--s3); border-radius: var(--r-2);
-  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
-  font-weight: var(--peso-forte); font-size: var(--f-voce); text-align: left;
-  transition: all var(--t-veloce); box-shadow: var(--e1);
-}
-.selettore-aree button:hover { transform: translateY(-1px); box-shadow: var(--e2); }
-.selettore-aree button .ico { color: var(--c-area, var(--inchiostro-muto)); }
-.selettore-aree button.sel { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 7%, var(--superficie-1)); }
-.selettore-aree button .segno { margin-left: auto; color: var(--accento); opacity: 0; transform: scale(.5); transition: all var(--t-veloce); }
-.selettore-aree button.sel .segno { opacity: 1; transform: scale(1); }
-
-.selettore-modi { display: flex; flex-direction: column; gap: var(--s3); }
-.selettore-modi button {
-  display: flex; gap: var(--s3); align-items: center;
-  text-align: left; padding: var(--s4) var(--s4); border-radius: var(--r-3);
-  background: var(--superficie-1); border: 1px solid var(--bordo-forte);
-  transition: all var(--t-veloce); box-shadow: var(--e1);
-}
-.selettore-modi button:hover { transform: translateY(-1px); box-shadow: var(--e2); }
-.selettore-modi button.sel { border-color: var(--accento); background: color-mix(in srgb, var(--accento) 6%, var(--superficie-1)); box-shadow: var(--e2); }
-.selettore-modi .icona-modo {
-  width: 42px; height: 42px; border-radius: var(--r-2); flex: none;
-  display: flex; align-items: center; justify-content: center;
-  background: var(--superficie-2); color: var(--inchiostro-2);
-  transition: all var(--t-veloce);
-}
-.selettore-modi button.sel .icona-modo { background: var(--selezione-fondo); color: var(--selezione-testo); box-shadow: inset 0 0 0 1.5px var(--selezione-bordo); }
-.selettore-modi .titolo-modo { font-weight: var(--peso-titolo); letter-spacing: 0; }
-.selettore-modi .desc-modo { font-size: var(--f-voce); color: var(--inchiostro-2); margin-top: var(--s0); }
 
 /* ---------- varie ---------- */
 

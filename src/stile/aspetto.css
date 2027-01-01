@@ -42,7 +42,7 @@
 }
 .sez-enter > .porta-nav, .sez-enter-dx > .porta-nav, .sez-enter-sx > .porta-nav { animation: none !important; }
 /* i grafici non si ridisegnano animati a ogni tocco */
-.hm-cella, .bil-barra i, [class*="cella"], [class*="barra"] i { animation: none !important; }
+.bil-barra i, [class*="cella"], [class*="barra"] i { animation: none !important; }
 /* il fondo sta fermo, e niente sfocature a tutto schermo: sono loro lo scatto */
 .sheet-overlay { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: var(--velo-colore); }
 /* il tocco: si abbassa appena e torna su con la molla */
@@ -105,7 +105,6 @@
 /* --- la Home: data, titolo, serie e tu --- */
 .casa-testa { align-items: flex-end; margin: var(--s1) var(--s0) var(--s4); }
 .casa-data { font-size: var(--f-voce); font-weight: var(--peso-titolo); letter-spacing: var(--l-maiusc); text-transform: uppercase; color: var(--inchiostro-2); margin: 0 0 var(--s0); }
-.casa-saluto { font-size: var(--f-display); }
 .casa-destra { display: flex; align-items: center; gap: var(--s2); }
 .casa-serie { display: inline-flex; align-items: center; gap: var(--s1); height: 44px; padding: 0 var(--s3); border-radius: var(--r-tondo); }
 .casa-avatar {
@@ -153,16 +152,14 @@
      tutto, e un raggio del 50% con l'angolo continuo diventa un quadrato
      smussato: l'anello del timer, i puntini del mese, il puntino «c'è
      qualcosa» sui Rituali. Solo su Chrome: su iPhone erano già tondi. */
-  .conc-anello, .conc-anello::before, .timer-anello, .timer-interno, .conc-esci,
-  .att-badge-punto, .me-punti i, .me-pallino, .se-pallino, .bv-ant-punto, .ico-pallino, .chip .pallino,
-  .fr-pips i, .gio-so-ora, .diario-annulla { corner-shape: round; }
+  .conc-anello, .conc-anello::before, .timer-anello, .timer-interno, .conc-esci, .att-badge-punto, .me-punti i, .me-pallino, .se-pallino, .bv-ant-punto, .ico-pallino, .fr-pips i, .gio-so-ora, .diario-annulla { corner-shape: round; }
 }
 /* una scala sola di raggi: 12 i comandi, 16 le righe e i campi, 22 le schede */
-.btn, .q-chip, .segmenti button, .lista-azione, .rit-vai, .tag-mit, .som-g i { border-radius: var(--r-2); }
+.btn, .q-chip, .segmenti button, .lista-azione, .tag-mit, .som-g i { border-radius: var(--r-2); }
 .btn-grande, .segmenti, input[type="text"], input[type="url"], input[type="time"], input[type="date"],
 input[type="number"], textarea, select, .rit-ico, .casa-rito-ico { border-radius: var(--r-2); }
 .card, .lista, .rit-gruppo, .casa-rito, .casa-cuore, .focus-cuore, .tabbar, .toast { border-radius: var(--r-3); }
-.casa-serie, .casa-avatar, .prof-avatar, .prof-mod { border-radius: var(--r-2); }
+.casa-serie, .casa-avatar, .prof-avatar { border-radius: var(--r-2); }
 
 /* una scheda dentro una scheda non è una scheda: è contenuto */
 .card .card, .rit-corpo .card, .rit-corpo > .card, .sheet .card, .lista .card {
@@ -171,13 +168,12 @@ input[type="number"], textarea, select, .rit-ico, .casa-rito-ico { border-radius
 .rit-corpo { background: none; border: 0; padding: var(--s1) var(--s4) var(--s4); }
 .rit-blocco.aperto > .rit-riga { background: none; }
 .rit-gruppo > .rit-blocco + .rit-blocco { border-top: 1px solid var(--bordo); }
-.rit-eti { margin: var(--s4) var(--s1) var(--s2); }
 .rituale-intro { display: none; }
 
 /* nessuna riga di colore sul fianco: il colore sta nel fondo o nell'icona */
 .rit-blocco.ora::after, .nav-item.attivo::before { content: none; }
 .rit-blocco.ora > .rit-riga { padding-left: var(--s4); }
-.tl-blk-att, .tl-blk-att.fatta, .scienza-card .uso, .diag-stato, .me-pill, [class*="pill"] { border-left-width: 0; }
+.tl-blk-att, .tl-blk-att.fatta, .scienza-card .uso, .diag-stato, [class*="pill"] { border-left-width: 0; }
 .tl-blk-att { border: 0; background: color-mix(in srgb, var(--c-area) 22%, var(--superficie-1)); }
 .scienza-card .uso { border-radius: var(--r-2); }
 
@@ -206,8 +202,6 @@ input[type="number"], textarea, select, .rit-ico, .casa-rito-ico { border-radius
 .prof-chi { flex: 1; min-width: 0; }
 .prof-nome { font-size: var(--f-sezione); margin: 0; }
 .prof-visione { font-size: var(--f-testo); line-height: var(--i-titolo); margin: var(--s1) 0 0; }
-.prof-mod { flex: none; width: 44px; height: 44px; border: 0; display: grid; place-items: center; background: var(--superficie-2); color: var(--inchiostro-2); }
-.prof-form { max-width: none; flex: 1; }
 .prof-numeri {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 var(--s5); padding: var(--s3) 0;
   background: var(--superficie-1); border-radius: var(--r-3); box-shadow: var(--e1);
@@ -251,7 +245,6 @@ body.cattura-su > .app, body.cattura-su > #nav-tab, body.cattura-su > #banda-dem
   font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--accento-testo);
 }
 .sp-link:active { opacity: .5; }
-.prof-mod:active { transform: scale(.94); }
 /* la presa nel calendario si vede: il blocco si alza */
 .sto-prendendo { opacity: 1; transform: scale(1.03); box-shadow: var(--e3); z-index: 5; }
 
@@ -345,7 +338,6 @@ input[type="time"]::-webkit-datetime-edit { padding: 0; color: var(--inchiostro-
 .testa-porta { display: flex; align-items: center; gap: var(--s2); }
 .testa-porta > .segmenti, .testa-porta > nav { flex: 1; min-width: 0; }
 .nav-avatar { flex: none; }
-.testa-porta.testa-porta-sola { justify-content: flex-end; }
 
 /* --- la maniglia dei blocchi del calendario si vede --- */
 .tl-blk .manico { opacity: 1; color: var(--inchiostro-2); width: 24px; left: 0; top: 0; bottom: 0; display: grid; place-items: center; }

@@ -4,7 +4,7 @@ import { Fragment, useState } from 'react';
 import { LM } from '../../dati/dati';
 import { ora as comeOra } from '../../tipi/stato';
 import type { Pasto } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { CampoOra } from '../../componenti/CampoOra';
 import type { NodiDelGiorno } from '../../app/stato';
 import { toast } from '../../app/messaggi';

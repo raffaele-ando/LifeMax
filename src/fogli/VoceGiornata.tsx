@@ -6,7 +6,7 @@ import type { MouseEvent } from 'react';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import type { Giorno } from '../tipi/stato';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { SceltaArea } from '../componenti/aree';
 import { CampoOra } from '../componenti/CampoOra';
 import { chiudiSheet, titoloSheetModificabile } from '../app/fogli';

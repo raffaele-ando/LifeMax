@@ -60,8 +60,7 @@
      il campo più usato dell'app. `!important` perché valga per tutti questi
      anche domani; chi è più grande di 16 non è in elenco e resta com'è. */
   input, select, textarea { font-size: var(--f-nome); }
-  .agg-testo, .gr-val, .sc-inline, .ritmo-nome, .area-nome-input, .mus-link, .tl-time, .tl-dur, .sp-nome,
-  .sm-area-sel, .agg-sel-area, .sc-agg input, #att-q, .prof-visione, .rec-ora, .campo-ora { font-size: var(--f-nome) !important; }
+  .agg-testo, .gr-val, .sc-inline, .ritmo-nome, .area-nome-input, .mus-link, .tl-time, .tl-dur, .sp-nome, .sm-area-sel, .agg-sel-area, .sc-agg input, #att-q, .prof-visione, .rec-ora { font-size: var(--f-nome) !important; }
   input[type="text"], input[type="time"], input[type="date"], select, textarea { min-height: 44px; }
   /* tranne l'input invisibile che sta sopra la pastiglia della data: quello
      riempie la pastiglia e non deve andare oltre. La riga qui sopra lo portava
@@ -69,8 +68,6 @@
      il ritaglio della forma. L'area del dito la dà la pastiglia, che è alta 44
      per conto suo. */
   .q-chip-data input { min-height: 0; }
-  /* i select non accettano pseudo-elementi: qui l'area si allarga per davvero */
-  .sel-compatto, .sel-area-azione { min-height: 44px; font-size: var(--f-testo); }
 
   /* comandi piccoli per scelta: stessa forma, area del dito piena */
   .banda-x { width: 44px; height: 44px; }
@@ -131,7 +128,6 @@
   .att-chip, .q-chip { min-height: 44px; }
   /* anche l'etichetta che si apre è un comando: stava a 34px */
   .lista-eti-btn { min-height: 44px; }
-  .ap-campo input[type="date"] { min-height: 44px; font-size: var(--f-nome); }
 }
 
 /* Questo blocco sta in FONDO al foglio di proposito: lo stato premuto deve
@@ -157,29 +153,16 @@
 /* --premuto sta in token.css, fra i componenti */
 
 /* le righe e le celle: si accende il fondo */
-.lista-apri:active, button.lista-riga:active, a.lista-riga:active, label.lista-riga:active, .lista-riga[role="button"]:active, .lista-riga[tabindex]:active, .lista-riga.sc-tocca:active, .lista-riga.sc-porta:active, .rit-riga:active, .rit-indietro:active, .giornata-strip:active,
-.gio-sonno-testa:active, .gio-so-corpo:active, .menu-voce:active, .lista-eti-btn:active,
-.btn-strumento-largo:active, .att-filtro:active, .riga-inbox:active, .att-chip:active,
-.exp-riga:active, button.card-area:active, a.card-area:active, .aiuto-riga:active {
+.lista-apri:active, button.lista-riga:active, a.lista-riga:active, label.lista-riga:active, .lista-riga[role="button"]:active, .lista-riga[tabindex]:active, .lista-riga.sc-tocca:active, .lista-riga.sc-porta:active, .rit-riga:active, .rit-indietro:active, .giornata-strip:active, .gio-sonno-testa:active, .gio-so-corpo:active, .menu-voce:active, .lista-eti-btn:active, .btn-strumento-largo:active, .att-filtro:active, .att-chip:active, .exp-riga:active, button.card-area:active, a.card-area:active {
   background-color: var(--premuto);
 }
 
 /* i comandi piccoli: si stringono di un soffio */
-.icona-btn:active, .btn-tu:active, .lista-azione:active, .spunta:active, .tl-check:active,
-.q-chip:active, .abd-g:active, .diario-annulla:active, .banda-x:active,
-.sheet-chiudi:active, .sheet-indietro:active, .cattura-chiudi:active,
-.ico-pick:active, .giorno-chip:active, .diario-cambia:active,
-.segmenti > button:active, .segmenti > a:active,
-.tabbar button:active, .tabbar a:active, .tab-catt:active,
-.nav-voce:active, .focus-torna:active, .sync-chip:active, .prom-int:active {
+.icona-btn:active, .lista-azione:active, .spunta:active, .tl-check:active, .q-chip:active, .abd-g:active, .diario-annulla:active, .banda-x:active, .sheet-chiudi:active, .sheet-indietro:active, .cattura-chiudi:active, .ico-pick:active, .giorno-chip:active, .segmenti > button:active, .segmenti > a:active, .tabbar button:active, .tabbar a:active, .tab-catt:active, .nav-voce:active, .focus-torna:active, .sync-chip:active {
   transform: scale(.94);
 }
 /* il rilascio non è uno scatto: torna in una frazione di secondo */
-.lista-apri, .lista-riga, .rit-riga, .giornata-strip, .gio-sonno-testa, .gio-so-corpo,
-.menu-voce, .lista-eti-btn, .btn-strumento-largo, .att-filtro, .riga-inbox,
-.icona-btn, .lista-azione, .spunta, .tl-check, .q-chip, .abd-g, .diario-annulla,
-.banda-x, .sheet-chiudi, .sheet-indietro, .cattura-chiudi, .ico-pick, .giorno-chip,
-.segmenti > button, .segmenti > a, .tabbar button, .tabbar a, .tab-catt, .nav-voce, .prom-int {
+.lista-apri, .lista-riga, .rit-riga, .giornata-strip, .gio-sonno-testa, .gio-so-corpo, .menu-voce, .lista-eti-btn, .btn-strumento-largo, .att-filtro, .icona-btn, .lista-azione, .spunta, .tl-check, .q-chip, .abd-g, .diario-annulla, .banda-x, .sheet-chiudi, .sheet-indietro, .cattura-chiudi, .ico-pick, .giorno-chip, .segmenti > button, .segmenti > a, .tabbar button, .tabbar a, .tab-catt, .nav-voce {
   transition: background-color var(--t-veloce), transform var(--t-veloce), border-color var(--t-veloce), color var(--t-veloce);
 }
 /* una riga di elenco che si stringe sposterebbe i bordi di mezza schermata:
@@ -227,14 +210,6 @@ a:not(.btn):not(.nav-voce):not(.menu-voce):active { opacity: .55; }
 @media (max-width: 360px) {
   .tabbar button { font-size: var(--f-micro); letter-spacing: 0; padding: var(--s1) var(--s0); }
 }
-
-
-/* --- il tasto «È andata come sempre»: due righe, il dettaglio sotto ---
-   Con l'orario sulla stessa riga del titolo, a 390px il titolo andava a capo
-   e il dettaglio restava di fianco: due colonne di parole dentro un pulsante.
-   È lo stesso trattamento del tasto «Fatto» in fondo alla giornata. */
-.btn-due-righe { flex-wrap: wrap; row-gap: var(--s0); }
-.btn-due-righe small { flex-basis: 100%; font-weight: var(--peso-forte); opacity: .75; font-size: var(--f-nota); }
 /* «di solito alle 08:00» sotto il nome del pasto: è un promemoria, non una
    risposta, e non deve pesare come il nome */
 .rec-solito { display: block; font-weight: var(--peso-forte); font-size: var(--f-nota); color: var(--inchiostro-muto); }

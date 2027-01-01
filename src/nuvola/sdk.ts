@@ -104,9 +104,6 @@ export interface DatiCopia {
   nome?: string; visione?: string; schema?: number;
 }
 
-/* il documento di un dispositivo: serve a misurare l'orologio */
-export interface DatiDispositivo { servito?: OraServer | SegnapostoOra | null; visto?: number }
-
 export interface Transazione {
   get(rif: Rif): Promise<Documento>;
   set(rif: Rif, dati: object): Transazione;

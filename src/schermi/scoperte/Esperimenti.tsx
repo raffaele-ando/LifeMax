@@ -10,7 +10,7 @@ import type { Esperimento, Verso } from '../../tipi/stato';
 import { PrimaEDopo, fmtNum } from '../../grafica/Grafici';
 import type { EsitoProva } from '../../grafica/Grafici';
 import { IlloFlask } from '../../grafica/Illustrazioni';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SceltaArea } from '../../componenti/aree';
 import { Vuoto } from '../../componenti/Vuoto';
 import { areaById, areaNuova } from '../../app/aree';

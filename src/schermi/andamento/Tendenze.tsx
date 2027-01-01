@@ -3,7 +3,7 @@ import { Linguetta } from '../../componenti/Tasto';
 import { segnoNoto } from '../../grafica/icone';
 import { LM } from '../../dati/dati';
 import { Barre, PiuLinee } from '../../grafica/Grafici';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { schermo } from '../../app/stato';
 import { render } from '../../app/app';
 import { SfogliaTempo } from './SfogliaTempo';

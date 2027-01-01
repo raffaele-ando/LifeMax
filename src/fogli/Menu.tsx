@@ -9,7 +9,7 @@
    destra su ogni schermata, un pulsante «Impostazioni» qui sarebbe un secondo
    modo di aprire la stessa porta. */
 import { Tasto } from '../componenti/Tasto';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { Google } from '../grafica/Marchi';
 import { vociMenu } from '../app/viste/impostazioni';
 import { Salvataggio, usaAccount } from '../componenti/Salvataggio';

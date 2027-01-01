@@ -46,7 +46,6 @@
 
 .tl-check { position: relative; flex: none; width: 26px; height: 26px; border-radius: var(--r-1); border: 2px solid var(--baseline); background: var(--superficie-1); display: inline-flex; align-items: center; justify-content: center; color: transparent; transition: all var(--t-veloce); }
 .tl-check:hover { border-color: var(--ok); color: var(--ok); }
-.tl-ed-riga.fatta .tl-check { background: var(--spunta-fatta); border-color: transparent; color: var(--testo-su-pieno); }
 .tl-tag { flex: none; display: inline-flex; }
 /* il segno dell'area, uno per tutta l'app: prende il colore dell'area e non
    si stringe mai, così il titolo accanto può accorciarsi quanto serve */
@@ -64,14 +63,7 @@
 input.tl-time { flex: none; width: auto; min-width: 118px; }
 
 /* editor "orari e durate" */
-.tl-ed-badge { font-size: var(--f-micro); font-weight: var(--peso-titolo); padding: 1px 7px; border-radius: var(--r-tondo); background: var(--superficie-3); color: var(--inchiostro-1); }
-.tl-ed-riga { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 0; }
-.tl-ed-testo { flex: 1 1 130px; min-width: 0; font-size: var(--f-voce); overflow-wrap: anywhere; }
-.tl-ed-riga.fatta .tl-ed-testo { text-decoration: line-through; color: var(--inchiostro-muto); }
 select.tl-dur { flex: none; width: auto; min-width: 136px; }
-
-.tl-tray { margin-top: var(--s4); padding: 11px 12px; border-radius: var(--r-2); background: var(--superficie-2); border: 1px solid var(--griglia); }
-.tl-tray-eti { font-size: var(--f-nota); color: var(--inchiostro-muto); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
 .tl-piede { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--griglia); }
 /* «senza penalità» dentro il tasto, come «+10 XP» dentro «Fatto» — ma qui su
    una riga sua, centrata: era una frase a sé sotto il tasto, due elementi per
@@ -125,8 +117,6 @@ select.tl-dur { flex: none; width: auto; min-width: 136px; }
 .tl-grid-mini .tl-blk-att[data-manico] { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
 .tl-grid-mini .tl-blk-att[data-manico]:active { cursor: grabbing; }
 /* e le pastiglie del mese: anche loro piccole, si prendono per intero */
-.me-pill[data-drag-az] { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
-.me-pill[data-drag-az]:active { cursor: grabbing; }
 @media (pointer: coarse) {
   /* col dito il manico deve essere davvero afferrabile */
   .manico { width: 30px; height: 34px; opacity: 1 !important; color: var(--inchiostro-2); }
@@ -139,7 +129,7 @@ select.tl-dur { flex: none; width: auto; min-width: 136px; }
 .sto-prendendo { opacity: .45; }
 body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select: none; }
 .drop-attivo { background: color-mix(in srgb, var(--accento) 14%, transparent) !important; box-shadow: inset 0 0 0 2px var(--accento); border-radius: var(--r-2); }
-.wk-col.drop-attivo, .me-cella.drop-attivo { border-radius: var(--r-2); }
+.wk-col.drop-attivo { border-radius: var(--r-2); }
 /* l'oggetto che segue il dito: dice COSA stai spostando e DOVE finirà */
 .trasc-fantasma {
   position: fixed; z-index: 300; pointer-events: none;
@@ -161,11 +151,6 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
   font-variant-numeric: tabular-nums;
 }
 /* pastiglie delle cose da fare nel calendario del mese */
-.me-pills { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; margin-top: 2px; }
-.me-pill { font-size: var(--f-micro); font-weight: var(--peso-titolo); line-height: var(--i-titolo); padding: 1px 5px; border-radius: var(--r-1);
-  background: color-mix(in srgb, var(--c-area) 16%, var(--superficie-1)); color: var(--inchiostro-1);
-  border-left: 2px solid var(--c-area); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.me-pill-piu { font-size: var(--f-micro); font-weight: var(--peso-display); color: var(--inchiostro-muto); text-align: left; padding-left: 3px; }
 .tl-blk-clic:hover { box-shadow: var(--e2); filter: brightness(1.02); }
 
 /* cose "senza orario": righe che si toccano per dargli un posto nella giornata */
@@ -177,28 +162,18 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
 .gio-so-corpo { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-2); border: 1px solid var(--bordo); background: var(--superficie-1); cursor: pointer; text-align: left; transition: all var(--t-veloce); }
 .gio-so-corpo:hover { border-color: color-mix(in srgb, var(--c-area) 45%, var(--bordo-forte)); background: color-mix(in srgb, var(--c-area) 11%, var(--superficie-1)); }
 .gio-so-testo { flex: 1; min-width: 0; font-size: var(--f-voce); font-weight: var(--peso-forte); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gio-so-cta { flex: none; font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--accento-testo); display: inline-flex; align-items: center; gap: var(--s1); }
 .gio-so-riga.fatta .gio-so-testo { text-decoration: line-through; color: var(--inchiostro-muto); }
-.gio-so-riga.fatta .gio-so-cta { display: none; }
 .gio-so-riga.fatta .tl-check { background: var(--spunta-fatta); border-color: transparent; color: var(--testo-su-pieno); }
 
 /* pannellino "modifica una cosa" (sheet) */
 .ig-ed { display: flex; flex-direction: column; gap: var(--s1); }
-.ig-nome { width: 100%; font-size: var(--f-testo); font-weight: var(--peso-forte); padding: var(--s2) var(--s3); margin-bottom: var(--s3); }
 .ig-fatto { width: 100%; justify-content: center; gap: var(--s2); margin-bottom: var(--s2); }
 .ig-fatto-ico { display: inline-flex; }
-.ig-griglia { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--s2) var(--s3); }
-.ig-griglia .campo { margin: 0; }
-.ig-griglia #ig-ora, .ig-griglia #ig-dur, .ig-griglia #ig-area { width: 100%; }
-.ig-nota-futuro { display: flex; align-items: center; justify-content: center; gap: var(--s2); font-size: var(--f-voce); font-weight: var(--peso-forte); color: var(--inchiostro-muto); background: var(--superficie-2); border: 1px solid var(--bordo); border-radius: var(--r-2); padding: var(--s2) var(--s3); margin-bottom: var(--s2); }
-.ig-fondo { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--griglia); }
-.ig-fondo .btn { justify-content: center; }
 
 /* pop-up "La giornata" (leggero, una colonna, si adatta all'altezza) */
 .sheet.sheet-largo { max-width: 540px; }
 .giornata-pop.card { border: none; box-shadow: none; background: none; padding: 0; margin: 0; }
 .giornata-pop .tl-head { margin-bottom: 4px; }
-.tl-pop-note { margin-top: 10px; font-size: var(--f-nota); color: var(--inchiostro-muto); display: flex; align-items: center; gap: 6px; }
 
 /* navigazione tra gli orizzonti (giorno/settimana/mese/anno) */
 .orizz-barra { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); }
@@ -258,29 +233,9 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
    pastiglia, e sette colonne strizzate in un telefono sono sette colonne
    illeggibili. `overflow-x: auto` va sul contenitore, non sulla griglia, così
    le lettere dei giorni scorrono insieme alle celle. */
-.me-scorri { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
-.me-tabella { min-width: 490px; }
 .me-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px; }
 .me-dow span { text-align: center; font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--inchiostro-muto); }
 .me-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.me-cella { position: relative; min-height: 84px; border: 1px solid var(--griglia); border-radius: var(--r-2); background: var(--superficie-1); padding: 5px 6px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; transition: border-color var(--t-veloce), transform var(--t-veloce); overflow: hidden; }
-.me-cella:hover { border-color: color-mix(in srgb, var(--accento) 45%, var(--bordo-forte)); transform: translateY(-1px); }
-.me-cella.fuori { background: var(--superficie-2); }
-.me-cella.fuori .me-num { color: var(--inchiostro-muto); font-weight: var(--peso-forte); }
-.me-cella.futuro { background: repeating-linear-gradient(45deg, var(--superficie-1), var(--superficie-1) 5px, var(--superficie-2) 5px, var(--superficie-2) 6px); }
-.me-cella.heat-1 { background: color-mix(in srgb, var(--oro) 12%, var(--superficie-1)); }
-.me-cella.heat-2 { background: color-mix(in srgb, var(--oro) 22%, var(--superficie-1)); }
-.me-cella.heat-3 { background: color-mix(in srgb, var(--oro) 34%, var(--superficie-1)); }
-.me-cella.oggi { border-color: var(--accento); border-width: 2px; }
-.me-testa { display: flex; align-items: center; justify-content: space-between; gap: 3px; }
-.me-num { font-size: var(--f-voce); font-weight: var(--peso-titolo); font-variant-numeric: tabular-nums; }
-.me-mattoni { display: flex; gap: 3px; flex-wrap: wrap; align-content: flex-start; }
-.me-mattoni i { width: 9px; height: 9px; border-radius: var(--r-1); display: inline-block; }
-.me-piu { font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--inchiostro-muto); }
-.me-scad { flex: none; display: inline-flex; align-items: center; gap: 1px; font-size: var(--f-micro); font-weight: var(--peso-display); color: var(--inchiostro-1); background: var(--superficie-3); height: 15px; border-radius: var(--r-tondo); padding: 0 5px; }
-.me-legenda { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; font-size: var(--f-micro); color: var(--inchiostro-muto); }
-.me-vuotokey { width: 9px; height: 9px; border-radius: 50%; display: inline-block; background: radial-gradient(circle, transparent 0 2.4px, var(--inchiostro-muto) 2.9px); }
-.lg-stretta { display: none; }
 /* SU UN TELEFONO IL MESE SI VEDE TUTTO, sabato e domenica compresi.
    Qui la tabella aveva `min-width: 490px` dentro un contenitore che scorre
    di lato: su uno schermo da 390 si vedevano cinque colonne, e per sapere
@@ -298,34 +253,10 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
    scheda. Trascinare una pastiglia da undici pixel con un dito non
    riusciva comunque. */
 @media (max-width: 520px) {
-  .me-scorri { overflow-x: visible; }
-  .me-tabella { min-width: 0; }
   .me-dow, .me-grid { gap: 3px; }
-  .me-cella { min-height: 62px; padding: 5px 4px; gap: 4px; }
-  .me-pills { flex-direction: row; flex-wrap: wrap; gap: 3px; margin-top: 0; }
-  /* UN ANELLO, e disegnato col FONDO invece che col bordo: il sistema delle
-     forme ritaglia ogni elemento sul suo supercerchio, e di un bordo da un
-     pixel e mezzo su nove pixel lasciava in pagina due frammenti d'angolo.
-     Pieno = fatta, vuoto = da fare: è la convenzione che non va spiegata. */
-  .me-pill {
-    flex: none; width: 9px; height: 9px; padding: 0; font-size: 0; border: 0;
-    border-radius: 50%;
-    background: radial-gradient(circle, transparent 0 2.4px, var(--c-area) 2.9px);
-  }
-  .me-pill-piu { font-size: var(--f-micro); padding-left: 0; line-height: 9px; }
-  .me-mattoni i { border-radius: calc(3px * var(--sq)); }
-  .lg-stretta { display: inline-flex; }
-}
-.me-legenda .lg { display: inline-flex; align-items: center; gap: 6px; }
-.me-heatkey { width: 26px; height: 11px; border-radius: var(--r-1); background: linear-gradient(90deg, var(--superficie-2), color-mix(in srgb, var(--oro) 34%, var(--superficie-1))); display: inline-block; }
-.me-sqkey { width: 9px; height: 9px; border-radius: var(--r-1); background: var(--testo-3); display: inline-block; }
-@media (max-width: 560px) {
-  .me-cella { min-height: 52px; }
-  .me-mattoni i { width: 7px; height: 7px; }
 }
 
 /* anno */
-.an-heat-wrap { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: var(--s1); margin-top: var(--s2); }
 .an-scad-lista { display: flex; flex-direction: column; gap: var(--s2); }
 .an-scad { display: flex; align-items: center; gap: var(--s2); }
 .an-scad .scad-testo { flex: 1; min-width: 0; font-size: var(--f-voce); overflow-wrap: anywhere; }
@@ -335,45 +266,10 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
 .giornata-strip:hover { border-color: color-mix(in srgb, var(--accento) 40%, var(--bordo-forte)); }
 
 
-/* il testo di destra si accorcia, il titolo no: prima con mezzo punto in più
-   di carattere «La giornata» andava a capo su due righe */
-.strip-sotto { display: inline-flex; align-items: center; gap: var(--s1); min-width: 0; overflow: hidden; }
-.strip-sotto span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.strip-pista { position: relative; }
-.strip-barra { position: relative; height: 13px; border-radius: var(--r-tondo); background: var(--superficie-2); }
-.strip-seg { position: absolute; top: 2px; bottom: 2px; border-radius: var(--r-1); background: var(--c); box-shadow: 0 0 0 1.5px var(--superficie-1); }
-.strip-seg.abit { background: color-mix(in srgb, var(--c) 45%, var(--superficie-1)); box-shadow: inset 0 0 0 1.6px var(--c), 0 0 0 1.5px var(--superficie-1); }
-.strip-seg.fatta { opacity: 0.4; }
-.strip-mark { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: var(--r-tondo); background: var(--c); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--superficie-1); }
-.strip-mark.abit { background: var(--superficie-1); box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--superficie-1); }
-.strip-mark.fatta { opacity: 0.4; }
-.strip-pasto { position: absolute; top: 1px; bottom: 1px; width: 2px; background: var(--inchiostro-muto); opacity: 0.6; transform: translateX(-50%); border-radius: var(--r-1); }
-/* niente raggio: è una riga da due pixel, l'angolo si fermerebbe a un pixel
-   e non si vedrebbe — mentre il ritaglio che ne verrebbe fuori taglierebbe il
-   pallino in cima, che sta fuori dal riquadro. */
-.strip-now { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--azione-linea); transform: translateX(-50%); z-index: 2; }
-.strip-now::after { content: ""; position: absolute; top: -3px; left: 50%; width: 7px; height: 7px; border-radius: var(--r-tondo); background: var(--azione-linea); transform: translateX(-50%); }
-/* sveglia · «poi X» · a letto, tutto su una riga sotto la barra: gli estremi
-   ai lati sono le due ancore della giornata, e in mezzo va la cosa che
-   interessa adesso. Al centro non è in colonna con niente, quindi non
-   costringe la riga a crescere. */
-.strip-estremi { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); margin-top: var(--s2); font-size: var(--f-micro); color: var(--inchiostro-muto); font-variant-numeric: tabular-nums; }
-.strip-estremi > span:first-child, .strip-estremi > span:last-child { flex: none; }
-.strip-estremi .strip-sotto { flex: 1 1 auto; justify-content: center; font-variant-numeric: normal; font-weight: var(--peso-forte); color: var(--inchiostro-2); }
-
-
 /* editor del ritmo (sonno e pasti) */
-/* `1fr` per i due campi e non `auto`: con un browser in inglese l'orario
-   diventa «11:30 PM» e a larghezza automatica il campo si stringeva sul
-   contenuto atteso, tagliando le ultime lettere. */
-.ritmo-riga2 { display: grid; grid-template-columns: auto minmax(0, 190px) auto minmax(0, 190px); gap: var(--s2) var(--s3); align-items: center; justify-content: start; margin: var(--s1) 0 var(--s2); }
-.ritmo-riga2 .campo { margin: 0; }
 /* due coppie etichetta-campo in fila stanno larghe: sotto i 520px il campo
    si stringeva fino a tagliare «11:30 PM», che è come lo scrive un browser
    in inglese. Una coppia per riga, e il campo respira. */
-@media (max-width: 520px) {
-  .ritmo-riga2 { grid-template-columns: auto minmax(0, 190px); }
-}
 /* UNA RIGA PER PASTO, e per davvero. Era un flex con `flex-wrap: wrap` e
    quattro pezzi larghi 120+104+96+34: su un telefono da 390px non ci stavano, e
    il cestino andava a capo da solo — tre righe vuote con un bidone in mezzo, una
@@ -427,4 +323,3 @@ body.sto-trascinando { cursor: grabbing; user-select: none; -webkit-user-select:
 .sp-ico { flex: none; color: var(--inchiostro-muto); display: inline-flex; }
 .sp-riga .sp-nome { flex: 1 1 120px; min-width: 0; padding: var(--s2) var(--s3); font-size: var(--f-voce); }
 .sp-riga input.tl-time { min-width: 0; }
-.tl-sleep-lbl { position: absolute; left: 50px; top: 4px; font-size: var(--f-micro); font-weight: var(--peso-titolo); color: var(--inchiostro-muto); display: inline-flex; align-items: center; gap: 4px; background: var(--superficie-1); padding: 1px 6px; border-radius: var(--r-tondo); }

@@ -69,7 +69,7 @@ export const ESEMPI = {
 };
 
 /* com'erano scritti nelle versioni di luglio-novembre 2026 */
-export const TESTI_DI_PRIMA: Record<string, string[]> = {
+const TESTI_DI_PRIMA: Record<string, string[]> = {
   'Ripasso attivo con flashcard (30 min)': ['Ripasso attivo con flashcard (30′)'],
   'Finita la sessione da 90 minuti senza telefono': ['Finita la sessione da 90′ senza telefono'],
   'Alle 9:00, appena mi siedo alla scrivania, inizio dall’attività più importante senza aprire le chat.': ['Se alle 9:00 sono alla scrivania, allora inizio dalla MIT senza aprire chat.'],
@@ -101,10 +101,10 @@ export const TESTI_DI_PRIMA: Record<string, string[]> = {
   'Troppe cose in lista, non sapevo cosa scegliere': ['Troppe cose in lista, paralisi da scelta'],
   'Scrivere le frasi iniziali dei primi 10': ['Scrivere gli hook dei primi 10']
 };
-export const PROFILO_ESEMPIO = {"nome": "Raffaele", "visione": "Costruire cose che contano, imparare più veloce di chiunque, restare curioso e in salute."} as const;
+const PROFILO_ESEMPIO = {"nome": "Raffaele", "visione": "Costruire cose che contano, imparare più veloce di chiunque, restare curioso e in salute."} as const;
 
 /* il diario dell'esempio: le stesse frasi, ripescate a caso ogni giorno */
-export const DIARIO_ESEMPIO = {
+const DIARIO_ESEMPIO = {
   vittorie: [
     'Finita la sessione da 90 minuti senza telefono',
     'Prima chiamata con un utente andata benissimo',

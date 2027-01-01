@@ -4,7 +4,7 @@
    detto anche a chi non vede il colore. Per questo non c'è motivo di riscriverli. */
 import type { ComponentProps, ReactNode } from 'react';
 import type { NomeSegno } from '../grafica/icone';
-import { Segno } from './componenti';
+import { Segno } from './Segno';
 
 export type Nativo = Omit<ComponentProps<'button'>, 'className' | 'aria-pressed' | 'role'> & { [k: `data-${string}`]: string | number | undefined };
 const cl = (...a: (string | false | null | undefined)[]): string => a.filter(Boolean).join(' ');

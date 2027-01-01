@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { statoSync } from '../app/account';
 import { apriDiagnostica } from '../app/viste/impostazioni';
-import { Segno } from './componenti';
+import { Segno } from './Segno';
 
 export function usaAccount() {
   const [, rifai] = useState(0);

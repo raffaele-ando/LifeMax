@@ -12,7 +12,7 @@ import { Tasto } from '../componenti/Tasto';
 import { RigaGruppo } from '../componenti/righe';
 import { segnoNoto } from '../grafica/icone';
 import { useEffect, useRef, useState } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { usaCambioNativo } from '../componenti/nativo';
 import { LM } from '../dati/dati';
 import { giorno as comeGiorno, ora as comeOra } from '../tipi/stato';

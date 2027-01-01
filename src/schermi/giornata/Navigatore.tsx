@@ -2,7 +2,7 @@
 import { Tasto } from '../../componenti/Tasto';
 import { LM } from '../../dati/dati';
 import type { Giorno } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { schermo } from '../../app/stato';
 import type { Orizzonte } from '../../app/stato';
 import { etichettaGiorno } from '../../app/tempo';

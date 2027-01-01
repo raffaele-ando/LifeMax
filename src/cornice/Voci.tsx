@@ -2,7 +2,7 @@
 import { Tasto } from '../componenti/Tasto';
 import { LM } from '../dati/dati';
 import { presa } from '../tipi/presa';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import { usaAccount } from '../componenti/Salvataggio';
 import { Google, Marchio } from '../grafica/Marchi';
 import { statoSync } from '../app/account';

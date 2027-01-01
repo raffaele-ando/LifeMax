@@ -10,7 +10,7 @@
 import { Tasto } from '../componenti/Tasto';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Etichetta } from '../componenti/componenti';
+import { Etichetta } from '../componenti/Testa';
 import { LM } from '../dati/dati';
 import type { CopiaNelCloud } from '../nuvola/nuvola';
 import { avviso, toast } from '../app/messaggi';

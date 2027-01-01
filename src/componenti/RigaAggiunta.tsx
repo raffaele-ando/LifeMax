@@ -8,7 +8,7 @@
 import { Tasto } from './Tasto';
 import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Segno } from './componenti';
+import { Segno } from './Segno';
 
 export function RigaAggiunta({ id, segnaposto, children, onInvio }: {
   id: string; segnaposto: string; children?: ReactNode; onInvio: (testo: string) => void;

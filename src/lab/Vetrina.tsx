@@ -7,7 +7,7 @@
    questa stanza non tocca niente. */
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { presa } from '../tipi/presa';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 import type { Interfaccia } from './contenuto';
 import { Schede } from './interfacce/Schede';
 import { ElencoCompatto } from './interfacce/ElencoCompatto';

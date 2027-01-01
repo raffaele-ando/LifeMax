@@ -17,7 +17,7 @@ import type { RefObject } from 'react';
 import { LM } from '../../dati/dati';
 import { ora as comeOra } from '../../tipi/stato';
 import type { Ora, Pasto } from '../../tipi/stato';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { usaCambioNativo } from '../../componenti/nativo';

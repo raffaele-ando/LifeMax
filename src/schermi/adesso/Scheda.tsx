@@ -3,7 +3,7 @@ import { Tasto } from '../../componenti/Tasto';
 import type { ReactNode } from 'react';
 import { LM } from '../../dati/dati';
 import type { CosaAdesso, VoceAdesso } from '../../dati/dati';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SegnoArea } from '../../componenti/aree';
 import { areaById } from '../../app/aree';
 import { chiediMancata } from '../../app/viste/attivita';

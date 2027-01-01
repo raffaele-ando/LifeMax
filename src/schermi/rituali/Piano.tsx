@@ -4,7 +4,7 @@
 import { Tasto } from '../../componenti/Tasto';
 import { useRef, useState } from 'react';
 import { LM } from '../../dati/dati';
-import { Segno } from '../../componenti/componenti';
+import { Segno } from '../../componenti/Segno';
 import { SceltaArea, SegnoArea } from '../../componenti/aree';
 import { RigaAggiunta } from '../../componenti/RigaAggiunta';
 import { areaById, areaNuova } from '../../app/aree';

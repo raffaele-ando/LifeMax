@@ -41,7 +41,7 @@ function eOggetto(v: unknown): v is Record<string, unknown> {
 
 /* il trimestre di un giorno ('2026-11-20') o di un istante (in UTC, così è
    lo stesso su ogni dispositivo qualunque sia il suo fuso) */
-export function trimestre(v: unknown): string {
+function trimestre(v: unknown): string {
   let a = 0, m = 0;
   if (typeof v === 'string' && /^\d{4}-\d\d/.test(v)) { a = +v.slice(0, 4); m = +v.slice(5, 7); }
   else if (typeof v === 'number' && v > 0 && isFinite(v)) { const d = new Date(v); a = d.getUTCFullYear(); m = d.getUTCMonth() + 1; }
@@ -51,7 +51,7 @@ export function trimestre(v: unknown): string {
 
 /* JSON con le chiavi in ordine: due dispositivi che hanno gli stessi dati
    scrivono lo stesso testo, e la stessa impronta */
-export function ordinato(v: unknown): unknown {
+function ordinato(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(ordinato);
   if (eOggetto(v)) {
     const out: Record<string, unknown> = {};
@@ -174,7 +174,7 @@ export function ricomponi(testi: string[]): Record<string, unknown> {
    restano sotto il megabyte). Non si taglia mai in mezzo a una coppia di
    caratteri che insieme fanno un simbolo solo (le emoji): metà simbolo non
    è un testo valido, e Firestore lo rifiuterebbe. */
-export const FETTA = 250000;
+const FETTA = 250000;
 export function affetta(testo: string, misura?: number): string[] {
   const m = misura || FETTA;
   const out: string[] = [];

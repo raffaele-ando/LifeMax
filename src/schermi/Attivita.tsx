@@ -3,7 +3,7 @@
 import { Linguetta } from '../componenti/Tasto';
 import { useEffect, useRef } from 'react';
 import { usaLM } from '../componenti/usaLM';
-import { Testa } from '../componenti/componenti';
+import { Testa } from '../componenti/Testa';
 import { LM } from '../dati/dati';
 import { schermo } from '../app/stato';
 import { animaIngresso } from '../app/fogli';

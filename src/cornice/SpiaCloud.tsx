@@ -1,7 +1,7 @@
 /* IL SEGNO CHE IL CLOUD È FERMO DA UN PO'. Piccolo e in un angolo; toccandolo dice com'è la
    situazione. Quando compare lo decide `spia` in nuvola/nuvola.ts, qui si disegna. */
 import { useState, useSyncExternalStore } from 'react';
-import { Segno } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
 
 const ascolta = (fa: () => void) => { window.addEventListener('lm:spia', fa); return () => window.removeEventListener('lm:spia', fa); };
 

@@ -9,7 +9,7 @@
    ponte è: iscriviti a quello, e quando arriva ridisegna. `useSyncExternalStore`
    è la porta che React apre apposta per una fonte di dati che sta fuori — non
    è una via di fuga, è la strada.  */
-import { useSyncExternalStore, useCallback } from 'react';
+import { useSyncExternalStore } from 'react';
 import { LM } from '../dati/dati';
 import type { ApiLM } from '../dati/dati';
 
@@ -76,10 +76,3 @@ export function usaLM<T>(scegli?: (lm: ApiLM, versione: number) => T): T | ApiLM
   return scegli ? scegli(LM, stato) : LM;
 }
 
-/* Fare una cosa sui dati. `LM` emette `lm:change` da sé, quindi non c'è
-   niente da avvisare: si chiama e basta. */
-export function usaAzione<A extends unknown[], R>(
-  fa: (lm: ApiLM, ...a: A) => R
-): (...a: A) => R {
-  return useCallback(function (...a: A) { return fa(LM, ...a); }, [fa]);
-}

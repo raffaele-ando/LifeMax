@@ -5,7 +5,8 @@
    per una cosa che ne chiedeva zero. */
 import { Tasto } from '../componenti/Tasto';
 import { useRef, useState } from 'react';
-import { Segno, Etichetta } from '../componenti/componenti';
+import { Segno } from '../componenti/Segno';
+import { Etichetta } from '../componenti/Testa';
 import { LM } from '../dati/dati';
 import { ora as comeOra } from '../tipi/stato';
 import { Giorni, TUTTI_I_GIORNI } from '../componenti/Giorni';

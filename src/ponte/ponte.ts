@@ -133,7 +133,7 @@ export function situazione(s: Stato, oggi: Giorno): Situazione {
 /* ------------------------------------------------------- LE COSE CHIESTE DI LÀ */
 /* la stessa richiesta dà la stessa riga su ogni dispositivo: due telefoni che
    la ricevono insieme non ne fanno due */
-export function idRiga(id: string): string {
+function idRiga(id: string): string {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for (let i = 0; i < id.length; i++) { const c = id.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
@@ -158,7 +158,7 @@ function areaPer(s: Stato, slug: string | null): string {
 }
 
 /* Torna quante cose sono cambiate qui. */
-export function accogli(chieste: Chiesta[], oggi: Giorno): number {
+function accogli(chieste: Chiesta[], oggi: Giorno): number {
   const s = LM.load();
   let n = 0;
   chieste.forEach(function (c) {
