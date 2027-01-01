@@ -85,6 +85,9 @@ const parte = (n) => !scelte.length || scelte.indexOf(n) >= 0;
       const cloud = await N.elenco('users/' + uid + '/registro');
       ok('tre …e nel cloud il registro sta per conto suo: un documento per dispositivo e giorno, fuori dai dati', cloud.length >= 3 && cloud.every((d) => /^d\w+_\d{4}-\d\d-\d\d(_\d+)?$/.test(d.__id) && Array.isArray(d.lotti) && d.__byte < 500 * 1024) &&
         !((await N.stato(uid)) || {}).registroEventi, cloud.map((d) => d.__id + ' ' + d.__byte));
+      /* se il segno di dove era arrivato non si salva, ogni giro rimanda su tutto */
+      const mandati = cloud.flatMap((d) => d.lotti.flatMap((l) => JSON.parse(l).map((e) => d.dev + JSON.stringify(e))));
+      ok('tre …e ogni evento è salito una volta sola', mandati.length > 20 && new Set(mandati).size === mandati.length, { mandati: mandati.length, diversi: new Set(mandati).size });
     }
     /* =========================================================== cambi */
     if (parte('cambi')) {

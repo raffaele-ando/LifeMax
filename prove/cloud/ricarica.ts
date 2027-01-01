@@ -52,6 +52,23 @@ const { ok, guai } = em.conto();
       ok('N3 …e lo dice, con «Ricarica»', /Cloud non disponibile/.test(detto) && /Ricarica/.test(detto), detto);
       await p.ctx.close();
     }
+    /* una versione nuova dell'app: la pagina se la prende da sola, ma solo mentre non la guardi */
+    for (const nuova of [false, true]) {
+      const ctx = await B.contesto({ tipo: 'pc' }), p = await B.dispositivo('versione', { ctx });
+      p.__carichi = 0; p.on('load', () => { p.__carichi++; });
+      await p.route('**/index.html', async (r) => {
+        if (r.request().resourceType() !== 'fetch') return r.fallback();
+        const v = await r.fetch(), h = await v.text();
+        return r.fulfill({ response: v, body: nuova ? h.replace(/pacco\/index-[\w-]+\.js/, 'pacco/index-NUOVO123.js') : h });
+      });
+      const guardata = (si) => p.evaluate((x) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => !x }); document.dispatchEvent(new Event('visibilitychange')); }, si);
+      await guardata(true); await p.waitForTimeout(2500);
+      const mentreGuardi = p.__carichi;
+      await guardata(false); await p.waitForTimeout(4000);
+      if (nuova) ok('versione: uscita una nuova, la pagina si ricarica da sola quando non la guardi, e non prima', mentreGuardi === 0 && p.__carichi === 1, { mentreGuardi, dopo: p.__carichi });
+      else ok('versione: se è la stessa, non si ricarica', p.__carichi === 0, p.__carichi + ' ricariche');
+      await ctx.close();
+    }
     /* N3: un ospite non si ricarica mai */
     {
       const ctx = await B.contesto({ tipo: 'pc' });
