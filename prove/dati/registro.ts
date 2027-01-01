@@ -191,7 +191,10 @@ const parte = (n) => !scelte.length || scelte.indexOf(n) >= 0;
       await P.ctx.unroute(FS);
       const t0 = Date.now(); let via = -1;
       while (Date.now() - t0 < 60000) { if (!(await c(P))) { via = Math.round((Date.now() - t0) / 1000); break; } await P.waitForTimeout(1000); }
-      ok('spia …e se ne va da sola quando il cloud ha tutto (' + via + ' s)', via >= 0 && await P.evaluate(() => window.LM_SYNC && window.LM_SYNC.state) === 'saved', { via, stato: await P.evaluate(() => window.LM_SYNC) });
+      /* sparita la spia la modifica è nel cloud; se in quell'istante è partito un altro giro lo stato dice «saving» per un attimo */
+      const arrivata = ((await N.stato(await B.uidDi(P))) || {}).azioni || [];
+      await P.waitForFunction(() => window.LM_SYNC && window.LM_SYNC.state === 'saved', null, { timeout: 10000 }).catch(() => {});
+      ok('spia …e se ne va da sola quando il cloud ha tutto (' + via + ' s)', via >= 0 && arrivata.some((a) => a.testo === 'Scritta col cloud muto') && await P.evaluate(() => window.LM_SYNC && window.LM_SYNC.state) === 'saved', { via, arrivata: arrivata.length, stato: await P.evaluate(() => window.LM_SYNC) });
       await P.ctx.close();
     }
   } catch (e) { ok('eccezione', false, String(e && e.stack || e)); }

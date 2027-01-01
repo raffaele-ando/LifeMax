@@ -12,8 +12,10 @@ function staiScrivendo(): boolean {
 export function ricaricareSicuro(nascosta?: boolean): boolean {
   if (!nascosta && (document.hidden || staiScrivendo())) return false;
   const visibile = function (el: Element): boolean { return el.getClientRects().length > 0 || !!nascosta; };
+  /* nascosto può essere chi lo contiene: il foglio dei pannelli è sempre nella pagina, e guardando
+     solo lui sembrava sempre aperto — in secondo piano non ci si ricaricava mai */
   const sopra = document.querySelectorAll('.sheet-overlay, .overlay, .avviso-ovl, [role="dialog"], [role="alertdialog"], dialog[open]');
-  for (let i = 0; i < sopra.length; i++) { const el = sopra[i]; if (el && !(el as HTMLElement).hidden && visibile(el)) return false; }
+  for (let i = 0; i < sopra.length; i++) { const el = sopra[i]; if (el && !el.closest('[hidden]') && visibile(el)) return false; }
   const campi = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="time"], input[type="date"], input[type="url"], input[type="email"]');
   for (let i = 0; i < campi.length; i++) {
     const c = campi[i];
