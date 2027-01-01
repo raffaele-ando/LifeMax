@@ -5,6 +5,13 @@
    prende molta di più, sopra c'è qualcosa di invisibile che ruba i clic.
    Nata per un bug vero: una regola cancellata per sbaglio aveva reso l'area
    sensibile di una casella grande quanto tutta la card. */
+/* ALTRO DA SAPERE
+
+   dove finisce davvero il dito. Campiona una griglia di punti su tutta la pagina,
+   scorrendola per intero, e chiede al browser chi riceve il clic in ognuno. Controlla
+   due cose opposte: che nessun elemento si prenda punti molto oltre il proprio
+   rettangolo (un'area invisibile che ruba i clic di quelli intorno) e che ogni comando
+   visibile riceva il clic quando lo si tocca nel mezzo. */
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';
 import { ferma, pronta } from '../comune/ferma.ts';

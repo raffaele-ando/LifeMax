@@ -24,6 +24,12 @@
    qui si usa `CDP Input.dispatchTouchEvent`, cioè un dito vero.
 
    node prove/schermate/scorri.ts       (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   Ha trovato due cose. La prima: il gesto scritto con gli eventi puntatore non finiva
+   mai, perché il browser manda `pointercancel` appena crede che il dito stia scorrendo
+   — la stessa cosa era già scritta con le stesse parole sopra al trascinamento del
+   foglio, e ci sono ricascato lo stesso. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

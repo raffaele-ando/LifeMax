@@ -9,6 +9,12 @@
    non lo mette qui vede la prova rossa. In fondo le bozze e il diario lungo.
 
    node prove/dati/campi-dello-stato.ts */
+/* ALTRO DA SAPERE
+
+   ogni campo dello stato riempito e ritrovato dopo ricaricamento, backup, file, cloud a
+   pezzi e fusione; le sessioni del timer rimaste nelle copie; le bozze delle
+   riflessioni; il diario senza tetto (6000 righe, due finestre, memoria piena, uscita
+   dall’account). Un campo nuovo senza campione la fa diventare rossa. */
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
 import path from 'path';

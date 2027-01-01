@@ -26,6 +26,108 @@
 
    Si lancia con: node prove/cloud/fusione.ts
    (serve l'emulatore: vedi prove/comune/emulatore.ts) */
+/* ALTRO DA SAPERE
+
+   , **cloud/account.ts**, **cloud/nel-tempo.ts** — LA SINCRONIZZAZIONE CON IL CLOUD
+   VERO, IN PICCOLO. Sono i riproduttori della verifica del cloud del 24 novembre 2026
+   (`docs/revisioni/cloud/RAPPORTO.md`) diventati prove che restano. A differenza di
+   `cloud/firebase-finto.ts` qui Firebase non è finto: è la stessa libreria che il sito
+   scarica da gstatic, collegata all'**emulatore ufficiale di Firebase** (Auth +
+   Firestore) con le regole vere di `firestore.rules`.
+
+   Ogni «dispositivo» è un Chromium separato coi suoi dati e il suo orologio, che si può
+   spostare avanti e indietro. Il banco sta in `comune/emulatore.ts`, e lì è spiegato
+   anche cosa serve: l'emulatore non sta nel ramo (sono 450 MB e vuole Java), si
+   installa una volta con `npm i --prefix prove/.emulatore firebase-tools@15
+   firebase@12.16.0`.
+
+   Senza,
+   le tre prove si fermano e FALLISCONO dicendo cosa manca: una prova saltata
+   che risulta verde mente.
+   · `cloud/fusione.ts` — più dispositivi sullo stesso account: il PC sempre
+     aperto che riceve quello che il telefono ha scritto in metro (e non lo
+     cancella dal cloud alla scrittura dopo), un dispositivo nuovo o l'altro
+     indirizzo del sito che NON azzera il profilo, una spunta tolta (coi suoi
+     punti), un'area spenta, gli orari di un giorno rimessi che arrivano a
+     tutti e non tornano indietro, due modifiche offline dove vince l'ultima
+     FATTA e non l'ultima arrivata, un orologio indietro o avanti che non
+     cambia chi vince, i punti guadagnati in parallelo che si sommano, «Azzera
+     tutto» che toglie anche aree e diario; e i tre sospetti del rapporto
+     provati uno per uno (oltre tremila righe azzerate, un dispositivo fermo
+     più a lungo delle lapidi, un check-in modificato).
+   · `cloud/account.ts` — i dati di un account restano di quell'account:
+     la sessione chiusa da Firebase (account disabilitato, dati del browser
+     cancellati) che viene DETTA e svuota il dispositivo, «Esci» in una scheda
+     che fa uscire anche l'altra, Luigi che entra sullo stesso computer e non
+     si ritrova niente di Mario;
+
+   «Esci» senza rete che non perde l'ultima
+     modifica (parte appena torna la rete, anche ad app chiusa e riaperta); i
+     messaggi d'errore scritti per chi usa l'app; due schede che scrivono
+     insieme senza perdere niente.
+   · `cloud/nel-tempo.ts` — il cloud nel tempo: più di un anno di storia (oltre
+     1 MB) che si sincronizza senza che nessun documento si avvicini al limite
+     di Firestore; il documento della versione di prima che passa da solo alla
+     forma nuova, con una copia presa PRIMA, e una scheda con la versione
+     vecchia che lo riscrive senza distruggere niente; le copie nel cloud che
+     restano poche e si elencano senza scaricarle; l'app chiusa subito dopo una
+     modifica;
+
+   «non ancora nel cloud» che si legge nella spia dell'account,
+     anche riaprendo; un dispositivo riaperto dopo settimane che arriva ai dati
+     di adesso senza fasce né app sbiadita; il profilo azzerato ripreso da una copia (anche della versione di prima); il
+     vecchio indirizzo github.io che accompagna al nuovo senza lasciare
+     indietro niente; il Worker che serve `/__/auth/*` per l'accesso da iPhone.
+   · `cloud/silenzio.ts` — LA SINCRONIZZAZIONE CHE NON SI FA NOTARE (dicembre 2026,
+     «apro l'app e trovo venti notifiche che mi dicono che sta parlando col
+     cloud»).
+
+   Tre dispositivi, una rete da telefono (150 ms in più a
+     richiesta), e su ognuno un registratore di tutto quello che compare:
+     messaggini, strisce, avvisi, fogli, coriandoli, XP, suoni, vibrazioni,
+     notifiche. In una sessione normale — accesso, modifiche che vanno e
+     vengono, rete che cade, il cloud che rifiuta per qualche secondo — sul
+     telefono non deve comparire niente; nessuna domanda già risolta altrove
+     (il check-in chiuso sul computer, la notte raccontata), e quella già
+     aperta si chiude da sola quando arriva la risposta; nessuna festa per le
+     cose fatte altrove (la giornata chiusa, il timer finito su un altro
+     dispositivo); il timer avviato o fermato sul computer compare sul
+     telefono aperto in meno di due secondi; e il telefono che si apre passa
+     dai suoi dati a quelli di adesso, timer compreso, in un passo solo.
+   · `design/parole.ts` — I TESTI DELL'APP seguono «Le parole» di docs/design.md: niente
+     prima persona, niente gergo, un nome solo per ogni cosa, puntini solo per
+     quello che è in corso.
+
+   Legge i sorgenti, non apre il browser.
+   · `dati/memoria-limite.ts` — LA MEMORIA DEL BROWSER PIENA E IL REGISTRO CHE
+     PARLAVA TROPPO (dicembre 2026, un registro tecnico vero: «5013 KB di
+     LifeMax», e dentro il corpo di una richiesta di Firestore). Una vita
+     normale — mesi di dati, un calendario con tanti eventi, copie, punti
+     dell'annulla, una copia da parte — resta dentro il budget di LifeMax
+     (2,5 milioni di caratteri); una memoria già piena rientra da sola alla
+     prima apertura senza perdere lo stato, la copia più nuova, quelle senza
+     proprietario e la copia da parte; il registro taglia i messaggi e non
+     tiene i corpi delle richieste; le cose tolte altrove non gridano «meno
+     elementi», una perdita vera sì; la fusione arrivata da fuori non torna su
+     come eco; e il cloud muto con la rete «accesa», quando torna, riparte da
+     solo in pochi secondi.
+
+   Porte 83xx.
+   · `dati/registro.ts` — IL REGISTRO DI TUTTI I DISPOSITIVI IN UNA COPIA SOLA
+     (dicembre 2026: chi incolla il registro in una chat deve far capire
+     tutto, su ogni dispositivo, senza che gli si chieda niente). Tre
+     dispositivi i cui eventi, saliti nel cloud, diventano su uno qualunque
+     una cronologia sola con il nome, la versione e la salute di ognuno; i
+     salvataggi e le fusioni che dicono cosa è cambiato (com'era → com'è, e
+     da quale dispositivo); la cosa tolta altrove «sparita (lapide)» e quella
+     sparita senza ragione gridata; 48 ore di uso intenso sotto i 150 KB;
+     gettoni, chiavi e codici di accesso coperti, i titoli no; e la spia del
+     cloud che compare dopo due minuti di cloud muto (non prima) e se ne va
+     da sola.
+
+   Porte 84xx. Girano ognuna col suo emulatore, su porte sue (83xx, 84xx, 94xx, 97xx,
+   98xx, 99xx), e ci mettono qualche minuto. Sul codice di prima del 24 novembre 2026
+   cadono quasi tutte le righe: è così che si sa che guardano le cose giuste. */
 /* si divide in 3 parti (comune/parti.ts) */
 import fs from 'fs';
 import path from 'path';

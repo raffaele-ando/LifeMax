@@ -32,6 +32,17 @@
   10. ogni elenco dello stato è coperto da almeno una cosa fatta nell'app
 
    node prove/dati/niente-va-perso.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   «Azzera tutto» che funziona lo stesso; un salvataggio illeggibile messo da parte
+   invece che buttato; nove cose fatte nell'app che sopravvivono a un ricaricamento; e
+   nessun elenco senza copertura. Da oggi le lapidi sono provate su OGNI elenco e non su
+   uno solo: si mette una riga in ognuno, la si toglie, e si pretende che non torni viva
+   — da tutti e due i versi della fusione, perché «chi sono io e chi è l'altro» cambia a
+   ogni scambio.
+
+   Con la controprova che senza lapide la riga torna eccome, se no il controllo sarebbe
+   verde perché la fusione non unisce niente. */
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
 import { tuttoIlCodice } from '../comune/dove.ts';

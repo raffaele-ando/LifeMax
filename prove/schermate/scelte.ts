@@ -11,6 +11,11 @@
      · un interruttore, toccato, cambia.
 
    node prove/schermate/scelte.ts */
+/* ALTRO DA SAPERE
+
+   TOCCHI UNA SCELTA, E SI VEDE E SI SENTE QUALE. Tocca linguette, pastiglie e
+   interruttori nell'app vera: il colore e il lettore di schermo devono dire la stessa
+   cosa. */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import { apriCon, ferma } from '../comune/ferma.ts';

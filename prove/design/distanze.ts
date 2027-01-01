@@ -23,6 +23,14 @@
    il campo è inline e viene saltato: quelle non sono distanze vere.
 
    node prove/design/distanze.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   gli spazi fra gli elementi, misurati come una griglia. Per ogni schermata e a quattro
+   larghezze prende la distanza fra due elementi incolonnati e pretende che stia sulla
+   scala 0/4/8/12/16/24/32/40; che il contenuto cominci alla stessa altezza su tutte le
+   pagine (la riga delle sezioni è il primo blocco, sempre); che lo spazio FRA due
+   gruppi non sia minore di quello DENTRO un gruppo, riempimenti compresi; e che niente
+   sbordi in orizzontale. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import { ferma } from '../comune/ferma.ts';

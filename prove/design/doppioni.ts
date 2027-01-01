@@ -15,6 +15,12 @@
    comandi identici per costruzione (le righe di un elenco, l'«Annulla» su
    ogni riga del diario) ne prova sei per tipo e stampa quanti ne lascia
    fuori.                                                                   */
+/* ALTRO DA SAPERE
+
+   Due comandi che lasciano lo stesso stato esatto sono due modi per la stessa cosa; N
+   righe di un elenco toccano cose diverse, lasciano salvataggi diversi, e non si
+   confondono con i doppioni. In fondo al file c'è la lista dei doppioni tenuti di
+   proposito, con la ragione. */
 /* si divide in 21 parti (comune/parti.ts) */
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';

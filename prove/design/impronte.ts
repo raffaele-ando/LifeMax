@@ -29,6 +29,38 @@
    node prove/design/impronte.ts              tutto
    node prove/design/impronte.ts inbox        una sola
    node prove/design/impronte.ts --aggiorna   riscrive le impronte                */
+/* ALTRO DA SAPERE
+
+   L'ALBERO È ANCORA QUELLO DI IERI? Qui c'erano due prove gemelle: `gemelle.js`
+   disegnava una schermata col codice di prima, si prendeva l'albero del DOM, la
+   ridisegnava con React e confrontava elemento per elemento; `fogli.js` faceva lo
+   stesso un piano più sotto, dentro a `#sheet-corpo`. Sono state la misura che ha
+   portato di qua sette schermate e quindici pannelli senza che chi guarda se ne
+   accorgesse — quattro elementi di troppo nell'albero di Attività li ha trovati lei,
+   uno per volta, non un'occhiata. Serviva uno strumento perché una classe di differenza
+   su una riga di elenco in una fotografia non si vede, ma il giorno che qualcuno cambia
+   il CSS quella riga si comporta diversamente da tutte le altre. **«Identica» deve
+   essere una misura.**
+
+   Un pannello non si vede andandoci: bisogna aprirlo, e ognuno si apre da un posto suo.
+   Quel «da dove» sta nella tabella `APERTURE` in cima al file, una riga per pannello.
+   Ogni riga dice anche che TITOLO si aspetta, e serve: una ricetta che sbaglia
+   bersaglio apre un altro pannello, e il confronto lo trova identico a se stesso —
+   verde, e non ha guardato niente. È successo col registro tecnico, dove il tasto da
+   premere esiste solo se hai fatto l'accesso: la prova restava sulle impostazioni e
+   diceva che andava tutto bene. E se un pannello si apre vuoto la prova lo dice invece
+   di registrare un'impronta di niente.
+
+   Qualche pannello esiste solo in un certo stato dell'app — «Altro» c'è solo con la
+   barra a quattro pagine, perché con le tre porte non ci sarebbe niente dentro — e per
+   quelli c'è `prima`, che mette l'app in quello stato. E `prima` deve LASCIARE LO
+   STESSO STATO tutte le volte: la prima versione della riga dei backup ne creava uno
+   per giro, e al secondo ce n'erano due — una differenza che era la prova stessa ad
+   aver fabbricato.
+
+   Quello che NON PUÒ essere uguale si dichiara con `senza`, e finora è una cosa sola:
+   le righe che scorrono dentro al registro tecnico, che dicono cos'è successo in QUESTO
+   giro. */
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';
 import { ferma, pronta } from '../comune/ferma.ts';

@@ -24,6 +24,18 @@
       da quello che è stato recuperato la sera.
 
    node prove/schermate/giornata.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   La prova mette l'orologio alle 4:30 con mezz'ora di assenza e pretende silenzio. LA
+   PRECISIONE: di partenza «più o meno», si sposta da sé su «precisi» quando cambi l'ora
+   col dito, e chi sceglie a mano non viene sovrascritto. «Non me lo ricordo» non scrive
+   nessun orario.
+
+   QUELLO CHE RESTA NEI DATI: un pasto saltato è `fatto: false` e nella giornata si vede
+   sbiadito e barrato (controllato sul CSS calcolato, non sul markup); una cosa scritta
+   dopo nasce già fatta, con gli XP e col segno `dopo`. E il pop-up chiuso vale «non
+   adesso»: ricaricando non torna, ma la domanda si trova ancora nei Rituali — la
+   promessa scritta nella nota è verificata. */
 import { orologioCheScorre } from '../comune/orologio.ts';
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

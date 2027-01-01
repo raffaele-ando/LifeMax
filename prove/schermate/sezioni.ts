@@ -9,6 +9,21 @@
    stessa forma: prima Oggi usava linguette sottolineate e le altre pastiglie.
 
    node prove/schermate/sezioni.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   cambiare sezione non è ricaricare la pagina. Dentro la stessa porta si anima solo il
+   corpo (titolo e riga di linguette restano immobili), cambiando porta si anima tutto,
+   e quello che sta FUORI dalla vista — barra in basso, colonna, banda — non viene
+   ricostruito né quando cambi sezione né quando spunti una cosa.
+
+   Controlla anche che le barre di sezione abbiano tutte la stessa forma. Nasce da «se
+   passo da una schermata all'altra deve ricaricare tutto». In coda guarda una cosa che
+   col build può tornare rotta in silenzio: che il **Design lab non si scarichi finché
+   non lo apri**.
+
+   Sono centouno kilobyte fra codice e stile per una schermata in cui non entra quasi
+   nessuno, e basta che qualcuno rimetta un `<script>` nel sorgente HTML per tornare a
+   scaricarli a ogni avvio senza che se ne accorga nessuno. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';

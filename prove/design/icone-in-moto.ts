@@ -4,6 +4,11 @@
    linguette e un interruttore. Le regole sono in docs/design.md, «Le icone».
 
    node prove/design/icone-in-moto.ts */
+/* ALTRO DA SAPERE
+
+   le icone nell'app vera, col browser. Ogni pezzo resta nel disegno, a riposo e acceso;
+   le frecce non escono dal loro percorso; finita la scena l'icona è com'era; tocchi
+   veloci non si accumulano; niente si muove da solo, né con le animazioni spente. */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import fs from 'fs';

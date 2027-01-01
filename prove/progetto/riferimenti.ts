@@ -178,5 +178,15 @@ console.log('\nUNA CLASSE NEL MARKUP HA UNA REGOLA NEL FOGLIO');
     scaduti.length ? 'da togliere dall’elenco: ' + scaduti.join(', ') : 'tutti ancora senza regola e ancora in uso');
 }
 
+console.log('\nLA GUIDA DELLE PROVE LE NOMINA TUTTE');
+{
+  const guida = leggi('prove/LEGGIMI.md'), dette = [...guida.matchAll(/^\| `([a-z]+\/[\w-]+\.ts)` \| (.+) \|$/gm)].map((m) => m[1]);
+  const cartelle = ['dati', 'cloud', 'calendari', 'schermate', 'design', 'progetto'];
+  const vere = cartelle.flatMap((c) => fs.readdirSync(path.join(RAMO, 'prove', c)).filter((f) => f.endsWith('.ts')).map((f) => c + '/' + f));
+  const manca = vere.filter((f) => !dette.includes(f)), morte = dette.filter((f) => !vere.includes(f));
+  ok('ogni prova ha la sua riga', vere.length > 60 && !manca.length, manca.join(', ') || vere.length + ' prove');
+  ok('e nessuna riga parla di una prova che non c’è', !morte.length, morte.join(', '));
+}
+
 console.log(guai ? '\n>>> ' + guai + (guai > 1 ? ' PROBLEMI' : ' PROBLEMA') : '\n>>> TUTTO A POSTO');
 process.exit(guai ? 1 : 0);

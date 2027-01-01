@@ -14,6 +14,38 @@
    dove passa il bordo, e confronta con le costanti di strumenti/segni/apple.ts.
 
    node prove/design/angoli.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   gli angoli sono quelli **continui di Apple**, non archi di cerchio e nemmeno
+   superellissi. Non guarda il CSS: guarda i pixel. La misura che separa le tre forme
+   senza ambiguità è l'**area che l'angolo toglie** al quadrato, in unità di r² — non
+   dipende da come si campiona e i numeri sono lontanissimi: arco di cerchio 0.2148
+   (teoria 1-π/4), superellisse n=4 **0.0726** (il 66% in meno: è la ragione per cui la
+   prima versione aveva reso tutta l'app più spigolosa), angolo di Apple **0.2254**
+   (1.05 volte l'arco, quindi arrotondato come sempre).
+
+   Nel foglio di stile il testo sembrava giusto. Oggi nel tracciato non ci sono né
+   percentuali né funzioni, solo numeri, e anche QUESTO viene controllato invece che
+   dato per buono. C'è la controprova, che un valore rotto venga davvero rifiutato. Poi
+   le **proporzioni**, perché una maschera SVG stirata farebbe un'ellisse: l'angolo
+   misura 27.5×27.3px identico su 300×90, su 90×300 e su 160×160.
+
+   Poi che **la forma la faccia `src/grafica/angoli.ts`**: che il blocco generato sia
+   sparito da `app.css`, che nessuna regola scritta a mano dia una forma col ritaglio,
+   che in `src/main.tsx` la forma sia importata prima dell'app (se arrivasse dopo, il
+   primo disegno della pagina avrebbe gli angoli tondi normali) e che le sue costanti
+   non siano divergute da `strumenti/segni/apple.ts`.
+
+   Poi l'**icona**, che deve avere esattamente il tracciato di
+   `strumenti/segni/apple.ts`, e le PNG che iOS e Android mascherano da sé, che devono
+   restare piene fino al bordo. Le trappole che ha corretto su sé stessa: il riquadro di
+   prova troppo piccolo (con un raggio da 120 in un box da 280 scatta il limite
+   proporzionale e la curva di Apple usciva come una superellisse con n = 2.8); il lato
+   «dritto» misurato da un raggio in poi invece che dopo la lunghezza dell'angolo; un
+   `background:#000` che copriva la maschera di riferimento; le virgolette doppie di un
+   `url("data:...")` dentro un attributo `style`, che chiudevano l'attributo; e il giro
+   delle schermate che lasciava la pagina sull'ultima, dove l'elemento da misurare non
+   c'è. */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

@@ -1,6 +1,18 @@
 /* Ogni pannello, aperto da ogni strada e chiuso in ogni modo: alla fine
    l'app deve essere viva e cliccabile. Un livello di modalità rimasto
    appeso non si vede: si scopre che l'app non risponde più a niente. */
+/* ALTRO DA SAPERE
+
+   apre tutti i pannelli da tutte le loro strade e li chiude in tutti i modi (la x, Esc,
+   toccando fuori). Dopo ogni combinazione controlla che niente sia rimasto `inert`, che
+   lo scorrimento sia tornato e che la barra in basso riceva i clic. Un livello di
+   modalità rimasto appeso non si vede: si scopre solo che l'app non risponde più a
+   niente.
+
+   Controlla anche la via del ritorno: i cinque pannelli che si aprono da dentro
+   «Impostazioni» devono avere un tasto che porta scritto il nome del posto da cui vieni
+   e che ti riporta lì — non che chiude tutto. Prima non c'era: si chiudeva e si
+   riapriva. */
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';
 import { ferma } from '../comune/ferma.ts';

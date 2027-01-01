@@ -9,6 +9,10 @@
    dividono ne hanno una per parte (`SPOSTA`, in `comune/parti.ts`).
 
    node prove/progetto/porte.ts */
+/* ALTRO DA SAPERE
+
+   DUE PROVE NON HANNO LA STESSA PORTA. In fila non si vedeva, e ce n'erano sei coppie;
+   girando insieme la seconda cade, ma solo quando capitano vicine. */
 import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';

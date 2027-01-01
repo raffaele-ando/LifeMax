@@ -18,6 +18,12 @@
    decorazione senza eventi del puntatore, e quello che è fissato al riquadro.
 
    node prove/design/larghezze.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   E una seconda parte per la barra in basso: un browser guidato non sa separare il
+   riquadro visibile da quello d'impianto, quindi si prova il MECCANISMO — che il fondo
+   della barra passi da `--vv-giu`, e che quel numero ci sia davvero qualcuno che lo
+   scrive. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

@@ -18,6 +18,42 @@
    domani, si salta per oggi.
 
    node prove/schermate/adesso.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   La prova costruisce quattro giornate con l'orologio fermo e pretende quattro facce
+   diverse: la parola della fascia, il suo colore, la nota che dice cosa succede adesso,
+   e quale comando è quello pieno. Poi mette un'abitudine alle sette e controlla che
+   diventi la cosa di adesso, che si veda che è un'abitudine, che al posto di «Più
+   tardi» ci sia «Salta oggi», che «Fatto» la spunti davvero — e che il timer non perda
+   i suoi minuti (cercando l'azione per id non la troverebbe, e i minuti sparirebbero).
+
+   La prova costruisce i quattro stati, butta via le parole e guarda solo le FORME: il
+   colore del filo in cima, il fondo, e quanto è piena la barra del tempo. Se due stati
+   danno la stessa terna, a occhio non si distinguono, e la prova non passa. In più
+   pretende che la barra dica davvero il tempo.
+
+   Poi è arrivata la seconda metà della stessa richiesta — «la card deve avere una ux
+   differente ogni volta: abitudine, senza orario, con orario, con durata, senza durata,
+   attività» — e i casi sono diventati sette, perché le domande sono due e non una:
+   QUANDO sta questa cosa nel tempo, e CHE COS'È.
+
+   Il secondo canale non c'era proprio: un'abitudine e un'attività avevano la stessa
+   faccia e la differenza la faceva la parola «abitudine» scritta piccola in fondo alla
+   riga dell'area. Conta perché i comandi non sono gli stessi — un'abitudine si salta
+   per oggi, una cosa di oggi si rimanda a domani — e chi non ha letto quella parola
+   preme il tasto sbagliato.
+
+   L'impronta che la prova confronta è quindi più larga: colore del filo in cima, fondo,
+   quanto è piena la barra, COM'È FATTA la barra (piena, vuota, tratteggiata, o un segno
+   solo) e che tessera porta il tipo. Sette casi, sette impronte diverse. E cinque forme
+   di barra con un significato ciascuna: piena a metà mentre la cosa è in corso, piena
+   tutta quando è passata, un binario vuoto quando il blocco deve ancora cominciare, un
+   SEGNO solo quando c'è un'ora ma non una durata (è un istante, non un pezzo di
+   giornata), un binario TRATTEGGIATO quando un orario non c'è.
+
+   Quest'ultima è l'unica che cambia rispetto a prima, dove «quando vuoi» non aveva
+   nessuna barra: l'assenza però non è un segno — sembrava solo una scheda con meno
+   roba, e a parità di tutto il resto le due schede erano identiche. */
 import { orologioCheScorre } from '../comune/orologio.ts';
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

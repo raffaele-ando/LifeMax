@@ -19,6 +19,18 @@
    confronta. Costa due secondi.
 
    Si lancia con: node prove/progetto/pacco.ts   (non serve Chromium; serve vite)  */
+/* ALTRO DA SAPERE
+
+   Le mappe dei sorgenti restano fuori dal confronto, e non è una scorciatoia: dentro a
+   una `.js.map` i percorsi sono relativi alla cartella d'uscita, e questa prova
+   costruisce altrove — sarebbero diverse per costruzione, e dire «diverse» a ogni giro
+   vuol dire addestrare chi legge a passarci sopra.
+
+   Poi guarda le tre cose che il build può rompere in silenzio: che il **Design lab**
+   resti fuori dal pezzo principale (sessantun kilobyte per una pagina in cui non entra
+   quasi nessuno: basta un `import` messo in cima al file e Vite lo mette dentro senza
+   lamentarsi), che la **nuvola** pure, e che nessuna **chiave privata** sia finita nel
+   pacco — un segreto pubblicato è pubblicato, e da lì non si ripara. */
 import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';

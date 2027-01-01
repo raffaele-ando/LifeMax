@@ -24,6 +24,24 @@
    sola se il telefono si è chiuso mentre eri dentro.
 
    node prove/schermate/timer.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   Controlla anche i quattro tipi (e che quello per partire sia il più corto), che il
+   pomodoro vada in pausa da solo e che **lo dica** (una pausa che non sai di avere è
+   solo tempo perso), che uscire dallo schermo pieno non fermi il timer, che ci si torni
+   dentro se il telefono si è chiuso mentre eri lì, e che un timer finito da quaranta
+   ore non salti addosso a chi apre l'app la mattina dopo.
+
+   Controlla anche i cinque minuti che NON si fermano: «solo per partire» esiste per
+   superare l'avvio, e quando ci riesce fermarsi allo scadere è la cosa peggiore che
+   possa succedere — per continuare bisognerebbe tirare fuori il telefono, e tirare
+   fuori il telefono mentre stai finalmente lavorando è il modo più affidabile di
+   smettere.
+
+   Quindi registra i cinque minuti fatti e riparte da solo con un blocco intero,
+   dicendolo. E «quanto ne hai fatto davvero»: quattro gradini invece di due caselle,
+   con gli XP in proporzione al pezzo fatto — dare zero a chi ha lavorato mezz'ora
+   insegna che vale la pena solo finire. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

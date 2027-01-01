@@ -41,12 +41,14 @@ src/
     …               attività, da-fare, abitudini, timer, diario, statistiche…
   tipi/             la forma dei dati, e COME_UNIRE
   nuvola/           account, sincronizzazione, trasloco dal vecchio indirizzo
+    nuvola.ts       accesso, giro e ascolto: lo stato si scrive solo qui
+    …               copie (i backup), registro-cloud, spia, versione: lo leggono e basta
   calendari/        Google e Outlook (LEGGIMI.md lì dentro)
   ponte/            il second brain
   promemoria/       le notifiche, dal lato dell'app
   registro/         il registro tecnico
   grafica/          icone, angoli, grafici, illustrazioni
-  gesti/            animazioni, scorrimento, trascinamento
+  gesti/            animazioni, scorrimento, trascinamento, chiudere un pannello col dito
   stile/            token.css (colori), indice.css (l'app: 18 file in ordine), lab.css
   sw/               il service worker: il build lo scrive in sito/sw.js
   lab/              il laboratorio del design, caricato solo se serve
@@ -59,7 +61,8 @@ public/             pagine e file del sito, copiati così come sono
 docs/               design, componenti, architettura, revisioni passate
 ```
 
-**`sito/`** è il sito costruito, e in rete va solo quello. **Non si modifica a
+**`sito/`** è il sito costruito, e in rete va solo quello. Le mappe del codice
+(`sito/pacco/*.map`) restano sulla macchina: si rifanno costruendo dallo stesso commit. **Non si modifica a
 mano**: lo riscrive `npm run build:nuovo`. È committato perché vada in linea
 esattamente quello che è stato provato. Lo pubblicano Cloudflare
 (`wrangler.jsonc`) e, per il vecchio indirizzo su GitHub Pages,

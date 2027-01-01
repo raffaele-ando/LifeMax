@@ -25,6 +25,18 @@
    ritaglio — più lo schiacciamento che fa il browser sugli elementi piccoli.
    Un numero grosso non è una diagnosi: prima di scrivere «incoerente» si va a
    vedere da dove viene. */
+/* ALTRO DA SAPERE
+
+   non dice sì o no, **stampa un rapporto**. Gira tutte le scene in chiaro e in scuro,
+   su telefono e su desktop, e conta quanti valori diversi usa il sistema: corpi e pesi
+   del testo, raggi, ombre, colori, superfici. Poi cerca le quattro cose che le prove
+   non guardano — più di un comando principale visibile insieme, righe più lunghe di 78
+   caratteri, ultime righe con una parola sola, testo che esce dal suo contenitore. Le
+   voci vengono dal playbook «polish» di anti-ui-slop; spaziature, icone, contrasto,
+   stati e bordi non si rifanno perché li tengono già le prove qui sopra. Il Design lab
+   sta fuori dai conti: sono dieci interfacce diverse per scelta, e contarle vorrebbe
+   dire chiamare «incoerenza» proprio la cosa che quella schermata esiste per mostrare —
+   con dentro faceva il 70% del rumore. */
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
 import fs from 'fs';

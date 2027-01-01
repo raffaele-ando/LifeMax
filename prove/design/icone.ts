@@ -3,6 +3,19 @@
    vero — «vedo più icone usate per cose diverse» — e tiene ferme le cinque
    regole che lo evitavano, che a mano si perdono in un pomeriggio.
    Si lancia con: node prove/design/icone.ts  (non serve né Chromium né npm) */
+/* ALTRO DA SAPERE
+
+   Poi la parte che nasce dal problema di partenza — «vedo più icone usate per cose
+   diverse» — e che è arrivata dopo, perché le regole di sopra non bastavano a
+   impedirlo: ogni segno dichiara in `SENSO` che cosa vuol dire, nessun significato è
+   scritto due volte, e la prova conta con quante frasi diverse ogni segno compare
+   nell'app, fermandosi alla sesta.
+
+   Conta le frasi e non i posti: la prima versione contava anche la classe CSS del
+   contenitore e si fermava su `star` e `clock` — cinque posti diversi, un significato
+   solo. Un conto che scatta su un caso giusto si impara a ignorare. Controlla anche sé
+   stessa: quello che legge dal file deve cominciare con `<`, cioè essere davvero un
+   tracciato. */
 import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';

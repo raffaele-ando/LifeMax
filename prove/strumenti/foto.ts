@@ -10,6 +10,17 @@
    node prove/strumenti/foto.ts                          la prova: telefono, 320px, computer
    FOTO=cartella node prove/strumenti/foto.ts formati [filtro]   anche le foto
    formati: tel-chiaro tel-scuro tab-chiaro pc-chiaro pc-scuro stretto grande zoom */
+/* ALTRO DA SAPERE
+
+   ogni schermata, ogni pannello e gli stati che di solito non si guardano (primo avvio,
+   messaggi, spia del cloud, timer a metà e finito, liste piene, testi lunghissimi), a
+   390, 320 e 1280 px. Misura con criteri che vengono da fuori — contrasto, 24×24, campi
+   da 16px, nomi, pagina che non esce di lato — e fa un controllo suo dove si era rotto
+   qualcosa: i voti della sera, la maniglia dei pannelli, le ore della settimana, il Tab
+   nel timer.
+
+   Con `FOTO=cartella` lascia anche gli screenshot. Le scene stanno in
+   `comune/scene-occhio.ts`: una schermata nuova va aggiunta lì. */
 import { servi } from '../comune/servi.ts';
 import fs from 'fs';
 import path from 'path';

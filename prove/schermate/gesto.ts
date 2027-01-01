@@ -12,6 +12,33 @@
    Perché un gesto che lascia l'app viva ma sorda si vede solo così.
 
    node prove/schermate/gesto.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   I comandi rispondevano ancora, perché quasi tutti hanno un `position: relative` per
+   l'area del dito: per questo la prova sui comandi coperti non se ne accorgeva. Poi fa
+   ogni gesto possibile — tiro corto, lungo, in su, dalla maniglia, interrotto, due di
+   fila, col colpo secco, col mouse — e dopo ognuno pretende che il foglio sia nello
+   stato giusto, che l'app sia viva, che niente sia rimasto appeso, e che il tocco
+   SUCCESSIVO funzioni davvero.
+
+   Controlla anche il contrario: che il dito possa ancora SCORRERE il contenuto senza
+   che il gesto glielo rubi. Manda tocchi VERI (`Input.dispatchTouchEvent` via CDP) e
+   non eventi sintetici: quelli non passano dal motore dei gesti, e con quelli la prova
+   passava mentre il gesto era rotto per davvero.
+
+   Un andata e ritorno CDP costa un decimo di secondo, quindi la velocità massima
+   simulabile aspettando le risposte è 0.1 px/ms: per provare la regola del colpo secco
+   gli invii vanno messi in coda tutti insieme, e il browser li fonde in un movimento
+   solo. E il TEMPO glielo diamo noi, col `timestamp` di ogni evento.
+
+   Senza, il tempo fra i due campioni che restano dopo la fusione è la latenza della
+   macchina: misurata fra 90 e 180 ms, cioè da 0.39 a 0.78 px/ms con la soglia (0.5) in
+   mezzo. La prova passava o non passava a caso — e per un po' è sembrata colpa di un
+   foglio di stile che era stato appena toccato.
+
+   Col tempo dichiarato la velocità è sempre 1.40 px/ms: si prova la regola, non la
+   macchina. Nasce da «c'è un bug con questi bottom sheet, si blocca tutto» e da «non si
+   riesce a portare giù la tendina». */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { orologioFermo } from '../comune/orologio.ts';
 import { servi } from '../comune/servi.ts';

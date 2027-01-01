@@ -17,6 +17,23 @@
    6. Dalla riga si parte per l'esperimento, col modulo già scritto.
 
    node prove/schermate/scoperte.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   Che una riga si scriva in un campo solo e finisca nel mucchio giusto; che parta dalla
+   forza più debole («notato una volta») invece di affermare più di quello che sai; che
+   il tasto a sinistra la giri nell'altro mucchio senza perdere il testo; che la review
+   della sera la sappia tenere e che il tasto si spenga dopo, per non promettere due
+   volte la stessa cosa; che un esperimento che finisce aggiorni LA SUA riga invece di
+   scriverne una seconda uguale; che dalla riga si parta per l'esperimento col modulo
+   già compilato.
+
+   Ha trovato un difetto che c'era già da prima: il modulo del nuovo esperimento viveva
+   solo nel DOM, e la pagina si ridisegna da sé quando arriva la risposta dell'account o
+   un aggiornamento dal cloud — chi aveva scritto mezza domanda se la vedeva sparire
+   senza aver toccato niente.
+
+   Adesso quello che c'è scritto sopravvive al ridisegno, e la prova lo verifica
+   forzando l'evento vero. */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

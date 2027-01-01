@@ -18,6 +18,10 @@
    quello che faceva prima» anche quando ci sono di mezzo cinque gesti.
 
    node prove/schermate/note-da-sistemare.ts                                                    */
+/* ALTRO DA SAPERE
+
+   Rimettendo il difetto la prova dà 11 problemi; togliendolo, zero. Una prova che non
+   si è vista fallire sul difetto che dice di prendere non prova niente. */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';

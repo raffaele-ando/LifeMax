@@ -35,6 +35,53 @@
         della prima riga e la meta' alta di quelle dell'ultima.
 
    node prove/design/disegno.ts      (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   QUANTO COSTA STARE FERMI. Nasce da «su android ci sono lag e bug continui rispetto
+   all'iPad» e dalle foto con rettangoli grigi o neri a spigolo vivo in mezzo alle
+   schermate e ai pannelli: erano la stessa cosa. Il fondo di una volta — l'aurora, tre
+   aloni che si muovevano piano — aveva il blur sul contenitore e le animazioni sui
+   figli. Un `filter` sul padre toglie ai figli la scheda grafica: il risultato sfocato
+   va rifatto da capo ogni volta che dentro si muove qualcosa, e lì dentro qualcosa si
+   muove sempre. Un rettangolo di 140vw x 140vh risfocato dal thread principale sessanta
+   volte al secondo, a schermo fermo, su ogni pagina. Quando la memoria della scheda
+   grafica finisce, le tessere non disegnate restano del colore di riempimento: i
+   rettangoli delle foto. Tre reti: che niente si muova dentro un `filter` (la regola
+   strutturale, che non dipende da quanto è veloce la macchina che fa girare la prova);
+   che a schermo fermo, con la CPU rallentata sei volte, si stia sopra i 45 fotogrammi
+   al secondo; e che nessun titolo esca dal suo blocco nella giornata e nella settimana
+   — il blocco è alto quanto DURA l'impegno, e tre righe fisse in trenta pixel
+   tagliavano la seconda a metà altezza. I tre gradini degli effetti hanno fatto il loro
+   mestiere: su un telefono vero, con le immagini generate il disturbo c'era e senza
+   spariva. Da lì è nato l'ANELLO — il bordo disegnato con un secondo ritaglio invece
+   che con un SVG costruito al volo — e adesso l'app non genera nessuna immagine a
+   nessun gradino. Il confronto pixel per pixel con la vecchia strada dice che il nuovo
+   bordo è anche più nitido: l'SVG veniva rasterizzato alla risoluzione CSS e poi
+   ingrandito, quindi il colore del bordo non arrivava mai pieno.
+
+   Da oggi guarda anche LA FESTA e I SUONI. I coriandoli erano trentaquattro elementi
+   animati aggiunti tutti insieme — cioè trentaquattro strati nuovi sulla scheda
+   grafica, creati proprio nell'istante in cui l'app deve sembrare svelta. Misurato con
+   la CPU rallentata sei volte: 601 ms al primo fotogramma e 33 fps con gli elementi,
+   360 ms e 54 fps con una tela sola. La controprova rimette i trentaquattro elementi e
+   scende a 22 fps. E i suoni: ogni cosa che si preme ne ha uno, e devono essere DIVERSI
+   — un ritorno uguale per gesti diversi non dice niente in più di quanto già si vede,
+   mentre diverso diventa una conferma che arriva prima dello sguardo. La prova non fa
+   rumore: intercetta l'oscillatore quando parte e legge le frequenze, quindi non
+   dipende dalla scheda audio della macchina.
+
+   Le controprove sono tre, e una è nata da un errore: rimettere i due difetti del testo
+   INSIEME nascondeva il secondo, perché `center` spartisce lo sbordo fra sopra e sotto
+   e ogni lato restava sotto la tolleranza. Rimessi uno per volta: 18,1 fotogrammi al
+   secondo col filtro, 1,13px di titolo tagliato con le tre righe fisse, 0,56px di
+   sbordo in cima togliendo il `safe` al centro. (La seconda metà di quella storia sta
+   in **design/bordi.ts**: i rettangoli grigi non erano solo l'aurora. Un `clip-path` è
+   una maschera, cioè una texture grande quanto l'elemento per la densità dello schermo,
+   e la scheda della Giornata su un telefono arrivava a 1074x4188 pixel veri — oltre il
+   limite di 4096 di quasi tutte le schede grafiche dei telefoni. Sopra mezzo schermo di
+   altezza il ritaglio non si mette più: le maschere di una schermata sono passate da 40
+   MB a 8, e `design/bordi.ts` adesso controlla l'esenzione nei due versi e conta quanti
+   elementi la usano, se no i due controlli sono muti.) */
 /* si divide in 2 parti (comune/parti.ts), e gira da sola la parte 1: misura i fotogrammi, e col computer carico direbbe il falso */
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

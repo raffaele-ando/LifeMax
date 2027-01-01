@@ -30,6 +30,28 @@
    13. il cron risveglia le sentinelle senza sveglia
 
    node prove/calendari/sentinella.ts  */
+/* ALTRO DA SAPERE
+
+   IL SERVER DEI CALENDARI (server/sentinella/), DA SOLO, SENZA BROWSER. Si importa il
+   Worker com'è e gli si danno un `env` finto e un `fetch` finto
+   (`comune/sentinella-finta.ts`): i Durable Object hanno un SQLite vero (`node:sqlite`)
+   e una sveglia che la prova fa suonare a mano;
+
+   Google, Microsoft e le chiavi di Firebase sono finti, e un indirizzo che il finto non
+   conosce fa fallire la prova invece di uscire in rete. Copre: senza segreti «non
+   configurato» e il sito che passa com'era; il gettone di Firebase (rifiutati quello
+   firmato da altri, scaduto, per un altro progetto o emittente, con chiave sconosciuta,
+   senza firma, `alg: none`);
+
+   CORS solo per i due indirizzi dell'app; il collegamento con PKCE, accesso offline,
+   `state` legato all'utente e al browser (il biscotto di /vai) e usabile una volta; il
+   permesso CIFRATO nel database; lo specchio con «organizzatore» e «altri invitati» e
+   nessun indirizzo; il rinnovo silenzioso; la sveglia che legge solo i cambiamenti (e
+   rilegge tutto con un syncToken scaduto); la coda che ritenta, non scrive due volte e
+   non sovrascrive un cambiamento fatto là;
+
+   Microsoft col refresh token che cambia; il permesso ritirato; lo scollegamento che
+   revoca e cancella; il cron che rimette le sveglie. */
 import { guai, ok } from '../comune/conto.ts';
 import crypto from 'crypto';
 import { mondo } from '../comune/sentinella-finta.ts';

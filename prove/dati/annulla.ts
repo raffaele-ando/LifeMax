@@ -17,6 +17,22 @@
    cose rientrano, e che i punti restino dodici e fuori dal salvataggio.
 
    node prove/dati/annulla.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   annullare dal diario, anche quello di mesi fa. Quasi ogni riga del diario è un dato
+   salvato (una spunta, un check-in, una review, una nota) e si disfa togliendo quel
+   dato: vale a qualunque distanza di tempo e non tocca nient'altro. Le righe di
+   registro raccontano un cambiamento senza esserlo, e per quelle serve il punto di
+   ritorno — gli ultimi dodici, in contenitori loro fuori dai dati sincronizzati.
+
+   Controlla che una riga vecchia si annulli con la memoria dei punti vuota, che gli XP
+   scendano sul giorno giusto e non su oggi, che ogni tipo di riga abbia il suo inverso
+   e che una chiave inventata non combini niente, che il tasto compaia una volta sola
+   per cambiamento e mai dove non c'è niente da disfare, che l'annulla si possa a sua
+   volta annullare, e che passare dal punto avverta di quante altre cose rientrano.
+
+   Nasce da «non posso annullare le cose che faccio per ogni cosa» e da «non è
+   retroattivo rispetto a quelli che ho già messo nel passato». */
 import { orologioCheScorre } from '../comune/orologio.ts';
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

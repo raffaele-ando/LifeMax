@@ -40,6 +40,83 @@
       (anche col fuoco addosso: l'alone dei campi era proprio questo)
 
    node prove/design/bordi.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   la stessa cosa, ma DAPPERTUTTO. Guarda ogni elemento di cinquantadue schermate,
+   pannelli e stati (`prove/comune/scene.json`) per cinque combinazioni di larghezza e
+   tema: 260 schermate, più di ventimila angoli. Nasce da «quelli sono solo alcuni, ce
+   ne sono in varie sezioni e pagine»: i difetti li aveva trovati l'occhio, tre o
+   quattro per volta, e ogni volta la causa era un'altra con lo stesso aspetto — «il
+   bordo sembra tagliato».
+
+   Le nuove nascono tutte dallo stesso posto — **rileggere quello che abbiamo scritto
+   noi**. `forma.js` riscrive il raggio al 99% (serve all'ombra), spegne il colore del
+   bordo (lo ridisegna il filo) e mette il filo davanti allo sfondo. Tutti e tre,
+   riletti alla passata dopo, danno il valore NOSTRO invece di quello del foglio di
+   stile. Le cose che cerca:
+
+   1. un angolo tondo senza la curva (è rimasto un arco di cerchio);
+   2. un bordo con lo spessore e nessuno che lo dipinge (bordo sparito);
+   3. un bordo dipinto DUE volte (fianchi scuri, angoli chiari);
+   4. **il filo e il ritaglio che non dicono la stessa curva.** Sono la stessa
+      funzione con un rientro di mezzo spessore: si estraggono i quattro raggi
+      da tutti e due i tracciati e devono tornare;
+   5. **il filo disegnato su una misura vecchia.** Il colore del bordo, riletto
+      dopo che l'avevamo spento, torna «trasparente»: il filo non veniva più
+      ridisegnato e restava quello di prima, tarato su un'altra larghezza. Nella
+      barra in basso si vedeva come una seconda cornice, più piccola, in mezzo
+      alle icone. Si controlla che la larghezza dell'SVG sia quella di adesso;
+   6. **il raggio ristretto giro dopo giro.** Il 99% applicato al 99% del 99%:
+      la barra in basso, che è l'unico elemento che non viene mai ricreato,
+      dichiarava 18 pixel e ne disegnava 5.8 — centododici riduzioni una
+      sull'altra. E siccome ogni elemento ne subiva un numero diverso a seconda
+      di quanto era vissuto, l'app finiva con forme diverse in punti diversi:
+      era questo, e non la curva, a farle sembrare di famiglie diverse;
+   7. **le corsie dello sfondo scalate di un posto.** Un elenco di sfondi in CSS
+      è a più corsie: ripetizione, misura, posizione, origine e ritaglio sono
+      elenchi anche loro, letti in parallelo alle immagini. Mettendo il filo
+      davanti senza riportare dietro le regole di quello che c'era, ogni regola
+      scivola di un posto. Si è visto sul selettore dell'area nel Diario: la sua
+      freccina è «no-repeat, 12px, a destra», si è vista rubare quelle tre
+      regole e ha preso quello che restava — ripetuta, a grandezza naturale — e
+      nel riquadro comparivano cinque spuntoni grigi sopra il nome dell'area.
+      Da fuori sembrava un carattere rotto;
+   8. un ritaglio che sta DENTRO il riquadro e mangia quello che sporge. Quello
+      di `forma.js` comincia duecento pixel fuori da ogni lato e toglie solo le
+      quattro zone d'angolo, quindi non può mangiare niente — ed è per questo
+      che la barretta dell'accento della colonna, che sta quattordici pixel
+      FUORI dalla voce di menù, si vede;
+   9. un angolo più grande di mezzo lato, che si strozza in una punta;
+    10. un ritaglio su uno pseudo-elemento: non deve più esistercene;
+    11. un blocco più largo della pagina. Il calendario del mese era larghissimo
+      per davvero — 1561 pixel in un riquadro da 955, perché `repeat(7, 1fr)`
+      non fa scendere una colonna sotto il titolo più lungo che ha dentro — e
+      due colonne su sette stavano fuori dalla pagina;
+    12. **un'ombra DURA usata al posto di un bordo, anche col fuoco addosso.**
+      `box-shadow: 0 0 0 2px` non è un'ombra: è un contorno travestito, e un
+      contorno segue il `border-radius`, che è un arco. Quello che si vede
+      dell'elemento lo decide il ritaglio, che è la curva di Apple: sui lati
+      dritti combaciano, sui quarantacinque gradi l'arco sporge, e negli angoli
+      resta una fessura. Un'ombra SFOCATA no: la fessura c'è lo stesso ma la
+      sfocatura la copre.
+      La parte «col fuoco addosso» è arrivata dopo, da una fotografia
+      ingrandita: l'alone viola dei campi era proprio questo, tre pixel e mezzo
+      di spread senza sfocatura, e attorno a un campo si vedeva un alone
+      squadrato attorno a una cosa che squadrata non è. Un alone esiste solo
+      mentre il campo è toccato, quindi guardando la pagina ferma non si vedeva
+      mai: la prova adesso tocca i campi uno per uno e guarda l'alone che
+      compare. Lo fa su una vista sola — l'alone non dipende dalla larghezza né
+      dal tema, e su cinque erano ventitremila messe a fuoco.
+
+   **E che ogni scena sia arrivata dove doveva.** Ogni voce di `prove/comune/scene.json`
+   porta un `prova`: un selettore che DEVE esserci quando la scena è pronta. Senza, una
+   scena che sbaglia strada non fallisce — mostra un'altra schermata, e la prova
+   promuove quella. È esattamente quello che è successo: il giorno in cui la porta delle
+   impostazioni si è spostata, otto scene su quarantadue hanno smesso di aprire il
+   pannello e sono rimaste sulla pagina che c'era sotto. Per settimane il generatore ha
+   misurato la stessa schermata otto volte e la prova ha detto che andava tutto bene,
+   mentre le pastiglie di quei pannelli restavano archi di cerchio. Adesso la corsa si
+   ferma e stampa quali scene non ci sono arrivate. */
 /* si divide in 12 parti (comune/parti.ts) */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

@@ -22,6 +22,13 @@
    cambiare.
 
    Si lancia con: node prove/progetto/intestazioni.ts   (solo Node, niente browser)  */
+/* ALTRO DA SAPERE
+
+   In più pretende che chi promette «per sempre» su una cartella abbia l'impronta nel
+   nome di ogni file lì dentro. Non serve Chromium, e in coda si dà in pasto tutte e due
+   le trappole scritte a mano per far vedere che le riconosce. L'impronta c'è ancora, ed
+   è scritta in un altro alfabeto: esbuild la scriveva in esadecimale fra due punti
+   (`pacco.fdad6673cc.js`), Vite in base64url dopo un trattino (`index-DQOrfnMU.js`). */
 import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';

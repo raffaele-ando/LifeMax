@@ -15,6 +15,12 @@
    si aggiunge al pezzo.
 
    Si lancia con: node prove/progetto/forme-ripetute.ts   (solo Node, niente browser)  */
+/* ALTRO DA SAPERE
+
+   LE FORME SI SCRIVONO UNA VOLTA SOLA. Legge la struttura del codice e pretende zero
+   copie a mano dei pezzi di `src/componenti/`. Prima era un cricchetto che cercava nel
+   testo, e di sedici pastiglie ne vedeva cinque. Guarda anche che nessun pezzo resti
+   senza chi lo usa, e che non torni HTML scritto in una stringa. */
 import { guai, ok } from '../comune/conto.ts';
 import fs from 'fs';
 import path from 'path';

@@ -9,6 +9,17 @@
    Più il pannello in Impostazioni, che deve dire il vero in ogni stato.
 
    node prove/schermate/promemoria.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   le notifiche, dal lato app. Il service worker si registra da sé; il permesso NON si
+   chiede all'apertura (chiederlo appena apri è il modo più sicuro di farselo negare, e
+   negato è senza appello); il piano di oggi perde le cose appena le fai e non contiene
+   le abitudini senza orario né quelle di un altro giorno della settimana.
+
+   Poi il numero sul pallino dell'icona — che deve scendere quando spunti e sparire a
+   zero — e la nota fissa, che deve avere le quattro cose che la rendono fissa invece di
+   una notifica qualsiasi: un tag sempre uguale, nessun rumore, nessun ri-suono, e non
+   sparire da sé sul computer. */
 import { orologioFermo } from '../comune/orologio.ts';
 import { guai as fail, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

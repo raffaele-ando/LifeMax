@@ -8,6 +8,10 @@
    codice: chi toglie righe dallo stato deve farlo passando da save().
 
    node prove/dati/archivio.ts */
+/* ALTRO DA SAPERE
+
+   niente si cancella: ogni gesto che toglie o riscrive lascia la cosa intera in
+   archivio, si può rimettere, e lo saltano solo «Azzera tutto» e l'esempio. */
 import { servi } from '../comune/servi.ts';
 import lancia from '../comune/lancia.ts';
 import fs from 'fs';

@@ -27,6 +27,25 @@
    e in più, come le altre prove, che ogni scena sia arrivata dove doveva.
 
    node prove/schermate/stati.ts        (CHROMIUM=/percorso/di/chrome se serve)  */
+/* ALTRO DA SAPERE
+
+   l'app MENTRE REAGISCE: sopra col mouse, a fuoco da tastiera, premuta. Le altre prove
+   la guardano ferma, e c'era una famiglia di difetti che si vedeva solo tenendo
+   premuto. Un `clip-path` taglia tutto il disegno dell'elemento, anche quello che sta
+   FUORI dal riquadro del bordo — e fuori un elemento disegna due cose che contano solo
+   quando reagisce: l'**ombra** (`box-shadow`, tre livelli dichiarati e usati in
+   centoventi punti) e il **contorno di messa a fuoco** (`outline`).
+
+   Col ritaglio pieno non se ne vedeva nessuna delle due: l'app era piatta senza
+   saperlo, e chi navigava col Tab vedeva il fuoco spostarsi senza nessun segno di dove
+   fosse arrivato. Su «Chiaro · Auto · Scuro» quell'ombra era l'unica differenza fra la
+   pastiglia scelta e le altre.
+
+   Tre controlli: nessun contorno tagliato, nessuna ombra tagliata, nessuna
+   evidenziazione a spigoli vivi appoggiata al bordo di un contenitore tondo. Nasce da
+   «quando è selezionato o ci passo sopra col mouse non evidenzia tutto l'elemento,
+   sembra tagliato o rettangolare» e da «in altri elementi ci dovrebbe essere un bordo
+   che li circonda e non sembra esserci». */
 /* si divide in 4 parti (comune/parti.ts) */
 import { guai, ok } from '../comune/conto.ts';
 import { servi } from '../comune/servi.ts';

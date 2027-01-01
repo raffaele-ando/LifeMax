@@ -11,6 +11,11 @@
    stessa regola.
 
    node prove/design/misure.ts */
+/* ALTRO DA SAPERE
+
+   la scala delle misure letta nel foglio: caratteri, pesi, spazi, raggi, cornici e
+   interlinee sono token definiti una volta sola, e chi ne esce porta scritto il motivo.
+   Non apre l'app. */
 import { foglioDiStile } from '../comune/dove.ts';
 import fs from 'fs';
 import path from 'path';
