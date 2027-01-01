@@ -39,9 +39,14 @@
    ============================================================ */
 import type { Stato } from '../tipi/stato';
 import type {
-  App, Auth, Db, Provider, Documento, DatiDocumento, ErroreFirebase,
+  App, Auth, Db, Provider, Documento, DatiDocumento,
   ModuloApp, ModuloAuth, ModuloFirestore, UtenteFirebase, Transazione, VocePezzo, OraServer, Vivo
 } from './sdk';
+import { codice, conTempo, eRete, ev, leggi, log, messaggio, parseJson, scrivi, togli } from './attrezzi';
+import { daCopia, elencaCopie, elencaCopieVecchie, potaCopie, scriviCopia, statiDelleCopie } from './copie';
+import { avviaRegistroCloud, caricaRegistro, dispositivoLeggibile, dopoIlGiro, leggiRegistro } from './registro-cloud';
+import { avviaSpia } from './spia';
+import { avviaVersione, guardaVersione, ricaricaQuandoNonGuardi, ricaricareSicuro, TESTO_VERSIONE, versioneNuova } from './versione';
 import { dividi, ricomponi, affetta, hash } from './documenti';
 import type { Pezzo } from './documenti';
 import type { Evento } from '../registro/rapporto';
@@ -107,15 +112,7 @@ const VERSIONE_MINIMA = 1;
 class VersioneVecchia extends Error {
   constructor() { super('versione dell’app troppo vecchia per questi dati'); }
 }
-/* quante copie di sicurezza tenere nel cloud, e ogni quanto farne una.
-   LE COPIE DEL GIORNO HANNO I LORO POSTI (verifica 4, V4-06): prima le
-   trenta erano di qualunque tipo, e trenta ritocchi alla visione (una copia
-   «prima di cambiare il profilo» ciascuno) buttavano fuori tutte le copie
-   dei giorni prima — proprio quelle da cui ripartire. Adesso le copie del
-   giorno sono trenta per conto loro, e tutte le altre («prima di…») dieci
-   a parte. */
-const COPIE_DA_TENERE = 30;
-const COPIE_PRIMA_DI = 10;
+/* ogni quanto si fa il backup del giorno nel cloud (quanti se ne tengono: copie.ts) */
 const COPIA_OGNI_MS = 20 * 3600 * 1000;
 /* oltre questo, un dispositivo che torna è «assente da molto» (vedi
    `assenzaLunga` in dati/fusione.ts): le lapidi durano due anni */
@@ -246,6 +243,8 @@ let copiaVecchiaFatta = '';
 /* l'istante da cui parte l'ultimo giro riuscito: quello che è cambiato
    dopo è quello che il cloud potrebbe non avere ancora */
 let giroDa = 0;
+/* com'è andato l'ultimo giro: lo scrive il giro, lo racconta il registro */
+let ultimoGiro: Record<string, unknown> | null = null;
 /* il gettone dell'utente, tenuto pronto: quando la pagina si chiude non c'è
    tempo di chiederlo */
 let gettonePronto = '';
@@ -254,16 +253,6 @@ function rinfrescaGettone(): void {
   if (u && u.getIdToken) u.getIdToken().then(function (t) { gettonePronto = t; }, function () { /* resta quello di prima */ });
 }
 
-function log(liv: 'info' | 'avviso' | 'errore', msg: string, dati?: unknown): void {
-  if (window.LMLog) window.LMLog.add(liv, 'cloud', msg, dati);
-}
-/* un evento strutturato del registro (vedi src/registro/registro.ts) */
-function ev(tipo: string, campi?: Record<string, unknown>, msg?: string, liv?: 'info' | 'avviso' | 'errore'): void {
-  try { if (window.LMLog && window.LMLog.evento) window.LMLog.evento(tipo, campi, msg, liv); } catch { /* il registro non ferma niente */ }
-}
-function leggi(k: string): string { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
-function scrivi(k: string, v: string): void { try { localStorage.setItem(k, v); } catch { /* senza memoria */ } }
-function togli(k: string): void { try { localStorage.removeItem(k); } catch { /* niente */ } }
 const CHI = 'lm-account-unito';            /* di quale account sono i dati qui */
 const SOSPESO = 'lm-sospeso';              /* l'account con modifiche non ancora nel cloud */
 const ULTIMA = 'lm-ultima-sincronia';      /* l'ultima volta che il cloud ha detto «ho tutto» */
@@ -369,17 +358,6 @@ function opFine(che: string, stato: StatoScrittura, error?: string): void {
   emitSync(stato, error);
 }
 
-function messaggio(e: unknown): string {
-  if (e instanceof Error) return e.message;
-  const f = e as ErroreFirebase | null;
-  return (f && (f.message || f.code)) || '';
-}
-function codice(e: unknown): string { return ((e as ErroreFirebase | null)?.code || '') + ''; }
-/* un errore che vuol dire «manca la rete», e non «c'è un guasto» */
-function eRete(e: unknown): boolean {
-  if (!navigator.onLine) return true;
-  return /unavailable|offline|network|deadline-exceeded/i.test(codice(e) + ' ' + messaggio(e));
-}
 
 /* ---------------------------------------- PRIMA DI CHIEDERE, ALLINEATI
    Le domande dell'apertura (com'è andata la notte, il check-in, i pasti) si
@@ -452,55 +430,11 @@ let sdkPerRete = false;
 let sdkRiprova: ReturnType<typeof setInterval> | null = null;
 const RICARICA_SDK = 'lm-ricarica-per-sdk';
 const ATTESE_SDK = [60000, 5 * 60000, 15 * 60000];
-function staiScrivendo(): boolean {
-  const a = document.activeElement as HTMLElement | null;
-  return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable);
-}
-/* ricaricare adesso porta via qualcosa? `nascosta`: la pagina è in secondo
-   piano, e la ricarica non la vede nessuno (il fuoco su un campo vuoto, lì,
-   non conta) */
-function ricaricareSicuro(nascosta?: boolean): boolean {
-  if (!nascosta && (document.hidden || staiScrivendo())) return false;
-  const visibile = function (el: Element): boolean { return el.getClientRects().length > 0 || !!nascosta; };
-  const sopra = document.querySelectorAll('.sheet-overlay, .overlay, .avviso-ovl, [role="dialog"], [role="alertdialog"], dialog[open]');
-  for (let i = 0; i < sopra.length; i++) { const el = sopra[i]; if (el && !(el as HTMLElement).hidden && visibile(el)) return false; }
-  const campi = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="time"], input[type="date"], input[type="url"], input[type="email"]');
-  for (let i = 0; i < campi.length; i++) {
-    const c = campi[i];
-    if (c && c.value !== c.defaultValue && c.value !== '') return false;
-  }
-  if ((document.querySelector('[contenteditable="true"]') as HTMLElement | null)?.textContent) return false;
-  return true;
-}
 function leggiRicariche(): { n: number; ts: number } {
   try { const v = JSON.parse(sessionStorage.getItem(RICARICA_SDK) || 'null'); if (v && typeof v.n === 'number') return v; } catch { /* niente */ }
   return { n: 0, ts: 0 };
 }
-/* LA RICARICA CHE NON SI VEDE (sync silenziosa). Una versione nuova
-   dell'app, l'SDK del cloud tornato raggiungibile: prima lo diceva una
-   striscia con «Ricarica», e toccava a te. Adesso la pagina si ricarica da
-   sola nel momento in cui non la stai guardando — l'app va in secondo
-   piano — se non porta via niente (`ricaricareSicuro`) e se il cloud ha già
-   tutto quello che c'era da mandare. Se non si può, si riprova al prossimo
-   secondo piano; e intanto, comunque, la prossima apertura prende la
-   versione nuova da sé. */
-let ricaricaDovuta: { perche: string; prima?: (() => void) | undefined } | null = null;
-function ricaricaQuandoNonGuardi(perche: string, prima?: () => void): void {
-  if (!ricaricaDovuta) { log('info', 'ricarico la pagina appena non la stai guardando', perche); ev('sw.update', { motivo: perche }); }
-  ricaricaDovuta = { perche: perche, prima: prima };
-}
-document.addEventListener('visibilitychange', function () {
-  if (!document.hidden || !ricaricaDovuta) return;
-  /* un attimo: nel frattempo parte quello che manca (vedi il secondo piano
-     più sotto, che manda le modifiche) */
-  setTimeout(function () {
-    const r = ricaricaDovuta;
-    if (!r || !document.hidden || (currentUser && sporco) || !ricaricareSicuro(true)) return;
-    log('info', 'ricarico la pagina mentre non la guardi', r.perche);
-    try { if (r.prima) r.prima(); } catch { /* niente */ }
-    location.reload();
-  }, 1500);
-});
+avviaVersione();
 /* la sola striscia rimasta del cloud: l'SDK arriva ma questo browser non lo
    sa far partire. Non passa da sé, e la cosa da fare (aggiornare il browser)
    la puoi fare solo tu. Detta una volta al giorno, non a ogni apertura. */
@@ -1075,9 +1009,6 @@ async function leggiCloud(tx: Transazione, uid: string, m: DatiDocumento | null)
   return s;
 }
 
-function parseJson(t: string): Record<string, unknown> | null {
-  try { const v = JSON.parse(t); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : null; } catch { return null; }
-}
 
 function opzioniFusione(): { nuovo?: 'a'; assenzaLunga?: { da: number } } {
   const o: { nuovo?: 'a'; assenzaLunga?: { da: number } } = {};
@@ -1547,309 +1478,6 @@ function riprendiOra(perche: string, lascia: boolean): void {
 }
 
 /* ==================================================================
-   IL REGISTRO DI TUTTI I DISPOSITIVI, NEL CLOUD (dicembre 2026)
-   ==================================================================
-   Ogni dispositivo mette i suoi eventi (src/registro/registro.ts) in
-   `users/{uid}/registro/{dispositivo}_{giorno}`, un documento per giorno
-   (e se un giorno pesa troppo, `_1`, `_2`…: nessun documento oltre ~480
-   KB). È FUORI da tutto quello che si sincronizza: non è nello stato, non
-   è nei pezzi, non è nelle copie, e non passa mai dal giro — niente
-   transazione, niente `rev`. Si aggiunge con `arrayUnion` (un lotto è una
-   stringa JSON), senza leggere prima.
-   Quando: alla fine di ogni giro, quando l'app va in secondo piano, e ogni
-   tanto. Mai quando il cloud non risponde (`inDifficolta`): lì si aspetta.
-   E se non riesce non succede niente: non è un problema da dire
-   (`problema`), non accende la sonda, non rallenta il giro — riprova la
-   volta dopo da dove era rimasto (`lm-registro-su`).
-   Si tiene quindici giorni: una volta al giorno ogni dispositivo toglie i
-   suoi documenti più vecchi. Le regole di Firestore coprono già
-   `users/{uid}/**` (firestore.rules): solo il proprietario. */
-const REG_SU = 'lm-registro-su';
-const REG_PESI = 'lm-registro-pesi';
-const REG_PULITO = 'lm-registro-pulito';
-const REG_DOC_MAX = 480000;
-let caricamento: Promise<void> | null = null;
-let ultimoGiro: Record<string, unknown> | null = null;
-let fotoAlle = 0;
-function dispositivoLeggibile(): string {
-  try { return window.LMLog && window.LMLog.dispositivo ? window.LMLog.dispositivo().de : ''; } catch { return ''; }
-}
-function giornoDi(t: number): string { return window.LM.dayKey(new Date(t)); }
-function dopoIlGiro(errore: boolean): void {
-  /* la fotografia: a ogni errore, e alla fine dei giri al più ogni cinque minuti */
-  const ora = Date.now();
-  if (errore || ora - fotoAlle > 5 * 60000) {
-    fotoAlle = ora;
-    if (window.LMLog && window.LMLog.fotografia) {
-      void window.LMLog.fotografia().then(function (f) {
-        ev('stato.foto', Object.assign(f, { sospeso: sporco, ascolto: ascoltoAttivo, ultimaSync: Number(leggi(ULTIMA)) || 0, online: navigator.onLine, difficolta: inDifficolta }));
-      });
-    }
-  }
-  if (!errore) setTimeout(function () { caricaRegistro('fine del giro'); }, 1500);
-}
-function caricaRegistro(perche: string): void {
-  const LG = window.LMLog;
-  if (!currentUser || !FSM || !db || primaFusione || inDifficolta || !navigator.onLine || caricamento || !LG || !LG.daCaricare) return;
-  const uid = currentUser.uid, fs = FSM, base = db, io = LG.dispositivo();
-  caricamento = (async function () {
-    let dopo = Number(leggi(REG_SU)) || 0;
-    let pesi: Record<string, number> = {};
-    try { pesi = JSON.parse(leggi(REG_PESI) || '{}') || {}; } catch { pesi = {}; }
-    let quanti = 0;
-    for (let giri = 0; giri < 6; giri++) {
-      const x = await LG.daCaricare(dopo, 90000);
-      if (!x.ev.length) break;
-      const perGiorno: Record<string, Evento[]> = {};
-      x.ev.forEach(function (e) { const g = giornoDi(e.t); (perGiorno[g] = perGiorno[g] || []).push(e); });
-      const scritture: Promise<void>[] = [];
-      Object.keys(perGiorno).forEach(function (g) {
-        const testo = JSON.stringify(perGiorno[g]);
-        let n = 0, id = '';
-        for (; n < 8; n++) { id = io.dev + '_' + g + (n ? '_' + n : ''); if ((pesi[id] || 0) + testo.length < REG_DOC_MAX) break; }
-        if (n >= 8) return;   /* un giorno oltre i 4 MB: il resto resta solo qui */
-        pesi[id] = (pesi[id] || 0) + testo.length + 16;
-        scritture.push(fs.setDoc(fs.doc(base, 'users', uid, 'registro', id),
-          { dev: io.dev, de: io.de, giorno: g, aggiornato: Date.now(), lotti: fs.arrayUnion(testo) }, { merge: true }));
-      });
-      const ok = await conTempo(Promise.all(scritture), 20000);
-      if (ok === false) { ev('registro.upload', { esito: 'non riuscito', motivo: perche }, undefined, 'avviso'); break; }
-      dopo = x.ultimo; quanti += x.ev.length;
-      scrivi(REG_SU, String(dopo));
-    }
-    /* i pesi dei giorni che non si toccano più se ne vanno */
-    const limite = giornoDi(Date.now() - 16 * 86400000);
-    Object.keys(pesi).forEach(function (k) { const g = k.split('_')[1] || ''; if (g < limite) delete pesi[k]; });
-    scrivi(REG_PESI, JSON.stringify(pesi));
-    if (quanti) ev('registro.upload', { esito: 'ok', eventi: quanti, motivo: perche });
-    /* quindici giorni: una volta al giorno, via i documenti più vecchi di questo dispositivo */
-    const oggi = giornoDi(Date.now());
-    if (leggi(REG_PULITO) !== oggi) {
-      scrivi(REG_PULITO, oggi);
-      const b = fs.writeBatch(base);
-      for (let gg = 15; gg <= 21; gg++) for (let n = 0; n < 3; n++) b.delete(fs.doc(base, 'users', uid, 'registro', io.dev + '_' + giornoDi(Date.now() - gg * 86400000) + (n ? '_' + n : '')));
-      await conTempo(b.commit(), 20000);
-    }
-  })().catch(function (e) { ev('registro.upload', { esito: 'errore', errore: messaggio(e).slice(0, 300) }, undefined, 'avviso'); }).finally(function () { caricamento = null; });
-}
-async function leggiRegistro(giorni: number): Promise<Evento[]> {
-  if (!currentUser || !FSM || !db) throw new Error('nessun account');
-  const fs = FSM, base = db;
-  const da = giornoDi(Date.now() - giorni * 86400000);
-  const q = await conTempo(fs.getDocs(fs.query(fs.collection(base, 'users', currentUser.uid, 'registro'), fs.where('giorno', '>=', da))), 15000);
-  if (q === false) throw new Error('il cloud non risponde');
-  const out: Evento[] = [];
-  q.forEach(function (d) {
-    const v = d.data() as unknown as { lotti?: string[] } | undefined;
-    (v && Array.isArray(v.lotti) ? v.lotti : []).forEach(function (t) {
-      try { const arr = JSON.parse(t); if (Array.isArray(arr)) arr.forEach(function (e: Evento) { out.push(e); }); } catch { /* un lotto rovinato non ferma gli altri */ }
-    });
-  });
-  return out;
-}
-setInterval(function () { if (!document.hidden) caricaRegistro('ogni tanto'); }, 10 * 60000);
-
-/* ==================================================================
-   LA SPIA DEL CLOUD (dicembre 2026)
-   ==================================================================
-   La sincronizzazione non si fa vedere (vedi `emitSync`): ma se le
-   modifiche restano qui per più di due minuti, o il cloud non risponde da
-   più di due minuti, un segno piccolo, fermo in un angolo — come la
-   nuvoletta sbarrata di Google Documenti — lo dice a chi guarda. Niente
-   messaggi, niente finestre: toccandolo dice com'è la situazione, e se ne
-   va da solo quando il cloud ha tutto. Le cadute brevi (la metro, un
-   ascensore) restano invisibili come prima. */
-const SPIA_MS = 2 * 60000;
-let sporcoDa = 0, difficoltaDa = 0;
-function testoSpia(ora: number): string {
-  const min = function (t: number) { return Math.max(2, Math.round((ora - t) / 60000)); };
-  const ultima = Number(leggi(ULTIMA)) || 0;
-  const parti: string[] = [];
-  if (difficoltaDa) parti.push('Il cloud non risponde da ' + min(difficoltaDa) + ' minuti.');
-  if (sporcoDa) parti.push('Ci sono modifiche non ancora nel cloud da ' + min(sporcoDa) + ' minuti.');
-  parti.push('Sono salvate su questo dispositivo e si sincronizzano appena il cloud risponde.');
-  if (ultima) parti.push('Ultima sincronizzazione: ' + new Date(ultima).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.');
-  return parti.join(' ');
-}
-function spia(): void {
-  const ora = Date.now();
-  const dellAccount = !!(currentUser || leggi(CHI));
-  if (sporco && dellAccount) { if (!sporcoDa) sporcoDa = ora; } else sporcoDa = 0;
-  if (inDifficolta && dellAccount) { if (!difficoltaDa) difficoltaDa = ora; } else difficoltaDa = 0;
-  const lunga = (!!sporcoDa && ora - sporcoDa > SPIA_MS) || (!!difficoltaDa && ora - difficoltaDa > SPIA_MS);
-  const prima = window.LM_SPIA || '', t = lunga ? testoSpia(ora) : '';
-  if (t === prima) return;
-  /* qui si dice soltanto come stanno le cose: il segno lo disegna cornice/SpiaCloud.tsx */
-  window.LM_SPIA = t;
-  window.dispatchEvent(new CustomEvent('lm:spia'));
-  if (!t) ev('ui.spia', { mostrata: false });
-  else if (!prima) ev('ui.spia', { mostrata: true, sospesoMs: sporcoDa ? ora - sporcoDa : 0, difficoltaMs: difficoltaDa ? ora - difficoltaDa : 0 }, undefined, 'avviso');
-}
-setInterval(spia, 5000);
-window.addEventListener('lm:sync', function () { setTimeout(spia, 0); });
-
-function conTempo<T>(p: Promise<T>, ms: number): Promise<T | false> {
-  return new Promise(function (ok) {
-    let fatto = false;
-    const t = setTimeout(function () { if (!fatto) { fatto = true; ok(false); } }, ms);
-    p.then(function (v) { if (!fatto) { fatto = true; clearTimeout(t); ok(v); } },
-      function () { if (!fatto) { fatto = true; clearTimeout(t); ok(false); } });
-  });
-}
-
-/* ------------------------------------------------ le copie di sicurezza
-
-   Una copia è lo stato intero di com'era il cloud, in fette sotto
-   `users/{uid}/copie/{id}/parti/`, con un documento piccolo che la descrive
-   (quando, quanti elementi, il nome nel profilo). Elencarle vuol dire
-   leggere solo i documenti piccoli: prima, per aprire «Backup», si
-   scaricavano tutte intere — cinque megabyte dopo dieci riaperture.
-   Si fanno al massimo una volta al giorno (più quelle prima di un
-   ripristino), e ne restano le ultime trenta del giorno e dieci delle
-   altre (vedi `COPIE_PRIMA_DI`). */
-async function scriviCopia(uid: string, stato: Record<string, unknown>, motivo: string): Promise<void> {
-  if (!FSM || !db) return;
-  const fs = FSM, base = db;
-  try {
-    const testo = JSON.stringify(stato);
-    const parti = affetta(testo);
-    const id = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6);
-    const prof = (stato['profilo'] && typeof stato['profilo'] === 'object') ? stato['profilo'] as Record<string, unknown> : {};
-    const b = fs.writeBatch(base);
-    parti.forEach(function (t, i) { b.set(fs.doc(base, 'users', uid, 'copie', id, 'parti', String(i)), { data: t }); });
-    b.set(fs.doc(base, 'users', uid, 'copie', id), {
-      ts: Number(stato['updatedAt']) || Date.now(), salvato: Date.now(), motivo: motivo,
-      ricchezza: window.LM.ricchezza(stato), n: parti.length,
-      nome: String(prof['nome'] || ''), visione: String(prof['visione'] || '').slice(0, 120), schema: SCHEMA
-    });
-    await b.commit();
-    log('info', 'copia di sicurezza nel cloud', motivo + ' · ' + Math.round(testo.length / 1024) + ' KB');
-  } catch (e) { log('avviso', 'copia di sicurezza nel cloud non riuscita', messaggio(e)); }
-}
-
-async function potaCopie(uid: string): Promise<void> {
-  if (!FSM || !db) return;
-  const fs = FSM, base = db;
-  try {
-    const q = await fs.getDocs(fs.collection(base, 'users', uid, 'copie'));
-    const tutte: { id: string; salvato: number; n: number; delGiorno: boolean }[] = [];
-    q.forEach(function (d) { const v = d.data() || {}; tutte.push({ id: d.id, salvato: Number(v.salvato) || 0, n: Number(v.n) || 0, delGiorno: v.motivo === 'copia-del-giorno' }); });
-    tutte.sort(function (a, b) { return b.salvato - a.salvato; });
-    const via = tutte.filter(function (c) { return c.delGiorno; }).slice(COPIE_DA_TENERE)
-      .concat(tutte.filter(function (c) { return !c.delGiorno; }).slice(COPIE_PRIMA_DI))
-      /* UNA AL MESE RESTA PER SEMPRE: la più recente di ogni mese. Le altre
-         sono doppioni, questa è la strada per tornare a due anni fa */
-      .filter(function (c) {
-        const mese = new Date(c.salvato).toISOString().slice(0, 7);
-        return !c.salvato || tutte.some(function (x) { return x !== c && x.salvato > c.salvato && new Date(x.salvato).toISOString().slice(0, 7) === mese; });
-      });
-    if (!via.length) return;
-    const b = fs.writeBatch(base);
-    via.forEach(function (c) {
-      for (let i = 0; i < c.n; i++) b.delete(fs.doc(base, 'users', uid, 'copie', c.id, 'parti', String(i)));
-      b.delete(fs.doc(base, 'users', uid, 'copie', c.id));
-    });
-    await b.commit();
-    log('info', 'copie di sicurezza nel cloud sfoltite', via.length + ' tolte, ne restano ' + (tutte.length - via.length));
-  } catch (e) { log('avviso', 'non riesco a sfoltire le copie nel cloud', messaggio(e)); }
-}
-
-async function elencaCopie(): Promise<CopiaNelCloud[]> {
-  if (!currentUser || !FSM || !db) return [];
-  try {
-    const q = await FSM.getDocs(FSM.collection(db, 'users', currentUser.uid, 'copie'));
-    const out: CopiaNelCloud[] = [];
-    q.forEach(function (d) {
-      const v = d.data() || {};
-      out.push({ id: d.id, ts: Number(v.ts) || 0, salvato: Number(v.salvato) || 0, ricchezza: Number(v.ricchezza) || 0,
-        nome: String(v.nome || ''), visione: String(v.visione || ''), motivo: String(v.motivo || '') });
-    });
-    return out.sort(function (a, b) { return (b.salvato || b.ts) - (a.salvato || a.ts); });
-  } catch (e) {
-    log('errore', 'non riesco a leggere le copie nel cloud', messaggio(e));
-    return [];
-  }
-}
-
-/* LE COPIE DELLA VERSIONE DI PRIMA (users/{uid}/backups): intere, una per
-   documento. Sono lì da mesi e possono essere tante e pesanti, quindi si
-   leggono solo a richiesta. È qui che sta il profilo di prima, per chi se
-   l'è visto azzerare da un dispositivo nuovo. */
-async function elencaCopieVecchie(): Promise<CopiaNelCloud[]> {
-  if (!currentUser || !FSM || !db) return [];
-  try {
-    const q = await FSM.getDocs(FSM.collection(db, 'users', currentUser.uid, 'backups'));
-    const out: CopiaNelCloud[] = [];
-    q.forEach(function (d) {
-      const v = d.data() || {};
-      const s = parseJson(String(v.data || ''));
-      const prof = (s && s['profilo'] && typeof s['profilo'] === 'object') ? s['profilo'] as Record<string, unknown> : {};
-      out.push({ id: d.id, ts: Number(v.updatedAt) || +d.id || 0, salvato: Number(v.salvato) || 0, ricchezza: s ? window.LM.ricchezza(s) : 0,
-        nome: String(prof['nome'] || ''), visione: String(prof['visione'] || '').slice(0, 120), vecchia: true });
-    });
-    return out.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
-  } catch (e) {
-    log('errore', 'non riesco a leggere le copie vecchie nel cloud', messaggio(e));
-    return [];
-  }
-}
-
-/* si leggono e basta: niente si unisce e niente si scrive */
-async function statiDelleCopie(): Promise<Record<string, unknown>[]> {
-  if (!currentUser) return [];
-  const uid = currentUser.uid, out: Record<string, unknown>[] = [];
-  const righe = (await elencaCopie()).concat(await elencaCopieVecchie());
-  for (const c of righe) {
-    try { const s = await leggiCopia(uid, String(c.id), !!c.vecchia); if (s) out.push(s); }
-    catch (e) { log('errore', 'una copia non si legge cercando le sessioni', messaggio(e)); }
-  }
-  return out;
-}
-
-async function leggiCopia(uid: string, id: string, vecchia: boolean): Promise<Record<string, unknown> | null> {
-  if (!FSM || !db) return null;
-  if (vecchia) {
-    const d = await FSM.getDoc(FSM.doc(db, 'users', uid, 'backups', id));
-    const v = d.exists() ? d.data() : undefined;
-    return v && typeof v.data === 'string' ? parseJson(v.data) : null;
-  }
-  const d = await FSM.getDoc(FSM.doc(db, 'users', uid, 'copie', id));
-  const v = d.exists() ? d.data() : undefined;
-  if (!v) return null;
-  let t = '';
-  for (let i = 0; i < (Number(v.n) || 0); i++) {
-    const p = await FSM.getDoc(FSM.doc(db, 'users', uid, 'copie', id, 'parti', String(i)));
-    const x = p.exists() ? p.data() : undefined;
-    if (!x || typeof x.data !== 'string') return null;
-    t += x.data;
-  }
-  return parseJson(t);
-}
-
-/* una copia dal cloud: unita, messa al posto di tutto, o solo il profilo */
-async function daCopia(id: string, modo: 'riprendi' | 'sostituisci' | 'profilo', vecchia: boolean): Promise<boolean> {
-  if (!currentUser) return false;
-  try {
-    const obj = await leggiCopia(currentUser.uid, String(id), vecchia);
-    if (!obj) return false;
-    if (modo === 'profilo') {
-      if (!window.LM.riprendiProfilo(obj['profilo'])) return false;
-    } else {
-      /* senza la copia di com'è adesso non si tocca niente (verifica 4, V4-02) */
-      if (!window.LM.copiaPrima(modo === 'sostituisci' ? 'prima-di-sostituire-con-una-copia-dal-cloud' : 'prima-di-riprendere-una-copia-dal-cloud')) return false;
-      if (window.LM.scordaPunti) window.LM.scordaPunti();
-      if (modo === 'sostituisci') window.LM.ripristinaStato(obj); else window.LM.riprendiCopia(obj);
-    }
-    /* e prima di toccare il cloud, una copia di com'era */
-    await sincronizza('copia ripresa', { motivoCopia: 'prima-di-' + (modo === 'profilo' ? 'riprendere-il-profilo' : modo === 'sostituisci' ? 'sostituire-con-una-copia' : 'riprendere-una-copia') });
-    return true;
-  } catch (e) {
-    log('errore', 'non riesco a usare la copia dal cloud', messaggio(e));
-    return false;
-  }
-}
-
-/* ==================================================================
    LA VIA VELOCE: IL TIMER IN TEMPO REALE
    ==================================================================
    Misurato (dicembre 2026, emulatore con 150 ms in più a richiesta): un
@@ -2005,80 +1633,6 @@ function riprovaSubito(perche: string): void {
   void sincronizza(perche);
 }
 
-/* C'È UNA VERSIONE NUOVA. Due casi, e si trattano diversi.
-   · QUELLA CHE SI PUÒ PRENDERE CON CALMA (il server ha un pacco nuovo,
-     `guardaVersione`): niente striscia. La pagina si ricarica da sola
-     quando non la guardi (vedi `ricaricaQuandoNonGuardi`), e comunque la
-     prossima apertura è già quella nuova. Prima compariva una striscia con
-     «Ricarica» a ogni rilascio: per chi tiene l'app aperta, quasi ogni giorno.
-   · QUELLA OBBLIGATORIA (il cloud dice che questa versione non può più
-     scrivere, `versioneMinima`): se il server ha già la versione nuova e
-     ricaricare adesso non porta via niente, ci si ricarica subito, una volta
-     sola; se no la striscia resta — è l'unico caso in cui il cloud si ferma
-     davvero finché non fai qualcosa. */
-const TESTO_VERSIONE = 'Nuova versione di LifeMax. Ricarica la pagina per continuare a salvare nel cloud. Le modifiche sono salvate su questo dispositivo.';
-const RICARICA_VERSIONE = 'lm-ricarica-per-versione';
-let versioneObbligatoria = false;
-function versioneNuova(): void {
-  if (versioneObbligatoria) return;
-  versioneObbligatoria = true;
-  void paccoSulServer().then(function (nuovo) {
-    let gia = '';
-    try { gia = sessionStorage.getItem(RICARICA_VERSIONE) || ''; } catch { /* niente */ }
-    if (nuovo && gia !== nuovo && ricaricareSicuro()) {
-      try { sessionStorage.setItem(RICARICA_VERSIONE, nuovo); } catch { /* niente */ }
-      log('info', 'versione obbligatoria: il server ce l’ha, ricarico adesso', nuovo);
-      location.reload();
-      return;
-    }
-    if (nuovo) ricaricaQuandoNonGuardi('versione obbligatoria ' + nuovo);
-    strisciaVersione();
-  });
-}
-function strisciaVersione(): void {
-  if (!document.body) { document.addEventListener('DOMContentLoaded', strisciaVersione); return; }
-  if (document.getElementById('lm-versione-nuova')) return;
-  const d = document.createElement('div');
-  d.id = 'lm-versione-nuova';
-  d.setAttribute('role', 'alert');
-  d.style.cssText = 'position:fixed;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));z-index:9998;display:flex;gap:12px;align-items:center;' +
-    'background:var(--superficie-1,Canvas);color:var(--testo-1,CanvasText);border:1px solid var(--bordo,ButtonBorder);border-radius:var(--r-2,12px);padding:8px 12px;' +
-    'font:400 15px/1.45 system-ui,sans-serif;box-shadow:var(--e3);max-width:560px;margin:0 auto';
-  const s = document.createElement('span');
-  s.style.flex = '1';
-  s.textContent = TESTO_VERSIONE;
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = 'Ricarica';
-  b.style.cssText = 'font:600 15px system-ui,sans-serif;min-height:44px;padding:8px 16px;border-radius:var(--r-2,12px);border:0;background:var(--accento-pieno,ButtonFace);color:var(--accento-ink,ButtonText);cursor:pointer';
-  b.addEventListener('click', function () { location.reload(); });
-  d.appendChild(s); d.appendChild(b);
-  document.body.appendChild(d);
-}
-/* il pacco che nomina index.html sul server, se è diverso da quello di
-   questa pagina ('' se è lo stesso, o se non si sa) */
-function paccoSulServer(): Promise<string> {
-  const mio = document.querySelector('script[src*="pacco/index-"]') as HTMLScriptElement | null;
-  if (!mio || !navigator.onLine) return Promise.resolve('');
-  const nome = (mio.getAttribute('src') || '').replace(/^.*pacco\//, '');
-  return fetch('index.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (h) {
-    const m = /pacco\/(index-[\w-]+\.js)/.exec(h || '');
-    return m && m[1] && m[1] !== nome ? m[1] : '';
-  }).catch(function () { return ''; });
-}
-/* e per le schede aperte da giorni: ogni tanto (tornando sull'app, al
-   massimo ogni dieci minuti) si chiede index.html al server e si guarda se
-   nomina lo stesso pacco di questa pagina. Se no, è uscita una versione
-   nuova: la si prende quando non guardi. */
-let versioneGuardata = 0;
-function guardaVersione(): void {
-  if (!navigator.onLine || Date.now() - versioneGuardata < 10 * 60000) return;
-  versioneGuardata = Date.now();
-  void paccoSulServer().then(function (nuovo) {
-    if (nuovo) ricaricaQuandoNonGuardi('sul server c’è una versione nuova dell’app: ' + nuovo);
-  });
-}
-setInterval(function () { if (!document.hidden) guardaVersione(); }, 30 * 60000);
 
 /* L'APP CHE SI CHIUDE SUBITO DOPO UNA MODIFICA. Sul telefono «chiudere» è
    mandare l'app in secondo piano: il browser lo dice (`visibilitychange`,
@@ -2182,3 +1736,10 @@ function erroreLeggibile(e: unknown): string {
 }
 
 void auth; void provider; void AUTHM;
+
+/* LO STATO SI SCRIVE SOLO QUI. Gli altri file della nuvola (copie, registro-cloud, spia,
+   versione) lo leggono, e se serve chiedono un giro con `sincronizza`. Accesso, giro e ascolto
+   restano insieme in questo file perché scrivono le stesse variabili. */
+export { FSM, db, currentUser, sporco, inDifficolta, ascoltoAttivo, primaFusione, CHI, ULTIMA, SCHEMA, sincronizza };
+avviaRegistroCloud();
+avviaSpia();
