@@ -41,6 +41,12 @@ jobs:
           npx expo prebuild -p android --no-install
           cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
           cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/LifeMax.apk"
+      # con un'altra firma Android non la installa sopra a quella che c'è, e Google non fa entrare
+      - name: La firma è quella giusta
+        if: env.LIFEMAX_CHIAVE != ''
+        run: |
+          F=$("$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$RUNNER_TEMP/LifeMax.apk" | grep -m1 'SHA-1' | grep -oE '[0-9a-f]{40}')
+          echo "firma: $F"; [ "$F" = f04b1af12487b9b8a40ea0b39c44c1319b50e0a3 ]
       - uses: actions/upload-artifact@v4
         with: { name: LifeMax-apk, path: '${{ runner.temp }}/LifeMax.apk', retention-days: 14 }
       - name: Pubblica, se la versione è nuova
