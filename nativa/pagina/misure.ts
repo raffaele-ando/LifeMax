@@ -4,8 +4,8 @@ import type { Elemento, Nodo } from './nodi';
 import type { Calcolato } from './stile';
 import { Platform } from 'react-native';
 import { CARATTERI, LARGHEZZE } from './larghezze-generate';
-import { schermo } from './stile';
-import { pezzi } from './valori';
+import { ambito, schermo } from './stile';
+import { colore, pezzi, sciogli } from './valori';
 
 export const stileDi = (e: Elemento): Calcolato => e.__s as Calcolato;
 export const inLinea = (c: Calcolato): boolean => c.display === 'inline' || c.display.startsWith('inline-');
@@ -52,9 +52,11 @@ export const allinea = (v: any): any => ALLINEA[v] || 'stretch'; export const gi
 export const CURVA = .543;
 /* una pillola con l'angolo continuo non è mezza altezza: serve la misura vera */
 export const pillola = (c: Calcolato): boolean => c['corner-shape'] === 'squircle' && typeof c['border-top-left-radius'] === 'number' && c['border-top-left-radius'] >= 40;
+/* il vetro sfocato: qui è la stessa tinta, piena, stesa sul colore della pagina (DIFFERENZE.md) */
+const pieno = (f: string, c: Calcolato): string => { const n = f.match(/[\d.]+/g)!.map(Number), g = (colore(sciogli('var(--pagina)', ambito(c)) || '#fff', ambito(c)) || 'rgba(255, 255, 255, 1)').match(/[\d.]+/g)!.map(Number), a = n[3] ?? 1; return a < .3 ? f : 'rgba(' + [0, 1, 2].map((i) => Math.round(n[i]! * a + g[i]! * (1 - a))).join(', ') + ', 1)'; };
 /* quello che si dipinge: fondo, bordo, raggi, ombra, trasparenza */
 export function dipinto(c: Calcolato, s: any = {}): any {
-  const f = c['background-color']; if (f && !/, 0\)$/.test(f)) s.backgroundColor = f;
+  let f = c['background-color']; if (c['backdrop-filter'] && f) f = pieno(f, c); if (f && !/, 0\)$/.test(f)) s.backgroundColor = f;
   if (c['background-image']) { const g = pezzi(c['background-image'], ',').filter((x: string) => /^(repeating-)?(linear|radial)-gradient/.test(x)); if (g.length) { s.experimental_backgroundImage = g.join(', '); if (c['background-size']) s.experimental_backgroundSize = c['background-size']; if (c['background-position']) s.experimental_backgroundPosition = c['background-position']; } }
   let st = ''; for (const [l, L] of LATI) { const w = c['border-' + l + '-style'], n = num(c['border-' + l + '-width']); if (w && w !== 'none' && n) { s['border' + L + 'Width'] = n; s['border' + L + 'Color'] = c['border-' + l + '-color'] || c.color; if (w === 'dashed' || w === 'dotted') st = w; } } if (st) s.borderStyle = st;
   let r: any; let pari = true; for (const [a] of ANG) { const v = lung(c['border-' + a + '-radius']) ?? 0; if (r === undefined) r = v; else if (r !== v) pari = false; }
