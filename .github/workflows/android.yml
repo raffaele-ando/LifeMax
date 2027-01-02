@@ -1,0 +1,49 @@
+# L'APP ANDROID. A ogni cambiamento costruisce l'APK. Se la versione scritta in nativa/app.json
+# non ha ancora una sua Release, la pubblica: per farne uscire una nuova si alza quel numero.
+# Con i segreti della firma usa la chiave vera; senza, quella provvisoria.
+name: App Android
+on:
+  push:
+    branches: [claude/lifemaxxing-measurement-site-3j5405]
+    paths: ['nativa/**', 'src/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17, cache: gradle }
+      - run: npm ci
+      - run: npm ci
+        working-directory: nativa
+      - name: Il foglio e i tipi
+        working-directory: nativa
+        run: node strumenti/foglio.mjs --controlla && npm run tipi
+      - name: La chiave della firma
+        env: { CHIAVE: '${{ secrets.ANDROID_CHIAVE }}' }
+        run: if [ -n "$CHIAVE" ]; then echo "$CHIAVE" | base64 -d > "$RUNNER_TEMP/lifemax.jks"; echo "LIFEMAX_CHIAVE=$RUNNER_TEMP/lifemax.jks" >> "$GITHUB_ENV"; fi
+      - name: Costruisce
+        working-directory: nativa
+        env:
+          LIFEMAX_CHIAVE_PASSWORD: ${{ secrets.ANDROID_CHIAVE_PASSWORD }}
+          NODE_ENV: production
+        run: |
+          npx expo prebuild -p android --no-install
+          cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/LifeMax.apk"
+      - uses: actions/upload-artifact@v4
+        with: { name: LifeMax-apk, path: '${{ runner.temp }}/LifeMax.apk', retention-days: 14 }
+      - name: Pubblica, se la versione è nuova
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V=$(node -p "require('./nativa/app.json').expo.version"); T="android-v$V"
+          if gh release view "$T" >/dev/null 2>&1; then echo "$T c'è già"; else gh release create "$T" "$RUNNER_TEMP/LifeMax.apk" --target "$GITHUB_SHA" --title "LifeMax per Android $V" --notes-file nativa/NOVITA.md; fi

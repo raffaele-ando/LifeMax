@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "LifeMax", "slug": "lifemax", "scheme": "lifemax", "version": "0.1.0", "orientation": "default", "userInterfaceStyle": "automatic",
+    "icon": "./risorse/icona.png", "backgroundColor": "#f6f6f6",
+    "android": { "package": "world.theproject.lifemax", "versionCode": 1, "adaptiveIcon": { "foregroundImage": "./risorse/icona-adattiva.png", "backgroundColor": "#ffffff" }, "softwareKeyboardLayoutMode": "resize", "permissions": ["VIBRATE"] },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-status-bar", "expo-sqlite", "@react-native-community/datetimepicker"]
+  }
+}

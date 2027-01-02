@@ -1,0 +1,1 @@
+{ "extends": "expo/tsconfig.base", "compilerOptions": { "strict": true, "noUncheckedIndexedAccess": true, "allowImportingTsExtensions": true, "noEmit": true, "jsx": "react-jsx", "skipLibCheck": true }, "include": ["index.ts", "App.tsx", "pagina", "piattaforma"], "exclude": ["node_modules"] }

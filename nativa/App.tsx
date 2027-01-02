@@ -1,0 +1,59 @@
+/* LA RADICE: la pagina proiettata, i tocchi che ci entrano, lo schermo che cambia. */
+import { createElement as h, useEffect, useReducer, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { AccessibilityInfo, BackHandler, Keyboard, Platform, View, useColorScheme, useWindowDimensions } from 'react-native';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { Pagina, SCORRE, avviaProiezione, elementoDi, misura, scorrimento } from './pagina/Proiezione';
+import { Elemento, Evento, mondo } from './pagina/nodi';
+import { cambiaSchermo, doc, indietro } from './piattaforma/mondo';
+import { Selettori } from './piattaforma/Selettori';
+
+/* ---------------------------------------------------------------- i tocchi */
+interface Dito { t: Elemento; x: number; y: number; x0: number; y0: number; premuti: Elemento[]; mosso: boolean; preso: boolean }
+let dito: Dito | null = null, ultimoClic = 0;
+const punto = (e: any): { x: number; y: number } => { const n = e.nativeEvent; return { x: n.pageX ?? n.touches?.[0]?.pageX ?? 0, y: (n.pageY ?? n.touches?.[0]?.pageY ?? 0) - (Platform.OS === 'web' ? 0 : 0) }; };
+function manda(tipo: string, d: Dito, altro: any = {}): Evento {
+  const q = { bubbles: true, cancelable: true, clientX: d.x, clientY: d.y, pageX: d.x, pageY: d.y + scorrimento.y, screenX: d.x, screenY: d.y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, buttons: 1, detail: 1, ...altro };
+  const p = { identifier: 1, target: d.t, clientX: d.x, clientY: d.y, pageX: d.x, pageY: d.y + scorrimento.y }, fine = /end|cancel/.test(tipo); if (/^touch/.test(tipo)) Object.assign(q, { touches: fine ? [] : [p], targetTouches: fine ? [] : [p], changedTouches: [p] });
+  const e = new Evento(tipo, q); e.isTrusted = true; (/^pointer/.test(tipo) && doc.cattura ? doc.cattura : d.t).dispatchEvent(e); return e;
+}
+const premi = (d: Dito, si: boolean): void => { for (const e of d.premuti) if (e.premuto !== si) { e.premuto = si; if (/^(button|a|label|summary|select)$/.test(e.localName) || e.getAttribute('role') === 'button' || e.classi.size) doc.sporchi.add(e.parentElement || e); } doc.cambiato(); };
+function giu(ev: any): void {
+  if (dito || (ev.nativeEvent.touches?.length || 1) > 1) return; const t = elementoDi(ev.target) || elementoDi(ev.nativeEvent.target); if (!t) return; if (t.closest('[inert]')) return;
+  const { x, y } = punto(ev), premuti: Elemento[] = []; for (let e: Elemento | null = t.closest('button, a, label, summary, select, [role="button"], [data-tocca]'); e; e = e.parentElement) premuti.push(e);
+  dito = { t, x, y, x0: x, y0: y, premuti, mosso: false, preso: false }; manda('pointerdown', dito); manda('touchstart', dito); if (premuti.length && !premuti[0]!.hasAttribute('disabled')) premi(dito, true);
+  const a = doc.activeElement; if (a && a !== doc.body && /input|textarea/.test(a.localName) && !t.closest('input, textarea, select, label') && !t.closest('button')) { a.blur(); Keyboard.dismiss(); }
+}
+function muovi(ev: any): void { const d = dito; if (!d) return; const { x, y } = punto(ev); d.x = x; d.y = y; if (!d.mosso && Math.hypot(x - d.x0, y - d.y0) > 10) { d.mosso = true; premi(d, false); } const a = manda('pointermove', d), b = manda('touchmove', d); if (a.defaultPrevented || b.defaultPrevented || doc.cattura) d.preso = true; }
+function su(ev: any): void {
+  const d = dito; if (!d) return; dito = null; const { x, y } = punto(ev); if (x || y) { d.x = x; d.y = y; } manda('pointerup', d, { buttons: 0 }); const f = manda('touchend', d, { buttons: 0 }); doc.cattura = null; premi(d, false);
+  if (d.mosso || f.defaultPrevented || !d.t.isConnected) return; const b = d.t.closest('button, select, input, textarea'); if (b && b.hasAttribute('disabled')) return;
+  const ora = Date.now(); const c = manda('click', d, { buttons: 0 }); if (ora - ultimoClic < 320) manda('dblclick', d); ultimoClic = ora; if (!c.defaultPrevented && d.t.isConnected) doc.dopoClic(d.t);
+  const s = d.t.closest('select, input') as any; if (s && !c.defaultPrevented && (s.localName === 'select' || /^(date|time|datetime-local|month|week|file)$/.test(s.type))) doc.apriSelettore(s);
+}
+function via(): void { const d = dito; if (!d) return; dito = null; manda('pointercancel', d, { buttons: 0 }); manda('touchcancel', d, { buttons: 0 }); doc.cattura = null; premi(d, false); }
+/* chi trascina tiene il dito: la vista che scorre non se lo prende */
+const tiene = (ev: any): boolean => { const t = elementoDi(ev.target) || elementoDi(ev.nativeEvent?.target); for (let e = t; e; e = e.parentElement) if (e.__s && e.__s['touch-action'] === 'none') return true; return false; };
+
+doc.fuocoNativo = (e, si) => { const v = e.__rif && vista(e); if (v && v.focus && /input|textarea/.test(e.localName)) { if (si) { if (!v.isFocused?.()) v.focus(); } else if (v.isFocused?.()) v.blur(); } };
+import { vistaDi as vista } from './pagina/Proiezione';
+doc.scorri = (e, x, y, dolce) => { if (e.localName === 'html' || e.localName === 'body') { mondo.scrollTo({ top: y }); return; } e.scrollLeft_ = Math.max(0, x); e.scrollTop_ = Math.max(0, y); SCORRE.get(e)?.rif?.scrollTo?.({ x: e.scrollLeft_, y: e.scrollTop_, animated: !!dolce }); };
+doc.contenuto = (e) => { const s = SCORRE.get(e); if (s) return { w: Math.round(s.cw), h: Math.round(s.ch) }; if (e.localName === 'html' || e.localName === 'body') return { w: mondo.innerWidth, h: Math.round(scorrimento.alto) }; const r = misura(e); return { w: Math.round(r.width), h: Math.round(r.height) }; };
+doc.portaInVista = (e, o) => { let p = e.parentElement; while (p && !SCORRE.has(p)) p = p.parentElement; const r = misura(e), b = o && typeof o === 'object' ? o.block : 'start', dolce = o?.behavior === 'smooth'; if (p) { const q = misura(p), s = SCORRE.get(p)!; const dy = b === 'center' ? r.top - q.top - (q.height - r.height) / 2 : b === 'nearest' ? (r.top < q.top ? r.top - q.top : r.bottom > q.bottom ? r.bottom - q.bottom : 0) : r.top - q.top, dx = s.cw > s.w ? r.left - q.left - (q.width - r.width) / 2 : 0; doc.scorri(p, p.scrollLeft_ + dx, p.scrollTop_ + dy, dolce); } else { const H = mondo.innerHeight, dy = b === 'center' ? r.top - (H - r.height) / 2 : b === 'nearest' ? (r.top < 0 ? r.top : r.bottom > H ? r.bottom - H : 0) : r.top; mondo.scrollTo({ top: scorrimento.y + dy, behavior: o?.behavior }); } };
+
+function Dentro(): ReactNode {
+  const { width, height } = useWindowDimensions(), ins = useSafeAreaInsets(), scuro = useColorScheme() === 'dark', pronta = useRef(false), [, rifai] = useReducer((n: number) => n + 1, 0), [calmo, mettiCalmo] = useState(false);
+  useEffect(() => { void AccessibilityInfo.isReduceMotionEnabled().then(mettiCalmo); const s = AccessibilityInfo.addEventListener('reduceMotionChanged', mettiCalmo); return () => s.remove(); }, []);
+  cambiaSchermo({ calmo, w: width, h: height, scuro, sicuro: { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right } });
+  if (!pronta.current) { pronta.current = true; avviaProiezione(doc); }
+  useEffect(() => {
+    let era = ''; const o = new mondo.MutationObserver(() => { const k = doc.body.haClasse('sfondo-fermo') + '|' + doc.documentElement.getAttribute('data-mode'); if (k !== era) { era = k; rifai(); } }); o.observe(doc.documentElement, { attributes: true, subtree: true, attributeFilter: ['class', 'data-mode'] });
+    const b = BackHandler.addEventListener('hardwareBackPress', () => { const k = new Evento('keydown', { bubbles: true, cancelable: true, key: 'Escape', code: 'Escape', keyCode: 27 }); if (doc.querySelector('.sheet-overlay:not([hidden]), .overlay:not([hidden]), .avviso-ovl, .conc') ) { (doc.activeElement || doc.body).dispatchEvent(k); return true; } return indietro(); });
+    const a = Keyboard.addListener('keyboardDidShow', (e) => { doc.documentElement.style.setProperty('--tastiera', Math.max(0, Math.round(e.endCoordinates.height - ins.bottom)) + 'px'); }), c = Keyboard.addListener('keyboardDidHide', () => { doc.documentElement.style.setProperty('--tastiera', '0px'); const x = doc.activeElement; if (x && /input|textarea/.test(x.localName)) x.blur(); });
+    return () => { o.disconnect(); b.remove(); a.remove(); c.remove(); };
+  }, [ins.bottom]);
+  return h(View, { style: { flex: 1, backgroundColor: (doc.body.__s || {})['background-color'] || '#f6f6f6' }, onTouchStart: giu, onTouchMove: muovi, onTouchEnd: su, onTouchCancel: via, onStartShouldSetResponderCapture: tiene, onMoveShouldSetResponderCapture: () => !!dito?.preso, onResponderTerminationRequest: () => false } as any,
+    h(Pagina, { fermo: doc.body.haClasse('sfondo-fermo'), onScorri: () => { const e = new Evento('scroll', { bubbles: true }); doc.dispatchEvent(e); } }), h(Selettori), h(StatusBar, { style: doc.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark' }));
+}
+export default function App(): ReactNode { return h(SafeAreaProvider, null, h(Dentro)); }
