@@ -306,7 +306,7 @@ export function scriviMarcatura(dove: Elemento, t: string): void {
 export class Documento extends Nodo {
   documentElement!: Elemento; head!: Elemento; body!: Elemento; oninput = null; activeElement: Elemento | null = null; readyState = 'complete'; hidden = false; visibilityState = 'visible'; title = ''; cookie = ''; referrer = ''; compatMode = 'CSS1Compat'; cattura: Elemento | null = null; defaultView: any; fonts = { ready: Promise.resolve() };
   /* quello che è cambiato dall'ultimo disegno: lo svuota chi disegna */
-  sporchi = new Set<Elemento>(); soloStile = new Map<Elemento, Set<string>>(); valori = new Set<Elemento>(); tutto = false; cambiato: () => void = () => { /* lo mette la proiezione */ };
+  sporchi = new Set<Elemento>(); soloStile = new Map<Elemento, Set<string>>(); valori = new Set<Elemento>(); tutto = false; disegnato?: () => void; cambiato: () => void = () => { /* lo mette la proiezione */ };
   osservatori = new Set<Osservatore>();
   misura: (e: Elemento) => Riquadro = () => riquadro(0, 0, 0, 0);
   contenuto: (e: Elemento) => { w: number; h: number } = (e) => ({ w: e.offsetWidth, h: e.offsetHeight });

@@ -38,6 +38,13 @@ function usaLarghezza(ripiego: number): [RefObject<HTMLDivElement | null>, numbe
   const rif = useRef<HTMLDivElement>(null);
   const [w, metti] = useState(0);
   useLayoutEffect(() => { metti((rif.current && rif.current.clientWidth) || ripiego); });
+  /* e quando cambia dopo: il telefono ruotato, la finestra allargata, e nell'app la prima impaginazione,
+     che arriva un momento più tardi */
+  useLayoutEffect(() => {
+    const e = rif.current; if (!e) return undefined;
+    const o = new ResizeObserver(() => { if (e.clientWidth) metti(e.clientWidth); });
+    o.observe(e); return () => { o.disconnect(); };
+  }, []);
   return [rif, w];
 }
 

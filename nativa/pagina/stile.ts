@@ -124,7 +124,7 @@ function risolvi(regole: Regola[], linea: Record<string, string> | null, padre: 
   return c;
 }
 /* gli attributi di un disegno valgono come stile, ma pesano meno di ogni regola */
-const DISEGNO = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'text-anchor', 'stroke-dasharray', 'stroke-dashoffset', 'fill-opacity', 'stroke-opacity', 'stop-color', 'stop-opacity', 'color'];
+const DISEGNO = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-size', 'font-weight', 'text-anchor', 'stroke-dasharray', 'stroke-dashoffset', 'fill-opacity', 'stroke-opacity', 'stop-color', 'stop-opacity', 'color', 'visibility'];
 export function calcola(e: Elemento, padre: Calcolato | null): Calcolato {
   const p = padre || RADICE, r = raccogli(e), svg = e.namespaceURI.endsWith('svg');
   let attr: Record<string, string> | undefined; if (svg) { attr = {}; for (const k of DISEGNO) { const v = e.attr.get(k); if (v !== undefined) attr[k] = v; } }

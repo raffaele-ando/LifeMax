@@ -60,9 +60,13 @@ export function dipinto(c: Calcolato, s: any = {}): any {
   let f = c['background-color']; if (c['backdrop-filter'] && f) f = pieno(f, c); if (f && !/, 0\)$/.test(f)) s.backgroundColor = f;
   if (c['background-image']) { const g = pezzi(c['background-image'], ',').filter((x: string) => /^(repeating-)?(linear|radial)-gradient/.test(x)); if (g.length) { s.experimental_backgroundImage = g.join(', '); if (c['background-size']) s.experimental_backgroundSize = c['background-size']; if (c['background-position']) s.experimental_backgroundPosition = c['background-position']; } }
   let st = ''; for (const [l, L] of LATI) { const w = c['border-' + l + '-style'], n = num(c['border-' + l + '-width']); if (w && w !== 'none' && n) { s['border' + L + 'Width'] = n; s['border' + L + 'Color'] = c['border-' + l + '-color'] || c.color; if (w === 'dashed' || w === 'dotted') st = w; } } if (st) s.borderStyle = st;
-  let r: any; let pari = true; for (const [a] of ANG) { const v = lung(c['border-' + a + '-radius']) ?? 0; if (r === undefined) r = v; else if (r !== v) pari = false; }
+  /* un anello fatto svuotando un riquadro pieno (`mask-composite: exclude`): le maschere qui non ci sono, è un bordo */
+  if (c['mask-composite'] === 'exclude' && s.backgroundColor) { s.borderWidth = num(c['padding-top']); s.borderColor = s.backgroundColor; delete s.backgroundColor; }
+  /* un raggio non supera mai metà del lato, e la curva si applica dopo: se no un quadratino di 10 px diventa un tondo */
+  const mezzo = Math.min(typeof c.width === 'number' ? c.width : 1e4, typeof c.height === 'number' ? c.height : 1e4) / 2, lung_ = (x: any): any => { const v = lung(x) ?? 0; return typeof v === 'number' ? Math.min(v, mezzo) : v; };
+  let r: any; let pari = true; for (const [a] of ANG) { const v = lung_(c['border-' + a + '-radius']); if (r === undefined) r = v; else if (r !== v) pari = false; }
   const q = c['corner-shape'] === 'squircle' ? CURVA : 1, raggio = (v: any): any => typeof v === 'string' ? parseFloat(v) * q + '%' : v * q;
-  if (pari) { if (r) s.borderRadius = raggio(r); } else for (const [a, A] of ANG) s['border' + A + 'Radius'] = raggio(lung(c['border-' + a + '-radius']) ?? 0);
+  if (pari) { if (r) s.borderRadius = raggio(r); } else for (const [a, A] of ANG) s['border' + A + 'Radius'] = raggio(lung_(c['border-' + a + '-radius']));
   if (c['box-shadow']) s.boxShadow = c['box-shadow']; if (typeof c.opacity === 'number' && c.opacity !== 1) s.opacity = c.opacity; if (c.visibility === 'hidden') s.opacity = 0;
   const t = trasforma(c.transform); if (t) { s.transform = t; if (c['transform-origin']) s.transformOrigin = c['transform-origin']; }
   if (c.filter && !/drop-shadow/.test(c.filter)) s.filter = c.filter; return s;
