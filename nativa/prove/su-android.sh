@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# tutte le prove su un Android già acceso, con l'app col telecomando già costruita.
+#   bash nativa/prove/su-android.sh misure foto
+cd "$(dirname "$0")/.." || exit 1
+MIS="$1"; FOTO="$2"; mkdir -p "$FOTO"; guai=0
+adb root; sleep 3; adb wait-for-device
+# lo stesso schermo del metro: 390 × 844 punti, due pixel per punto. L'immagine «atd» tiene spento il disegno
+adb shell "wm size 780x1688; wm density 320; setprop debug.hwui.drawing_enabled 1; settings put global hide_error_dialogs 1; settings put global heads_up_notifications_enabled 0; svc power stayon true; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard"
+adb install -r -g android/app/build/outputs/apk/release/app-release.apk || exit 1
+adb logcat -c
+FOTO="$FOTO/dito" node --no-warnings prove/dito.ts | tee "$FOTO/dito.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
+node --no-warnings prove/telefono.ts "$MIS" "$FOTO/scene" | tee "$FOTO/scene.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
+node --no-warnings prove/cloud.ts | tee "$FOTO/cloud.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
+adb logcat -d | grep -E "ReactNativeJS|FATAL|AndroidRuntime" > "$FOTO/registro.txt"
+exit $guai
