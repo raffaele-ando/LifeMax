@@ -16,5 +16,6 @@ node --no-warnings prove/calendari.ts | tee "$FOTO/calendari.txt"; [ "${PIPESTAT
 adb shell cmd uimode night yes; FORMA=tel-scuro node --no-warnings prove/telefono.ts "$MIS" "$FOTO/scuro" | tee "$FOTO/scuro.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1; adb shell cmd uimode night no
 adb shell "wm size 1668x2224"; FORMA=tab-chiaro node --no-warnings prove/telefono.ts "$MIS" "$FOTO/tablet" | tee "$FOTO/tablet.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1; adb shell "wm size 780x1688"
 adb shell settings put system font_scale 1.3; node --no-warnings prove/telefono.ts "$MIS" "$FOTO/grande" '^(oggi|giornata-giorno|giornata-settimana|attivita-dafare|profilo|p-impostazioni|p-scheda|p-ritmo|rituale-sera|andamento|timer-in-corso|avvio-aree|domanda-notte)$' > "$FOTO/grande.txt"; adb shell settings put system font_scale 1.0
+adb logcat -b crash -d > "$FOTO/crash.txt"
 adb logcat -d | grep -E "ReactNativeJS|FATAL|AndroidRuntime" > "$FOTO/registro.txt"
 exit $guai

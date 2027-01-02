@@ -1,7 +1,7 @@
 /* L'APP NELLE MANI DI CHI LA USA, su un Android: tocchi, trascinamenti, tastiera, tasto Indietro, riavvio.
    I punti da toccare si chiedono alla pagina, i tocchi li fa Android.
      ADB=percorso node prove/dito.ts [filtro]          vuole l'app costruita col telecomando */
-import http from 'http'; import { execFileSync } from 'child_process'; import fs from 'fs';
+import http from 'http'; import { execFileSync } from 'child_process'; import fs from 'fs'; import { APPIGLI } from './appigli.ts';
 const ADB = process.env.ADB || 'adb', ID = 'world.theproject.lifemax', LENTO = +(process.env.LENTO || 1), FOTO = process.env.FOTO || '', FI = new RegExp(process.argv[2] || '.');
 const adb = (...a: string[]): Buffer => execFileSync(ADB, a, { maxBuffer: 64e6, timeout: 120000 }), sh = (t: string): string => adb('shell', t).toString().trim(), fermo = (ms: number): Promise<void> => new Promise((f) => setTimeout(f, ms * LENTO));
 let coda: any = null, n = 0, ok_: any = null; const srv = http.createServer((q, r) => { if (q.url === '/ordine') { r.end(JSON.stringify(coda || {})); coda = null; return; } let t = ''; q.on('data', (x) => t += x); q.on('end', () => { r.end('{}'); ok_?.(JSON.parse(t)); }); }).listen(8099, '0.0.0.0');
@@ -17,6 +17,7 @@ const pulisci = (h: string): Promise<any> => di(`(()=>{for(let i=0;i<4;i++)docum
 const aperto = (): Promise<boolean> => di(`!document.getElementById('sheet-overlay').hidden`);
 const APERTO = `!document.getElementById('sheet-overlay').hidden`, CHIUSO = `document.getElementById('sheet-overlay').hidden`;
 const PROVE: [string, () => Promise<void>][] = [
+  ['appigli', async () => { const m = await di(`${JSON.stringify(APPIGLI)}.filter((k)=>{const [o,n]=k.split('.');return !(n in (o==='window'?window:window.navigator))}).join(', ')`); ok('tutto quello che il sito chiede al browser c’è (' + APPIGLI.length + ')', !m, m); }],
   ['barra', async () => { await pulisci('oggi'); await tocca('#nav-tab button', 'Andamento'); ok('toccando Andamento si va in Andamento', await finche(`location.hash==='#/plancia'`)); await tocca('#nav-tab button', 'Oggi'); ok('…e toccando Oggi si torna', await finche(`location.hash==='#/oggi'`)); }],
   ['scorrere', async () => { await pulisci('giornata'); await punto('.tl-grid'); await fermo(600); await striscia(200, 650, 200, 250); ok('la pagina scorre col dito', await finche('window.scrollY>150'), await di('window.scrollY')); ok('…e scorrere non apre niente', !(await aperto())); }],
   ['nota', async () => { await pulisci('oggi'); const prima = await di('LM.load().inbox.length'); await tocca('.tab-catt'); ok('il campo prende il fuoco da solo', await finche(`document.activeElement.id==='input-cattura'`)); await fermo(1500); sh('input text "Comprare%sil%spane"'); ok('quello che scrivi arriva nel campo', await finche(`document.getElementById('input-cattura').value==='Comprare il pane'`), await di(`document.getElementById('input-cattura').value`)); await tocca('#cattura-salva'); ok('Salva aggiunge la nota', await finche(`LM.load().inbox.length===${prima + 1}`)); ok('…e chiude il pannello', await finche(`document.getElementById('overlay-cattura').hidden`)); }],
