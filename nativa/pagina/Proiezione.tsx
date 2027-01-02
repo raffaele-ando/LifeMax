@@ -1,5 +1,6 @@
 /* IL PROIETTORE: ogni elemento della pagina diventa una vista nativa.
    `aggiorna` ricalcola gli stili di quello che è cambiato e sveglia solo le viste toccate. */
+import { lunga } from './lunghezza';
 import { Fragment, createElement as h, memo, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Image, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -8,7 +9,7 @@ import * as Svg from 'react-native-svg';
 import { Campo, Elemento, Evento, Scelta, Tela } from './nodi';
 import type { Documento, Nodo, Riquadro } from './nodi';
 import { riquadro } from './nodi';
-import { PORTANO_HA, calcola, haDipendenti, schermo } from './stile';
+import { PORTANO_HA, calcola, haDipendenti, schermo, apriDiscesa, chiudiDiscesa, scendi, torna } from './stile';
 import type { Calcolato } from './stile';
 import { movimento } from './movimento';
 import { colore, conto, pezzi, sciogli } from './valori';
@@ -31,20 +32,22 @@ export const scorrimento: { y: number; alto: number; rif: any } = { y: 0, alto: 
 /* --------------------------------------------------- lo stile, e la sveglia */
 const sveglia = (e: Elemento | null, visti: Set<Elemento>): void => { for (let n = e; n && !visti.has(n); n = n.parentElement) { visti.add(n); const c = stileDi(n); if (!c || (c.display !== 'inline' && c.display !== 'contents' && !(n.namespaceURI.endsWith('svg') && n.localName !== 'svg'))) return; } };
 const FUORI = ['display', 'position', 'order', 'margin-top', 'margin-bottom', 'float', 'white-space', 'flex-grow', 'min-width', 'width', 'grid-column-start', 'grid-row-start', 'z-index'];
-const uguali = (a: any, b: any): boolean => { for (const k in a) if (k !== 'vars' && a[k] !== b[k] && typeof a[k] !== 'object') return false; for (const k in b) if (!(k in a)) return false; for (const k of ['before', 'after'] as const) if (!!a[k] !== !!b[k] || (a[k] && !uguali(a[k], b[k]))) return false; return true; };
+const uguali = (a: any, b: any): boolean => { if (a === b) return true; for (const k in a) if (k !== 'vars' && a[k] !== b[k] && typeof a[k] !== 'object') return false; for (const k in b) if (!(k in a)) return false; for (const k of ['before', 'after'] as const) if (!!a[k] !== !!b[k] || (a[k] && !uguali(a[k], b[k]))) return false; return true; };
 function ristila(e: Elemento, padre: Calcolato | null, visti: Set<Elemento>): void {
   const era = e.__s as Calcolato | undefined, c = calcola(e, padre); e.__s = c; e.__ha = e.classi.size && [...e.classi].some((k) => PORTANO_HA.has(k)) ? haDipendenti(e) : '';
   if (!era || !uguali(era, c)) { sveglia(e, visti); if (!era || FUORI.some((k) => era[k] !== c[k])) sveglia(e.parentElement, visti); }
   if (c.display === 'none') { if (!era || era.display !== 'none') e.__vecchio = true; if (e.__vecchio && era?.display === 'none') return; }
-  for (const f of e.childNodes) if (f.nodeType === 1) ristila(f as Elemento, c, visti);
+  scendi(e); for (const f of e.childNodes) if (f.nodeType === 1) ristila(f as Elemento, c, visti); torna(e);
 }
+/* da un punto in giù, sapendo chi c'è sopra */
+const daQui = (e: Elemento, padre: Calcolato | null, visti: Set<Elemento>): void => { apriDiscesa(e); try { ristila(e, padre, visti); } finally { chiudiDiscesa(); } };
 let doc: Documento; export let fissi: Elemento[] = []; let ridisegnaFissi = (): void => { /* la mette la radice */ };
 export function aggiorna(): void {
   const visti = new Set<Elemento>();
   for (let giro = 0; giro < 4 && (doc.tutto || doc.sporchi.size); giro++) {
-    if (doc.tutto) { doc.tutto = false; doc.sporchi.clear(); ristila(doc.documentElement, null, visti); for (const e of VISTE.keys()) visti.add(e); }
+    if (doc.tutto) { doc.tutto = false; doc.sporchi.clear(); daQui(doc.documentElement, null, visti); for (const e of VISTE.keys()) visti.add(e); }
     const l = [...doc.sporchi]; doc.sporchi.clear();
-    for (const e of l) { if (!e.isConnected) continue; for (let p = e.parentElement; p; p = p.parentElement) if (p.classi.size && [...p.classi].some((k) => PORTANO_HA.has(k)) && haDipendenti(p) !== p.__ha) doc.sporchi.add(p); let su: Elemento | null = e.parentElement; while (su && !l.includes(su)) su = su.parentElement; if (su) { sveglia(e, visti); continue; } ristila(e, e.parentElement ? stileDi(e.parentElement) || null : null, visti); sveglia(e, visti); }
+    for (const e of l) { if (!e.isConnected) continue; for (let p = e.parentElement; p; p = p.parentElement) if (p.classi.size && [...p.classi].some((k) => PORTANO_HA.has(k)) && haDipendenti(p) !== p.__ha) doc.sporchi.add(p); let su: Elemento | null = e.parentElement; while (su && !l.includes(su)) su = su.parentElement; if (su) { sveglia(e, visti); continue; } daQui(e, e.parentElement ? stileDi(e.parentElement) || null : null, visti); sveglia(e, visti); }
   }
   for (const [e] of doc.soloStile) { if (!e.isConnected || visti.has(e)) continue; const p = e.parentElement ? stileDi(e.parentElement) : null; if (p !== undefined) { e.__s = calcola(e, p); sveglia(e, visti); } } doc.soloStile.clear();
   for (const e of doc.valori) sveglia(e, visti); doc.valori.clear();
@@ -86,7 +89,7 @@ function Riga({ l, c, chiave, s }: { l: Nodo[]; c: Calcolato; chiave: string; s?
   /* solo scatole, niente parole: una riga che va a capo */
   if (d.every((x) => typeof x !== 'string' && (x as any).props?.inTesto)) return h(View, { key: chiave, style: [{ flexDirection: 'row', /* una scatola sola non ha a chi allinearsi, e Yoga con la linea di base le sbaglia l'altezza */ flexWrap: d.length > 1 ? 'wrap' : 'nowrap', alignItems: d.length > 1 ? 'baseline' : 'flex-start', justifyContent: c['text-align'] === 'center' ? 'center' : c['text-align'] === 'right' ? 'flex-end' : 'flex-start', position: 'static', minHeight: l.length && !eFlex(c) ? altezzaRiga(c) : undefined }, s] }, ...d.map((x: any) => h(Vista, { ...x.props, key: x.key, inTesto: false, inRiga: true, riga: c })));
   const una = c['white-space'] === 'nowrap', limite = c['-webkit-line-clamp'] || c['line-clamp'];
-  return h(Text, { key: chiave, textBreakStrategy: c['text-align'] === 'center' ? 'balanced' : 'highQuality', style: [stileTesto(c), { flexShrink: 1, position: 'static' }, s], ...(una ? { numberOfLines: 1, ellipsizeMode: c['text-overflow'] === 'ellipsis' ? 'tail' : 'clip' } : limite ? { numberOfLines: +limite } : {}) } as any, ...d);
+  return h(Text, { key: chiave, allowFontScaling: !c.vars['--testo-fermo'], textBreakStrategy: c['text-align'] === 'center' ? 'balanced' : 'highQuality', style: [stileTesto(c), { flexShrink: 1, position: 'static' }, s], ...(una ? { numberOfLines: 1, ellipsizeMode: c['text-overflow'] === 'ellipsis' ? 'tail' : 'clip' } : limite ? { numberOfLines: +limite } : {}) } as any, ...d);
 }
 /* un elemento fisso sta sopra a tutto, attaccato allo schermo; dentro a un altro fisso resta lì con lui,
    se no il velo di un pannello finirebbe sotto alla barra */
@@ -117,7 +120,7 @@ function inMezzo(l: Nodo[], x: Elemento, verso: 1 | -1): boolean { for (let i = 
 /* ::before e ::after */
 function Finto({ c, g }: { c: Calcolato; g: Calcolato }): ReactNode {
   const t = testoDi(c), s: any = dipinto(c, imbottitura(c, posto(c, g, /^column/.test(g['flex-direction'] || ''), null))), m = movimento(c); dentro(c, s);
-  const S: any = m ? Animated.View : View; return h(S, { style: [s, m], pointerEvents: 'none' }, t ? h(Text, { style: stileTesto(c) }, t) : conico(c));
+  const S: any = m ? Animated.View : View; return h(S, { style: [s, m], pointerEvents: 'none' }, t ? h(Text, { allowFontScaling: !c.vars['--testo-fermo'], style: stileTesto(c) }, t) : conico(c));
 }
 /* le fette dei cerchi: l'anello del timer e quelli dei giorni */
 function conico(c: Calcolato): ReactNode {
@@ -178,7 +181,7 @@ const GEO = ['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2',
 function disegno(e: Elemento): ReactNode {
   const T = SV[e.localName], c = stileDi(e); if (!T || !c || c.display === 'none') return null; const p: any = { key: e.n };
   for (const k of GEO) { const v = e.attr.get(k); if (v !== undefined) p[k] = /^[+-]?\.\d+$/.test(v) ? String(+v) : v; } for (const k of ['r', 'cx', 'cy', 'x', 'y', 'width', 'height', 'rx']) if (typeof c[k] === 'number') p[k] = c[k];
-  const cp = e.attr.get('clip-path') || (c['clip-path'] && /^url/.test(c['clip-path']) ? c['clip-path'] : ''); if (cp) p.clipPath = cp; p.fill = e.attr.get('fill')?.startsWith('url') && !/url/.test(c.fill || '') ? e.attr.get('fill') : c.fill ?? '#000'; p.stroke = 'none'; if (c.stroke && c.stroke !== 'none') { p.stroke = e.attr.get('stroke')?.startsWith('url') ? e.attr.get('stroke') : c.stroke; p.strokeWidth = typeof c['stroke-width'] === 'string' ? parseFloat(c['stroke-width']) : c['stroke-width'] ?? 1; if (c['stroke-linecap']) p.strokeLinecap = c['stroke-linecap']; if (c['stroke-linejoin']) p.strokeLinejoin = c['stroke-linejoin']; if (c['stroke-dasharray'] && c['stroke-dasharray'] !== 'none') p.strokeDasharray = String(c['stroke-dasharray']).split(/[\s,]+/).map(parseFloat); if (c['stroke-dashoffset'] !== undefined) p.strokeDashoffset = parseFloat(c['stroke-dashoffset']); }
+  const cp = e.attr.get('clip-path') || (c['clip-path'] && /^url/.test(c['clip-path']) ? c['clip-path'] : ''); if (cp) p.clipPath = cp; p.fill = e.attr.get('fill')?.startsWith('url') && !/url/.test(c.fill || '') ? e.attr.get('fill') : c.fill ?? '#000'; p.stroke = 'none'; if (c.stroke && c.stroke !== 'none') { p.stroke = e.attr.get('stroke')?.startsWith('url') ? e.attr.get('stroke') : c.stroke; p.strokeWidth = typeof c['stroke-width'] === 'string' ? parseFloat(c['stroke-width']) : c['stroke-width'] ?? 1; if (c['stroke-linecap']) p.strokeLinecap = c['stroke-linecap']; if (c['stroke-linejoin']) p.strokeLinejoin = c['stroke-linejoin']; const pl = e.attr.get('pathLength') ?? e.attr.get('pathlength'), tratto = pl && p.d ? lunga(p.d) / +pl : 1; if (c['stroke-dasharray'] && c['stroke-dasharray'] !== 'none') p.strokeDasharray = String(c['stroke-dasharray']).split(/[\s,]+/).map((v) => parseFloat(v) * tratto); if (c['stroke-dashoffset'] !== undefined) p.strokeDashoffset = parseFloat(c['stroke-dashoffset']) * tratto; }
   if (typeof c.opacity === 'number') p.opacity = c.opacity; else if (c.opacity !== undefined) p.opacity = +c.opacity; for (const [a, b] of [['fill-opacity', 'fillOpacity'], ['stroke-opacity', 'strokeOpacity'], ['stop-opacity', 'stopOpacity']] as const) if (c[a] !== undefined) p[b] = +c[a]; if (c['stop-color']) p.stopColor = c['stop-color'];
   const tr = trasforma(c.transform); if (tr) { const o = c['transform-origin'] ? pezzi(c['transform-origin'], ' ').map(parseFloat) : null; delete p.transform; for (const t of tr) { const k = Object.keys(t)[0]!; const v = t[k]; if (k === 'translateX') p.translateX = (p.translateX || 0) + v; else if (k === 'translateY') p.translateY = (p.translateY || 0) + v; else if (k === 'scale') p.scale = v; else if (k === 'scaleX') p.scaleX = v; else if (k === 'scaleY') p.scaleY = v; else if (k === 'rotate') p.rotation = parseFloat(v); } if (o) { p.originX = o[0]; p.originY = o[1]; } }
   if (e.localName === 'text' || e.localName === 'tspan') { p.fontSize = c.em; p.fontWeight = stileTesto(c).fontWeight; p.textAnchor = c['text-anchor'] || 'start'; const dy = e.attr.get('dy'); if (dy) p.y = parseFloat(String(p.y ?? 0)) + parseFloat(dy) * (/em/.test(dy) ? c.em : 1); const db = e.attr.get('dominant-baseline') || c['dominant-baseline']; if (/central|middle/.test(db || '')) p.y = parseFloat(String(p.y ?? 0)) + c.em * .355; else if (/hanging|before/.test(db || '')) p.y = parseFloat(String(p.y ?? 0)) + c.em * .8; return h(T, p, e.textContent); }
@@ -206,7 +209,7 @@ function CampoVivo({ e, c, s }: { e: Campo; c: Calcolato; s: any }): ReactNode {
   const area = e.localName === 'textarea', t = e.type, righe = +(e.getAttribute('rows') || 2), ts = stileTesto(c); if (!area) { if (s.height === undefined) s = { ...s, height: Math.max(s.minHeight || 0, altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0) + (s.borderTopWidth || 0) + (s.borderBottomWidth || 0)) }; delete ts.lineHeight; } const libera = c['field-sizing'] === 'content';
   const cresce = area && (libera || e.style.dati.height !== undefined), { height: _h, ...sc } = s; if (cresce) s = sc;
   const campo = (stile: any): ReactNode => h(TextInput, {
-    ref: (v: any) => { vivo.current = v; if (v) CAMPI.set(e, v); return cresce || !v ? undefined : rif(e)(v); }, style: cresce ? stile : [s, ts, area ? { textAlignVertical: 'top', minHeight: Math.max(s.minHeight || 0, (libera ? 1 : righe) * altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0)) } : { textAlignVertical: 'center', paddingTop: s.paddingTop || 0, paddingBottom: s.paddingBottom || 0, paddingLeft: s.paddingLeft || 0, paddingRight: s.paddingRight || 0 }], value: e.value, multiline: area, placeholder: e.placeholder, placeholderTextColor: c.placeholder || c.color, editable: !e.disabled && !e.readOnly, secureTextEntry: t === 'password',
+    ref: (v: any) => { vivo.current = v; if (v) CAMPI.set(e, v); return cresce || !v ? undefined : rif(e)(v); }, style: cresce ? stile : [s, ts, area ? { textAlignVertical: 'top', minHeight: Math.max(s.minHeight || 0, (libera ? 1 : righe) * altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0)) } : { textAlignVertical: 'center', /* la riga sta già al centro dell'altezza: col margine dentro, Android la taglia sopra e sotto */ paddingTop: 0, paddingBottom: 0, paddingLeft: s.paddingLeft || 0, paddingRight: s.paddingRight || 0 }], value: e.value, multiline: area, placeholder: e.placeholder, placeholderTextColor: c.placeholder || c.color, editable: !e.disabled && !e.readOnly, secureTextEntry: t === 'password',
     keyboardType: TASTI[e.getAttribute('inputmode') || ''] || (t === 'number' ? 'numeric' : TASTI[t] || 'default'), returnKeyType: ({ done: 'done', enter: 'default', go: 'go', next: 'next', search: 'search', send: 'send' } as any)[e.getAttribute('enterkeyhint') || (area ? 'enter' : 'done')], autoCapitalize: t === 'url' || t === 'email' ? 'none' : 'sentences', autoCorrect: t !== 'url' && t !== 'email', maxLength: e.hasAttribute('maxlength') ? +e.getAttribute('maxlength')! : undefined,
     submitBehavior: area ? 'newline' : 'submit', underlineColorAndroid: 'transparent', accessibilityLabel: nome(e), onChangeText: (v: string) => scriviCampo(e, v), onFocus: () => doc.mettiFuoco(e), onBlur: () => doc.togliFuoco(e), onSelectionChange: (x: any) => { e.selectionStart = x.nativeEvent.selection.start; e.selectionEnd = x.nativeEvent.selection.end; },
     onSubmitEditing: () => { const k = new Evento('keydown', { bubbles: true, cancelable: true, key: 'Enter', code: 'Enter', keyCode: 13 }); if (!e.dispatchEvent(k)) return; if (e.form) e.form.requestSubmit(); else if (e.oggetto) { e.oggetto = false; e.dispatchEvent(new Evento('change', { bubbles: true })); } }
@@ -271,7 +274,7 @@ const duroAlmeno = (e: Elemento): number => (stileDi(e)['flex-shrink'] === 0 ? 0
 function Scorrevole({ e, c, s, m, lato, a }: { e: Elemento; c: Calcolato; s: any; m: any; lato: boolean; a: any }): ReactNode {
   const r = useRef<any>(null), fuori: any = {}, in_: any = {}; for (const k in s) (/^padding/.test(k) ? in_ : fuori)[k] = s[k];
   const q = SCORRE.get(e) || { rif: null, w: 0, h: 0, cw: 0, ch: 0 }; useEffect(() => { q.rif = r.current; SCORRE.set(e, q); if (e.scrollTop_ || e.scrollLeft_) r.current?.scrollTo?.({ x: e.scrollLeft_, y: e.scrollTop_, animated: false }); return () => { SCORRE.delete(e); }; }, [e]);
-  dentro({ ...c, 'overflow-x': 'visible', 'overflow-y': 'visible' } as any, in_); if (!eFlex(c)) in_.flexDirection = 'column'; if (lato) in_.minWidth = '100%'; else if (eFlex(c)) in_.minHeight = '100%';
+  dentro({ ...c, 'overflow-x': 'visible', 'overflow-y': 'visible' } as any, in_); if (!eFlex(c)) in_.flexDirection = 'column'; if (lato) in_.minWidth = '100%'; else if (eFlex(c)) in_.flexGrow = 1; /* non minHeight: 100%, che Android calcola sull'altezza massima: ogni pannello si allungava fino in cima */
   const S: any = m ? Animated.ScrollView : ScrollView;
   return h(S, { ref: useRef((v: any) => { r.current = v; return v ? rif(e)(v.getNativeScrollRef ? v.getNativeScrollRef() || v : v) : undefined; }).current, style: [{ flexGrow: 0, flexShrink: 1 }, fuori, m], contentContainerStyle: in_, horizontal: lato, nestedScrollEnabled: true, keyboardShouldPersistTaps: 'handled', showsVerticalScrollIndicator: false, showsHorizontalScrollIndicator: false, overScrollMode: 'never', scrollEventThrottle: 16, scrollEnabled: !e.hasAttribute('data-fermo'), onLayout: (x: any) => { q.w = x.nativeEvent.layout.width; q.h = x.nativeEvent.layout.height; }, onContentSizeChange: (w: number, k: number) => { q.cw = w; q.ch = k; }, onScroll: (x: any) => { e.scrollTop_ = x.nativeEvent.contentOffset.y; e.scrollLeft_ = x.nativeEvent.contentOffset.x; e.dispatchEvent(new Evento('scroll')); }, ...a }, ...figliDi(e, c));
 }

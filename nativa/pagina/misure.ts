@@ -116,7 +116,7 @@ const POSTO = new Map([...CARATTERI].map((c, i) => [c, i]));
 export function larga(t: string, c: Calcolato): number {
   const w = LARGHEZZE[+PESI(c['font-weight']) >= 800 ? 800 : +PESI(c['font-weight']) >= 700 ? 700 : +PESI(c['font-weight']) >= 600 ? 600 : 400]!, tab = /tabular/.test(c['font-variant-numeric'] || ''); let n = 0;
   for (const k of c['text-transform'] === 'uppercase' ? t.toUpperCase() : t) { const i = POSTO.get(k); n += i === undefined ? 560 : tab && k >= '0' && k <= '9' ? w[16]! : w[i]!; }
-  return n / 1000 * c.em * LARGO * schermo.testo + num(c['letter-spacing']) * t.length;
+  return n / 1000 * c.em * LARGO * (c.vars['--testo-fermo'] ? 1 : schermo.testo) + num(c['letter-spacing']) * t.length;
 }
 /* nel browser delle prove il carattere è un altro, un poco più largo */
 const LARGO = Platform.OS === 'web' ? 1.02 : 1;

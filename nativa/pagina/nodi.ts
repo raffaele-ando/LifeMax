@@ -1,6 +1,7 @@
 /* LA PAGINA: nodi, attributi, eventi. Quel tanto del DOM che React e il codice di
    ../../src usano davvero, e niente di più. Chi disegna (Proiezione.tsx) ascolta
    `cambiato`, e chi misura mette `misura` sul documento. */
+import { lunga } from './lunghezza';
 import { corrisponde, leggi, primo, tutti } from './selettori';
 
 /* ------------------------------------------------------------------ eventi */
@@ -269,7 +270,7 @@ export class Collegamento extends Elemento { get href(): string { return this.ge
 export class Apribile extends Elemento { get open(): boolean { return this.hasAttribute('open'); } set open(v: boolean) { const era = this.open; this.toggleAttribute('open', !!v); if (era !== !!v) this.dispatchEvent(new Evento('toggle')); } }
 export class Grafico extends Elemento {
   get className(): any { return { baseVal: this.attr.get('class') || '' }; } set className(v: any) { this.setAttribute('class', v); }
-  getTotalLength(): number { return 100; }
+  getTotalLength(): number { return lunga(this.getAttribute('d') || ''); }
   getBBox(): Riquadro { return riquadro(0, 0, 24, 24); }
 }
 /* LA TELA DEI CORIANDOLI: tiene i rettangoli dell'ultimo fotogramma, uno per colore, e li disegna chi proietta */

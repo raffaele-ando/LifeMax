@@ -7,7 +7,7 @@ import type { Selettore } from './selettori';
 import { colore, composto, conto, lunghezza, pezzi, sciogli } from './valori';
 import type { Ambito, Lunghezza } from './valori';
 
-interface Regola { peso: number; s: Selettore; media: string; d: Dich[]; n: number }
+interface Regola { peso: number; s: Selettore; media: string; d: Dich[]; n: number; u: number; su: string[] }
 export interface Calcolato {
   [k: string]: any; vars: Record<string, string>; em: number; color: string; display: string;
   before?: Calcolato | undefined; after?: Calcolato | undefined; placeholder?: string | undefined;
@@ -17,17 +17,24 @@ export const schermo = { w: 390, h: 844, scuro: false, calmo: false, rem: 16, te
 /* ------------------------------------------------- le regole, per cercarle */
 const perId = new Map<string, Regola[]>(), perClasse = new Map<string, Regola[]>(), perTag = new Map<string, Regola[]>(), resto: Regola[] = [];
 const in_ = (m: Map<string, Regola[]>, k: string, r: Regola): void => { const l = m.get(k); if (l) l.push(r); else m.set(k, [r]); };
-REGOLE.forEach(([sel, media, d], n) => { for (const s of leggi(sel)) { const u = s.pezzi[s.pezzi.length - 1]!, r: Regola = { peso: media === 'base' ? -1e9 + s.peso : s.peso, s, media: media === 'base' ? '' : media, d, n }; if (u.id) in_(perId, u.id, r); else if (u.classi.length) in_(perClasse, u.classi[u.classi.length - 1]!, r); else if (u.tag) in_(perTag, u.tag, r); else resto.push(r); } });
+/* le classi che un antenato deve avere per forza: se lì sopra non ci sono, la regola non si prova neanche */
+const chiede = (s: Selettore): string[] => { const o: string[] = []; for (let i = s.pezzi.length - 1; i > 0; i--) { if (s.pezzi[i]!.comb === '+' || s.pezzi[i]!.comb === '~') break; for (const k of s.pezzi[i - 1]!.classi) o.push(k); } return o; };
+let quante = 0;
+REGOLE.forEach(([sel, media, d], n) => { for (const s of leggi(sel)) { const u = s.pezzi[s.pezzi.length - 1]!, r: Regola = { peso: media === 'base' ? -1e9 + s.peso : s.peso, s, media: media === 'base' ? '' : media, d, n, u: quante++, su: chiede(s) }; if (u.id) in_(perId, u.id, r); else if (u.classi.length) in_(perClasse, u.classi[u.classi.length - 1]!, r); else if (u.tag) in_(perTag, u.tag, r); else resto.push(r); } });
 
 const MEDIA = new Map<string, boolean>();
-export function scordaMedia(): void { MEDIA.clear(); }
+export function scordaMedia(): void { MEDIA.clear(); GIA = new WeakMap(); }
+/* stesso genitore, stesse regole, stesso stile scritto a mano: è lo stesso stile, e non si ricalcola */
+let GIA = new WeakMap<Calcolato, Map<string, Calcolato>>();
 export function vale(q: string): boolean {
   let r = MEDIA.get(q); if (r !== undefined) return r;
   r = q.split(',').some((u) => u.split(/\band\b/).every((c) => {
     const m = /\(\s*([\w-]+)\s*(?::\s*([^)]+))?\)/.exec(c); if (!m) return !/print/.test(c);
     const v = (m[2] || '').trim(), px = parseFloat(v) * (/em$/.test(v) ? 16 : 1);
+    /* ingrandire il testo è avere meno schermo: come con lo zoom di un browser, valgono le regole degli schermi stretti */
+    const z = Math.max(1, schermo.testo), w = schermo.w / z, a = schermo.h / z;
     switch (m[1]) {
-      case 'max-width': return schermo.w <= px; case 'min-width': return schermo.w >= px; case 'max-height': return schermo.h <= px; case 'min-height': return schermo.h >= px;
+      case 'max-width': return w <= px; case 'min-width': return w >= px; case 'max-height': return a <= px; case 'min-height': return a >= px;
       case 'pointer': case 'any-pointer': return v === 'coarse'; case 'hover': case 'any-hover': return v === 'none';
       case 'prefers-color-scheme': return v === (schermo.scuro ? 'dark' : 'light'); case 'prefers-reduced-motion': return v === (schermo.calmo ? 'reduce' : 'no-preference');
       case 'orientation': return v === (schermo.w > schermo.h ? 'landscape' : 'portrait'); case 'display-mode': return v === 'standalone'; default: return false;
@@ -70,8 +77,16 @@ function metti(o: Vince, p: string, v: string): void {
   if (v.includes('var(')) { const l = LUNGHI[p]; if (l) { for (const n of l) o[n] = { v, da: p }; return; } }
   const k = p + '|' + v; let c = PARZIALI.get(k); if (!c) PARZIALI.set(k, c = f(v)); for (const [n, x] of c) o[n] = { v: x };
 }
+/* le classi degli antenati, mentre si scende: le tiene chi ricalcola la pagina (Proiezione.tsx) */
+let sopra: Map<string, number> | null = null;
+const conta = (e: Elemento): void => { for (const k of e.classi) sopra!.set(k, (sopra!.get(k) || 0) + 1); };
+export function apriDiscesa(e: Elemento): void { sopra = new Map(); for (let p = e.parentElement; p; p = p.parentElement) conta(p); }
+export function chiudiDiscesa(): void { sopra = null; }
+export const scendi = (e: Elemento): void => { if (sopra) conta(e); };
+export function torna(e: Elemento): void { if (sopra) for (const k of e.classi) { const n = sopra.get(k)! - 1; if (n) sopra.set(k, n); else sopra.delete(k); } }
+const puo = (l: string[]): boolean => { if (!sopra) return true; for (const k of l) if (!sopra.has(k)) return false; return true; };
 function raccogli(e: Elemento): Regola[] {
-  const o: Regola[] = [], prova = (l: Regola[] | undefined): void => { if (l) for (const r of l) if ((!r.media || vale(r.media)) && corrisponde(e, r.s)) o.push(r); };
+  const o: Regola[] = [], prova = (l: Regola[] | undefined): void => { if (l) for (const r of l) if ((!r.su.length || puo(r.su)) && (!r.media || vale(r.media)) && corrisponde(e, r.s)) o.push(r); };
   if (e.attr.has('id')) prova(perId.get(e.id)); for (const c of e.classi) prova(perClasse.get(c)); prova(perTag.get(e.localName)); prova(resto);
   return o.sort((a, b) => a.peso - b.peso || a.n - b.n);
 }
@@ -113,7 +128,11 @@ const DISEGNO = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-lin
 export function calcola(e: Elemento, padre: Calcolato | null): Calcolato {
   const p = padre || RADICE, r = raccogli(e), svg = e.namespaceURI.endsWith('svg');
   let attr: Record<string, string> | undefined; if (svg) { attr = {}; for (const k of DISEGNO) { const v = e.attr.get(k); if (v !== undefined) attr[k] = v; } }
-  const c = risolvi(r.filter((x) => !x.s.pseudo), e.style.dati, p, svg, attr);
+  let m = GIA.get(p); if (!m) GIA.set(p, m = new Map()); let k = svg ? 's' : ''; for (const x of r) k += x.u + ','; const linea = e.style.dati; for (const x in linea) k += x + ':' + linea[x] + ';'; if (attr) for (const x in attr) k += x + '=' + attr[x] + ';';
+  const gia = m.get(k); if (gia) return gia; const c = intero(r, linea, p, svg, attr); if (m.size > 400) m.clear(); m.set(k, c); return c;
+}
+function intero(r: Regola[], linea: Record<string, string>, p: Calcolato, svg: boolean, attr?: Record<string, string>): Calcolato {
+  const c = risolvi(r.filter((x) => !x.s.pseudo), linea, p, svg, attr);
   if (!r.some((x) => x.s.pseudo)) return c;
   for (const q of ['before', 'after'] as const) { const l = r.filter((x) => x.s.pseudo === q); if (l.length) { const x = risolvi(l, null, c, false); if (x.content && x.content !== 'none' && x.content !== 'normal') c[q] = x; } }
   if (r.some((x) => x.s.pseudo === 'first-letter')) c['prima-maiuscola'] = true;
