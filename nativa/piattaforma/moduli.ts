@@ -5,7 +5,17 @@ import { memoria } from './memoria';
 const CLIENT = '168732828259-r62fu4bc9ppa5fdtljdmffj6qib16epa.apps.googleusercontent.com';
 const ricordo = { getItem: async (k: string) => memoria.getItem('firebase:' + k), setItem: async (k: string, v: string) => { memoria.setItem('firebase:' + k, v); }, removeItem: async (k: string) => { memoria.removeItem('firebase:' + k); } };
 const errore = (code: string, e?: any): any => Object.assign(new Error((e && e.message) || code), { code });
+/* nelle prove: il Firebase in piccolo di prove/comune/emulatore.ts, raggiunto con `adb reverse`, e un
+   Google finto. Nell'app che si pubblica EXPO_PUBLIC_PROVE non c'è, e questo ramo resta fuori. */
+async function finto(u: string, f: { auth: number; firestore: number; progetto: string }): Promise<any> {
+  if (/firebase-app/.test(u)) { const a: any = await import('firebase/app'); return { ...a, initializeApp: (c: any) => a.initializeApp({ ...c, projectId: f.progetto, apiKey: 'fake-api-key', authDomain: '127.0.0.1' }) }; }
+  if (/firebase-firestore/.test(u)) { const s: any = await import('firebase/firestore'); return { ...s, initializeFirestore: (a: any) => { const db = s.initializeFirestore(a, { experimentalForceLongPolling: true }); s.connectFirestoreEmulator(db, '127.0.0.1', f.firestore); return db; } }; }
+  const a: any = await import('firebase/auth'); let qui: any;
+  return { ...a, browserLocalPersistence: null, setPersistence: async () => { /* niente */ }, getRedirectResult: async () => null, getAuth: (app: any) => { if (!qui) { qui = a.initializeAuth(app, { persistence: a.getReactNativePersistence(ricordo) }); a.connectAuthEmulator(qui, 'http://127.0.0.1:' + f.auth, { disableWarnings: true }); } return qui; },
+    signInWithPopup: (x: any) => { const c = (globalThis as any).__pagina.__chi; return a.signInWithCredential(x, a.GoogleAuthProvider.credential(JSON.stringify({ sub: c.sub, email: c.email, email_verified: true, name: c.email }))); } };
+}
 export async function moduli(u: string): Promise<any> {
+  if (process.env.EXPO_PUBLIC_PROVE) { const f = memoria.getItem('prova.cloud'); if (f) return finto(u, JSON.parse(f)); }
   if (/firebase-app/.test(u)) return import('firebase/app');
   if (/firebase-firestore/.test(u)) { const f: any = await import('firebase/firestore'); return { ...f, initializeFirestore: (a: any, o: any) => f.initializeFirestore(a, { ...o, experimentalAutoDetectLongPolling: false, experimentalForceLongPolling: true }) }; }
   const a: any = await import('firebase/auth'); let qui: any = null;

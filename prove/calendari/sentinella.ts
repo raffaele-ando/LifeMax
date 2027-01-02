@@ -323,6 +323,28 @@ const GIORNO = 86400000;
     ok('e non ci scrive', !Object.values(G.eventi['lavoro@gruppo']).some((e: any) => /attaccante/.test(e.summary || '')), w.j && w.j.esiti);
     const d = dump();
     ok('il permesso in sospeso resta cifrato nel database', !/grt-|gat-/.test(d));
+    /* IL SITO E L'APP NON SI SCAMBIANO I SEGRETI: quello di un biscotto, messo nel corpo come fa l'app, non conta */
+    const scambio = await chiedi('/api/calendari/google/conferma', { ok: okV.replace(/^[^=]*=/, '') }, { gettone: tA });
+    ok('un segreto del sito, mandato come farebbe l’app, non conta', !!okV && !(scambio.j && scambio.j.ok), scambio.j);
+  }
+
+  /* ======================================== 9c: L'APP ANDROID */
+  console.log('\n9c. DALL’APP ANDROID (nativa/): si torna con lifemax://');
+  {
+    const giro = async (chi) => {
+      const a = await chiedi('/api/calendari/google/inizia', { ritorno: 'lifemax://calendari/' }, { gettone: chi });
+      const vai = await chiedi(new URL(a.j.url).pathname + new URL(a.j.url).search), b = (vai.r.headers.get('set-cookie') || '').split(';')[0];
+      const c = W.consenso(vai.r.headers.get('location')), rit = await chiedi(new URL(c.url).pathname + new URL(c.url).search, undefined, { biscotto: b });
+      return { dove: new URL(rit.r.headers.get('location')), biscotti: rit.r.headers.getSetCookie().join(' ') };
+    };
+    const tA = gettone('app-uno'), tB = gettone('app-due'), g = await giro(tA), segreto = g.dove.searchParams.get('ok') || '';
+    ok('si torna all’app, col segreto nell’indirizzo', g.dove.protocol === 'lifemax:' && /^[0-9a-f]+\.app_/.test(segreto) && g.dove.searchParams.get('esito') === 'da-confermare', g.dove.href.slice(0, 90));
+    ok('…e nessun biscotto di conferma nel browser', !/lmcal_ok_google=[^;]/.test(g.biscotti), g.biscotti);
+    const senza = await chiedi('/api/calendari/google/conferma', {}, { gettone: tA }); ok('senza il segreto non si conferma', !(senza.j && senza.j.ok), senza.j);
+    const altro = await chiedi('/api/calendari/google/conferma', { ok: segreto }, { gettone: tB }); ok('col segreto giusto ma un altro account, nemmeno', !(altro.j && altro.j.ok), altro.j);
+    const mio = await chiedi('/api/calendari/google/conferma', { ok: segreto }, { gettone: tA }); ok('col segreto e l’account che ha cominciato, il calendario si collega', mio.j && mio.j.ok, mio.j);
+    const due = await chiedi('/api/calendari/google/conferma', { ok: segreto }, { gettone: tA }); ok('…e una volta sola', !(due.j && due.j.ok), due.j);
+    const finto = await chiedi('/api/calendari/google/inizia', { ritorno: 'lifemax://altrove/' }, { gettone: tA }); ok('un altro indirizzo lifemax:// non si accetta', finto.j && finto.j.errore === 'ritorno', finto.j);
   }
 
   /* ============================================== 10 */

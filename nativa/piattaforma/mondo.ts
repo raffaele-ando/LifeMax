@@ -8,6 +8,7 @@ import { colore, conto, sciogli } from '../pagina/valori';
 import { scorrimento } from '../pagina/Proiezione';
 import { memoria } from './memoria';
 import { BASE } from './base';
+import { collega, ritorno } from './collega';
 import { condividi, lascia, tieni } from './file';
 import { avviaNotifiche } from './notifiche';
 import { chiedi } from './rete';
@@ -19,7 +20,7 @@ let pezzo = '#/oggi';
 const vaiA = (h: string, rimpiazza?: boolean): void => { const n = h && h[0] !== '#' ? '#' + h : h; if (n === pezzo) return; const da = BASE + pezzo; pezzo = n; if (!rimpiazza) storia.push(n); else storia[storia.length - 1] = n; setTimeout(() => W.dispatchEvent(new Evento('hashchange', { oldURL: da, newURL: BASE + n })), 0); };
 export const storia: string[] = ['#/oggi'];
 export function indietro(): boolean { if (storia.length < 2) return false; storia.pop(); const h = storia[storia.length - 1]!; const da = pezzo; pezzo = h; W.dispatchEvent(new Evento('hashchange', { oldURL: BASE + da, newURL: BASE + h })); return true; }
-W.location = { get hash() { return pezzo; }, set hash(v: string) { vaiA(v); }, get href() { return BASE + pezzo; }, set href(v: string) { const i = v.indexOf('#'); if (i >= 0) vaiA(v.slice(i)); else void Linking.openURL(v); }, origin: BASE.slice(0, -1), hostname: 'lifemax.theproject.world', host: 'lifemax.theproject.world', protocol: 'https:', pathname: '/', search: '', assign(u: string) { void Linking.openURL(u); }, replace(u: string) { const i = u.indexOf('#'); if (i >= 0) vaiA(u.slice(i), true); }, reload() { ricarica(); }, toString() { return BASE + pezzo; } };
+W.location = { get hash() { return pezzo; }, set hash(v: string) { vaiA(v); }, get href() { return BASE + pezzo; }, set href(v: string) { const i = v.indexOf('#'); if (i >= 0) vaiA(v.slice(i)); else void Linking.openURL(v); }, origin: BASE.slice(0, -1), hostname: 'lifemax.theproject.world', host: 'lifemax.theproject.world', protocol: 'https:', pathname: '/', search: ritorno(), assign(u: string) { if (/\/api\/calendari\//.test(u)) void collega(u); else void Linking.openURL(u); }, replace(u: string) { const i = u.indexOf('#'); if (i >= 0) vaiA(u.slice(i), true); }, reload() { ricarica(); }, toString() { return BASE + pezzo; } };
 W.history = { get length() { return storia.length; }, state: null, pushState(_s: any, _t: string, u?: string) { if (u && u.includes('#')) { pezzo = u.slice(u.indexOf('#')); storia.push(pezzo); } }, replaceState(_s: any, _t: string, u?: string) { if (u && u.includes('#')) pezzo = storia[storia.length - 1] = u.slice(u.indexOf('#')); }, back() { indietro(); } };
 export let ricarica = (): void => { /* la mette App */ }; export function mettiRicarica(f: () => void): void { ricarica = f; }
 /* -------------------------------------------------------------- lo schermo */

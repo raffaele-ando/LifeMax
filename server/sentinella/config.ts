@@ -23,6 +23,10 @@ import { chiaveValida } from './cifra.ts';
 
 export const ORIGINI = ['https://lifemax.theproject.world', 'https://raffaele-ando.github.io'];
 export const RITORNI = ['https://lifemax.theproject.world/', 'https://raffaele-ando.github.io/LifeMax/'];
+/* L'APP ANDROID (nativa/). Google e Microsoft si aprono nel browser del telefono, e da lì si torna
+   all'app con un indirizzo suo. Il segreto della conferma non può stare in un biscotto, che resterebbe
+   nel browser: viaggia nell'indirizzo, e si riconosce da `app_` (vedi `ritorno` in sentinella.ts). */
+export const APP = 'lifemax://calendari/';
 
 export function config(env: Env | undefined): Config {
   const e: Env = env || {};
@@ -33,7 +37,7 @@ export function config(env: Env | undefined): Config {
     chiaviFirebase: e.CHIAVI_FIREBASE || '',
     chiave: e.CHIAVE_CALENDARI || '',
     origini: lista(e.ORIGINI, ORIGINI),
-    ritorni: lista(e.RITORNI, RITORNI),
+    ritorni: lista(e.RITORNI, RITORNI).concat(APP),
     google: { id: e.GOOGLE_CLIENT_ID || GOOGLE_ID, segreto: e.GOOGLE_CLIENT_SECRET || '' },
     microsoft: { id: e.MICROSOFT_CLIENT_ID || MICROSOFT_ID, segreto: e.MICROSOFT_CLIENT_SECRET || '' },
     /* il second brain: si entra con Project ID, e il permesso vale solo per

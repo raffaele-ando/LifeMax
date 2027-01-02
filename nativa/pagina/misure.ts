@@ -79,6 +79,9 @@ export function posto(c: Calcolato, g: Calcolato | null, colonna: boolean, e: El
   if (c['aspect-ratio'] && c['aspect-ratio'] !== 'auto') s.aspectRatio = c['aspect-ratio'];
   if (c['box-sizing'] === 'content-box') s.boxSizing = 'content-box';
   if (fuori) return s;
+  /* il 100% di un padre largo quanto il suo contenuto: il browser lo sa fare, Yoga lo prende per «auto».
+     Stirarsi è la stessa cosa. */
+  if (s.width === '100%' && colonna && e && e.parentElement && stretto(e.parentElement)) { delete s.width; s.alignSelf = 'stretch'; return Object.assign(s, { flexShrink: 0 }); }
   if (pf) {
     if (c['flex-grow']) s.flexGrow = c['flex-grow']; const b = c['flex-basis']; if (b !== undefined && b !== 'auto' && !/content$/.test(b) && !(colonna && typeof g!.height !== 'number' && typeof g!.height !== 'string' && (b === '0%' || b === 0))) s.flexBasis = b === '0%' ? 0 : sciolta(b);
     const sh = c['flex-shrink'] ?? 1, nasconde = /hidden|auto|scroll|clip/.test((c['overflow-x'] || '') + (c['overflow-y'] || '')); s.flexShrink = sh;
@@ -95,6 +98,7 @@ export function posto(c: Calcolato, g: Calcolato | null, colonna: boolean, e: El
   }
   return s;
 }
+function stretto(e: Elemento): boolean { const c = stileDi(e), n = e.parentElement, g = n && stileDi(n); return !!g && (c.width === undefined || c.width === 'auto') && eFlex(g) && /^column/.test(g['flex-direction'] || '') && allinea((c['align-self'] && c['align-self'] !== 'auto' ? c['align-self'] : g['align-items']) || 'stretch') !== 'stretch'; }
 export function imbottitura(c: Calcolato, s: any = {}): any { for (const [l, L] of LATI) { const v = lung(c['padding-' + l]); if (v) s['padding' + L] = v; } return s; }
 /* come si dispongono i figli */
 export function dentro(c: Calcolato, s: any = {}): any {

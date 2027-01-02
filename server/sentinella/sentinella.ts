@@ -32,7 +32,7 @@
    le cambia sempre l'app, con le regole di sempre (src/calendari/sincronia.ts).
    ============================================================ */
 import type { Calendario, Collegabile, Config, Corpo, Env, Esito, Evento, Operazione, Pagina, Permesso, Provenienza, RigaAttesa, RigaCal, RigaCoda, RigaConto, RigaEv, RigaPendente, Scrittura } from './tipi.ts';
-import { config, attivo, redirect, PROVENIENZE } from './config.ts';
+import { APP, config, attivo, redirect, PROVENIENZE } from './config.ts';
 import { FORNITORI, Errore, giaScritta } from './fornitori.ts';
 import { cifra, decifra, caso, sfidaPkce } from './cifra.ts';
 
@@ -229,7 +229,7 @@ export class Sentinella {
          alla tua sentinella, non a questa, e qui il permesso scade da solo.
          Chi ha cominciato, dal suo browser, il biscotto non ce l'ha. */
       const uid = this.meta('uid');
-      const segreto = caso(32);
+      const segreto = (riga.ritorno === APP ? 'app_' : '') + caso(32);
       this.q('DELETE FROM pendenti WHERE scade < ?', Date.now());
       this.q('INSERT INTO pendenti (p, segreto, rt, at, at_scade, email, cal, scade) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ' +
         'ON CONFLICT(p) DO UPDATE SET segreto = excluded.segreto, rt = excluded.rt, at = excluded.at, at_scade = excluded.at_scade, email = excluded.email, cal = excluded.cal, scade = excluded.scade',

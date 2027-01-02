@@ -41,7 +41,7 @@ import type { Collegabile, Config, Corpo, Env } from './tipi.ts';
 import { Sentinella } from './sentinella.ts';
 import type { Chi } from './identita.ts';
 import { chiE } from './identita.ts';
-import { config, attivo, COLLEGABILI, puoPonte } from './config.ts';
+import { APP, config, attivo, COLLEGABILI, puoPonte } from './config.ts';
 
 export { Sentinella };
 
@@ -122,13 +122,15 @@ async function api(req: Request, env: Env): Promise<Response> {
     try { id = env.SENTINELLA.idFromString(h); } catch { return pagina(cfg, 'Questo collegamento non è valido o è scaduto.'); }
     const r = await alDO(env, id, 'ritorno', '', { p: p, stato: stato, codice: u.searchParams.get('code') || '', errore: u.searchParams.get('error') || '', legame: biscotto(req, p + '_' + segno(stato)) || biscotto(req, p) });
     const dove = (r.j && r.j.ritorno) || cfg.ritorni[0];
-    const testa = new Headers({ Location: aggiungi(dove, { lmcal: p, esito: (r.j && r.j.esito) || 'errore' }), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+    /* all'app il segreto arriva nell'indirizzo: il biscotto resterebbe nel browser (config.ts, `APP`) */
+    const alSuo = dove === APP && r.j && r.j.conferma ? { ok: r.j.conferma } : undefined;
+    const testa = new Headers({ Location: aggiungi(dove, Object.assign({ lmcal: p, esito: (r.j && r.j.esito) || 'errore' }, alSuo)), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
     testa.append('Set-Cookie', 'lmcal_' + p + '_' + segno(stato) + '=; Path=/api/calendari/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
     /* il segreto della conferma resta in QUESTO browser, e da qui non esce:
        l'app lo manda indietro (da sola, è un biscotto) insieme al suo
        gettone, e solo allora il permesso diventa suo (vedi `conferma` in
        sentinella.ts) */
-    if (r.j && r.j.conferma) testa.append('Set-Cookie', 'lmcal_ok_' + p + '=' + r.j.conferma + '; Path=/api/calendari/; Max-Age=600; HttpOnly; Secure; SameSite=Lax');
+    if (r.j && r.j.conferma && !alSuo) testa.append('Set-Cookie', 'lmcal_ok_' + p + '=' + r.j.conferma + '; Path=/api/calendari/; Max-Age=600; HttpOnly; Secure; SameSite=Lax');
     return new Response(null, { status: 302, headers: testa });
   }
 
@@ -169,7 +171,12 @@ async function api(req: Request, env: Env): Promise<Response> {
     az = via[1]; corpo.p = via[0] as Collegabile;
     /* il biscotto della conferma lo legge solo il Worker: chi chiama non
        può metterlo nel corpo al posto suo */
-    if (az === 'conferma') corpo.biscotto = biscotto(req, 'ok_' + via[0]);
+    if (az === 'conferma') {
+      /* dall'app il segreto arriva nel corpo, e vale solo se è nato per lei: uno nato per il
+         sito non comincia con `app_`, e messo qui non conta */
+      const daApp = (corpo as { ok?: unknown }).ok;
+      corpo.biscotto = biscotto(req, 'ok_' + via[0]) || (typeof daApp === 'string' && /^[0-9a-f]+\.app_/.test(daApp) ? daApp : '');
+    }
     if (az !== 'scollega' && !servizio[via[0] as Collegabile]) return json(cfg, req, { errore: 'non-configurato', servizio: servizio }, 409);
   }
   /* il ponte col second brain: vale solo per lui */
