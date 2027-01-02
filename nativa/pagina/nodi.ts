@@ -59,7 +59,7 @@ const finestra = (): any => mondo;
 function riferisci(x: unknown): void {
   const e = new Evento('error', { error: x, message: String((x as any)?.message || x) });
   try { finestra().chiama(e, null); } catch { /* chi riferisce non può cadere */ }
-  console.error(x);
+  console.error(process.env.EXPO_PUBLIC_PROVE ? String((x as any)?.stack || x).slice(0, 1500) : x);
 }
 
 /* -------------------------------------------------------------------- nodi */

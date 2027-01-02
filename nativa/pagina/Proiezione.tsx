@@ -43,7 +43,7 @@ function ristila(e: Elemento, padre: Calcolato | null, visti: Set<Elemento>): vo
 const daQui = (e: Elemento, padre: Calcolato | null, visti: Set<Elemento>): void => { apriDiscesa(e); try { ristila(e, padre, visti); } finally { chiudiDiscesa(); } };
 let doc: Documento; export let fissi: Elemento[] = []; let ridisegnaFissi = (): void => { /* la mette la radice */ };
 export function aggiorna(): void {
-  const visti = new Set<Elemento>();
+  const visti = new Set<Elemento>(), forma = doc.tutto || doc.sporchi.size > 0 || doc.soloStile.size > 0;
   for (let giro = 0; giro < 4 && (doc.tutto || doc.sporchi.size); giro++) {
     if (doc.tutto) { doc.tutto = false; doc.sporchi.clear(); daQui(doc.documentElement, null, visti); for (const e of VISTE.keys()) visti.add(e); }
     const l = [...doc.sporchi]; doc.sporchi.clear();
@@ -51,15 +51,32 @@ export function aggiorna(): void {
   }
   for (const [e] of doc.soloStile) { if (!e.isConnected || visti.has(e)) continue; const p = e.parentElement ? stileDi(e.parentElement) : null; if (p !== undefined) { e.__s = calcola(e, p); sveglia(e, visti); } } doc.soloStile.clear();
   for (const e of doc.valori) sveglia(e, visti); doc.valori.clear();
+  if (forma) {
   const f: Elemento[] = []; const cerca = (e: Elemento): void => { const c = stileDi(e); if (!c || c.display === 'none') return; if (c.position === 'fixed') { f.push(e); return; } for (const x of e.childNodes) if (x.nodeType === 1) cerca(x as Elemento); };
   /* il corpo no: quando un pannello ferma lo sfondo diventa «fixed», e si disegnerebbe due volte */
   for (const x of doc.body.childNodes) if (x.nodeType === 1) cerca(x as Elemento);
   if (f.length !== fissi.length || f.some((x, i) => x !== fissi[i])) { fissi = f; ridisegnaFissi(); }
+  }
   for (const e of visti) if (e.__agg) for (const g of e.__agg as Set<() => void>) g();
   doc.disegnato?.();
 }
+/* LE ANIMAZIONI SCRITTE A FOTOGRAMMI (`elemento.animate`): le usano le icone. Un orologio solo per tutte, e
+   a ogni fotogramma si ridisegna l'icona che si muove e nient'altro */
+interface Mossa { e: Elemento; f: Record<string, string>[]; dur: number; ritardo: number; da: number; playState: string; currentTime: number; onfinish: (() => void) | null; finished: Promise<void>; fatta: () => void; cancel(): void; finish(): void }
+const MOSSE = new Set<Mossa>(); let orologio = false;
+const ridisegna = (toccati: Set<Elemento>): void => { const visti = new Set<Elemento>(); for (const e of toccati) sveglia(e, visti); for (const e of visti) if (e.__agg) for (const g of e.__agg as Set<() => void>) g(); };
+function fotogramma(): void {
+  const ora = performance.now(), toccati = new Set<Elemento>(), finite: Mossa[] = [];
+  for (const m of MOSSE) { m.currentTime = ora - m.da; const u = (m.currentTime - m.ritardo) / (m.dur || 1); toccati.add(m.e); if (u >= 1 || !m.e.isConnected) { MOSSE.delete(m); m.playState = 'finished'; m.e.__mosso = undefined; finite.push(m); } else m.e.__mosso = m.f[Math.max(0, Math.round(u * (m.f.length - 1)))]; }
+  ridisegna(toccati); for (const m of finite) { m.onfinish?.(); m.fatta(); } if (MOSSE.size) requestAnimationFrame(fotogramma); else orologio = false;
+}
+function anima(e: Elemento, f: any, o: any): any {
+  if (!Array.isArray(f) || !f.length) return null; let fatta = (): void => { /* la dà la promessa */ }; const finished = new Promise<void>((ok) => { fatta = ok; });
+  const m: Mossa = { e, f, dur: (typeof o === 'number' ? o : o?.duration) || 0, ritardo: o?.delay || 0, da: performance.now(), playState: 'running', currentTime: 0, onfinish: null, finished, fatta, cancel() { if (!MOSSE.delete(m)) return; m.playState = 'idle'; e.__mosso = undefined; ridisegna(new Set([e])); }, finish() { m.da = -1e9; } };
+  e.__mosso = f[0]; MOSSE.add(m); if (!orologio) { orologio = true; requestAnimationFrame(fotogramma); } return m;
+}
 let attesa = false;
-export function avviaProiezione(d: Documento): void { doc = d; d.misura = misura; d.tutto = true; aggiorna(); d.cambiato = () => { if (!attesa) { attesa = true; queueMicrotask(() => { attesa = false; aggiorna(); }); } }; }
+export function avviaProiezione(d: Documento): void { doc = d; d.misura = misura; d.anima = anima; d.tutto = true; aggiorna(); d.cambiato = () => { if (!attesa) { attesa = true; queueMicrotask(() => { attesa = false; aggiorna(); }); } }; }
 function usaElemento(e: Elemento): void { const [, rifai] = useReducer((n: number) => n + 1, 0); useLayoutEffect(() => { const s: Set<() => void> = e.__agg || (e.__agg = new Set()); s.add(rifai); return () => { s.delete(rifai); }; }, [e]); }
 
 /* -------------------------------------------------------------- i testi */
@@ -180,7 +197,7 @@ function Griglia({ e, c }: { e: Elemento; c: Calcolato }): ReactNode {
 const SV: Record<string, any> = { svg: Svg.Svg, g: Svg.G, path: Svg.Path, circle: Svg.Circle, rect: Svg.Rect, line: Svg.Line, text: Svg.Text, tspan: Svg.TSpan, defs: Svg.Defs, linearGradient: Svg.LinearGradient, radialGradient: Svg.RadialGradient, stop: Svg.Stop, clipPath: Svg.ClipPath, mask: Svg.Mask, polyline: Svg.Polyline, polygon: Svg.Polygon, ellipse: Svg.Ellipse, use: Svg.Use };
 const GEO = ['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'width', 'height', 'points', 'id', 'offset', 'gradientUnits', 'gradientTransform', 'clipPathUnits', 'fx', 'fy', 'transform', 'mask'];
 function disegno(e: Elemento): ReactNode {
-  const T = SV[e.localName], c = stileDi(e); if (!T || !c || c.display === 'none' || (c.visibility === 'hidden' && e.localName !== 'g' && e.localName !== 'svg')) return null; const p: any = { key: e.n };
+  const T = SV[e.localName], c0 = stileDi(e), q = e.__mosso as Record<string, string> | undefined, c: Calcolato = q && c0 ? { ...c0, transform: q.transform ?? c0.transform, opacity: q.opacity !== undefined ? +q.opacity : c0.opacity, 'stroke-dasharray': q.strokeDasharray ?? c0['stroke-dasharray'], 'stroke-dashoffset': q.strokeDashoffset ?? c0['stroke-dashoffset'], 'stroke-width': q.strokeWidth !== undefined ? +q.strokeWidth : c0['stroke-width'] } : c0; if (!T || !c || c.display === 'none' || (c.visibility === 'hidden' && e.localName !== 'g' && e.localName !== 'svg')) return null; const p: any = { key: e.n };
   for (const k of GEO) { const v = e.attr.get(k); if (v !== undefined) p[k] = /^[+-]?\.\d+$/.test(v) ? String(+v) : v; } for (const k of ['r', 'cx', 'cy', 'x', 'y', 'width', 'height', 'rx']) if (typeof c[k] === 'number') p[k] = c[k];
   const cp = e.attr.get('clip-path') || (c['clip-path'] && /^url/.test(c['clip-path']) ? c['clip-path'] : ''); if (cp) p.clipPath = cp; p.fill = e.attr.get('fill')?.startsWith('url') && !/url/.test(c.fill || '') ? e.attr.get('fill') : c.fill ?? '#000'; p.stroke = 'none'; if (c.stroke && c.stroke !== 'none') { p.stroke = e.attr.get('stroke')?.startsWith('url') ? e.attr.get('stroke') : c.stroke; p.strokeWidth = typeof c['stroke-width'] === 'string' ? parseFloat(c['stroke-width']) : c['stroke-width'] ?? 1; if (c['stroke-linecap']) p.strokeLinecap = c['stroke-linecap']; if (c['stroke-linejoin']) p.strokeLinejoin = c['stroke-linejoin']; const pl = e.attr.get('pathLength') ?? e.attr.get('pathlength'), tratto = pl && p.d ? lunga(p.d) / +pl : 1; if (c['stroke-dasharray'] && c['stroke-dasharray'] !== 'none') p.strokeDasharray = String(c['stroke-dasharray']).split(/[\s,]+/).map((v) => parseFloat(v) * tratto); if (c['stroke-dashoffset'] !== undefined) p.strokeDashoffset = parseFloat(c['stroke-dashoffset']) * tratto; }
   if (typeof c.opacity === 'number') p.opacity = c.opacity; else if (c.opacity !== undefined) p.opacity = +c.opacity; for (const [a, b] of [['fill-opacity', 'fillOpacity'], ['stroke-opacity', 'strokeOpacity'], ['stop-opacity', 'stopOpacity']] as const) if (c[a] !== undefined) p[b] = +c[a]; if (c['stop-color']) p.stopColor = c['stop-color'];
