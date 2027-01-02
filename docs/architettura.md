@@ -56,6 +56,7 @@ server/
   sentinella/       il Worker di Cloudflare: calendari e accesso con Google
   postino/          il Worker dei promemoria, che si pubblica a parte
 strumenti/segni/    cercare un'icona e portarla nell'app
+nativa/             l'app Android: React Native ed Expo, con le schermate di src/ (LEGGIMI.md lì dentro)
 prove/              i controlli, per argomento (LEGGIMI.md lì dentro)
 public/             pagine e file del sito, copiati così come sono
 docs/               design, componenti, architettura, revisioni passate
@@ -67,6 +68,15 @@ mano**: lo riscrive `npm run build:nuovo`. È committato perché vada in linea
 esattamente quello che è stato provato. Lo pubblicano Cloudflare
 (`wrangler.jsonc`) e, per il vecchio indirizzo su GitHub Pages,
 `.github/workflows/pagine.yml`.
+
+**`nativa/`** non è una seconda app: importa `src/main.tsx` e disegna la stessa pagina con viste
+native. Una funzione nuova del sito c'è anche lì, da sola. Conseguenze per chi scrive in `src/`:
+
+- un CSS che il motore di `nativa/pagina/` non conosce sul telefono non si vede: dopo una novità visibile
+  si gira `node nativa/prove/posti.ts`;
+- dopo aver toccato `src/stile` o `src/index.html` si rifanno i file generati: `npm run foglio` in `nativa/`;
+- quello che esiste solo in un browser passa da `nativa/piattaforma/`; le differenze volute stanno in
+  `nativa/DIFFERENZE.md`.
 
 ## Le dipendenze
 

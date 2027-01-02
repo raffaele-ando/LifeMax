@@ -27,6 +27,9 @@ design. In pratica:
   rinominano mai**: `prove/progetto/nomi-fissi.ts`.
 - `sito/` è costruito (`npm run build:nuovo`) e sta nel repository: va nel
   commit. In rete va solo quello.
+- L'app Android (`nativa/`) usa lo stesso `src/`: dopo aver toccato lo stile o lo scheletro
+  della pagina, `npm run foglio` in `nativa/`, e si committa. La chiave della firma non sta
+  mai nella repo.
 - Un push sul ramo di lavoro pubblica subito sul sito. Prima le prove
   (`prove/LEGGIMI.md`): **`npm run prove`** le gira tutte, più d'una alla volta. Non
   lanciarne altre a mano mentre va: si contendono le porte e il processore.
