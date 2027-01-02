@@ -30,6 +30,8 @@ export async function moduli(u: string): Promise<any> {
     signInWithPopup: async (auth: any) => {
       const { GoogleSignin, statusCodes } = await import('@react-native-google-signin/google-signin');
       try { GoogleSignin.configure({ webClientId: CLIENT }); await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true }); try { await GoogleSignin.signOut(); } catch { /* nessuno da far uscire */ } const r: any = await GoogleSignin.signIn(); if (r.type === 'cancelled') throw errore('auth/popup-closed-by-user'); const t = r.data?.idToken || (await GoogleSignin.getTokens()).idToken; return a.signInWithCredential(auth, a.GoogleAuthProvider.credential(t)); }
-      catch (e: any) { if (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS) throw errore('auth/popup-closed-by-user', e); if (/NETWORK/i.test(String(e.code) + e.message)) throw errore('auth/network-request-failed', e); throw e; }
+      catch (e: any) { if (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS) throw errore('auth/popup-closed-by-user', e); if (/NETWORK/i.test(String(e.code) + e.message)) throw errore('auth/network-request-failed', e);
+        /* l'app non è (ancora) nel progetto Firebase con la sua firma: per Google è un indirizzo che non conosce. Le parole in parole-app.js */
+        if (String(e.code) === '10' || /DEVELOPER_ERROR/.test(String(e.code) + e.message)) throw errore('auth/unauthorized-domain', e); if (e.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw errore('auth/operation-not-allowed', e); throw e; }
     } };
 }
