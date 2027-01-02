@@ -12,4 +12,6 @@ c.resolver.resolveRequest = (x, nome, piattaforma) => {
   if (sito && !nome.startsWith('.')) return x.resolveRequest({ ...x, originModulePath: path.join(QUI, 'index.ts') }, nome.replace(/^react-dom(?=$|\/)/, 'react-dom-pagina'), piattaforma);
   return x.resolveRequest(x, nome, piattaforma);
 };
+/* Metro ricorda i file già tradotti: se cambiano le regole o le parole, si ritraducono */
+c.cacheVersion = require('crypto').createHash('sha1').update(['babel.config.js', 'parole-app.js'].map((f) => require('fs').readFileSync(path.join(QUI, f))).join()).digest('hex');
 module.exports = c;

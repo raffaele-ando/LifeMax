@@ -19,3 +19,4 @@ Schermate, pannelli, testi, stile, dati e regole sono **gli stessi file** di `..
 | Trasferimento da github.io | non c'è | riguarda solo il sito |
 | Laboratorio | non c'è | deciso insieme: serve a confrontare stili, resta sul sito |
 | Scorciatoie da tastiera e passaggio del mouse | non ci sono | |
+| Testi che nominano il browser o la pagina da ricaricare | parlano dell'app e di Android | elenco in `parole-app.js`, controllato da `prove/parole.ts` |

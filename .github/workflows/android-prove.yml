@@ -32,7 +32,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Il metro
         working-directory: nativa
-        run: for f in tel-chiaro tel-scuro tab-chiaro; do FOTO=1 node prove/misura-sito.ts "$RUNNER_TEMP/misure" $f; done && node prove/stile.ts "$RUNNER_TEMP/misure" tel-chiaro 8
+        run: node prove/parole.ts && for f in tel-chiaro tel-scuro tab-chiaro; do FOTO=1 node prove/misura-sito.ts "$RUNNER_TEMP/misure" $f; done && node prove/stile.ts "$RUNNER_TEMP/misure" tel-chiaro 8
       - name: L'app delle prove
         working-directory: nativa
         env: { EXPO_PUBLIC_PROVE: 'http://10.0.2.2:8099', NODE_ENV: production }
