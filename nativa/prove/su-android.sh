@@ -11,6 +11,7 @@ adb logcat -c
 FOTO="$FOTO/dito" node --no-warnings prove/dito.ts | tee "$FOTO/dito.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
 node --no-warnings prove/telefono.ts "$MIS" "$FOTO/scene" | tee "$FOTO/scene.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
 node --no-warnings prove/cloud.ts | tee "$FOTO/cloud.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
+node --no-warnings prove/calendari.ts | tee "$FOTO/calendari.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1
 # tema scuro, tablet, e il testo ingrandito dalle impostazioni del telefono (solo foto)
 adb shell cmd uimode night yes; FORMA=tel-scuro node --no-warnings prove/telefono.ts "$MIS" "$FOTO/scuro" | tee "$FOTO/scuro.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1; adb shell cmd uimode night no
 adb shell "wm size 1668x2224"; FORMA=tab-chiaro node --no-warnings prove/telefono.ts "$MIS" "$FOTO/tablet" | tee "$FOTO/tablet.txt"; [ "${PIPESTATUS[0]}" = 0 ] || guai=1; adb shell "wm size 780x1688"

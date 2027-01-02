@@ -13,7 +13,7 @@ function arrivato(u: string): void {
   const q = new URLSearchParams((u.split('?')[1] || '').split('#')[0]), ok = q.get('ok'); if (ok) memoria.setItem(SEGRETO, ok);
   memoria.setItem(DOVE, '?lmcal=' + encodeURIComponent(q.get('lmcal') || '') + '&esito=' + encodeURIComponent(q.get('esito') || 'errore')); void reloadAppAsync('calendario collegato');
 }
-export async function collega(u: string): Promise<void> { memoria.setItem(ATTESA, String(Date.now())); const r: any = await Browser.openAuthSessionAsync(u, APP); if (r.type === 'success' && r.url) arrivato(r.url); }
+export async function collega(u: string): Promise<void> { memoria.setItem(ATTESA, String(Date.now())); if (process.env.EXPO_PUBLIC_PROVE) { memoria.setItem('prova.apri', u); return; } const r: any = await Browser.openAuthSessionAsync(u, APP); if (r.type === 'success' && r.url) arrivato(r.url); }
 if (Platform.OS !== 'web') Linking.addEventListener('url', (e) => arrivato(e.url));
 /* le due richieste in cui l'app dice una cosa diversa dal sito: dove tornare, e il segreto tornato con lei */
 export function corpo(via: string, b: any): any {

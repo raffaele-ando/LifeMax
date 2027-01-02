@@ -101,7 +101,7 @@ function risolvi(regole: Regola[], linea: Record<string, string> | null, padre: 
     if (k === 'line-height') { c[k] = /^[\d.]+$/.test(v) ? +v : v === 'normal' ? v : (lunghezza(v, a) as number) / c.em; const t = lunghezza(v, a); if (typeof t === 'string' && t.endsWith('%')) c[k] = parseFloat(t) / 100; else if (!/^[\d.]+$/.test(v) && typeof t === 'number') c[k] = t + 'px'; }
     else if (COLORI.test(k)) c[k] = v === 'none' ? 'none' : colore(v, a) ?? (v.startsWith('url') ? v : undefined);
     else if (LUNGHE.test(k)) c[k] = /content$/.test(v) ? v : lunghezza(v, a);
-    else if (k === 'box-shadow' || k === 'background-image' || k === 'filter' || k === 'backdrop-filter' || k === 'clip-path' || k === 'background-size' || k === 'background-position') c[k] = v === 'none' ? undefined : composto(v, a);
+    else if (k === 'box-shadow' || k === 'background-image' || k === 'filter' || k === 'backdrop-filter' || k === 'clip-path' || k === 'background-size' || k === 'background-position') c[k] = v === 'none' ? undefined : /url\(/.test(v) ? v : composto(v, a);
     else if (k === 'opacity' || k === 'z-index' || k === 'flex-grow' || k === 'flex-shrink' || k === 'order') { const n = conto(v, a); c[k] = n ? (n.pc ? n.pc / 100 : n.n) : v; }
     else c[k] = v.replace(/^(un)?safe /, '');
   }

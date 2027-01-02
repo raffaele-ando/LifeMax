@@ -52,8 +52,9 @@ export const allinea = (v: any): any => ALLINEA[v] || 'stretch'; export const gi
 export const CURVA = .543;
 /* una pillola con l'angolo continuo non è mezza altezza: serve la misura vera */
 export const pillola = (c: Calcolato): boolean => c['corner-shape'] === 'squircle' && typeof c['border-top-left-radius'] === 'number' && c['border-top-left-radius'] >= 40;
-/* il vetro sfocato: qui è la stessa tinta, piena, stesa sul colore della pagina (DIFFERENZE.md) */
-const pieno = (f: string, c: Calcolato): string => { const n = f.match(/[\d.]+/g)!.map(Number), g = (colore(sciogli('var(--pagina)', ambito(c)) || '#fff', ambito(c)) || 'rgba(255, 255, 255, 1)').match(/[\d.]+/g)!.map(Number), a = n[3] ?? 1; return a < .3 ? f : 'rgba(' + [0, 1, 2].map((i) => Math.round(n[i]! * a + g[i]! * (1 - a))).join(', ') + ', 1)'; };
+/* il vetro sfocato (la barra): la stessa tinta, piena, stesa sul colore della pagina. Un velo no: dietro si
+   deve continuare a vedere (DIFFERENZE.md) */
+const pieno = (f: string, c: Calcolato): string => { const n = f.match(/[\d.]+/g)!.map(Number), g = (colore(sciogli('var(--pagina)', ambito(c)) || '#fff', ambito(c)) || 'rgba(255, 255, 255, 1)').match(/[\d.]+/g)!.map(Number), a = n[3] ?? 1; return a < .65 ? f : 'rgba(' + [0, 1, 2].map((i) => Math.round(n[i]! * a + g[i]! * (1 - a))).join(', ') + ', 1)'; };
 /* quello che si dipinge: fondo, bordo, raggi, ombra, trasparenza */
 export function dipinto(c: Calcolato, s: any = {}): any {
   let f = c['background-color']; if (c['backdrop-filter'] && f) f = pieno(f, c); if (f && !/, 0\)$/.test(f)) s.backgroundColor = f;

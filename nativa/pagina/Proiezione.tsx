@@ -48,7 +48,7 @@ export function aggiorna(): void {
   }
   for (const [e] of doc.soloStile) { if (!e.isConnected || visti.has(e)) continue; const p = e.parentElement ? stileDi(e.parentElement) : null; if (p !== undefined) { e.__s = calcola(e, p); sveglia(e, visti); } } doc.soloStile.clear();
   for (const e of doc.valori) sveglia(e, visti); doc.valori.clear();
-  const f: Elemento[] = []; const cerca = (e: Elemento): void => { const c = stileDi(e); if (!c || c.display === 'none') return; if (c.position === 'fixed') f.push(e); for (const x of e.childNodes) if (x.nodeType === 1) cerca(x as Elemento); };
+  const f: Elemento[] = []; const cerca = (e: Elemento): void => { const c = stileDi(e); if (!c || c.display === 'none') return; if (c.position === 'fixed') { f.push(e); return; } for (const x of e.childNodes) if (x.nodeType === 1) cerca(x as Elemento); };
   /* il corpo no: quando un pannello ferma lo sfondo diventa «fixed», e si disegnerebbe due volte */
   for (const x of doc.body.childNodes) if (x.nodeType === 1) cerca(x as Elemento);
   if (f.length !== fissi.length || f.some((x, i) => x !== fissi[i])) { fissi = f; ridisegnaFissi(); }
@@ -88,6 +88,9 @@ function Riga({ l, c, chiave, s }: { l: Nodo[]; c: Calcolato; chiave: string; s?
   const una = c['white-space'] === 'nowrap', limite = c['-webkit-line-clamp'] || c['line-clamp'];
   return h(Text, { key: chiave, textBreakStrategy: c['text-align'] === 'center' ? 'balanced' : 'highQuality', style: [stileTesto(c), { flexShrink: 1, position: 'static' }, s], ...(una ? { numberOfLines: 1, ellipsizeMode: c['text-overflow'] === 'ellipsis' ? 'tail' : 'clip' } : limite ? { numberOfLines: +limite } : {}) } as any, ...d);
 }
+/* un elemento fisso sta sopra a tutto, attaccato allo schermo; dentro a un altro fisso resta lì con lui,
+   se no il velo di un pannello finirebbe sotto alla barra */
+const daSolo = (e: Elemento, c: Calcolato): boolean => { if (c.position !== 'fixed') return false; for (let n = e.parentElement; n; n = n.parentElement) if (n.localName !== 'body' && n.localName !== 'html' && stileDi(n)?.position === 'fixed') return false; return true; };
 /* ------------------------------------------------------------- i figli */
 function figliDi(e: Elemento, c: Calcolato): ReactNode[] {
   const o: ReactNode[] = [], flex = eFlex(c); if (eGriglia(c)) return [h(Griglia, { key: 'g', e, c })];
@@ -101,9 +104,9 @@ function figliDi(e: Elemento, c: Calcolato): ReactNode[] {
   for (const n of figli) {
     if (n.nodeType === 3) { fila.push(n); continue; }
     const x = n as Elemento, k = stileDi(x);
-    if (k.position === 'fixed') continue;
+    if (daSolo(x, k)) continue;
     if (k.display === 'contents') { chiudi(); o.push(...figliDi(x, { ...k, display: c.display, 'flex-direction': c['flex-direction'] } as any)); continue; }
-    if (k.position === 'absolute') { const v = h(Vista, { e: x, key: 'e' + x.n, g: c }); if (+k['z-index'] < 0) o.unshift(v); else if (flex) { chiudi(); o.push(v); } else assoluti.push(v); continue; }
+    if (fuoriFlusso(k)) { const v = h(Vista, { e: x, key: 'e' + x.n, g: c }); if (+k['z-index'] < 0) o.unshift(v); else if (flex) { chiudi(); o.push(v); } else assoluti.push(v); continue; }
     if (!flex && inLinea(k)) { fila.push(n); continue; }
     chiudi(); o.push(h(Vista, { e: x, key: 'e' + x.n, g: c, colonna, mar: flex ? undefined : margini(e, blocchi, blocchi.indexOf(x), inMezzo(figli, x, -1), inMezzo(figli, x, 1)) }));
   }
@@ -136,7 +139,7 @@ function Griglia({ e, c }: { e: Elemento; c: Calcolato }): ReactNode {
   const voci: { n: Nodo[]; e: Elemento | null; k: Calcolato | null }[] = [], assoluti: ReactNode[] = []; let fila: Nodo[] = [];
   const chiudi = (): void => { if (fila.some((n) => !vuoto(n))) voci.push({ n: fila, e: null, k: null }); fila = []; };
   for (const q of ['before', 'after'] as const) if (c[q] && c[q]!.display !== 'none') assoluti.push(h(Finto, { key: q, c: c[q]!, g: c }));
-  for (const n of e.childNodes) { if (!visibile(n)) continue; if (n.nodeType === 3) { fila.push(n); continue; } const x = n as Elemento, k = stileDi(x); chiudi(); if (k.position === 'fixed') continue; if (k.position === 'absolute') { assoluti.push(h(Vista, { e: x, key: 'e' + x.n, g: c })); continue; } if (k.display === 'contents') { for (const y of x.children) if (visibile(y)) voci.push({ n: [y], e: y, k: stileDi(y) }); continue; } voci.push({ n: [n], e: x, k }); } chiudi();
+  for (const n of e.childNodes) { if (!visibile(n)) continue; if (n.nodeType === 3) { fila.push(n); continue; } const x = n as Elemento, k = stileDi(x); chiudi(); if (daSolo(x, k)) continue; if (fuoriFlusso(k)) { assoluti.push(h(Vista, { e: x, key: 'e' + x.n, g: c })); continue; } if (k.display === 'contents') { for (const y of x.children) if (visibile(y)) voci.push({ n: [y], e: y, k: stileDi(y) }); continue; } voci.push({ n: [n], e: x, k }); } chiudi();
   voci.sort((a, b) => (a.k?.order || 0) - (b.k?.order || 0));
   const col = c['grid-auto-flow'] && /column/.test(c['grid-auto-flow']); let T = tracce(c['grid-template-columns'], c, largo || schermo.w - 64, gx);
   if (col && !T.length) T = voci.map(() => tracce(c['grid-auto-columns'] || 'auto', c, largo, gx)[0]!); if (!T.length) T = [{ fr: 1, auto: false }];
@@ -183,6 +186,11 @@ function disegno(e: Elemento): ReactNode {
 }
 const misuraSvg = (e: Elemento, c: Calcolato): any => { const n = (k: 'width' | 'height'): any => { const v = c[k]; return v !== undefined && v !== 'auto' ? v : (e.attr.get(k) && !/%/.test(e.attr.get(k)!) ? +parseFloat(e.attr.get(k)!) : undefined); }, w = n('width'), a = n('height'), vb = (e.attr.get('viewBox') || '').split(/[\s,]+/).map(Number), s: any = {}; if (w !== undefined) s.width = w; else s.width = '100%'; if (a !== undefined) s.height = a; else if (vb.length === 4) s.aspectRatio = vb[2]! / vb[3]!; return s; };
 
+/* la freccetta delle tendine: nel sito è un disegno scritto nel foglio di stile, e qui è proprio quello */
+function freccia(c: Calcolato): ReactNode {
+  const f = c['background-image']; if (!f || !/url\(/.test(f)) return null; const col = /stroke='%23([0-9a-fA-F]{6})'/.exec(f), d = /\bd='([^']+)'/.exec(f), m = parseFloat(c['background-size'] || '') || 15, r = /right\s+([\d.]+)px/.exec(c['background-position'] || ''); if (!d) return null;
+  return h(View, { style: { position: 'absolute', right: r ? +r[1]! : 10, top: 0, bottom: 0, justifyContent: 'center' }, pointerEvents: 'none' }, h(Svg.Svg, { width: m, height: m, viewBox: '0 0 24 24' } as any, h(Svg.Path, { d: d[1]!, fill: 'none', stroke: col ? '#' + col[1] : c.color, strokeWidth: 2.2, strokeLinecap: 'round' })));
+}
 /* ------------------------------------------------------------- i campi */
 let apriScelta: (e: Elemento) => void = () => { /* la mette la radice */ }; export function mettiScelta(f: typeof apriScelta): void { apriScelta = f; }
 /* il campo nativo di ogni elemento: il fuoco va a lui, non alla scatola che lo contiene */
@@ -236,7 +244,8 @@ export const Vista = memo(function Vista({ e, g, colonna, mar, inTesto, inRiga, 
   usaElemento(e); const [lato, mettiLato] = useState(0), c = stileDi(e), base = usaBase(e, c); if (!c || c.display === 'none') return null;
   const s = posto(c, g || null, !!colonna, e); if (base) s.flexBasis = base; if (mar) { Object.assign(s, mar); } if (cella === 'tira' && !fuoriFlusso(c) && s.height === undefined) s.flexGrow = 1; if (inTesto || inRiga) { delete s.alignSelf; if (inRiga) { s.flexShrink = duroAlmeno(e); const va = c['vertical-align']; if (va === 'middle') s.alignSelf = 'center'; else if (riga && (e.localName === 'svg' || e.localName === 'img' || e.localName === 'textarea')) { if (va === 'top') s.alignSelf = 'flex-start'; else { s.alignSelf = 'flex-end'; s.marginBottom = (s.marginBottom || 0) + sottoRiga(riga, va); } } } }
   if (e.localName === 'svg') { const d = (disegno(e) as any)?.props; const m = misuraSvg(e, c), v = { ...d, ...(m.width !== undefined ? { width: m.width } : {}), ...(m.height !== undefined ? { height: m.height } : {}) }; delete v.transform; delete v.translateX; delete v.translateY; delete v.scale; delete v.scaleX; delete v.scaleY; delete v.rotation; delete v.opacity; const mo = movimento(c), W: any = mo ? Animated.View : View; if (/%/.test(String(v.width))) v.width = '100%'; if (e.attr.get('preserveAspectRatio')) v.preserveAspectRatio = e.attr.get('preserveAspectRatio'); v.viewBox = e.attr.get('viewBox') || undefined; if (v.height === undefined && m.aspectRatio) v.height = '100%'; return h(W, { ref: rif(e), style: [s, dipinto(c), m, s.position === 'static' && { flexShrink: 0 }, mo], pointerEvents: 'none', ...accesso(e) }, h(Svg.Svg, v, ...e.children.map(disegno))); }
-  imbottitura(c, s); dipinto(c, s); const pe = c['pointer-events'] === 'none' ? 'none' : undefined;
+  imbottitura(c, s); dipinto(c, s); const pil = pillola(c); if (pil) s.borderRadius = lato ? lato * CURVA / 2 : 12;
+  const quantoPil = pil ? (x: any): void => { const q = x.nativeEvent.layout, n = Math.min(q.width, q.height); if (Math.abs(n - lato) > .5) mettiLato(n); } : undefined; const pe = c['pointer-events'] === 'none' ? 'none' : undefined;
   if (e instanceof Tela) return h(View, { style: [s, { position: 'absolute', top: 0, left: 0, width: schermo.w, height: schermo.h }], pointerEvents: 'none' }, h(Svg.Svg, { width: schermo.w, height: schermo.h }, ...[...e.pezzi].map(([k, d]) => h(Svg.Path, { key: k, d, fill: k }))));
   if (e.localName === 'img') return h(Image, { ref: rif(e), style: s, source: { uri: e.getAttribute('src') || '' }, accessibilityLabel: e.getAttribute('alt') || undefined } as any);
   if (e.localName === 'input' || e.localName === 'textarea') {
@@ -245,13 +254,12 @@ export const Vista = memo(function Vista({ e, g, colonna, mar, inTesto, inRiga, 
     if (!DATA.test(i.type)) return h(CampoVivo, { e: i, c, s });
     return h(View, { ref: rif(e), style: [s, { justifyContent: 'center' }, s.width === undefined && !s.flexGrow && !((s.minWidth || 0) >= 100) && { minWidth: Math.max(s.minWidth || 0, c.em * (i.type === 'time' ? 7.3 : 10.3)) }], ...accesso(e), accessibilityValue: { text: i.value } }, h(Text, { style: [stileTesto(c), c.vars['--inchiostro-1'] && { color: colore(sciogli('var(--inchiostro-1)', ambito(c)) || '', ambito(c)) || c.color }], numberOfLines: 1 } as any, scrittaData(i.type, i.value)));
   }
-  if (e.localName === 'select') { const o = (e as Scelta).options[(e as Scelta).selectedIndex]; return h(View, { ref: rif(e), style: [s, { justifyContent: 'center' }, dentro({ ...c, display: 'block' } as any)], ...accesso(e), accessibilityValue: { text: o ? o.text : '' } }, h(Text, { style: [stileTesto(c), { textAlign: c['text-align'] === 'right' || c['text-align'] === 'end' ? 'right' : c['text-align'] === 'center' ? 'center' : 'left' }], numberOfLines: 1 } as any, o ? o.text : ''), s.width === undefined ? h(Text, { style: [stileTesto(c), { height: 0, opacity: 0 }], numberOfLines: 1, 'aria-hidden': true, importantForAccessibility: 'no-hide-descendants' } as any, (e as Scelta).options.reduce((m: string, x: any) => x.text.length > m.length ? x.text : m, '')) : null); }
-  const pil = pillola(c); if (pil) s.borderRadius = lato ? lato * CURVA / 2 : 12;
+  if (e.localName === 'select') { if (s.position === 'static') s.position = 'relative'; const o = (e as Scelta).options[(e as Scelta).selectedIndex]; return h(View, { ref: rif(e), style: [s, { justifyContent: 'center' }, dentro({ ...c, display: 'block' } as any)], onLayout: quantoPil, ...accesso(e), accessibilityValue: { text: o ? o.text : '' } }, h(Text, { style: [stileTesto(c), { textAlign: c['text-align'] === 'right' || c['text-align'] === 'end' ? 'right' : c['text-align'] === 'center' ? 'center' : 'left' }], numberOfLines: 1 } as any, o ? o.text : ''), s.width === undefined ? h(Text, { style: [stileTesto(c), { height: 0, opacity: 0 }], numberOfLines: 1, 'aria-hidden': true, importantForAccessibility: 'no-hide-descendants' } as any, (e as Scelta).options.reduce((m: string, x: any) => x.text.length > m.length ? x.text : m, '')) : null, freccia(c)); }
   const m = movimento(c), yy = /^(auto|scroll)$/.test(c['overflow-y'] || ''), xx = /^(auto|scroll)$/.test(c['overflow-x'] || ''), a = accesso(e), hs = sporge(c);
   if ((yy || xx) && e.localName !== 'body') return h(Scorrevole, { e, c, s, m, lato: xx && !yy, a });
   dentro(c, s); const B: any = m ? Animated.View : View;
   if (e.localName === 'button' && !eFlex(c) && !eGriglia(c)) s.justifyContent = 'center';
-  return h(B, { ref: rif(e), style: m ? [s, m] : s, pointerEvents: pe, hitSlop: hs, onLayout: pil ? (x: any) => { const q = x.nativeEvent.layout, n = Math.min(q.width, q.height); if (Math.abs(n - lato) > .5) mettiLato(n); } : undefined, ...a }, conico(c), ...figliDi(e, c));
+  return h(B, { ref: rif(e), style: m ? [s, m] : s, pointerEvents: pe, hitSlop: hs, onLayout: quantoPil, ...a }, conico(c), ...figliDi(e, c));
 }, (a, b) => a.e === b.e && a.g === b.g && a.colonna === b.colonna && a.inTesto === b.inTesto && a.inRiga === b.inRiga && a.cella === b.cella && a.mar?.marginTop === b.mar?.marginTop && a.mar?.marginBottom === b.mar?.marginBottom);
 const duroAlmeno = (e: Elemento): number => (stileDi(e)['flex-shrink'] === 0 ? 0 : 1);
 function Scorrevole({ e, c, s, m, lato, a }: { e: Elemento; c: Calcolato; s: any; m: any; lato: boolean; a: any }): ReactNode {
@@ -262,9 +270,12 @@ function Scorrevole({ e, c, s, m, lato, a }: { e: Elemento; c: Calcolato; s: any
   return h(S, { ref: useRef((v: any) => { r.current = v; return v ? rif(e)(v.getNativeScrollRef ? v.getNativeScrollRef() || v : v) : undefined; }).current, style: [{ flexGrow: 0, flexShrink: 1 }, fuori, m], contentContainerStyle: in_, horizontal: lato, nestedScrollEnabled: true, keyboardShouldPersistTaps: 'handled', showsVerticalScrollIndicator: false, showsHorizontalScrollIndicator: false, overScrollMode: 'never', scrollEventThrottle: 16, scrollEnabled: !e.hasAttribute('data-fermo'), onLayout: (x: any) => { q.w = x.nativeEvent.layout.width; q.h = x.nativeEvent.layout.height; }, onContentSizeChange: (w: number, k: number) => { q.cw = w; q.ch = k; }, onScroll: (x: any) => { e.scrollTop_ = x.nativeEvent.contentOffset.y; e.scrollLeft_ = x.nativeEvent.contentOffset.x; e.dispatchEvent(new Evento('scroll')); }, ...a }, ...figliDi(e, c));
 }
 /* ------------------------------------------------------------- la pagina */
+const sfocaDietro = (c: Calcolato): number => { const m = /blur\(([\d.]+)px\)/.exec(c['backdrop-filter'] || ''), a = +((c['background-color'] || '').match(/[\d.]+/g) || [])[3]!; return m && a < .65 ? +m[1]! : 0; };
 export function Pagina({ fermo, onScorri }: { fermo: boolean; onScorri: () => void }): ReactNode {
   const [, rifai] = useReducer((n: number) => n + 1, 0); ridisegnaFissi = rifai; usaElemento(doc.body); const r = useRef<any>(null);
   useEffect(() => { scorrimento.rif = r.current; }); const c = stileDi(doc.body), z = (e: Elemento): number => +stileDi(e)['z-index'] || 0, l = fissi.map((e, i) => ({ e, i })).sort((a, b) => z(a.e) - z(b.e) || a.i - b.i).map((x) => x.e), primaDi = (e: Elemento): boolean => z(e) < 0 || (z(e) === 0 && e.haClasse('fondo')), sotto = l.filter(primaDi), su = l.filter((e) => !primaDi(e)), in_: any = imbottitura(c); dentro({ ...c, 'overflow-x': 'visible' } as any, in_); in_.minHeight = '100%';
-  return h(Fragment, null, ...sotto.map((e) => h(Vista, { e, key: 'e' + e.n })), h(ScrollView, { key: 'pagina', ref: r, style: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, contentContainerStyle: in_, scrollEnabled: !fermo, keyboardShouldPersistTaps: 'handled', showsVerticalScrollIndicator: false, overScrollMode: 'never', scrollEventThrottle: 16, onContentSizeChange: (_w: number, a: number) => { scorrimento.alto = a; }, onScroll: (x: any) => { scorrimento.y = x.nativeEvent.contentOffset.y; onScorri(); } } as any, ...figliDi(doc.body, c)), ...su.map((e) => h(Vista, { e, key: 'e' + e.n })));
+  /* quello che sta sotto a un velo sfocato è uno strato solo, e si sfoca lui: è la stessa cosa vista da davanti */
+  const veli = su.filter((e) => sfocaDietro(stileDi(e)) > 0), n = veli.length ? sfocaDietro(stileDi(veli[0]!)) : 0;
+  return h(Fragment, null, h(View, { key: 'strato', style: [StyleSheet.absoluteFill, n ? { filter: [{ blur: n }] } : null], pointerEvents: 'box-none' } as any, ...sotto.map((e) => h(Vista, { e, key: 'e' + e.n })), h(ScrollView, { key: 'pagina', ref: r, style: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, contentContainerStyle: in_, scrollEnabled: !fermo, keyboardShouldPersistTaps: 'handled', showsVerticalScrollIndicator: false, overScrollMode: 'never', scrollEventThrottle: 16, onContentSizeChange: (_w: number, a: number) => { scorrimento.alto = a; }, onScroll: (x: any) => { scorrimento.y = x.nativeEvent.contentOffset.y; onScorri(); } } as any, ...figliDi(doc.body, c)), ...su.filter((e) => !veli.includes(e)).map((e) => h(Vista, { e, key: 'e' + e.n }))), ...veli.map((e) => h(Vista, { e, key: 'e' + e.n })));
 }
 export { apriScelta };

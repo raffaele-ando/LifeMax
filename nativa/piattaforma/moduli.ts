@@ -14,8 +14,14 @@ async function finto(u: string, f: { auth: number; firestore: number; progetto: 
   return { ...a, browserLocalPersistence: null, setPersistence: async () => { /* niente */ }, getRedirectResult: async () => null, getAuth: (app: any) => { if (!qui) { qui = a.initializeAuth(app, { persistence: a.getReactNativePersistence(ricordo) }); a.connectAuthEmulator(qui, 'http://127.0.0.1:' + f.auth, { disableWarnings: true }); } return qui; },
     signInWithPopup: (x: any) => { const c = (globalThis as any).__pagina.__chi; return a.signInWithCredential(x, a.GoogleAuthProvider.credential(JSON.stringify({ sub: c.sub, email: c.email, email_verified: true, name: c.email }))); } };
 }
+/* …oppure, per i calendari, un utente già dentro e un cloud che risponde e basta: il gettone lo firma la prova */
+function utenteFinto(): any {
+  const W = (globalThis as any).__pagina, no = { exists: () => false, data: () => undefined, id: 'x' }, lotto: any = { set: () => lotto, delete: () => lotto, commit: async () => { /* fatto */ } }, chi = { uid: memoria.getItem('prova.utente'), email: 'prova@esempio.it', displayName: 'Prova', photoURL: null, getIdToken: async () => W.__gettone || memoria.getItem('prova.gettone') };
+  return { initializeApp: () => ({}), getAuth: () => ({}), onAuthStateChanged: (_a: any, f: any) => { setTimeout(() => f(chi), 0); return () => { /* niente */ }; }, GoogleAuthProvider: class { setCustomParameters(): void { /* niente */ } }, setPersistence: async () => { /* niente */ }, getRedirectResult: async () => null, signOut: async () => { /* niente */ },
+    getFirestore: () => ({}), initializeFirestore: () => ({}), doc: () => ({}), collection: () => ({}), query: () => ({}), where: () => ({}), orderBy: () => ({}), limit: () => ({}), getDoc: async () => no, getDocs: async () => ({ forEach() { /* nessuno */ }, docs: [], empty: true }), getDocFromServer: async () => no, getDocsFromServer: async () => ({ forEach() { /* nessuno */ }, docs: [] }), setDoc: async () => { /* fatto */ }, deleteDoc: async () => { /* fatto */ }, onSnapshot: () => () => { /* niente */ }, serverTimestamp: () => ({}), writeBatch: () => lotto, runTransaction: (_d: any, f: any) => f({ get: async () => no, set() { /* fatto */ }, delete() { /* fatto */ } }) };
+}
 export async function moduli(u: string): Promise<any> {
-  if (process.env.EXPO_PUBLIC_PROVE) { const f = memoria.getItem('prova.cloud'); if (f) return finto(u, JSON.parse(f)); }
+  if (process.env.EXPO_PUBLIC_PROVE) { if (memoria.getItem('prova.utente')) return utenteFinto(); const f = memoria.getItem('prova.cloud'); if (f) return finto(u, JSON.parse(f)); }
   if (/firebase-app/.test(u)) return import('firebase/app');
   if (/firebase-firestore/.test(u)) { const f: any = await import('firebase/firestore'); return { ...f, initializeFirestore: (a: any, o: any) => f.initializeFirestore(a, { ...o, experimentalAutoDetectLongPolling: false, experimentalForceLongPolling: true }) }; }
   const a: any = await import('firebase/auth'); let qui: any = null;
