@@ -12,7 +12,7 @@ export interface Calcolato {
   [k: string]: any; vars: Record<string, string>; em: number; color: string; display: string;
   before?: Calcolato | undefined; after?: Calcolato | undefined; placeholder?: string | undefined;
 }
-export const schermo = { w: 390, h: 844, scuro: false, calmo: false, rem: 16, sicuro: { top: 0, bottom: 0, left: 0, right: 0 } };
+export const schermo = { w: 390, h: 844, scuro: false, calmo: false, rem: 16, testo: 1, sicuro: { top: 0, bottom: 0, left: 0, right: 0 } };
 
 /* ------------------------------------------------- le regole, per cercarle */
 const perId = new Map<string, Regola[]>(), perClasse = new Map<string, Regola[]>(), perTag = new Map<string, Regola[]>(), resto: Regola[] = [];

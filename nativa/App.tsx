@@ -48,9 +48,9 @@ doc.contenuto = (e) => { const s = SCORRE.get(e); if (s) return { w: Math.round(
 doc.portaInVista = (e, o) => { let p = e.parentElement; while (p && !SCORRE.has(p)) p = p.parentElement; const r = misura(e), b = o && typeof o === 'object' ? o.block : 'start', dolce = o?.behavior === 'smooth'; if (p) { const q = misura(p), s = SCORRE.get(p)!; const dy = b === 'center' ? r.top - q.top - (q.height - r.height) / 2 : b === 'nearest' ? (r.top < q.top ? r.top - q.top : r.bottom > q.bottom ? r.bottom - q.bottom : 0) : r.top - q.top, dx = s.cw > s.w ? r.left - q.left - (q.width - r.width) / 2 : 0; doc.scorri(p, p.scrollLeft_ + dx, p.scrollTop_ + dy, dolce); } else { const H = mondo.innerHeight, dy = b === 'center' ? r.top - (H - r.height) / 2 : b === 'nearest' ? (r.top < 0 ? r.top : r.bottom > H ? r.bottom - H : 0) : r.top; mondo.scrollTo({ top: scorrimento.y + dy, behavior: o?.behavior }); } };
 
 function Dentro(): ReactNode {
-  const { width, height } = useWindowDimensions(), ins = useSafeAreaInsets(), scuro = useColorScheme() === 'dark', pronta = useRef(false), [, rifai] = useReducer((n: number) => n + 1, 0), [calmo, mettiCalmo] = useState(false);
+  const { width, height, fontScale } = useWindowDimensions(), ins = useSafeAreaInsets(), scuro = useColorScheme() === 'dark', pronta = useRef(false), [, rifai] = useReducer((n: number) => n + 1, 0), [calmo, mettiCalmo] = useState(false);
   useEffect(() => { void AccessibilityInfo.isReduceMotionEnabled().then(mettiCalmo); const s = AccessibilityInfo.addEventListener('reduceMotionChanged', mettiCalmo); return () => s.remove(); }, []);
-  cambiaSchermo({ calmo, w: width, h: height, scuro, sicuro: { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right } });
+  cambiaSchermo({ calmo, testo: fontScale || 1, w: width, h: height, scuro, sicuro: { top: ins.top, bottom: ins.bottom, left: ins.left, right: ins.right } });
   if (!pronta.current) { pronta.current = true; avviaProiezione(doc); }
   useEffect(() => {
     let era = ''; const o = new mondo.MutationObserver(() => { const k = doc.body.haClasse('sfondo-fermo') + '|' + doc.body.haClasse('sto-trascinando') + '|' + doc.documentElement.getAttribute('data-mode'); if (k !== era) { era = k; rifai(); } }); o.observe(doc.documentElement, { attributes: true, subtree: true, attributeFilter: ['class', 'data-mode'] });

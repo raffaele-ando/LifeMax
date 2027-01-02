@@ -1,9 +1,10 @@
 /* LE SCENE SU UN ANDROID VERO (o virtuale): guida l'app costruita col telecomando, fotografa e confronta
    posizione e misura di ogni elemento con quelle del sito (misura-sito.ts).
-     node prove/telefono.ts cartella-misure cartella-foto [filtro]     ADB=percorso se serve */
+     node prove/telefono.ts cartella-misure cartella-foto [filtro]     ADB=percorso se serve
+   FORMA=tel-scuro o tab-chiaro: lo schermo e il tema li mette su-android.sh. */
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process';
 import SCENE from '../../prove/comune/scene-occhio.ts';
-const [, , MIS, FOTO, FI = '.'] = process.argv, ADB = process.env.ADB || 'adb', ID = 'world.theproject.lifemax', TOLL = +(process.env.TOLL || 2), F = 'tel-chiaro', filtro = new RegExp(FI), LENTO = +(process.env.LENTO || 1); fs.mkdirSync(FOTO!, { recursive: true });
+const [, , MIS, FOTO, FI = '.'] = process.argv, ADB = process.env.ADB || 'adb', ID = 'world.theproject.lifemax', TOLL = +(process.env.TOLL || 2), F = process.env.FORMA || 'tel-chiaro', filtro = new RegExp(FI), LENTO = +(process.env.LENTO || 1); fs.mkdirSync(FOTO!, { recursive: true });
 const adb = (...a: string[]): Buffer => execFileSync(ADB, a, { maxBuffer: 64e6, timeout: 120000 });
 let coda: { id: number; js: string } | null = null, n = 0, sveglia: ((x: any) => void) | null = null, ultimo = 0;
 const srv = http.createServer((q, r) => { ultimo = Date.now(); if (q.url === '/ordine') { r.end(JSON.stringify(coda || {})); coda = null; return; } let t = ''; q.on('data', (x) => t += x); q.on('end', () => { r.end('{}'); sveglia?.(JSON.parse(t)); }); }).listen(8099, '0.0.0.0');
