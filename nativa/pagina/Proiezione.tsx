@@ -48,7 +48,9 @@ export function aggiorna(): void {
   }
   for (const [e] of doc.soloStile) { if (!e.isConnected || visti.has(e)) continue; const p = e.parentElement ? stileDi(e.parentElement) : null; if (p !== undefined) { e.__s = calcola(e, p); sveglia(e, visti); } } doc.soloStile.clear();
   for (const e of doc.valori) sveglia(e, visti); doc.valori.clear();
-  const f: Elemento[] = []; const cerca = (e: Elemento): void => { const c = stileDi(e); if (!c || c.display === 'none') return; if (c.position === 'fixed') f.push(e); for (const x of e.childNodes) if (x.nodeType === 1) cerca(x as Elemento); }; cerca(doc.body);
+  const f: Elemento[] = []; const cerca = (e: Elemento): void => { const c = stileDi(e); if (!c || c.display === 'none') return; if (c.position === 'fixed') f.push(e); for (const x of e.childNodes) if (x.nodeType === 1) cerca(x as Elemento); };
+  /* il corpo no: quando un pannello ferma lo sfondo diventa «fixed», e si disegnerebbe due volte */
+  for (const x of doc.body.childNodes) if (x.nodeType === 1) cerca(x as Elemento);
   if (f.length !== fissi.length || f.some((x, i) => x !== fissi[i])) { fissi = f; ridisegnaFissi(); }
   for (const e of visti) if (e.__agg) for (const g of e.__agg as Set<() => void>) g();
 }
@@ -95,7 +97,7 @@ function figliDi(e: Elemento, c: Calcolato): ReactNode[] {
   mettiPseudo(c.before, 'before');
   let figli = e.childNodes.filter((n) => visibile(n)); const nelFlusso = figli.filter((n) => n.nodeType === 1 && !fuoriFlusso(stileDi(n as Elemento))) as Elemento[];
   if (flex && nelFlusso.some((x) => stileDi(x).order)) figli = figli.map((n, i) => ({ n, i, k: n.nodeType === 1 ? stileDi(n as Elemento).order || 0 : 0 })).sort((a, b) => a.k - b.k || a.i - b.i).map((x) => x.n);
-  const colonna = /^column/.test(c['flex-direction'] || '');
+  const colonna = /^column/.test(c['flex-direction'] || ''), blocchi = nelFlusso.filter((y) => !inLinea(stileDi(y)));
   for (const n of figli) {
     if (n.nodeType === 3) { fila.push(n); continue; }
     const x = n as Elemento, k = stileDi(x);
@@ -103,10 +105,12 @@ function figliDi(e: Elemento, c: Calcolato): ReactNode[] {
     if (k.display === 'contents') { chiudi(); o.push(...figliDi(x, { ...k, display: c.display, 'flex-direction': c['flex-direction'] } as any)); continue; }
     if (k.position === 'absolute') { const v = h(Vista, { e: x, key: 'e' + x.n, g: c }); if (+k['z-index'] < 0) o.unshift(v); else if (flex) { chiudi(); o.push(v); } else assoluti.push(v); continue; }
     if (!flex && inLinea(k)) { fila.push(n); continue; }
-    chiudi(); o.push(h(Vista, { e: x, key: 'e' + x.n, g: c, colonna, mar: flex ? undefined : margini(e, nelFlusso.filter((y) => !inLinea(stileDi(y))), nelFlusso.filter((y) => !inLinea(stileDi(y))).indexOf(x)) }));
+    chiudi(); o.push(h(Vista, { e: x, key: 'e' + x.n, g: c, colonna, mar: flex ? undefined : margini(e, blocchi, blocchi.indexOf(x), inMezzo(figli, x, -1), inMezzo(figli, x, 1)) }));
   }
   chiudi(); mettiPseudo(c.after, 'after'); return o.concat(assoluti);
 }
+/* fra due blocchi c'è del testo o una scatola in linea? Allora i loro margini non si fondono */
+function inMezzo(l: Nodo[], x: Elemento, verso: 1 | -1): boolean { for (let i = l.indexOf(x) + verso; i >= 0 && i < l.length; i += verso) { const n = l[i]!; if (vuoto(n)) continue; if (n.nodeType === 3) return true; const k = stileDi(n as Elemento); if (fuoriFlusso(k)) continue; return inLinea(k); } return false; }
 /* ::before e ::after */
 function Finto({ c, g }: { c: Calcolato; g: Calcolato }): ReactNode {
   const t = testoDi(c), s: any = dipinto(c, imbottitura(c, posto(c, g, /^column/.test(g['flex-direction'] || ''), null))), m = movimento(c); dentro(c, s);
@@ -148,10 +152,10 @@ function Griglia({ e, c }: { e: Elemento; c: Calcolato }): ReactNode {
   else for (const [p, a, b] of conR) { if (a !== undefined && b !== undefined) continue; if (b !== undefined) { p.r = b; let k = 0; while (!libero(b, k, p.sc, p.sr) && k < T.length) k++; p.c = k; occupa(p); continue; } if (a !== undefined) { let r = a < cc ? cr + 1 : cr; while (!libero(r, a, p.sc, p.sr)) r++; p.r = r; p.c = a; cr = r; cc = a + p.sc; occupa(p); continue; } while (!libero(cr, cc, p.sc, p.sr)) { cc++; if (cc + p.sc > T.length) { cc = 0; cr++; } } p.r = cr; p.c = cc; cc += p.sc; occupa(p); }
   const righe = posti.reduce((m, p) => Math.max(m, p.r + p.sr), 0), ai = c['align-items'], ji = c['justify-items'];
   const cella = (p: typeof posti[0], chiave: string, largaPropria = true): ReactNode => {
-    const t = T.slice(p.c, p.c + p.sc), fr = t.reduce((s, x) => s + x.fr, 0), fisse = t.reduce((s, x) => s + (x.px ?? (x.auto ? auto[T.indexOf(x)] || 0 : 0)), 0) + gx * (p.sc - 1), au = t.length === 1 && t[0]!.auto, K = p.v.k;
-    const s: any = { flexDirection: 'column', position: 'static' }; if (largaPropria) { if (fr) { s.flexGrow = fr; s.flexBasis = fisse; s.flexShrink = 1; s.minWidth = t[0]!.min || 0; } else if (au) { s.flexShrink = 0; if (T.every((x) => !x.fr) && !/start|center|end|space|left|right/.test(c['justify-content'] || '')) s.flexGrow = 1; s.minWidth = Math.max(t[0]!.min || 0, righe > 1 ? auto[p.c] || 0 : 0); } else { s.width = fisse; s.flexShrink = 0; } }
+    const t = T.slice(p.c, p.c + p.sc), fr = t.reduce((s, x) => s + x.fr, 0), fisse = t.reduce((s, x) => s + (x.px ?? (x.auto ? auto[T.indexOf(x)] || 0 : 0)), 0) + gx * (p.sc - 1), au = !fr && t.some((x) => x.auto), K = p.v.k;
+    const s: any = { flexDirection: 'column', position: 'static' }; if (largaPropria) { if (fr) { s.flexGrow = fr; s.flexBasis = fisse; s.flexShrink = 1; s.minWidth = t[0]!.min || 0; } else if (au) { s.flexShrink = 0; if (T.every((x) => !x.fr) && !/start|center|end|space|left|right/.test(c['justify-content'] || '')) s.flexGrow = 1; s.minWidth = t.length > 1 ? fisse : Math.max(t[0]!.min || 0, righe > 1 ? auto[p.c] || 0 : 0); } else { s.width = fisse; s.flexShrink = 0; } }
     const a = K?.['align-self'] && K['align-self'] !== 'auto' ? K['align-self'] : ai, j = K?.['justify-self'] && K['justify-self'] !== 'auto' ? K['justify-self'] : ji; s.alignItems = allinea(j || 'stretch'); if (a && !/^(stretch|normal|baseline)$/.test(a)) s.justifyContent = giustifica(a); const tira = !a || a === 'stretch' || a === 'normal';
-    const misuraAuto = au && righe > 1 ? (ev: any) => { const w = ev.nativeEvent.layout.width; visti.current[p.r + ',' + p.c] = w; if (w > (auto[p.c] || 0) + .5) mettiAuto((o) => ({ ...o, [p.c]: Math.max(o[p.c] || 0, w) })); } : undefined;
+    const misuraAuto = au && t.length === 1 && righe > 1 ? (ev: any) => { const w = ev.nativeEvent.layout.width; visti.current[p.r + ',' + p.c] = w; if (w > (auto[p.c] || 0) + .5) mettiAuto((o) => ({ ...o, [p.c]: Math.max(o[p.c] || 0, w) })); } : undefined;
     return h(View, { key: chiave, style: s, onLayout: misuraAuto } as any, p.v.e ? h(Vista, { e: p.v.e, g: c, key: 'e' + p.v.e.n, cella: tira ? 'tira' : 'sta' }) : Riga({ l: p.v.n, c, chiave: 't' }));
   };
   const riga = (l: typeof posti, r: number, da: number, a: number): ReactNode => { const o: ReactNode[] = []; let k = da; for (const p of l.slice().sort((x, y) => x.c - y.c)) { while (k < p.c) { o.push(vuota(k)); k++; } o.push(cella(p, 'c' + (p.v.e ? p.v.e.n : p.c))); k = p.c + p.sc; } while (k < a) { o.push(vuota(k)); k++; } return h(View, { key: 'r' + r, style: { flexDirection: 'row', columnGap: gx, alignItems: 'stretch', position: 'static', justifyContent: T.some((x) => x.fr) ? 'flex-start' : giustifica(c['justify-content'] || 'normal'), flexGrow: c.height || c['min-height'] || righe === 1 ? 1 : 0 } }, ...o); };
@@ -181,16 +185,20 @@ const misuraSvg = (e: Elemento, c: Calcolato): any => { const n = (k: 'width' | 
 
 /* ------------------------------------------------------------- i campi */
 let apriScelta: (e: Elemento) => void = () => { /* la mette la radice */ }; export function mettiScelta(f: typeof apriScelta): void { apriScelta = f; }
+/* il campo nativo di ogni elemento: il fuoco va a lui, non alla scatola che lo contiene */
+export const CAMPI = new WeakMap<Elemento, any>();
 const DATA = /^(date|time|datetime-local|month|week)$/;
 const PROTO = Object.getOwnPropertyDescriptor(Campo.prototype, 'value')!;
 /* scrive come chi usa il campo, non come il codice: React se ne accorge da qui */
 export function scriviCampo(e: Elemento, v: string): void { PROTO.set!.call(e, v); (e as Campo).oggetto = true; e.dispatchEvent(new Evento('input', { bubbles: true, inputType: 'insertText', data: v })); }
 const TASTI: Record<string, string> = { numeric: 'number-pad', decimal: 'decimal-pad', email: 'email-address', url: 'url', tel: 'phone-pad', search: 'default' };
 function CampoVivo({ e, c, s }: { e: Campo; c: Calcolato; s: any }): ReactNode {
+  /* il fuoco può essere arrivato prima della vista */
+  const vivo = useRef<any>(null); useEffect(() => { if (doc.activeElement === e) { const v = vivo.current; const t = setTimeout(() => { if (doc.activeElement === e && v && !v.isFocused?.()) v.focus(); }, 60); return () => clearTimeout(t); } return undefined; }, [e]);
   const area = e.localName === 'textarea', t = e.type, righe = +(e.getAttribute('rows') || 2), ts = stileTesto(c); if (!area) { if (s.height === undefined) s = { ...s, height: Math.max(s.minHeight || 0, altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0) + (s.borderTopWidth || 0) + (s.borderBottomWidth || 0)) }; delete ts.lineHeight; } const libera = c['field-sizing'] === 'content';
   const cresce = area && (libera || e.style.dati.height !== undefined), { height: _h, ...sc } = s; if (cresce) s = sc;
   const campo = (stile: any): ReactNode => h(TextInput, {
-    ref: cresce ? undefined : rif(e), style: cresce ? stile : [s, ts, area ? { textAlignVertical: 'top', minHeight: Math.max(s.minHeight || 0, (libera ? 1 : righe) * altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0)) } : { textAlignVertical: 'center' }], value: e.value, multiline: area, placeholder: e.placeholder, placeholderTextColor: c.placeholder || c.color, editable: !e.disabled && !e.readOnly, secureTextEntry: t === 'password',
+    ref: (v: any) => { vivo.current = v; if (v) CAMPI.set(e, v); return cresce || !v ? undefined : rif(e)(v); }, style: cresce ? stile : [s, ts, area ? { textAlignVertical: 'top', minHeight: Math.max(s.minHeight || 0, (libera ? 1 : righe) * altezzaRiga(c) + (s.paddingTop || 0) + (s.paddingBottom || 0)) } : { textAlignVertical: 'center', paddingTop: s.paddingTop || 0, paddingBottom: s.paddingBottom || 0, paddingLeft: s.paddingLeft || 0, paddingRight: s.paddingRight || 0 }], value: e.value, multiline: area, placeholder: e.placeholder, placeholderTextColor: c.placeholder || c.color, editable: !e.disabled && !e.readOnly, secureTextEntry: t === 'password',
     keyboardType: TASTI[e.getAttribute('inputmode') || ''] || (t === 'number' ? 'numeric' : TASTI[t] || 'default'), returnKeyType: ({ done: 'done', enter: 'default', go: 'go', next: 'next', search: 'search', send: 'send' } as any)[e.getAttribute('enterkeyhint') || (area ? 'enter' : 'done')], autoCapitalize: t === 'url' || t === 'email' ? 'none' : 'sentences', autoCorrect: t !== 'url' && t !== 'email', maxLength: e.hasAttribute('maxlength') ? +e.getAttribute('maxlength')! : undefined,
     submitBehavior: area ? 'newline' : 'submit', underlineColorAndroid: 'transparent', accessibilityLabel: nome(e), onChangeText: (v: string) => scriviCampo(e, v), onFocus: () => doc.mettiFuoco(e), onBlur: () => doc.togliFuoco(e), onSelectionChange: (x: any) => { e.selectionStart = x.nativeEvent.selection.start; e.selectionEnd = x.nativeEvent.selection.end; },
     onSubmitEditing: () => { const k = new Evento('keydown', { bubbles: true, cancelable: true, key: 'Enter', code: 'Enter', keyCode: 13 }); if (!e.dispatchEvent(k)) return; if (e.form) e.form.requestSubmit(); else if (e.oggetto) { e.oggetto = false; e.dispatchEvent(new Evento('change', { bubbles: true })); } }

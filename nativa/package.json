@@ -5,12 +5,14 @@
   "main": "index.ts",
   "description": "LifeMax per Android: React Native ed Expo. Schermate, testi, stile e dati sono quelli di ../src, tradotti in componenti nativi da traduttore/.",
   "scripts": {
-    "android": "expo run:android",
-    "web": "expo start --web",
-    "tipi": "tsc --noEmit"
+    "tipi": "tsc --noEmit",
+    "foglio": "node strumenti/scheletro.mjs && node strumenti/foglio.mjs",
+    "prove": "node strumenti/foglio.mjs --controlla"
   },
   "dependencies": {
     "@react-native-community/datetimepicker": "9.2.1",
+    "@react-native-community/netinfo": "12.0.1",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "expo": "~58.1.5",
     "expo-audio": "~58.0.12",
     "expo-blur": "~58.0.7",
@@ -26,6 +28,7 @@
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
+    "firebase": "^12.16.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-dom-pagina": "npm:react-dom@19.3.0",

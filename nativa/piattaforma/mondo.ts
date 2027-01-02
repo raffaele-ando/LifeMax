@@ -7,10 +7,15 @@ import { ambito, scordaMedia, schermo, vale } from '../pagina/stile';
 import { colore, conto, sciogli } from '../pagina/valori';
 import { scorrimento } from '../pagina/Proiezione';
 import { memoria } from './memoria';
+import { BASE } from './base';
+import { condividi, lascia, tieni } from './file';
+import { avviaNotifiche } from './notifiche';
+import { chiedi } from './rete';
+import { Suono } from './suoni';
 
 const doc = new Documento(), W = mondo;
 /* ------------------------------------------------------------ l'indirizzo */
-const BASE = 'https://lifemax.theproject.world/'; let pezzo = '#/oggi';
+let pezzo = '#/oggi';
 const vaiA = (h: string, rimpiazza?: boolean): void => { const n = h && h[0] !== '#' ? '#' + h : h; if (n === pezzo) return; const da = BASE + pezzo; pezzo = n; if (!rimpiazza) storia.push(n); else storia[storia.length - 1] = n; setTimeout(() => W.dispatchEvent(new Evento('hashchange', { oldURL: da, newURL: BASE + n })), 0); };
 export const storia: string[] = ['#/oggi'];
 export function indietro(): boolean { if (storia.length < 2) return false; storia.pop(); const h = storia[storia.length - 1]!; const da = pezzo; pezzo = h; W.dispatchEvent(new Evento('hashchange', { oldURL: BASE + da, newURL: BASE + h })); return true; }
@@ -50,8 +55,11 @@ Object.assign(W, {
   getComputedStyle: (e: Elemento) => { const c = e.__s || {}; const v = (k: string): string => { const x = k.startsWith('--') ? (c.vars ? valoreDi(c, k) : '') : c[k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())]; return x === undefined || (x && typeof x === 'object') ? '' : typeof x === 'number' && !/opacity|weight|index|grow|shrink|order|line-height/.test(k) ? x + 'px' : String(x); }; return new Proxy({}, { get: (_o, k: string) => k === 'getPropertyValue' ? v : v(k) }); },
   open: (u: string) => { void Linking.openURL(u); return null; }, alert: () => { /* niente */ }, confirm: () => true, importa: async (u: string) => { const { moduli } = await import('./moduli'); return moduli(u); }
 });
+W.fetch = chiedi; W.AudioContext = Platform.OS === 'web' ? undefined : Suono; W.navigator.share = condividi;
+W.URL = class extends (globalThis as any).URL { static createObjectURL(b: any): string { return tieni(b); } static revokeObjectURL(u: string): void { lascia(u); } };
 W.visualViewport = undefined; doc.defaultView = W; (globalThis as any).__pagina = W;
-/* nelle prove l'ora la dice la prova (telefono.ts): qui dentro è la data di tutti */
-if (process.env.EXPO_PUBLIC_PROVE) { const q = memoria.getItem('prova.ora'); if (q) { const D = Date, da = new D(q).getTime(), base = D.now(); class F extends D { constructor(...a: any[]) { if (!a.length) super(da + (D.now() - base)); else super(...(a as [any])); } static now(): number { return da + (D.now() - base); } } (globalThis as any).Date = F; } }
+/* nelle prove l'ora la dice la prova (telefono.ts): `prova.ora` all'avvio, `__ora` dopo */
+if (process.env.EXPO_PUBLIC_PROVE) { const D = Date; let scarto = 0; (globalThis as any).__ora = (q: string): void => { scarto = new D(q).getTime() - D.now(); }; class F extends D { constructor(...a: any[]) { if (!a.length) super(D.now() + scarto); else super(...(a as [any])); } static now(): number { return D.now() + scarto; } } (globalThis as any).Date = F; (globalThis as any).__ora(memoria.getItem('prova.ora') || '2026-08-18T10:30:00+02:00'); }
 W.innerText = ''; scriviMarcatura(doc.body, SCHELETRO); doc.documentElement.setAttribute('lang', 'it');
+avviaNotifiche();
 void riquadro; export { doc };

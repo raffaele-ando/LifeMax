@@ -9,14 +9,14 @@ let coda: { id: number; js: string } | null = null, n = 0, sveglia: ((x: any) =>
 const srv = http.createServer((q, r) => { ultimo = Date.now(); if (q.url === '/ordine') { r.end(JSON.stringify(coda || {})); coda = null; return; } let t = ''; q.on('data', (x) => t += x); q.on('end', () => { r.end('{}'); sveglia?.(JSON.parse(t)); }); }).listen(8099, '0.0.0.0');
 const ordina = (js: string, ms = 60000): Promise<any> => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('nessuna risposta: ' + js.slice(0, 60))), ms * LENTO); sveglia = (x) => { clearTimeout(t); if (x.errore) no(new Error(x.errore)); else ok(x.esito); }; coda = { id: ++n, js: js.trim().replace(/;+$/, '') }; });
 const fermo = (ms: number): Promise<void> => new Promise((f) => setTimeout(f, ms * LENTO));
-const riavvia = async (): Promise<void> => { adb('shell', 'am', 'force-stop', ID); adb('shell', 'monkey', '-p', ID, '-c', 'android.intent.category.LAUNCHER', '1'); for (let i = 0; i < 90; i++) { try { if (await ordina('!!(window.LM&&document.body)', 2500)) return; } catch { /* ancora no */ } } throw new Error('l’app non parte'); };
+const riavvia = async (): Promise<void> => { adb('shell', 'am', 'force-stop', ID); adb('shell', 'am', 'start', '-n', ID + '/.MainActivity'); for (let i = 0; i < 90; i++) { try { if (await ordina('!!(window.LM&&document.body)', 2500)) return; } catch { /* ancora no */ } } throw new Error('l’app non parte'); };
 const scene = SCENE.filter((s: any) => filtro.test(s.n) && !s.url && fs.existsSync(path.join(MIS!, s.n + '__' + F + '.json'))), G = new Map<string, any>(); let T = 0, O = 0; const male: string[] = [];
+await riavvia(); console.log('avviata');
 for (const s of scene as any[]) {
   try {
-    const giorno = (s.ora || '2026-08-18T10:30:00'); await riavvia();
-    /* l'ora della scena la mette la pagina: un orologio che parte da lì */
-    await ordina(`(()=>{localStorage.clear();localStorage.setItem('prova.ora','${giorno}+02:00');})()`); await riavvia();
-    if (!s.nuovo) { await ordina(`(()=>{LM.seedDemo();const st=LM.load();st.demoChiusa=${!s.banda};if(!${!!s.apertura}){['notte','giorno','checkin'].forEach((q)=>LM.segnaChiesto(LM.todayKey(),q));}LM.save();})()`); if (s.prima && s.prima !== '0') await ordina(s.prima); await riavvia(); await ordina(`location.hash='#/${s.h}'`); }
+    /* un avvio solo: ogni scena chiude quello che è aperto, azzera i dati e li riempie */
+    await ordina(`(()=>{globalThis.__ora('${s.ora || '2026-08-18T10:30:00'}+02:00');for(let i=0;i<4;i++)document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));const t=LM.load().timer;if(t)LM.load().timer=null;localStorage.clear();LM.reset();location.hash='#/scienza';})()`);
+    if (!s.nuovo) { await ordina(`(()=>{LM.seedDemo();const st=LM.load();st.onboarded=true;st.demoChiusa=${!s.banda};if(!${!!s.apertura}){['notte','giorno','checkin'].forEach((q)=>LM.segnaChiesto(LM.todayKey(),q));}LM.save();})()`); if (s.prima && s.prima !== '0') await ordina(s.prima); await fermo(500); await ordina(`(()=>{location.hash='#/${s.h}';window.dispatchEvent(new Event('hashchange'));})()`); } else await ordina(`window.dispatchEvent(new Event('hashchange'))`);
     await fermo(900); for (const x of s.passi || []) { await ordina(x); await fermo(s.attesa || 700); } await fermo(600);
     fs.writeFileSync(path.join(FOTO!, s.n + '.png'), adb('exec-out', 'screencap', '-p')); const mio = await ordina('ALBERO'), suo = JSON.parse(fs.readFileSync(path.join(MIS!, s.n + '__' + F + '.json'), 'utf8')).albero; fs.writeFileSync(path.join(FOTO!, s.n + '.json'), JSON.stringify(mio)); let a = 0, b = 0;
     const vale = (x: any): boolean => x.r[2] * x.r[3] > 0 && !/^(html|body|path|circle|rect|line|g|text|defs|stop|linearGradient|option|br|clipPath|ellipse|tspan)$/.test(x.t) && x.c[0] !== 'inline';

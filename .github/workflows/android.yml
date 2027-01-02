@@ -1,6 +1,7 @@
 # L'APP ANDROID. A ogni cambiamento costruisce l'APK. Se la versione scritta in nativa/app.json
 # non ha ancora una sua Release, la pubblica: per farne uscire una nuova si alza quel numero.
-# Con i segreti della firma usa la chiave vera; senza, quella provvisoria.
+# Pubblica solo se c'è la chiave vera fra i segreti: un APK firmato con un'altra chiave non si
+# potrebbe installare sopra a quello che hai già.
 name: App Android
 on:
   push:
@@ -43,6 +44,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: LifeMax-apk, path: '${{ runner.temp }}/LifeMax.apk', retention-days: 14 }
       - name: Pubblica, se la versione è nuova
+        if: env.LIFEMAX_CHIAVE != ''
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=$(node -p "require('./nativa/app.json').expo.version"); T="android-v$V"

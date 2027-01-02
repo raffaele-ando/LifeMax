@@ -303,7 +303,7 @@ export function scriviMarcatura(dove: Elemento, t: string): void {
 
 /* --------------------------------------------------------------- documento */
 export class Documento extends Nodo {
-  documentElement!: Elemento; head!: Elemento; body!: Elemento; activeElement: Elemento | null = null; readyState = 'complete'; hidden = false; visibilityState = 'visible'; title = ''; cookie = ''; referrer = ''; compatMode = 'CSS1Compat'; cattura: Elemento | null = null; defaultView: any; fonts = { ready: Promise.resolve() };
+  documentElement!: Elemento; head!: Elemento; body!: Elemento; oninput = null; activeElement: Elemento | null = null; readyState = 'complete'; hidden = false; visibilityState = 'visible'; title = ''; cookie = ''; referrer = ''; compatMode = 'CSS1Compat'; cattura: Elemento | null = null; defaultView: any; fonts = { ready: Promise.resolve() };
   /* quello che è cambiato dall'ultimo disegno: lo svuota chi disegna */
   sporchi = new Set<Elemento>(); soloStile = new Map<Elemento, Set<string>>(); valori = new Set<Elemento>(); tutto = false; cambiato: () => void = () => { /* lo mette la proiezione */ };
   osservatori = new Set<Osservatore>();
@@ -312,6 +312,7 @@ export class Documento extends Nodo {
   scorri: (e: Elemento, x: number, y: number, dolce?: boolean) => void = (e, x, y) => { e.scrollLeft_ = x; e.scrollTop_ = y; };
   portaInVista: (e: Elemento, o?: any) => void = () => { /* idem */ };
   apriSelettore: (e: Elemento) => void = () => { /* idem */ };
+  salva: (u: string, nome: string) => void = () => { /* idem */ };
   fuocoNativo: (e: Elemento, si: boolean) => void = () => { /* idem */ };
   anima: (e: Elemento, f: any, o: any) => any = (_e, _f, o) => { const a: any = { onfinish: null, cancel() { /* niente */ }, finish() { /* niente */ }, finished: Promise.resolve() }; setTimeout(() => { if (a.onfinish) a.onfinish(); }, (typeof o === 'number' ? o : o?.duration) || 0); return a; };
   constructor() {
@@ -367,7 +368,7 @@ export class Documento extends Nodo {
   /* quello che il browser fa da sé dopo un clic a cui nessuno ha detto di no */
   dopoClic(t: Elemento): void {
     const c = t.closest('a, button, label, summary, input') as any; if (!c) return;
-    if (c.localName === 'a') { const h = c.getAttribute('href') || ''; if (h.startsWith('#')) mondo.location.hash = h; else if (h) mondo.open(h); }
+    if (c.localName === 'a') { const h = c.getAttribute('href') || ''; if (c.download && /^tenuto:/.test(h)) { this.salva(h, c.download); return; } if (h.startsWith('#')) mondo.location.hash = h; else if (h) mondo.open(h); }
     else if (c.localName === 'button') { if (c.type === 'submit' && c.form && !c.disabled) c.form.requestSubmit(); }
     else if (c.localName === 'summary') { const d = c.parentElement as Apribile; d.open = !d.open; }
     else if (c.localName === 'label') { if (t.closest('input, select, textarea, button')) return; const x = c.htmlFor ? this.getElementById(c.htmlFor) : c.querySelector('input, select, textarea'); if (x) { x.click(); if (x.localName !== 'input' || !/checkbox|radio|file/.test(x.type)) x.focus(); } }

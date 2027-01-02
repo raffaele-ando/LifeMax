@@ -13,7 +13,7 @@ const albero = (): any => { const W = (globalThis as any).__pagina, giu = (e: an
 const srv = await servi(0, PACCO), b = await lancia(), coda = SCENE.filter((s: any) => filtro.test(s.n) && !s.url && fs.existsSync(path.join(MIS!, s.n + '__' + F + '.json'))), esiti: any[] = [], male: string[] = [];
 await Promise.all([0, 1, 2, 3].map(async () => { for (let s: any; (s = coda.shift());) {
   const c = await b.newContext({ locale: 'it-IT', timezoneId: 'Europe/Rome', serviceWorkers: 'block', reducedMotion: 'reduce', ...FORME[F] }), p = await c.newPage(), err: string[] = []; p.setDefaultTimeout(8000); p.on('pageerror', (e: any) => err.push(String(e).slice(0, 160)));
-  const fai = (t: string) => p.evaluate(`(${DENTRO})(${JSON.stringify(t.trim().replace(/;+$/, ''))})`), URL = 'http://localhost:' + (srv.address() as any).port + '/index.html', pronta = () => p.waitForFunction(() => (globalThis as any).__pagina?.LM);
+  const fai = (t: string) => p.evaluate(`(${DENTRO})(${JSON.stringify(t.trim().replace(/[;\\s]+$/, ''))})`), URL = 'http://localhost:' + (srv.address() as any).port + '/index.html', pronta = () => p.waitForFunction(() => (globalThis as any).__pagina?.LM);
   try {
     await p.clock.install({ time: new Date((s.ora || '2026-08-18T10:30:00') + '+02:00') }); await p.goto(URL); await pronta();
     if (!s.nuovo) {

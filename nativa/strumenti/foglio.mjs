@@ -39,6 +39,7 @@ function giu(n, media) {
 }
 giu(postcss.parse(BASE), ''); for (const r of REGOLE) r[1] = 'base';
 for (const f of ordine) giu(postcss.parse(fs.readFileSync(path.join(SRC, f), 'utf8')), '');
+giu(postcss.parse(fs.readFileSync(path.join(QUI, '../stile-app.css'), 'utf8')), '');
 const testo = '/* Generato da strumenti/foglio.mjs: non si tocca a mano. */\n/* eslint-disable */\nexport type Dich = [string, string, number];\nexport const REGOLE: [string, string, Dich[]][] = [\n' + REGOLE.map((r) => JSON.stringify(r)).join(',\n') + '\n] as any;\nexport const FRAMES: Record<string, Record<string, Record<string, string>>> = ' + JSON.stringify(FRAMES) + ';\n';
 const dove = path.join(QUI, '../pagina/foglio-generato.ts');
 if (process.argv.includes('--controlla')) { const ok = fs.readFileSync(dove, 'utf8') === testo; console.log(ok ? 'il foglio è quello del sito' : 'IL FOGLIO È VECCHIO: npm run foglio'); process.exit(ok ? 0 : 1); }

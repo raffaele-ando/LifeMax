@@ -1,0 +1,3 @@
+/* QUELLO CHE NELL'APP NON SERVE (DIFFERENZE.md). Tutto il resto dello stile è quello del sito. */
+details:has(#prom-server) { display: none }
+.menu-voce[data-vai="lab"], [href="#/lab"] { display: none }

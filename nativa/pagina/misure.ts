@@ -2,6 +2,8 @@
    il blocco, il margine che si fonde, l'elemento che non si stringe sotto al suo contenuto. */
 import type { Elemento, Nodo } from './nodi';
 import type { Calcolato } from './stile';
+import { Platform } from 'react-native';
+import { CARATTERI, LARGHEZZE } from './larghezze-generate';
 import { schermo } from './stile';
 import { pezzi } from './valori';
 
@@ -77,7 +79,11 @@ export function posto(c: Calcolato, g: Calcolato | null, colonna: boolean, e: El
   if (fuori) return s;
   if (pf) {
     if (c['flex-grow']) s.flexGrow = c['flex-grow']; const b = c['flex-basis']; if (b !== undefined && b !== 'auto' && !/content$/.test(b) && !(colonna && typeof g!.height !== 'number' && typeof g!.height !== 'string' && (b === '0%' || b === 0))) s.flexBasis = b === '0%' ? 0 : sciolta(b);
-    const sh = c['flex-shrink'] ?? 1; s.flexShrink = sh && !(c['min-width'] === 0) && !colonna && e && duro(e) ? 0 : sh; if (colonna && c['overflow-y'] !== 'auto' && c['overflow-y'] !== 'scroll' && c['min-height'] !== 0 && c['overflow-y'] !== 'hidden') s.flexShrink = 0;
+    const sh = c['flex-shrink'] ?? 1, nasconde = /hidden|auto|scroll|clip/.test((c['overflow-x'] || '') + (c['overflow-y'] || '')); s.flexShrink = sh;
+    if (!colonna && e && s.minWidth === undefined && !nasconde && (sh || s.flexBasis === 0)) { const q = minimo(e) - num(c['margin-left']) - num(c['margin-right']); if (q > 0) s.minWidth = Math.ceil(typeof s.width === 'number' ? Math.min(q, s.width) : q); }
+    if (colonna && !nasconde && c['min-height'] !== 0) s.flexShrink = 0;
+    /* in una colonna alta quanto il suo contenuto non c'è spazio da riempire: Yoga arriverebbe al tetto */
+    if (colonna && s.flexGrow && g!['max-height'] !== undefined && g!['max-height'] !== 'none' && (g!.height === undefined || g!.height === 'auto') && !num(g!['min-height'])) s.flexGrow = 0;
     const a = c['align-self']; if (a && a !== 'auto' && a !== 'normal') s.alignSelf = allinea(a);
   } else if (g && !eGriglia(g)) {
     /* un blocco centrato coi margini automatici riempie fino al suo massimo */
@@ -96,13 +102,28 @@ export function dentro(c: Calcolato, s: any = {}): any {
   }
   if (/^(hidden|clip)$/.test(c['overflow-x'] || '') || /^(hidden|clip)$/.test(c['overflow-y'] || '')) s.overflow = 'hidden'; return s;
 }
-/* NON SI STRINGE: nel browser un elemento non scende sotto alla sua parola più lunga, Yoga sì */
-export function duro(e: Elemento): boolean {
-  const c = stileDi(e); if (!c || c.display === 'none') return true; if (e.namespaceURI.endsWith('svg') || e.localName === 'img') return true;
-  if (typeof c.width === 'number' || e.localName === 'input' || e.localName === 'textarea') return typeof c.width === 'number'; if (/hidden|auto|scroll|clip/.test(c['overflow-x'] || '')) return false;
-  const nw = c['white-space'] === 'nowrap'; let testi = 0;
-  for (const n of e.childNodes) { if (n.nodeType === 3) { const t = (n.nodeValue || '').trim(); if (!t) continue; testi++; if (!nw && /\s/.test(t)) return false; } else if (n.nodeType === 1) { const k = stileDi(n as Elemento); if (k && fuoriFlusso(k)) continue; if (k && k['min-width'] === 0) return false; if (!duro(n as Elemento)) return false; if (k && inLinea(k) && k.display === 'inline' && (n as Elemento).textContent.trim()) testi++; } }
-  return nw || eFlex(c) ? !(eFlex(c) && /^wrap/.test(c['flex-wrap'] || '')) : testi < 2;
+/* NON SCENDE SOTTO AL SUO CONTENUTO. Nel browser un elemento in una riga non diventa più stretto
+   della sua parola più lunga (min-content); Yoga lo stringe e spezza la parola. Qui si calcola
+   quella misura, con le larghezze vere dei caratteri. */
+const POSTO = new Map([...CARATTERI].map((c, i) => [c, i]));
+export function larga(t: string, c: Calcolato): number {
+  const w = LARGHEZZE[+PESI(c['font-weight']) >= 800 ? 800 : +PESI(c['font-weight']) >= 700 ? 700 : +PESI(c['font-weight']) >= 600 ? 600 : 400]!, tab = /tabular/.test(c['font-variant-numeric'] || ''); let n = 0;
+  for (const k of c['text-transform'] === 'uppercase' ? t.toUpperCase() : t) { const i = POSTO.get(k); n += i === undefined ? 560 : tab && k >= '0' && k <= '9' ? w[16]! : w[i]!; }
+  return n / 1000 * c.em * LARGO + num(c['letter-spacing']) * t.length;
+}
+/* nel browser delle prove il carattere è un altro, un poco più largo */
+const LARGO = Platform.OS === 'web' ? 1.02 : 1;
+const lati = (c: Calcolato): number => ['padding-left', 'padding-right'].reduce((t, k) => t + num(c[k]), 0) + ['left', 'right'].reduce((t, l) => t + (c['border-' + l + '-style'] && c['border-' + l + '-style'] !== 'none' ? num(c['border-' + l + '-width']) : 0), 0);
+export function minimo(e: Elemento): number {
+  const c = stileDi(e); if (!c || c.display === 'none') return 0; const m = num(c['margin-left']) + num(c['margin-right']), tetto = typeof c['max-width'] === 'number' ? c['max-width'] : Infinity;
+  if (typeof c.width === 'number') return Math.min(tetto, c.width) + m; if (e.localName === 'svg') return (num(c.width) || parseFloat(e.attr.get('width') || '') || 0) + m; if (e.localName === 'select' || e.localName === 'input' || e.localName === 'textarea') return num(c['min-width']) + m;
+  const nw = c['white-space'] === 'nowrap', riga = (eFlex(c) && !/^column/.test(c['flex-direction'] || '') && !/^wrap/.test(c['flex-wrap'] || '')), spezza = /anywhere|break-all/.test((c['overflow-wrap'] || '') + (c['word-break'] || '')); let somma = 0, max = 0, n = 0, testo = 0;
+  for (const f of e.childNodes) {
+    if (f.nodeType === 3) { const t = (f.nodeValue || '').replace(/\s+/g, ' '); if (!t.trim()) { if (nw) testo += larga(' ', c); continue; } const w = nw ? larga(t, c) : spezza ? 0 : Math.max(...t.trim().split(/[\s\u2013\u2014-]/).map((x) => larga(x, c))); if (riga) { somma += nw ? larga(t.trim(), c) : w; n++; } else if (nw) testo += w; else max = Math.max(max, w); continue; }
+    if (f.nodeType !== 1) continue; const k = stileDi(f as Elemento); if (!k || k.display === 'none' || fuoriFlusso(k)) continue;
+    const w = /^(hidden|auto|scroll|clip)$/.test(k['overflow-x'] || '') && riga ? 0 : minimo(f as Elemento); if (riga) { somma += typeof k['min-width'] === 'number' && !(typeof k.width === 'number') ? Math.max(k['min-width'], k['min-width'] === 0 ? 0 : w) : w; n++; } else if (nw && inLinea(k)) testo += w; else max = Math.max(max, w);
+  }
+  const corpo = riga ? somma + Math.max(0, n - 1) * num(c['column-gap']) : Math.max(max, testo); return Math.min(tetto, Math.max(num(c['min-width']), corpo + lati(c))) + m;
 }
 /* I MARGINI CHE SI FONDONO: fra due blocchi vicini vale il più grande, e quello del primo figlio
    passa al padre se in mezzo non c'è né spazio né bordo. */
@@ -115,10 +136,10 @@ function estremo(e: Elemento, l: 'top' | 'bottom'): Elemento | null {
 const fondi = (a: number, b: number): number => a >= 0 && b >= 0 ? Math.max(a, b) : a < 0 && b < 0 ? Math.min(a, b) : a + b;
 export function margine(e: Elemento, l: 'top' | 'bottom'): number { const c = stileDi(e), m = num(c['margin-' + l]); if (!attraversa(c, l)) return m; const f = estremo(e, l); return f ? fondi(m, margine(f, l)) : m; }
 /* i margini da dare davvero a un figlio, in un padre che impila a blocchi */
-export function margini(padre: Elemento, figli: Elemento[], i: number): { marginTop?: number; marginBottom?: number } | undefined {
+export function margini(padre: Elemento, figli: Elemento[], i: number, prima = false, dopo = false): { marginTop?: number; marginBottom?: number } | undefined {
   if (i < 0) return undefined; const e = figli[i]!, p = stileDi(padre), o: any = {};
-  const su = i > 0 ? fondi(margine(figli[i - 1]!, 'bottom'), margine(e, 'top')) : attraversa(p, 'top') && estremo(padre, 'top') === e && padre.localName !== 'body' && !nonFonde(padre) ? 0 : margine(e, 'top');
-  const giu = i < figli.length - 1 ? 0 : attraversa(p, 'bottom') && estremo(padre, 'bottom') === e && !nonFonde(padre) ? 0 : margine(e, 'bottom');
+  const su = prima ? margine(e, 'top') : i > 0 ? fondi(margine(figli[i - 1]!, 'bottom'), margine(e, 'top')) : attraversa(p, 'top') && estremo(padre, 'top') === e && padre.localName !== 'body' && !nonFonde(padre) ? 0 : margine(e, 'top');
+  const giu = dopo ? margine(e, 'bottom') : i < figli.length - 1 ? 0 : attraversa(p, 'bottom') && estremo(padre, 'bottom') === e && !nonFonde(padre) ? 0 : margine(e, 'bottom');
   if (su) o.marginTop = su; else o.marginTop = 0; o.marginBottom = giu || 0; return o;
 }
 /* dentro a un flex o a una griglia il margine del primo figlio resta dentro */
