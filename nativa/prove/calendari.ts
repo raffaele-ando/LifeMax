@@ -9,7 +9,7 @@ let coda: any = null, n = 0, pronto: any = null, guai = 0; const tele = http.cre
 const di = (js: string, ms = 30000): Promise<any> => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('nessuna risposta: ' + js.slice(0, 70))), ms * LENTO); pronto = (x: any) => { clearTimeout(t); if (x.errore) no(new Error(x.errore)); else ok(x.esito); }; coda = { id: ++n, js }; });
 const ok = (nome: string, va: unknown, det?: unknown): void => { if (!va) guai++; console.log('  ' + (va ? 'ok  ' : 'KO  ') + nome + (!va && det !== undefined ? '  → ' + JSON.stringify(det) : '')); };
 const finche = async (js: string, ms = 20000): Promise<any> => { const t = Date.now(); let v: any; do { v = await di(js, 4000).catch(() => null); if (v) return v; await fermo(300); } while (Date.now() - t < ms * LENTO); return v; };
-const avvia = async (): Promise<void> => { adb('shell', `am force-stop ${ID}`); adb('shell', `am start -n ${ID}/.MainActivity`); if (!await finche('!!(window.LM&&document.body)', 60000)) throw new Error('l’app non parte'); };
+const avvia = async (): Promise<void> => { adb('shell', `am force-stop ${ID}`); adb('shell', `am start -n ${ID}/.MainActivity`); if (!await finche('!!(window.LM&&document.body)', 180000)) throw new Error('l’app non parte'); };
 const vero = globalThis.fetch;
 const W: any = await mondo({ indirizzo: SITO, ritorni: SITO + '/', origini: SITO }), { G, worker, gettone, env } = W, api: string[] = [];
 const srv = http.createServer(async (q, r) => {

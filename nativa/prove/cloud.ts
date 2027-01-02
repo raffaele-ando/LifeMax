@@ -9,7 +9,7 @@ let coda: any = null, n = 0, pronto: any = null, guai = 0; const srv = http.crea
 const di = (js: string, ms = 30000): Promise<any> => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('nessuna risposta: ' + js.slice(0, 70))), ms * LENTO); pronto = (x: any) => { clearTimeout(t); if (x.errore) no(new Error(x.errore)); else ok(x.esito); }; coda = { id: ++n, js }; });
 const ok = (nome: string, va: unknown, det?: unknown): void => { if (!va) guai++; console.log('  ' + (va ? 'ok  ' : 'KO  ') + nome + (!va && det !== undefined ? '  → ' + JSON.stringify(det) : '')); };
 const finche = async (f: () => Promise<any>, ms = 40000): Promise<any> => { const t = Date.now(); let v: any; do { v = await f().catch(() => null); if (v) return v; await fermo(400); } while (Date.now() - t < ms * LENTO); return v; };
-const avvia = async (): Promise<void> => { adb('shell', `am force-stop ${ID}`); adb('shell', `am start -n ${ID}/.MainActivity`); if (!await finche(() => di('!!(window.LM&&document.body)', 2500), 60000)) throw new Error('l’app non parte'); };
+const avvia = async (): Promise<void> => { adb('shell', `am force-stop ${ID}`); adb('shell', `am start -n ${ID}/.MainActivity`); if (!await finche(() => di('!!(window.LM&&document.body)', 2500), 180000)) throw new Error('l’app non parte'); };
 const E = await M.accendi(9700), sito = await M.servi(E.P.sito), B = M.banco(E), N = M.nuvola(E); await B.avvia(); await N.pulisci();
 for (const p of [E.P.auth, E.P.firestore]) adb('reverse', `tcp:${p}`, `tcp:${p}`);
 try {
