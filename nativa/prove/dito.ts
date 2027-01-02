@@ -41,6 +41,11 @@ const PROVE: [string, () => Promise<void>][] = [
     console.log('  blocchi oltre 50 ms (quando+quanto): ' + giri.join(', ')); ok('nessun cambio di pagina blocca il telefono per più di mezzo secondo di fila', peggio < 500 * LENTO, peggio); }],
   ['calmo', async () => { const q = `window.matchMedia('(prefers-reduced-motion: reduce)').matches`, d = (v: number): void => { for (const k of ['window_animation_scale', 'transition_animation_scale', 'animator_duration_scale']) sh(`settings put global ${k} ${v}`); };
     try { d(0); await avvia(); ok('con «Rimuovi animazioni» l’app si ferma', await finche(q)); await pulisci('profilo'); await tocca('#imp-tutte'); ok('…e i pannelli si aprono lo stesso', await finche(APERTO)); } finally { d(1); } await avvia(); ok('…e riaccendendole tornano', await di('!(' + q + ')')); }],
+  /* con la barra di stato di un telefono vero (40 punti): niente le sta sotto, e chi deve restare fermo resta fermo */
+  ['bordo', async () => { await pulisci('oggi'); await di(`localStorage.setItem('prova.bordo','40')`); await fermo(500); await avvia(); await di(`(()=>{location.hash='#/giornata';window.dispatchEvent(new Event('hashchange'))})()`); await fermo(1200);
+    const a = await di(`document.querySelector('.topbar, .testa-porta, .porta-nav').getBoundingClientRect().top`); ok('l’intestazione sta sotto all’ora e alla batteria', a >= 40, a);
+    await tocca('#orizz-nav [data-orizz="settimana"]'); await fermo(900); await striscia(200, 650, 200, 250); await fermo(900); sh('rm -f /sdcard/u.xml; uiautomator dump --compressed /sdcard/u.xml >/dev/null 2>&1'); const m = /text="4 di 24[^"]*"[^>]*bounds="\[\d+,(\d+)\]/.exec(sh('cat /sdcard/u.xml')), y = m ? +m[1]! / D : -1; ok('i giorni della settimana restano fermi in alto', y > 40 && y < 90 && (await di('window.scrollY')) > 150, [y, await di('window.scrollY')]);
+    if (FOTO) { fs.mkdirSync(FOTO, { recursive: true }); fs.writeFileSync(FOTO + '/bordo-settimana.png', adb('exec-out', 'screencap', '-p')); } await di(`localStorage.removeItem('prova.bordo')`); await fermo(400); await avvia(); }],
   ['riavvio', async () => { await pulisci('oggi'); await di(`(()=>{LM.cattura('Ci sono ancora');LM.save()})()`); await fermo(800); await avvia(); ok('chiudendo e riaprendo i dati ci sono', await di(`LM.load().inbox.some(x=>x.testo==='Ci sono ancora')`)); }]
 ];
 await avvia();

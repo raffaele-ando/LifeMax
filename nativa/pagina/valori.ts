@@ -32,7 +32,7 @@ function unita(n: number, u: string, a: Ambito): N {
     case '': return { n, pc: 0, u: '' }; case '%': return { n: 0, pc: n, u: 'px' };
     case 'px': return { n, pc: 0, u: 'px' }; case 'em': return { n: n * a.em, pc: 0, u: 'px' }; case 'rem': return { n: n * a.rem, pc: 0, u: 'px' };
     case 'ch': return { n: n * a.em * .56, pc: 0, u: 'px' }; case 'ex': return { n: n * a.em * .52, pc: 0, u: 'px' }; case 'pt': return { n: n * 4 / 3, pc: 0, u: 'px' };
-    case 'vw': case 'dvw': case 'svw': return { n: n * a.vw / 100, pc: 0, u: 'px' }; case 'vh': case 'dvh': case 'svh': case 'lvh': return { n: n * a.vh / 100, pc: 0, u: 'px' };
+    case 'vw': case 'dvw': case 'svw': return { n: n * a.vw / 100, pc: 0, u: 'px' }; case 'dvh': case 'svh': /* la pagina comincia sotto alla barra di stato, come nel browser */ return { n: n * (a.vh - a.sicuro.top) / 100, pc: 0, u: 'px' }; case 'vh': case 'lvh': return { n: n * a.vh / 100, pc: 0, u: 'px' };
     case 'vmin': return { n: n * Math.min(a.vw, a.vh) / 100, pc: 0, u: 'px' }; case 'vmax': return { n: n * Math.max(a.vw, a.vh) / 100, pc: 0, u: 'px' };
     case 's': return { n: n * 1000, pc: 0, u: 'ms' }; case 'ms': return { n, pc: 0, u: 'ms' };
     case 'turn': return { n: n * 360, pc: 0, u: 'deg' }; case 'rad': return { n: n * 180 / Math.PI, pc: 0, u: 'deg' };
