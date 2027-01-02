@@ -54,4 +54,6 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           V=$(node -p "require('./nativa/app.json').expo.version"); T="android-v$V"
+          # esce solo la versione scritta in nativa/USCITA, e ce la si scrive quando le prove sono verdi
+          if [ "$(tr -d '[:space:]' < nativa/USCITA)" != "$V" ]; then echo "la $V non è ancora da pubblicare"; exit 0; fi
           if gh release view "$T" >/dev/null 2>&1; then echo "$T c'è già"; else gh release create "$T" "$RUNNER_TEMP/LifeMax.apk" --target "$GITHUB_SHA" --title "LifeMax per Android $V" --notes-file nativa/NOVITA.md; fi
