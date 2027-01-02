@@ -5,3 +5,5 @@ details:has(#prom-server) { display: none }
 .bv-scena { --testo-fermo: 1 }
 /* la pagina comincia sotto all'ora e alla batteria: nel sito ci pensa il browser */
 body { padding-top: env(safe-area-inset-top, 0px) }
+/* la Costanza compare tutta insieme: nel sito i quadratini entrano uno a uno, ottanta animazioni in una volta */
+.lm-heatmap > * { animation: none !important }

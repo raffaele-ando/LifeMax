@@ -498,6 +498,8 @@ function ambiente(): string {
   ));
   add('puntatore', (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 'tocco' : 'preciso');
   add('cookie/storage abilitati', String(navigator.cookieEnabled));
+  /* solo nell'app Android: quanto ci mette a rispondere (nativa/piattaforma/tempi.ts) */
+  if (window.LM_TEMPI) add('velocità', '\n' + window.LM_TEMPI());
   try {
     let tot = 0, mio = 0;
     /* CHI PESA QUANTO (dicembre 2026). Il registro diceva «5013 KB di

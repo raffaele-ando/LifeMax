@@ -20,4 +20,4 @@ function finestra({ types: t }) {
     ImportExpression(p) { if (p.node.source.type !== 'StringLiteral') p.replaceWith(t.callExpression(t.memberExpression(dove(), t.identifier('importa')), [p.node.source])); }
   } };
 }
-module.exports = (api) => { api.cache(true); return { presets: ['babel-preset-expo'], overrides: [{ test: (f) => !!f && (/react-dom-pagina/.test(f) || (!/[\\/]nativa[\\/]/.test(f) && /[\\/]src[\\/]/.test(f) && !/node_modules/.test(f))), plugins: [parole, finestra] }] }; };
+module.exports = (api) => { api.cache(true); return { presets: [['babel-preset-expo', { reanimated: false, worklets: false }]], overrides: [{ test: (f) => !!f && (/react-dom-pagina/.test(f) || (!/[\\/]nativa[\\/]/.test(f) && /[\\/]src[\\/]/.test(f) && !/node_modules/.test(f))), plugins: [parole, finestra] }] }; };

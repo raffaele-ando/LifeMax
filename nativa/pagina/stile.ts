@@ -2,7 +2,7 @@
 import { FRAMES, REGOLE } from './foglio-generato';
 import type { Dich } from './foglio-generato';
 import type { Elemento } from './nodi';
-import { corrisponde, leggi } from './selettori';
+import { corrisponde, leggi, segnaPremuti } from './selettori';
 import type { Selettore } from './selettori';
 import { colore, composto, conto, lunghezza, pezzi, sciogli } from './valori';
 import type { Ambito, Lunghezza } from './valori';
@@ -20,7 +20,7 @@ const in_ = (m: Map<string, Regola[]>, k: string, r: Regola): void => { const l 
 /* le classi che un antenato deve avere per forza: se lì sopra non ci sono, la regola non si prova neanche */
 const chiede = (s: Selettore): string[] => { const o: string[] = []; for (let i = s.pezzi.length - 1; i > 0; i--) { if (s.pezzi[i]!.comb === '+' || s.pezzi[i]!.comb === '~') break; for (const k of s.pezzi[i - 1]!.classi) o.push(k); } return o; };
 let quante = 0;
-REGOLE.forEach(([sel, media, d], n) => { for (const s of leggi(sel)) { const u = s.pezzi[s.pezzi.length - 1]!, r: Regola = { peso: media === 'base' ? -1e9 + s.peso : s.peso, s, media: media === 'base' ? '' : media, d, n, u: quante++, su: chiede(s) }; if (u.id) in_(perId, u.id, r); else if (u.classi.length) in_(perClasse, u.classi[u.classi.length - 1]!, r); else if (u.tag) in_(perTag, u.tag, r); else resto.push(r); } });
+REGOLE.forEach(([sel, media, d], n) => { if (sel.includes(':active')) segnaPremuti(leggi(sel)); for (const s of leggi(sel)) { const u = s.pezzi[s.pezzi.length - 1]!, r: Regola = { peso: media === 'base' ? -1e9 + s.peso : s.peso, s, media: media === 'base' ? '' : media, d, n, u: quante++, su: chiede(s) }; if (u.id) in_(perId, u.id, r); else if (u.classi.length) in_(perClasse, u.classi[u.classi.length - 1]!, r); else if (u.tag) in_(perTag, u.tag, r); else resto.push(r); } });
 
 const MEDIA = new Map<string, boolean>();
 export function scordaMedia(): void { MEDIA.clear(); GIA = new WeakMap(); }

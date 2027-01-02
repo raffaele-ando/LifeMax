@@ -32,6 +32,7 @@ declare global {
   interface Window {
     LM: ApiLM;
     LMLog?: Registro;
+    LM_TEMPI?: () => string;
     /* la nuvola: `available: false` quando l'SDK non si carica, e da lì in
        poi l'app funziona lo stesso su questo dispositivo */
     LM_AUTH?: StatoAuth;

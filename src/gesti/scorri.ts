@@ -59,7 +59,7 @@ let attaccati = false;
    a sessanta pixel: si ferma a trenta e stacca. Senza, il gesto sembra
    rotto proprio a chi lo usa di piu'.
    ============================================================ */
-var SCORRI = {
+export var SCORRI = {
   bordo: 24,      /* px dal bordo dello schermo che sono del browser */
   passo: 60,      /* px di lato perche' valga come sfoglio */
   /* VENTICINQUE E NON MENO. Sotto una certa distanza il browser considera
@@ -125,6 +125,35 @@ function scorreDiLato(el: Element | null): boolean {
 interface Sfoglio { x: number; y: number; t: number; vivo: boolean }
 let sw: Sfoglio | null = null;
 
+/* da qui può partire uno sfoglio? (il dito su `t`, a `x` punti da sinistra) */
+export function sfogliaDa(t: EventTarget | null, x: number): boolean {
+  if (x < SCORRI.bordo || x > innerWidth - SCORRI.bordo) return false;
+  if (!(t instanceof Element)) return false;
+  if (!t.closest('#vista')) return false;
+  if (t.closest('input, textarea, select, [contenteditable="true"], [data-drag-az], [data-drag-ab], [data-manico], .segmenti')) return false;
+  return !scorreDiLato(t) && !!lingueDiPagina();
+}
+/* lo sfoglio riuscito: dito a sinistra (dx negativo) = avanti, come sfogliare. Dice se ha cambiato */
+export function sfoglia(dx: number): boolean {
+  var l = lingueDiPagina();
+  if (!l) return false;
+  var dove = l.qui + (dx < 0 ? 1 : -1);
+  if (dove < 0 || dove >= l.voci.length) {
+    /* IL MURO SI DEVE SENTIRE. Senza niente, uno sfoglio in fondo alla fila
+       e uno sfoglio non riconosciuto sono la stessa cosa: non succede
+       niente, e non si impara mai quale dei due era. */
+    /* `voci` ne ha almeno due (lo controlla `lingueDiPagina`) */
+    const bar = presa(presa(l.voci[0]).parentElement);
+    bar.classList.remove('sez-muro');
+    void bar.offsetWidth;
+    bar.classList.add('sez-muro');
+    return false;
+  }
+  presa(l.voci[dove]).click();
+  return true;
+}
+export function sfogliaAcceso(): boolean { return scorriAcceso(); }
+
 /* GLI ASCOLTATORI SI ATTACCANO QUI, e una volta sola. */
 export function avviaScorrimento(qualcosaSopra: () => boolean): void {
   if (attaccati) return;
@@ -136,13 +165,7 @@ export function avviaScorrimento(qualcosaSopra: () => boolean): void {
     if (ev.touches.length !== 1) return;
     if (!scorriAcceso() || cSopra()) return;
     const d = presa(ev.touches[0]);
-    if (d.clientX < SCORRI.bordo || d.clientX > innerWidth - SCORRI.bordo) return;
-    var t = ev.target;
-    if (!(t instanceof Element)) return;
-    if (!t.closest('#vista')) return;
-    if (t.closest('input, textarea, select, [contenteditable="true"], [data-drag-az], [data-drag-ab], [data-manico], .segmenti')) return;
-    if (scorreDiLato(t)) return;
-    if (!lingueDiPagina()) return;
+    if (!sfogliaDa(ev.target, d.clientX)) return;
     /* L'ORA DELL'EVENTO, NON QUELLA DEL GESTORE. `ev.timeStamp` e' il momento
        in cui il browser ha generato il tocco; `performance.now()` e' il
        momento in cui il gestore e' riuscito a girare, che con il thread
@@ -180,22 +203,7 @@ export function avviaScorrimento(qualcosaSopra: () => boolean): void {
     if (quanto < Math.abs(dy) * SCORRI.quota) return;
     var colpoSecco = quanto >= SCORRI.colpo && (quanto / Math.max(1, quando)) >= SCORRI.velocita;
     if (quanto < SCORRI.passo && !colpoSecco) return;
-    var l = lingueDiPagina();
-    if (!l) return;
-    /* dito a sinistra (dx negativo) = avanti, come sfogliare */
-    var dove = l.qui + (dx < 0 ? 1 : -1);
-    if (dove < 0 || dove >= l.voci.length) {
-      /* IL MURO SI DEVE SENTIRE. Senza niente, uno sfoglio in fondo alla fila
-         e uno sfoglio non riconosciuto sono la stessa cosa: non succede
-         niente, e non si impara mai quale dei due era. */
-      /* `voci` ne ha almeno due (lo controlla `lingueDiPagina`) */
-      const bar = presa(presa(l.voci[0]).parentElement);
-      bar.classList.remove('sez-muro');
-      void bar.offsetWidth;
-      bar.classList.add('sez-muro');
-      return;
-    }
-    presa(l.voci[dove]).click();
+    sfoglia(dx);
   }, { passive: true });
 
   document.addEventListener('touchcancel', function () { sw = null; }, { passive: true });

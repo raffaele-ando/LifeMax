@@ -1,0 +1,5 @@
+/* ora e batteria si leggono dal primo istante, prima che l'app parta: scure sul chiaro, chiare sullo scuro */
+const { withAndroidStyles, withDangerousMod, AndroidConfig } = require('expo/config-plugins'); const fs = require('fs'), path = require('path');
+const metti = (xml, v) => { for (const nome of ['android:windowLightStatusBar', 'android:windowLightNavigationBar']) xml = AndroidConfig.Styles.assignStylesValue(xml, { add: true, parent: AndroidConfig.Styles.getAppThemeGroup(), name: nome, value: v }); return xml; };
+module.exports = (c) => withDangerousMod(withAndroidStyles(c, (m) => { m.modResults = metti(m.modResults, '@bool/barra_scura'); return m; }), ['android', (m) => {
+  for (const [d, v] of [['values', 'true'], ['values-night', 'false']]) { const q = path.join(m.modRequest.platformProjectRoot, 'app/src/main/res', d); fs.mkdirSync(q, { recursive: true }); fs.writeFileSync(path.join(q, 'barra.xml'), `<resources><bool name="barra_scura">${v}</bool></resources>\n`); } return m; }]);

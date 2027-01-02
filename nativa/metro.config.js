@@ -3,7 +3,7 @@ const QUI = __dirname, SRC = path.join(QUI, '..', 'src'), c = getDefaultConfig(Q
 c.watchFolders = [SRC, path.join(QUI, '..', 'server', 'postino')];
 c.resolver.nodeModulesPaths = [path.join(QUI, 'node_modules')];
 /* I PEZZI DEL SITO CHE QUI SONO ALTRI, uno per uno, col perché nel file che li sostituisce */
-const ALTRI = { 'grafica/angoli': 'piattaforma/angoli.ts', 'lab/Vetrina': 'piattaforma/niente.ts', 'nuvola/trasloco': 'piattaforma/niente.ts' };
+const ALTRI = { 'gesti/scorri': 'piattaforma/gesti.ts', 'grafica/angoli': 'piattaforma/angoli.ts', 'lab/Vetrina': 'piattaforma/niente.ts', 'nuvola/trasloco': 'piattaforma/niente.ts' };
 c.resolver.resolveRequest = (x, nome, piattaforma) => {
   if (/\.css$/.test(nome)) return { type: 'empty' };
   const da = x.originModulePath, sito = da.startsWith(SRC + path.sep);

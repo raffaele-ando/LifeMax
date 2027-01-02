@@ -1,5 +1,6 @@
 /* LA FINESTRA: quello che nel browser sta su `window`, qui. Il codice di ../../src la trova
    come globalThis.__pagina (lo fa babel.config.js). */
+import { riassunto } from './tempi';
 import { AppState, Appearance, Dimensions, Linking, Platform, Vibration } from 'react-native';
 import { Documento, Elemento, Etichetta, Campo, Comando, Evento, Grafico, Modulo, Nodo, Osservatore, Scelta, mondo, riquadro, scriviMarcatura } from '../pagina/nodi';
 import { SCHELETRO } from '../pagina/scheletro-generato';
@@ -52,7 +53,7 @@ class FileReader_ { result: any = null; onload: any; onerror: any; readAsText(f:
 /* una variabile letta dal codice: coi riferimenti sciolti, e i colori e i conti già fatti */
 const valoreDi = (c: any, k: string): string => { const a = ambito(c), v = sciogli(c.vars[k] ?? '', a); if (!v) return ''; const q = colore(v, a); if (q) return q; const n = /^calc\(/.test(v) ? conto(v, a) : undefined; return n ? n.n + n.u : v; };
 const sessione = new Map<string, string>();
-Object.assign(W, {
+Object.assign(W, { LM_TEMPI: riassunto,
   window: W, self: W, document: doc, localStorage: memoria, sessionStorage: { getItem: (k: string) => sessione.get(k) ?? null, setItem: (k: string, v: string) => { sessione.set(k, String(v)); }, removeItem: (k: string) => { sessione.delete(k); }, clear: () => sessione.clear() },
   Event: Evento, CustomEvent, PointerEvent: Evento, MouseEvent: Evento, KeyboardEvent: Evento, TouchEvent: Evento, InputEvent: Evento, MutationObserver: Osservatore, ResizeObserver: CambioMisura, IntersectionObserver: SempreInVista,
   Node: Nodo, Element: Elemento, HTMLElement: Elemento, HTMLInputElement: Campo, HTMLTextAreaElement: Campo, HTMLSelectElement: Scelta, HTMLLabelElement: Etichetta, HTMLButtonElement: Comando, HTMLFormElement: Modulo, HTMLIFrameElement: class { /* mai */ }, HTMLAnchorElement: Elemento, SVGElement: Grafico, SVGSVGElement: Grafico,

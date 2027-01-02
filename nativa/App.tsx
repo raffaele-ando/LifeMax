@@ -20,7 +20,7 @@ function manda(tipo: string, d: Dito, altro: any = {}): Evento {
   const p = { identifier: 1, target: d.t, clientX: d.x, clientY: d.y, pageX: d.x, pageY: d.y + scorrimento.y }, fine = /end|cancel/.test(tipo); if (/^touch/.test(tipo)) Object.assign(q, { touches: fine ? [] : [p], targetTouches: fine ? [] : [p], changedTouches: [p] });
   const e = new Evento(tipo, q); e.isTrusted = true; if (d.q) e.timeStamp = d.q; (/^pointer/.test(tipo) && doc.cattura ? doc.cattura : d.t).dispatchEvent(e); return e;
 }
-const premi = (d: Dito, si: boolean): void => { for (const e of d.premuti) if (e.premuto !== si) { e.premuto = si; if (/^(button|a|label|summary|select)$/.test(e.localName) || e.getAttribute('role') === 'button' || e.classi.size) doc.sporchi.add(e.parentElement || e); } doc.cambiato(); };
+const premi = (d: Dito, si: boolean): void => { let c = false; for (const e of d.premuti) if (e.premuto !== si) { e.premuto = si; const q = siPreme(e); if (q) { doc.sporchi.add(q === 2 ? e.parentElement || e : e); c = true; } } if (c) doc.cambiato(); };
 /* l'ora vera del tocco, non quella in cui arriva qui: un gesto si giudica dalla velocità */
 const quando = (ev: any): number => ev.nativeEvent?.timestamp || ev.nativeEvent?.timeStamp || 0;
 function giu(ev: any): void {
@@ -30,10 +30,11 @@ function giu(ev: any): void {
   const a = doc.activeElement; if (a && a !== doc.body && /input|textarea/.test(a.localName) && !t.closest('input, textarea, select, label') && !t.closest('button')) { a.blur(); Keyboard.dismiss(); }
 }
 function muovi(ev: any): void { const d = dito; if (!d) return; const { x, y } = punto(ev); d.x = x; d.y = y; d.q = quando(ev); if (!d.mosso && Math.hypot(x - d.x0, y - d.y0) > 10) { d.mosso = true; premi(d, false); } const a = manda('pointermove', d), b = manda('touchmove', d); if (a.defaultPrevented || b.defaultPrevented || doc.cattura) d.preso = true; }
+const dove = (): { dove: string; pannello: boolean } => ({ dove: (mondo.location.hash || '#/oggi') + ' ' + (doc.querySelector('#vista .sez-nav .attivo')?.textContent || '').replace(/\d+/g, '').trim(), pannello: !!doc.querySelector('.sheet-overlay:not([hidden])') });
 function su(ev: any): void {
-  const d = dito; if (!d) return; dito = null; d.q = quando(ev); const { x, y } = punto(ev); if (x || y) { d.x = x; d.y = y; } manda('pointerup', d, { buttons: 0 }); const f = manda('touchend', d, { buttons: 0 }); doc.cattura = null; premi(d, false);
+  const d = dito; if (!d) return; dito = null; const asp = attesa(quando(ev)), prima = dove(); d.q = quando(ev); const { x, y } = punto(ev); if (x || y) { d.x = x; d.y = y; } manda('pointerup', d, { buttons: 0 }); const f = manda('touchend', d, { buttons: 0 }); doc.cattura = null; premi(d, false);
   if (d.mosso || f.defaultPrevented || !d.t.isConnected) return; const b = d.t.closest('button, select, input, textarea'); if (b && b.hasAttribute('disabled')) return;
-  const ora = Date.now(); const c = manda('click', d, { buttons: 0 }); if (ora - ultimoClic < 320) manda('dblclick', d); ultimoClic = ora; if (!c.defaultPrevented && d.t.isConnected) doc.dopoClic(d.t);
+  dopoUnTocco(asp, prima, dove); const ora = Date.now(); const c = manda('click', d, { buttons: 0 }); if (ora - ultimoClic < 320) manda('dblclick', d); ultimoClic = ora; if (!c.defaultPrevented && d.t.isConnected) doc.dopoClic(d.t);
   const s = d.t.closest('select, input') as any; if (s && !c.defaultPrevented && (s.localName === 'select' || /^(date|time|datetime-local|month|week|file)$/.test(s.type))) doc.apriSelettore(s);
 }
 function via(): void { const d = dito; if (!d) return; dito = null; manda('pointercancel', d, { buttons: 0 }); manda('touchcancel', d, { buttons: 0 }); doc.cattura = null; premi(d, false); }
@@ -43,7 +44,11 @@ const tiene = (ev: any): boolean => { const t = elementoDi(ev.target) || element
 doc.salva = (u, nome) => { void salvaFile(u, nome); };
 doc.fuocoNativo = (e, si) => { const v = CAMPI.get(e) || (e.__rif && vista(e)); if (v && v.focus && /input|textarea/.test(e.localName)) { if (si) { if (!v.isFocused?.()) v.focus(); } else if (v.isFocused?.()) v.blur(); } };
 import { vistaDi as vista } from './pagina/Proiezione';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { attesa, avviata, dopoUnTocco } from './piattaforma/tempi';
+import * as Coperta from 'expo-splash-screen';
 import { schermo } from './pagina/stile';
+import { siPreme } from './pagina/selettori';
 import { memoria } from './piattaforma/memoria';
 doc.scorri = (e, x, y, dolce) => { if (e.localName === 'html' || e.localName === 'body') { mondo.scrollTo({ top: y }); return; } e.scrollLeft_ = Math.max(0, x); e.scrollTop_ = Math.max(0, y); SCORRE.get(e)?.rif?.scrollTo?.({ x: e.scrollLeft_, y: e.scrollTop_, animated: !!dolce }); };
 doc.contenuto = (e) => { const s = SCORRE.get(e); if (s) return { w: Math.round(s.cw), h: Math.round(s.ch) }; if (e.localName === 'html' || e.localName === 'body') return { w: mondo.innerWidth, h: Math.round(scorrimento.alto) }; const r = misura(e); return { w: Math.round(r.width), h: Math.round(r.height) }; };
@@ -64,7 +69,9 @@ function Dentro(): ReactNode {
     return () => { o.disconnect(); b.remove(); a.remove(); c.remove(); };
   }, [ins.bottom]);
   useEffect(() => { const g = (): void => { void guardaVersione((o, si) => mondo.LM_AVVISO?.(o, si)); }; const t = setTimeout(g, 8000), i = setInterval(g, 6 * 3600e3); return () => { clearTimeout(t); clearInterval(i); }; }, []);
+  /* l'icona d'avvio resta finché la prima schermata è disegnata: niente vuoto in mezzo */
+  useEffect(() => { const t = requestAnimationFrame(() => requestAnimationFrame(() => { Coperta.hide(); avviata(); })); return () => cancelAnimationFrame(t); }, []);
   return h(View, { style: { flex: 1, backgroundColor: (doc.body.__s || {})['background-color'] || '#f6f6f6' }, onTouchStart: giu, onTouchMove: muovi, onTouchEnd: su, onTouchCancel: via, onStartShouldSetResponderCapture: tiene, onMoveShouldSetResponderCapture: () => !!dito?.preso || doc.body.haClasse('sto-trascinando'), onResponderTerminationRequest: () => false } as any,
     h(Pagina, { fermo: doc.body.haClasse('sfondo-fermo') || doc.body.haClasse('sto-trascinando'), onScorri: () => { const e = new Evento('scroll', { bubbles: true }); doc.dispatchEvent(e); } }), h(Selettori), h(StatusBar, { style: doc.documentElement.getAttribute('data-mode') === 'dark' || doc.querySelector('.conc') ? 'light' : 'dark' }));
 }
-export default function App(): ReactNode { return h(SafeAreaProvider, null, h(Dentro)); }
+export default function App(): ReactNode { return h(GestureHandlerRootView, { style: { flex: 1 } }, h(SafeAreaProvider, null, h(Dentro))); }

@@ -3,7 +3,7 @@
 import type { Elemento } from './nodi';
 
 type Prova = (e: Elemento) => boolean;
-interface Pezzo { comb: '' | ' ' | '>' | '+' | '~'; tag: string; id: string; classi: string[]; prove: Prova[] }
+interface Pezzo { comb: '' | ' ' | '>' | '+' | '~'; tag: string; id: string; classi: string[]; prove: Prova[]; preme?: boolean }
 export interface Selettore { pezzi: Pezzo[]; peso: number; pseudo: string; ha: boolean }
 
 const NOTI = new Map<string, Selettore[]>();
@@ -95,7 +95,7 @@ function uno(s: string): Selettore {
       if (s[i + 1] === ':') { i += 2; pseudo = nome(); if (s[i] === '(') fra('(', ')'); peso += 1; continue; }
       i++; const n = nome(), a = s[i] === '(' ? fra('(', ')') : undefined;
       if (n === 'before' || n === 'after' || n === 'first-letter') { pseudo = n; peso += 1; continue; }
-      const x = pseudoClasse(n, a); p.prove.push(x.prova); peso += x.peso; if (x.ha) ha = true; continue;
+      const x = pseudoClasse(n, a); if (n === 'active' || /:active/.test(a || '')) p.preme = true; p.prove.push(x.prova); peso += x.peso; if (x.ha) ha = true; continue;
     }
     const n = nome(); if (!n) { i++; continue; }
     p.tag = n.toLowerCase(); peso += 1;
@@ -136,3 +136,8 @@ export function tutti(radice: Elemento, s: Selettore[], o: Elemento[] = []): Ele
   for (const f of radice.children) { if (s.some((x) => corrisponde(f, x))) o.push(f); tutti(f, s, o); }
   return o;
 }
+/* può cambiare aspetto quando lo si preme? Quasi nessuno: solo chi ha una regola con :active. `accanto` se la
+   regola guarda un fratello, e allora va rifatto il genitore */
+const PREMUTI: { p: Pezzo; accanto: boolean }[] = [];
+export function segnaPremuti(l: Selettore[]): void { for (const s of l) s.pezzi.forEach((p, i) => { if (p.preme) PREMUTI.push({ p, accanto: s.pezzi.slice(i + 1).some((q) => q.comb === '+' || q.comb === '~') }); }); }
+export function siPreme(e: Elemento): 0 | 1 | 2 { let r: 0 | 1 | 2 = 0; for (const { p, accanto } of PREMUTI) { if (p.tag && p.tag !== e.localName) continue; if (p.id && p.id !== e.id) continue; if (!p.classi.every((c) => e.haClasse(c))) continue; if (accanto) return 2; r = 1; } return r; }

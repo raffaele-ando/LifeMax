@@ -3,14 +3,14 @@
     "name": "LifeMax",
     "slug": "lifemax",
     "scheme": "lifemax",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "orientation": "default",
     "userInterfaceStyle": "automatic",
     "icon": "./risorse/icona.png",
     "backgroundColor": "#f6f6f6",
     "android": {
       "package": "world.theproject.lifemax",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./risorse/icona-adattiva.png",
         "backgroundColor": "#ffffff"
@@ -36,6 +36,19 @@
       "output": "single"
     },
     "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./risorse/icona.png",
+          "imageWidth": 112,
+          "resizeMode": "contain",
+          "backgroundColor": "#f6f6f6",
+          "dark": {
+            "image": "./risorse/icona.png",
+            "backgroundColor": "#0a0a0a"
+          }
+        }
+      ],
       "expo-status-bar",
       "expo-sqlite",
       "expo-audio",
@@ -47,6 +60,7 @@
           "color": "#0151e3"
         }
       ],
+      "./strumenti/barra.js",
       "./strumenti/firma.js"
     ]
   }
